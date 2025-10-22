@@ -1,0 +1,11 @@
+SELECT
+     DISTINCT 
+      EXTRACT(
+        YEAR
+        FROM
+          d.DT_PUBLICACAO
+      ) AS ANO
+    FROM
+      SILEP.TB_DOCUMENTO d
+ORDER BY
+  ANO DESC

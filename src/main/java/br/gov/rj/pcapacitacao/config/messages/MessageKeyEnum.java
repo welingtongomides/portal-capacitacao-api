@@ -1,0 +1,115 @@
+package br.gov.rj.pcapacitacao.config.messages;
+
+public enum MessageKeyEnum {
+
+	/**
+	 * MSG01 – Permissão do usuário
+	 */
+	MSG001("MSG001"),
+
+	/**
+	 * MSG006 - Não é possivel excluir o registro, pois existem publicações vinculadas à tipos de documento!
+	 */
+	MSG006("MSG006"),
+	
+	/**
+	 * MSG018 - Não é possível excluir o registro, o comunicado está publicado.
+	 */
+	MSG018("MSG018"),
+
+	/**
+	 * MSG020 - Não é possível excluir esse registo, pois ele possui vínculo com documentos!
+	 */
+	MSG020("MSG020"),
+
+	/**
+	 * MSG021 – Não é possivel excluir o registro, pois existem vínculos com
+	 * legislação em destaque.
+	 */
+	MSG021("MSG021"),
+
+	/**
+	 * MSG022 – Não é possível excluir o registro, o documento está publicado.
+	 */
+	MSG022("MSG022"),
+	
+	
+	/**
+	 * MSG030 – Falha ao realizar uma pergunta ao H2O GPT.
+	 */
+	MSG030("MSG030"),
+	
+	/**
+	 * MSG031 – Falha ao enviar um documento ao H20 GPT.
+	 */
+	MSG031("MSG031"),
+	
+	/**
+	 * MSG032 – Falha ao verificar documento no H20 GPT.
+	 */
+	MSG032("MSG032"),
+	
+	/**
+	 * MSG034 – Falha ao remover documento do H20 GPT.
+	 */
+	MSG033("MSG033"),
+	
+	/**
+	 * MSG035 – Url valida
+	 */
+	MSG034("MSG034"),
+	
+	
+	/**
+	 * MSG035 – Usuário já cadastrado na base ou com dados divergentes. Favor revisar os dados
+	 */
+	MSG035("MSG035"),
+	
+	/**
+	 * MSG036 – Erro de integração com o cadastro de usuário! Tentar novamente mais tarde!
+	 */
+	MSG036("MSG036"),
+	
+	/**
+	 * MSG037 – Não foi possível remover esse usuário. Remover direto no Keycloak.
+	 */
+	MSG037("MSG037"),
+	
+	/**
+	 * MSG038 – Não foi possível fazer o reset da senha. Realizar a troca de senha direto no Keycloak.
+	 */
+	MSG038("MSG038"),
+	
+	/**
+	 * ENTITY_NOTFOUND – Valor para {0} inválido ou inexistente.
+	 */
+	ENTITY_NOTFOUND("ENTITY_NOTFOUND"),
+
+	/**
+	 * Registro existente
+	 */
+	MSG_REG_CAD("MSG_REG_CAD"),
+
+	/**
+	 * ID_INVALIDO – Não é permitido o envio do identificador do registro na
+	 * operação de inclusão.
+	 */
+	ID_INVALIDO("ID_INVALIDO"),
+
+	/**
+	 * ID_INVALIDO_URL -Identificador do registro no corpo da mensagem é diferente
+	 * da url
+	 */
+	ID_INVALIDO_URL("ID_INVALIDO_URL");
+
+	private String key;
+
+	private MessageKeyEnum(String key) {
+		this.key = key;
+	}
+
+	public final String getKey() {
+		return key;
+	}
+
+}

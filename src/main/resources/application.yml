@@ -1,0 +1,86 @@
+server:
+  port: '8080'
+
+keycloak:
+  integracao:
+    host: http://deli.tarea.lan:8080
+    realm: pcapacitacao-realm
+    username: pcapacitacao-adm-user
+    password: kaaLX03a1vGX2YM97JhxBbLU6BhjRkw2
+
+spring:
+  application:
+    name: portal-capacitacao-api
+    timezone: 'America/Sao_Paulo'
+
+    
+  main:
+    allow-bean-definition-overriding: true
+          
+  servlet:
+    multipart:
+      max-file-size: 1024MB
+      max-request-size: 1024MB
+      enabled: true
+
+      
+  jpa:
+    database: oracle
+    database-platform: org.hibernate.dialect.OracleDialect
+    generate-ddl: false
+    hibernate:
+      ddl-auto: none
+      #ddl-auto: update
+      dialect: org.hibernate.dialect.OracleDialect
+      default_schema: SILEP
+      format_sql: true
+      generate_statistics: false
+      order_updates: true
+      order_inserts: true
+      enable_lazy_load_no_trans: true
+      show_sql: true
+
+           
+  
+  # Configuração da conexão com o banco de dados
+  datasource:
+    driver-class-name: oracle.jdbc.OracleDriver
+    platform: oracle
+    url: jdbc:oracle:thin:@172.16.1.19:1521:infraero
+    #username: SILEP_USR
+    #password: 'AvZfrMB0uD'
+    username: SILEP
+    password: 'GB9takBX0M'
+    hikari:
+      transaction-isolation: TRANSACTION_READ_COMMITTED
+      minimum-idle: 1
+      maximum-pool-size: 10
+      idle-timeout: 10000
+      auto-commit: false 
+      
+
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: ${keycloak.integracao.host}/realms/${keycloak.integracao.realm}/protocol/openid-connect/certs
+          issuer-uri: ${keycloak.integracao.host}/realms/${keycloak.integracao.realm}
+
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info
+  endpoint:
+    health:
+      show-details: when-authorized
+
+info:
+  application:
+    name: ${spring.application.name}
+    version: "1.0.0"
+    description: "Sistema de Legislação de Pessoal do Estado do Rio de Janeiro"
+
+      

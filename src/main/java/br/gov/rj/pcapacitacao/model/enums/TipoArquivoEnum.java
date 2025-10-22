@@ -1,0 +1,66 @@
+package br.gov.rj.pcapacitacao.model.enums;
+
+import java.io.Serializable;
+import java.util.Optional;
+import java.util.stream.Stream;
+
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonValue;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+
+@JsonSerialize
+@JsonDeserialize
+public enum TipoArquivoEnum implements Serializable {
+
+	DOCUMENTO(1, "Documento"), 
+	RETIFICACAO_DOCUMENTO(2, "Retificação de documento"),
+	LEGISLACAO_DESTAQUE(3, "Legislação em destaque"),
+	COMUNICADO(4, "Arquivo comunicado"),
+	IMAGEM_COMUNICADO(5, "Imagem comunicado"),
+	IMAGEM_OUTROS_PORTAIS(6, "Imagem outros portais"),
+	IMAGEM_LEGISLACAO_DESTAQUE(7, "Imagem legislação em destaque");
+
+	
+	private Integer codigo;
+
+	private String descricao;
+
+	@JsonCreator
+	public static TipoArquivoEnum forValue(final String value) {
+		if (value == null) {
+			return null;
+		}
+		try {
+			Optional<TipoArquivoEnum> enumValue = findByCodigo(Integer.valueOf(value));
+			if (enumValue.isPresent()) {
+				return enumValue.get();
+			}
+		} catch (Exception e) {
+			//
+		}
+		return null;
+	}
+
+	public static Optional<TipoArquivoEnum> findByCodigo(final Integer codigo) {
+		return stream().filter(e -> e.getCodigo().equals(codigo)).findFirst();
+	}
+
+	public static Stream<TipoArquivoEnum> stream() {
+		return Stream.of(TipoArquivoEnum.values());
+	}
+
+	private TipoArquivoEnum(Integer codigo, String descricao) {
+		this.codigo = codigo;
+		this.descricao = descricao;
+	}
+
+	@JsonValue
+	public Integer getCodigo() {
+		return codigo;
+	}
+
+	public String getDescricao() {
+		return descricao;
+	}
+}

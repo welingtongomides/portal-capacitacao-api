@@ -1,0 +1,30 @@
+SELECT *
+FROM
+  (SELECT t.*, ROWNUM RW
+   FROM
+     (
+     
+        SELECT d.ID_DOCUMENTO,
+             d.ID_TIPO_DOCUMENTO,
+             d.ST_PUBLICADO,
+             d.DS_TEXTO_PUBLICACAO,
+             d.DS_OBSERVACOES,
+             d.DS_EMENTA,
+             d.DT_PUBLICACAO,
+             d.DT_CADASTRO
+		FROM SILEP.TB_DOCUMENTO d
+		      LEFT JOIN (SELECT rl.ID_DOCUMENTO, max(rl.ID_ARQUIVO) as ID_ARQUIVO FROM SILEP.RL_DOCUMENTO_ARQUIVO rl 
+		              GROUP BY rl.ID_DOCUMENTO) rlArq  on rlArq.ID_DOCUMENTO = d.ID_DOCUMENTO
+		      LEFT JOIN SILEP.TB_ARQUIVO ar  on ar.ID_ARQUIVO = rlArq.ID_ARQUIVO
+		WHERE  d.ST_PUBLICADO = 'S'
+		    AND (d.ID_TIPO_DOCUMENTO = :idTipoDocumento)
+		    AND (EXISTS
+					 (SELECT rl.ID_DOCUMENTO
+					     FROM SILEP.RL_LEGI_DEST_SECAO_DOCUMENTO rl
+					  WHERE rl.ID_DOCUMENTO = d.ID_DOCUMENTO
+					     AND rl.ID_LEGISLACAO_DESTAQUE_SECAO = :idSecao))
+		ORDER BY d.DT_PUBLICACAO DESC, ar.DS_ARQUIVO ASC
+
+ ) t) sub
+WHERE RW >= :rowStart
+  AND RW <= :rowEnd

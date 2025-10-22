@@ -1,0 +1,61 @@
+SELECT
+  doc.ID_TIPO_DOCUMENTO,
+  doc.ANO,
+  doc.MES,
+  count(1)
+FROM
+  (
+
+    SELECT
+      d.ID_DOCUMENTO,
+      d.ID_TIPO_DOCUMENTO,
+      EXTRACT(
+        MONTH
+        FROM
+          v.DT_REVISAO
+      ) AS MES,
+      EXTRACT(
+        YEAR
+        FROM
+          v.DT_REVISAO
+      ) AS ANO
+    FROM
+      SILEP.TB_DOCUMENTO d
+      INNER JOIN SILEP.AU_RETIFICACAO_DOCUMENTO r  ON d.ID_DOCUMENTO = r.ID_DOCUMENTO
+      INNER JOIN SILEP.AU_RETIFICACAO_DOCUMENTO ret on r.ID_RETIFICACAO_DOCUMENTO = ret.ID_RETIFICACAO_DOCUMENTO AND ret.ST_PUBLICADO = 'S'
+      INNER JOIN SILEP.TB_VERSAO_AUDITORIA v ON r.ID_VERSAO = v.ID_VERSAO
+    WHERE d.ST_PUBLICADO = 'S' 
+    
+    UNION
+    
+   SELECT
+      d.ID_DOCUMENTO,
+      d.ID_TIPO_DOCUMENTO,
+      EXTRACT(
+        MONTH
+        FROM
+          r.DT_CADASTRO
+      ) AS MES,
+      EXTRACT(
+        YEAR
+        FROM
+           r.DT_CADASTRO
+      ) AS ANO
+    FROM
+      SILEP.TB_DOCUMENTO d
+      INNER JOIN SILEP.TB_RETIFICACAO_DOCUMENTO r  ON d.ID_DOCUMENTO = r.ID_DOCUMENTO AND r.ST_PUBLICADO = 'S'
+    WHERE d.ST_PUBLICADO = 'S' 
+    
+    
+  ) doc
+WHERE 1 =1
+   AND (doc.ID_TIPO_DOCUMENTO =:idTipoDocumento)
+   AND (doc.ANO = :ano)
+GROUP BY
+  doc.ID_TIPO_DOCUMENTO,
+  doc.ANO,
+  doc.MES
+ORDER BY
+  doc.ANO DESC,
+  doc.MES ASC,
+  doc.ID_TIPO_DOCUMENTO ASC

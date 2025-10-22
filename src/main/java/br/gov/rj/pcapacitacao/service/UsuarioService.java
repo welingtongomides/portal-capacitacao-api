@@ -1,0 +1,299 @@
+package br.gov.rj.pcapacitacao.service;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Optional;
+
+import javax.ws.rs.core.Response;
+
+import org.keycloak.admin.client.CreatedResponseUtil;
+import org.keycloak.admin.client.Keycloak;
+import org.keycloak.admin.client.resource.RealmResource;
+import org.keycloak.admin.client.resource.UserResource;
+import org.keycloak.admin.client.resource.UsersResource;
+import org.keycloak.representations.idm.CredentialRepresentation;
+import org.keycloak.representations.idm.RoleRepresentation;
+import org.keycloak.representations.idm.UserRepresentation;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.stereotype.Service;
+
+import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
+import br.gov.rj.pcapacitacao.config.props.KeycloakProperties;
+import br.gov.rj.pcapacitacao.exception.NegocioException;
+import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
+import br.gov.rj.pcapacitacao.model.dto.UsuarioDto;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+
+@Service
+@AllArgsConstructor
+@Data
+public class UsuarioService {
+
+	private static final String SENHA_DEFAULT = "Silep123@";
+
+	@Autowired
+	private final Keycloak keycloak;
+
+	@Autowired
+	private final KeycloakProperties props;
+
+	public Boolean incluir(UsuarioDto body) throws NegocioException {
+		if (body.getId() != null) {
+			throw new NegocioException(MessageKeyEnum.ID_INVALIDO);
+		}
+
+		List<UserRepresentation> usersSearch = keycloak.realm(props.getRealm()).users().search(body.getUsername());
+
+		if (usersSearch != null && !usersSearch.isEmpty()) {
+			throw new NegocioException(MessageKeyEnum.ID_INVALIDO);// Usuario já cadastrado
+		}
+		try {
+
+			CredentialRepresentation credential = new CredentialRepresentation();
+			credential.setType(CredentialRepresentation.PASSWORD);
+			credential.setValue(SENHA_DEFAULT);
+			credential.setTemporary(true);
+			UserRepresentation user = new UserRepresentation();
+			user.singleAttribute("locale", "pt-BR");
+			user.setUsername(body.getUsername());
+			user.setEmail(body.getEmail());
+			convertCampoNome(body, user);
+			user.setEnabled(true);
+			user.setCredentials(Arrays.asList(credential));
+
+			Response response = keycloak.realm(props.getRealm()).users().create(user);
+			final int status = response.getStatus();
+
+			if (status == HttpStatus.CREATED.value()) {
+
+				String userId = CreatedResponseUtil.getCreatedId(response);
+
+				UserResource userResource = keycloak.realm(props.getRealm()).users().get(userId);
+
+				userResource.roles().realmLevel().add(Arrays.asList(obterRole(body.getPerfil()).get()));
+
+			} else {
+				throw new NegocioException(MessageKeyEnum.MSG035);
+			}
+		} catch (Exception e) {
+			throw new NegocioException(MessageKeyEnum.MSG035);
+		}
+
+		return true;
+	}
+
+	public Boolean atualizar(UsuarioDto body) throws NegocioException {
+		if (body.getId() == null) {
+			throw new NegocioException(MessageKeyEnum.ID_INVALIDO); // Id não informado
+		}
+		try {
+			UserResource userResource = keycloak.realm(props.getRealm()).users().get(body.getId());
+
+			UserRepresentation user = userResource.toRepresentation();
+
+			if (!user.getUsername().equals(body.getUsername())) {
+				throw new NegocioException(MessageKeyEnum.MSG035);
+			}
+
+			convertCampoNome(body, user);
+
+			user.setEmail(body.getEmail());
+
+			user.setEnabled(true);
+
+			userResource.update(user);
+
+			userResource.roles().realmLevel().remove(Arrays.asList(obterRole("administrador").get(),
+					obterRole("cadastrador").get(), obterRole("revisor").get()));
+
+			userResource.roles().realmLevel().add(Arrays.asList(obterRole(body.getPerfil()).get()));
+
+		} catch (Exception e) {
+			throw new NegocioException(MessageKeyEnum.MSG035);
+		}
+		return true;
+
+	}
+
+	public PageableRespDto<UsuarioDto> pesquisar(Integer pageNumber, Integer pageSize, String usuario) {
+
+		List<UsuarioDto> usuarios = new ArrayList<>();
+
+		RealmResource realmResource = keycloak.realm(props.getRealm());
+		UsersResource usersResource = realmResource.users();
+
+		usersResource.list(0, 1000).stream().forEach((u) -> {
+
+			UserResource user = usersResource.get(u.getId());
+
+			if (filtroPesquisa(usuario, u) && !isAdmUser(u)) {
+				var usuarioDto = convertUsusario(u, user.roles().getAll().getRealmMappings());
+				usuarios.add(usuarioDto);
+			}
+
+		});
+
+		Collections.sort(usuarios, new Comparator<UsuarioDto>() {
+
+			@Override
+			public int compare(UsuarioDto u, UsuarioDto ou) {
+				return u.getNome().compareTo(ou.getNome());
+			}
+
+		});
+
+		int start = (pageNumber - 1) * pageSize;
+		int end = Math.min(start + pageSize, usuarios.size());
+
+		List<UsuarioDto> ret = null;
+		try {
+			ret = usuarios.subList(start, end);
+		} catch (Exception e) {
+			// Lançar Exception erro de navegação
+		}
+
+		PageableRespDto<UsuarioDto> pageMap = new PageableRespDto<UsuarioDto>(pageNumber, pageSize, ret, pageNumber,
+				usuarios.size(), pageSize);
+		return pageMap;
+	}
+
+	public void remover(String id) throws NegocioException {
+		UserResource userResource = keycloak.realm(props.getRealm()).users().get(id);
+		try {
+			userResource.remove();
+
+		} catch (Exception e) {
+			throw new NegocioException(MessageKeyEnum.MSG037); // Erro ao atualiar
+		}
+	}
+
+	public void resetSenha(String id) throws NegocioException {
+		UserResource userResource = keycloak.realm(props.getRealm()).users().get(id);
+		CredentialRepresentation credential = new CredentialRepresentation();
+		credential.setType(CredentialRepresentation.PASSWORD);
+		credential.setValue(SENHA_DEFAULT);
+		credential.setTemporary(true);
+		userResource.resetPassword(credential);
+		try {
+			userResource.resetPassword(credential);
+		} catch (Exception e) {
+			throw new NegocioException(MessageKeyEnum.MSG038);
+		}
+	}
+
+	public UsuarioDto obterUsuario(String id) {
+		UserResource userResource = keycloak.realm(props.getRealm()).users().get(id);
+		return convertUsusario(userResource.toRepresentation(), userResource.roles().getAll().getRealmMappings());
+	}
+
+	public UsuarioDto userInfo() {
+		Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+
+		if (auth != null) {
+			Jwt d = (Jwt) auth.getCredentials();
+
+			Collection<? extends GrantedAuthority> authorities = auth.getAuthorities();
+			String perfil = "";
+			if (authorities != null && !authorities.isEmpty()) {
+				for (GrantedAuthority grantedAuthority : authorities) {
+					switch (grantedAuthority.getAuthority()) {
+					case "ROLE_ROLES-SILEP-ADMINISTRADOR": {
+						perfil = "administrador";
+						break;
+					}
+					case "ROLE_ROLES-SILEP-CADASTRADOR": {
+						perfil = "cadastrador";
+						break;
+					}
+					case "ROLE_ROLES-SILEP-REVISOR": {
+						perfil = "revisor";
+						break;
+					}
+
+					}
+
+				}
+			}
+
+			UsuarioDto usuarioDto = new UsuarioDto(auth.getName(), d.getClaim("preferred_username"), d.getClaim("name"),
+					d.getClaim("email"), perfil);
+			return usuarioDto;
+		}
+		return null;
+	}
+
+	private void convertCampoNome(UsuarioDto body, UserRepresentation user) {
+		String nomeUsuario = body.getNome().trim();
+		String firstName = "";
+		String lastName = "";
+		String[] partNome = nomeUsuario.split(" ");
+
+		if (partNome.length == 1) {
+			firstName = nomeUsuario;
+		} else {
+			firstName = partNome[0];
+			lastName = nomeUsuario.replace(firstName, "").trim();
+		}
+		user.setFirstName(firstName);
+		user.setLastName(lastName);
+	}
+
+	private UsuarioDto convertUsusario(UserRepresentation u, List<RoleRepresentation> roles) {
+		String perfil = "";
+
+		if (roles != null) {
+			perfil = oberPerfil(roles, perfil);
+		}
+
+		var usuarioDto = new UsuarioDto(u.getId(), u.getUsername(),
+				u.getFirstName()
+						+ ((u.getLastName() != null && !u.getLastName().isBlank()) ? " " + u.getLastName() : ""),
+				u.getEmail(), perfil);
+		return usuarioDto;
+	}
+
+	private Optional<RoleRepresentation> obterRole(String perfil) {
+		final Optional<RoleRepresentation> first = keycloak.realm(props.getRealm()).roles().list().stream()
+				.filter((r) -> r.getName().equals("roles-silep-" + perfil)).findFirst();
+		return first;
+	}
+
+	private Boolean isAdmUser(UserRepresentation u) {
+		if (u.getUsername().equals("silepadmin") || u.getUsername().equals("silep-adm-user")) {
+			return true;
+		}
+		return false;
+	}
+
+	private Boolean filtroPesquisa(String usuario, UserRepresentation u) {
+		if (usuario != null) {
+			if (!u.getFirstName().contains(usuario) && !u.getLastName().contains(usuario)
+					&& !u.getUsername().contains(usuario) && !u.getEmail().contains(usuario)) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	private String oberPerfil(List<RoleRepresentation> roles, String perfil) {
+		if (roles.stream().filter((r) -> r.getName().equals("roles-silep-administrador")).count() > 0) {
+			perfil = "administrador";
+		} else if (roles.stream().filter((r) -> r.getName().equals("roles-silep-cadastrador")).count() > 0) {
+			perfil = "cadastrador";
+		} else if (roles.stream().filter((r) -> r.getName().equals("roles-silep-revisor")).count() > 0) {
+			perfil = "revisor";
+		}
+		return perfil;
+	}
+
+}
