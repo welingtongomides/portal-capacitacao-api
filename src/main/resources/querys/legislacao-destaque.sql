@@ -1,9 +1,0 @@
-SELECT l.ID_LEGISLACAO_DESTAQUE,
-             l.DS_TITULO,
-             l.ST_PUBLICADO,
-             l.NU_ORDEM,
-             l.DS_ICONE,
-             l.ID_IMAGEM
-FROM SILEP.TB_LEGISLACAO_DESTAQUE l
-WHERE l.ST_PUBLICADO = 'S'
-ORDER BY l.NU_ORDEM ASC

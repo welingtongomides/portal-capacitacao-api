@@ -46,11 +46,11 @@ spring:
   datasource:
     driver-class-name: oracle.jdbc.OracleDriver
     platform: oracle
-    url: jdbc:oracle:thin:@172.16.1.19:1521:infraero
+    url: jdbc:oracle:thin:@//washington.tarea.lan:1521/silep.tarea.lan
     #username: SILEP_USR
     #password: 'AvZfrMB0uD'
-    username: SILEP
-    password: 'GB9takBX0M'
+    username: usr_portal_capacitacao
+    password: '0wbG7KrQdl9R'
     hikari:
       transaction-isolation: TRANSACTION_READ_COMMITTED
       minimum-idle: 1
@@ -81,6 +81,6 @@ info:
   application:
     name: ${spring.application.name}
     version: "1.0.0"
-    description: "Sistema de Legislação de Pessoal do Estado do Rio de Janeiro"
+    description: "Portal de capacitação de Pessoal RJ"
 
       

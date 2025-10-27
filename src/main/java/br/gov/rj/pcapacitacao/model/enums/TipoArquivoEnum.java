@@ -13,14 +13,9 @@ import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 @JsonDeserialize
 public enum TipoArquivoEnum implements Serializable {
 
-	DOCUMENTO(1, "Documento"), 
-	RETIFICACAO_DOCUMENTO(2, "Retificação de documento"),
-	LEGISLACAO_DESTAQUE(3, "Legislação em destaque"),
-	COMUNICADO(4, "Arquivo comunicado"),
-	IMAGEM_COMUNICADO(5, "Imagem comunicado"),
-	IMAGEM_OUTROS_PORTAIS(6, "Imagem outros portais"),
-	IMAGEM_LEGISLACAO_DESTAQUE(7, "Imagem legislação em destaque");
-
+	IMAGEM(1, "Imagem"), 
+	VIDEO(2, "Vídeo"),
+	DOCUMENTO(3, "Documento");
 	
 	private Integer codigo;
 

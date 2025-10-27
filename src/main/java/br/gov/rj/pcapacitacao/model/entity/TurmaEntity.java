@@ -1,0 +1,60 @@
+package br.gov.rj.pcapacitacao.model.entity;
+
+import java.time.LocalDate;
+
+import br.gov.rj.pcapacitacao.model.converter.SimNaoBooleanConverter;
+import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.ForeignKey;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.SequenceGenerator;
+import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Entity
+@Table(name = "TB_TURMA", schema = "PORTAL_CAPACITACAO")
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class TurmaEntity {
+
+	@Id
+	@SequenceGenerator(name = "TURMA_SEQ_GENERATOR", sequenceName = "SQ_TBCURSO", allocationSize = 1, initialValue = 1, schema = "PORTAL_CAPACITACAO")
+	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "TURMA_SEQ_GENERATOR")
+    @Column(name = "ID_TURMA", nullable = false)
+    private Long idTurma;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(
+            name = "ID_CURSO",
+            nullable = false,
+            foreignKey = @ForeignKey(name = "FK_TBCURSO_TBTURMA")
+    )
+    private CursoEntity curso;
+
+    @Column(name = "DT_INICIO_TURMA", nullable = false)
+    private LocalDate dataInicioTurma;
+
+    @Column(name = "DT_FIM_TURMA")
+    private LocalDate dataFimTurma;
+
+    @Column(name = "DS_LOCAL", nullable = false, length = 2000)
+    private String local;
+
+    @Column(name = "FL_INDETERMINADO", nullable = false, length = 1)
+    @Convert(converter = SimNaoBooleanConverter.class)
+    private Boolean indeterminado;
+
+    @Column(name = "ST_INCRICAO_TURMA", nullable = false)
+    private Integer statusInscricaoTurma;
+}
