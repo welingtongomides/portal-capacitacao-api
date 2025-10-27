@@ -47,10 +47,8 @@ spring:
     driver-class-name: oracle.jdbc.OracleDriver
     platform: oracle
     url: jdbc:oracle:thin:@//washington.tarea.lan:1521/silep.tarea.lan
-    #username: SILEP_USR
-    #password: 'AvZfrMB0uD'
-    username: usr_portal_capacitacao
-    password: '0wbG7KrQdl9R'
+    username: portal_capacitacao
+    password: PortRd5tytOR71D4
     hikari:
       transaction-isolation: TRANSACTION_READ_COMMITTED
       minimum-idle: 1
@@ -58,6 +56,12 @@ spring:
       idle-timeout: 10000
       auto-commit: false 
       
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    schemas: PORTAL_CAPACITACAO
+    locations: classpath:db/migration
+    validate-on-migrate: true
 
 
   security:
