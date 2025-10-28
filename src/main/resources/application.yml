@@ -46,9 +46,9 @@ spring:
   datasource:
     driver-class-name: oracle.jdbc.OracleDriver
     platform: oracle
-    url: jdbc:oracle:thin:@//washington.tarea.lan:1521/silep.tarea.lan
-    username: portal_capacitacao
-    password: PortRd5tytOR71D4
+    url: ${DATASOURCE_URL:jdbc:oracle:thin:@//washington.tarea.lan:1521/silep.tarea.lan}
+    username: ${DATASOURCE_USERNAME:portal_capacitacao}
+    password: ${DATASOURCE_PASSWORD:PortRd5tytOR71D4}
     hikari:
       transaction-isolation: TRANSACTION_READ_COMMITTED
       minimum-idle: 1
