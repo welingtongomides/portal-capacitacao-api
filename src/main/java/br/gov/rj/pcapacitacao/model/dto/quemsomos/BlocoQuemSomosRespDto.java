@@ -1,7 +1,8 @@
-package br.gov.rj.pcapacitacao.model.dto;
+package br.gov.rj.pcapacitacao.model.dto.quemsomos;
 
 import java.util.List;
 
+import br.gov.rj.pcapacitacao.model.dto.arquivo.ArquivoRespDto;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -11,7 +12,7 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class BlocoQuemSomosReqDto {
+public class BlocoQuemSomosRespDto {
 
     private Long id;
     
@@ -23,8 +24,6 @@ public class BlocoQuemSomosReqDto {
     
     private Integer ordenacao;
     
-    private String tipo;
-    
-    private List<ArquivoReqDto> arquivos;
+    private List<ArquivoRespDto> arquivos;
     
 }

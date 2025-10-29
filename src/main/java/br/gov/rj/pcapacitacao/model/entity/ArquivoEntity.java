@@ -39,17 +39,15 @@ public class ArquivoEntity {
 	@Column(name = "DS_ARQUIVO_BLOB")
 	private byte[] arquivo;
 
-	@Column(name = "DS_ARQUIVO",length = 4000)
-	private String descricao;
-
 	@Column(name = "DT_CADASTRO")
 	private LocalDateTime dataCadastro;
 
 	@Column(name = "TP_ARQUIVO")
 	@Convert(converter = TipoArquivoEnumConverter.class)
 	private TipoArquivoEnum tipo;
-	
-	@Column(name = "UR_ARQUIVO",length = 4000)
-	private String url;
+
+	@Column(name = "FL_TEMPORARIO", nullable = false)
+	private Boolean isTemporario = false;
+
 
 }
