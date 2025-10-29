@@ -23,6 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -35,6 +36,11 @@ public class AvisoController {
     @GetMapping("/paginado")
     public ResponseEntity<PageableRespDto<AvisoDto>> pesquisarAvisos(AvisoFiltroDto filtro) {
         return ResponseEntity.ok(avisoService.pesquisarAvisos(filtro));
+    }
+
+    @GetMapping("/totalavisos")
+    public ResponseEntity<Long> obterTotalAvisos() {
+        return ResponseEntity.ok(avisoService.obterTotalAvisos());
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -50,7 +56,7 @@ public class AvisoController {
                                              @RequestParam Map<String, MultipartFile> arquivos) throws IOException, ApplicationException {
 
         avisoService.alterarAviso(dto, arquivos);
-        return ResponseEntity.status(HttpStatus.CREATED).build();
+        return ResponseEntity.status(HttpStatus.OK).build();
     }
 
     @DeleteMapping(path = "/{id}")

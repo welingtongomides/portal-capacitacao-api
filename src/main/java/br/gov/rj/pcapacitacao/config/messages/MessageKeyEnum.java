@@ -84,6 +84,11 @@ public enum MessageKeyEnum {
 	 * MSG039 – Um ou mais arquivos estao invalidos, favor verificar e realizar uma nova tentativa.
 	 */
 	MSG039("MSG039"),
+
+    /**
+     * MSG040 – Já existe um aviso com esse título
+     */
+    MSG040("MSG040"),
 	
 	/**
 	 * ENTITY_NOTFOUND – Valor para {0} inválido ou inexistente.

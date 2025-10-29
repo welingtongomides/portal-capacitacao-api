@@ -23,4 +23,5 @@ public class AvisoDto {
     private LocalDateTime dtCriacao;
     private LocalDateTime dtAtualizacao;
     private List<AvisoArquivoDto> arquivos;
+    private Boolean publicado = Boolean.FALSE;
 }

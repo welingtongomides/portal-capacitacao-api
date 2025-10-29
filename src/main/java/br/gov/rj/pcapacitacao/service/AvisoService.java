@@ -1,9 +1,7 @@
 package br.gov.rj.pcapacitacao.service;
+
 import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
-import com.google.common.collect.Lists;
-import java.time.LocalDateTime;
-
 import br.gov.rj.pcapacitacao.model.dto.AvisoDto;
 import br.gov.rj.pcapacitacao.model.dto.AvisoFiltroDto;
 import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
@@ -24,6 +22,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.Serial;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -37,13 +36,17 @@ public class AvisoService {
     private AvisoRepository avisoRepository;
 
     public Boolean incluirAviso(AvisoDto avisoDto, Map<String, MultipartFile> arquivosMultipart) throws NegocioException {
+        // Não permitir títulos repetidos
+        List<AvisoEntity> lista = avisoRepository.findByDsTitulo(avisoDto.getDsTitulo());
+
+        if (!lista.isEmpty()) {
+            throw new NegocioException(MessageKeyEnum.MSG040);
+        }
+
         AvisoEntity aviso = new AvisoEntity();
-        LocalDateTime dtAtual = LocalDateTime.now();
         aviso.setDsTitulo(avisoDto.getDsTitulo());
-        aviso.setFlPublicado(avisoDto.getFlPublicado());
+        aviso.setPublicado(avisoDto.getPublicado());
         aviso.setNrOrdenacao(avisoDto.getNrOrdenacao());
-        aviso.setDtCriacao(dtAtual);
-        aviso.setDtAtualizacao(dtAtual);
         // aviso.setArquivos(Lists.newArrayList());
 
         avisoRepository.save(aviso);
@@ -52,13 +55,21 @@ public class AvisoService {
     }
 
     public Boolean alterarAviso(AvisoDto avisoDto, Map<String, MultipartFile> arquivosMultipart) throws NegocioException {
+        // Não permitir títulos repetidos
+        List<AvisoEntity> lista = avisoRepository.findByDsTitulo(avisoDto.getDsTitulo());
+
+        if (!lista.isEmpty()) {
+            for (AvisoEntity aviso : lista) {
+                if (!aviso.getIdAviso().equals(avisoDto.getId())) {
+                    throw new NegocioException(MessageKeyEnum.MSG040);
+                }
+            }
+        }
+
         AvisoEntity aviso = avisoRepository.findById(avisoDto.getId()).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
-        LocalDateTime dtAtual = LocalDateTime.now();
         aviso.setDsTitulo(avisoDto.getDsTitulo());
-        aviso.setFlPublicado(avisoDto.getFlPublicado());
+        aviso.setPublicado(avisoDto.getPublicado());
         aviso.setNrOrdenacao(avisoDto.getNrOrdenacao());
-        aviso.setDtCriacao(dtAtual);
-        aviso.setDtAtualizacao(dtAtual);
         // aviso.setArquivos(Lists.newArrayList());
 
         avisoRepository.save(aviso);
@@ -98,8 +109,13 @@ public class AvisoService {
         return pageMap;
     }
 
+    public Long obterTotalAvisos() {
+        return avisoRepository.count();
+    }
+
     private Specification<AvisoEntity> getAvisoSpecification(AvisoFiltroDto filtro) {
-        return new Specification<AvisoEntity>() {
+        return new Specification<>() {
+            @Serial
             private static final long serialVersionUID = 1L;
 
             @Override

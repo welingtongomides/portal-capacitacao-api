@@ -1,5 +1,6 @@
 package br.gov.rj.pcapacitacao.model.dto;
 
+import br.gov.rj.pcapacitacao.model.dto.arquivo.ArquivoRespDto;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
