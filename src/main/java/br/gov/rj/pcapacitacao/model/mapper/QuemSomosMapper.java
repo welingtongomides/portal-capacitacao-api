@@ -9,10 +9,10 @@ import org.mapstruct.Mapping;
 import org.mapstruct.Named;
 import org.mapstruct.ReportingPolicy;
 
-import br.gov.rj.pcapacitacao.model.dto.ArquivoReqDto;
-import br.gov.rj.pcapacitacao.model.dto.BlocoQuemSomosReqDto;
+import br.gov.rj.pcapacitacao.model.dto.arquivo.ArquivoReqDto;
+import br.gov.rj.pcapacitacao.model.dto.quemsomos.BlocoQuemSomosReqDto;
 import br.gov.rj.pcapacitacao.model.dto.QuemSomosDto;
-import br.gov.rj.pcapacitacao.model.dto.QuemSomosReqDto;
+import br.gov.rj.pcapacitacao.model.dto.quemsomos.QuemSomosReqDto;
 import br.gov.rj.pcapacitacao.model.entity.ArquivoEntity;
 import br.gov.rj.pcapacitacao.model.entity.BlocoQuemSomosEntity;
 import br.gov.rj.pcapacitacao.model.entity.QuemSomosEntity;

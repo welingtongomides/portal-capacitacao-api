@@ -1,4 +1,4 @@
-package br.gov.rj.pcapacitacao.model.dto;
+package br.gov.rj.pcapacitacao.model.dto.arquivo;
 
 import br.gov.rj.pcapacitacao.model.enums.TipoArquivoEnum;
 import lombok.AllArgsConstructor;
@@ -13,13 +13,7 @@ import lombok.Setter;
 public class ArquivoReqDto {
 
 	private Long id;
-
     private String nome;
-
-    private String descricao;
-
     private TipoArquivoEnum tipo;
-
-    private String url;
 
 }

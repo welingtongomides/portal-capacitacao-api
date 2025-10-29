@@ -37,6 +37,22 @@ public enum TipoArquivoEnum implements Serializable {
 		return null;
 	}
 
+	@JsonCreator
+	public static TipoArquivoEnum forValue(final Integer value) {
+		if (value == null) {
+			return null;
+		}
+		try {
+			Optional<TipoArquivoEnum> enumValue = findByCodigo(value);
+			if (enumValue.isPresent()) {
+				return enumValue.get();
+			}
+		} catch (Exception e) {
+			//
+		}
+		return null;
+	}
+
 	public static Optional<TipoArquivoEnum> findByCodigo(final Integer codigo) {
 		return stream().filter(e -> e.getCodigo().equals(codigo)).findFirst();
 	}
