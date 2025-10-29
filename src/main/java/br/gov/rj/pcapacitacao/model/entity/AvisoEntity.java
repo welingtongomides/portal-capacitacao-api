@@ -1,0 +1,58 @@
+package br.gov.rj.pcapacitacao.model.entity;
+
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.SequenceGenerator;
+import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+import lombok.Getter;
+import lombok.Setter;
+import org.hibernate.annotations.ColumnDefault;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Getter
+@Setter
+@Entity
+@Table(name = "TB_AVISO")
+public class AvisoEntity {
+    @Id
+    @SequenceGenerator(name = "AVISO_SEQ_GENERATOR", sequenceName = "SQ_AVISO", allocationSize = 1, initialValue = 1, schema = "PORTAL_CAPACITACAO")
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "AVISO_SEQ_GENERATOR")
+    @Column(name = "ID_AVISO", nullable = false)
+    private Long id;
+
+    @Size(max = 250)
+    @NotNull
+    @Column(name = "DS_TITULO", nullable = false, length = 250)
+    private String dsTitulo;
+
+    @NotNull
+    @ColumnDefault("'N'")
+    @Column(name = "FL_PUBLICADO", nullable = false)
+    private String flPublicado;
+
+    @Column(name = "NR_ORDENACAO")
+    private Integer nrOrdenacao;
+
+    @NotNull
+    @ColumnDefault("sysdate")
+    @Column(name = "DT_CRIACAO", nullable = false)
+    private LocalDateTime dtCriacao;
+
+    @ColumnDefault("sysdate")
+    @Column(name = "DT_ATUALIZACAO")
+    private LocalDateTime dtAtualizacao;
+
+    @OneToMany(cascade = CascadeType.ALL, mappedBy = "aviso")
+    private List<AvisoArquivoEntity> arquivos;
+
+}

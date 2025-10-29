@@ -1,0 +1,61 @@
+package br.gov.rj.pcapacitacao.controller;
+
+import br.gov.rj.pcapacitacao.exception.ApplicationException;
+import br.gov.rj.pcapacitacao.model.dto.AvisoDto;
+import br.gov.rj.pcapacitacao.model.dto.AvisoFiltroDto;
+import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
+import br.gov.rj.pcapacitacao.model.dto.QuemSomosReqDto;
+import br.gov.rj.pcapacitacao.service.AvisoService;
+import lombok.Data;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestPart;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
+import java.util.Map;
+
+@RestController
+@RequestMapping("/avisos")
+@Data
+public class AvisoController {
+    @Autowired
+    private final AvisoService avisoService;
+
+    @GetMapping("/paginado")
+    public ResponseEntity<PageableRespDto<AvisoDto>> pesquisarAvisos(AvisoFiltroDto filtro) {
+        return ResponseEntity.ok(avisoService.pesquisarAvisos(filtro));
+    }
+
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<Void> incluirAviso(@RequestPart("dto") AvisoDto dto,
+                                       @RequestParam Map<String, MultipartFile> arquivos) throws IOException, ApplicationException {
+
+        avisoService.incluirAviso(dto, arquivos);
+        return ResponseEntity.status(HttpStatus.CREATED).build();
+    }
+
+    @PutMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<Void> alterarAviso(@RequestPart("dto") AvisoDto dto,
+                                             @RequestParam Map<String, MultipartFile> arquivos) throws IOException, ApplicationException {
+
+        avisoService.alterarAviso(dto, arquivos);
+        return ResponseEntity.status(HttpStatus.CREATED).build();
+    }
+
+    @DeleteMapping(path = "/{id}")
+    public ResponseEntity<Void> remover(@PathVariable("id") Long id) throws ApplicationException {
+        avisoService.excluirAviso(id);
+        return new ResponseEntity<Void>(HttpStatus.OK);
+    }
+}
