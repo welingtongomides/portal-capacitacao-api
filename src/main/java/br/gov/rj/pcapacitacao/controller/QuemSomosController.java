@@ -18,7 +18,7 @@ import org.springframework.web.multipart.MultipartFile;
 import br.gov.rj.pcapacitacao.exception.ApplicationException;
 import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
 import br.gov.rj.pcapacitacao.model.dto.QuemSomosDto;
-import br.gov.rj.pcapacitacao.model.dto.QuemSomosReqDto;
+import br.gov.rj.pcapacitacao.model.dto.quemsomos.QuemSomosReqDto;
 import br.gov.rj.pcapacitacao.service.QuemSomosService;
 import lombok.Data;
 

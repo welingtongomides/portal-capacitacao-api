@@ -79,6 +79,11 @@ public enum MessageKeyEnum {
 	 * MSG038 – Não foi possível fazer o reset da senha. Realizar a troca de senha direto no Keycloak.
 	 */
 	MSG038("MSG038"),
+
+	/**
+	 * MSG039 – Um ou mais arquivos estao invalidos, favor verificar e realizar uma nova tentativa.
+	 */
+	MSG039("MSG039"),
 	
 	/**
 	 * ENTITY_NOTFOUND – Valor para {0} inválido ou inexistente.
