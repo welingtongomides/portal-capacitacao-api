@@ -10,7 +10,7 @@ public class TipoConteudoEnumSerializer extends JsonSerializer<TipoConteudoEnum>
 	
     @Override
     public void serialize(TipoConteudoEnum value, JsonGenerator gen, SerializerProvider serializers) throws IOException {
-        gen.writeString(value.getValor());
+        gen.writeString(value.getDescricao());
     }
     
 }

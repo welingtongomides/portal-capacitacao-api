@@ -37,7 +37,6 @@ public abstract class QuemSomosMapper implements BaseGenericObjectMapper {
 	@Mapping(target = "blocos", ignore = true)
 	public abstract QuemSomosEntity toEntitySemBlocos(QuemSomosReqDto dto);
 
-    @Mapping(target = "quemSomos.id", source = "idQuemSomos")
     public abstract BlocoQuemSomosEntity toEntity(BlocoQuemSomosReqDto dto);
 
     public abstract List<BlocoQuemSomosEntity> toBlocoList(List<BlocoQuemSomosReqDto> dto);

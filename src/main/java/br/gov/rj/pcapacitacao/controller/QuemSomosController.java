@@ -32,13 +32,12 @@ public class QuemSomosController {
 	
 	@GetMapping(path = "/paginado", produces = MediaType.APPLICATION_JSON_VALUE)
 	public ResponseEntity<PageableRespDto<QuemSomosDto>> pesquisar(
-				@RequestParam(name = "pageNumber", required = true) Integer pageNumber,
-				@RequestParam(name = "pageSize", required = true) Integer pageSize,
+				@RequestParam(name = "pageNumber", defaultValue = "1") Integer pageNumber,
+				@RequestParam(name = "pageSize", defaultValue = "10") Integer pageSize,
 				@RequestParam(name = "titulo", required = false) String titulo,
 				@RequestParam(name = "descricao", required = false) String descricao,
 				@RequestParam(name = "publicado", required = false) Boolean publicado
-			)
-			throws ApplicationException {
+			) {
 		return ResponseEntity.ok(service.pesquisar(pageNumber, pageSize, titulo, descricao, publicado));
 	}
 	

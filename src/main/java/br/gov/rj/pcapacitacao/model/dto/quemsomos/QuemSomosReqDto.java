@@ -13,12 +13,10 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class QuemSomosReqDto {
 
-    private Long id;
-    
     private Boolean publicado;
-    
     private Integer ordenacao;
-    
+    private String titulo;
+    private Integer descricao;
     private List<BlocoQuemSomosReqDto> blocos;
     
 }
