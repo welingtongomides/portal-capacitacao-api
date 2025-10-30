@@ -23,6 +23,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.Serial;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -47,6 +48,8 @@ public class AvisoService {
         aviso.setDsTitulo(avisoDto.getDsTitulo());
         aviso.setPublicado(avisoDto.getPublicado());
         aviso.setNrOrdenacao(avisoDto.getNrOrdenacao());
+        aviso.setDtAtualizacao(LocalDateTime.now());
+        aviso.setDtCriacao(LocalDateTime.now());
         // aviso.setArquivos(Lists.newArrayList());
 
         avisoRepository.save(aviso);
@@ -70,6 +73,8 @@ public class AvisoService {
         aviso.setDsTitulo(avisoDto.getDsTitulo());
         aviso.setPublicado(avisoDto.getPublicado());
         aviso.setNrOrdenacao(avisoDto.getNrOrdenacao());
+        aviso.setDtAtualizacao(LocalDateTime.now());
+        aviso.setDtCriacao(LocalDateTime.now());
         // aviso.setArquivos(Lists.newArrayList());
 
         avisoRepository.save(aviso);
@@ -87,7 +92,7 @@ public class AvisoService {
     public PageableRespDto<AvisoDto> pesquisarAvisos(AvisoFiltroDto filtro) {
         Page<AvisoEntity> page = avisoRepository.findAll(getAvisoSpecification(filtro),
                 PageRequest.of(filtro.getPageNumber(), filtro.getPageSize(),
-                        Sort.by(filtro.getSortDirection().equals("asc") ? Sort.Direction.ASC : Sort.Direction.DESC, filtro.getSortColumn())));
+                        Sort.by(Sort.Direction.ASC, "nrOrdenacao")));
 
         PageableRespDto<AvisoDto> pageMap = new PageableRespDto<>();
         AvisoDto newDto;
@@ -126,8 +131,8 @@ public class AvisoService {
                     String value = "%" + filtro.getDsTitulo().toUpperCase() + "%";
                     predicates.add(builder.like(builder.upper(root.get("dsTitulo")), value));
                 }
-                if (filtro.getFlPublicado() != null) {
-                    predicates.add(builder.equal(root.get("flPublicado"), filtro.getFlPublicado()));
+                if (filtro.getPublicado() != null) {
+                    predicates.add(builder.equal(root.get("publicado"), filtro.getPublicado()));
                 }
 
                 Predicate[] predicatesArray = new Predicate[predicates.size()];

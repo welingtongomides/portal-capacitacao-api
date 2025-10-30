@@ -11,7 +11,7 @@ import lombok.Setter;
 @Setter
 public class AvisoFiltroDto {
     private String dsTitulo;
-    private String flPublicado;
+    private Boolean publicado;
     private Integer pageSize;
     private Integer pageNumber;
     private String sortColumn;

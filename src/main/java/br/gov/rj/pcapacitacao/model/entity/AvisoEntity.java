@@ -40,7 +40,6 @@ public class AvisoEntity {
     private String dsTitulo;
 
     @NotNull
-    @ColumnDefault("'N'")
     @Column(name = "FL_PUBLICADO", nullable = false)
     @Convert(converter = SimNaoBooleanConverter.class)
     private Boolean publicado;
@@ -48,9 +47,8 @@ public class AvisoEntity {
     @Column(name = "NR_ORDENACAO")
     private Integer nrOrdenacao;
 
-    @NotNull
     @ColumnDefault("sysdate")
-    @Column(name = "DT_CRIACAO", nullable = false)
+    @Column(name = "DT_CRIACAO")
     private LocalDateTime dtCriacao;
 
     @ColumnDefault("sysdate")
@@ -59,15 +57,4 @@ public class AvisoEntity {
 
     @OneToMany(cascade = CascadeType.ALL, mappedBy = "aviso")
     private List<AvisoArquivoEntity> arquivos;
-
-    @PrePersist
-    public void prePersist() {
-        this.dtCriacao = LocalDateTime.now();
-    }
-
-    @PreUpdate
-    public void preUpdate() {
-        this.dtAtualizacao = LocalDateTime.now();
-    }
-
 }
