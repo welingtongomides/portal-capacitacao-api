@@ -43,6 +43,12 @@ public class QuemSomosController {
 		return ResponseEntity.ok(service.pesquisarPorId(id));
 	}
 
+	@DeleteMapping("/{id}")
+	public ResponseEntity<Void> deletar(@PathVariable("id") Long id) throws RecursoNaoEncontradoException {
+		service.deletar(id);
+		return ResponseEntity.ok().build();
+	}
+
 	@GetMapping("/publico")
 	public ResponseEntity<List<QuemSomosRespDto>> pesquisarQuemSomosPublico() throws RecursoNaoEncontradoException {
 		return ResponseEntity.ok(service.pesquisarQuemSomosPublico());

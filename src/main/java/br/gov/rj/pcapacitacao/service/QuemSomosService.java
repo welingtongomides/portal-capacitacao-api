@@ -65,6 +65,11 @@ public class QuemSomosService {
         return mapper.toQuemSomosRespDto(quemSomosEntity);
     }
 
+    public void deletar(Long id) throws RecursoNaoEncontradoException {
+        QuemSomosEntity quemSomosEntity = repository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
+        repository.delete(quemSomosEntity);
+    }
+
     @Transactional
     public QuemSomosRespDto salvar(QuemSomosReqDto dto) throws NegocioException {
         // Converte DTO principal para entidade
@@ -195,7 +200,5 @@ public class QuemSomosService {
         List<ArquivoEntity> arquivosConfirmados = arquivoService.confirmaArquivoUpload(idsArquivos);
         bloco.getArquivos().clear();
         bloco.setArquivos(arquivosConfirmados);
-        return;
     }
-
 }
