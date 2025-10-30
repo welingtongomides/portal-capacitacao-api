@@ -1,20 +1,20 @@
 package br.gov.rj.pcapacitacao.model.enums;
-
-
+ 
+ 
 import java.io.Serializable;
 import java.util.Optional;
 import java.util.stream.Stream;
-
+ 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
-
+ 
 import br.gov.rj.pcapacitacao.config.annotations.Dominio;
-
+ 
 @JsonSerialize
 @JsonDeserialize
-@Dominio
+@Dominio(codigo = "sigla", descricao = "nome")
 public enum UnidadeFederativaEnum implements BaseEnum, Serializable {
 	ACRE("AC", "Acre"),
 	ALAGOAS("AL", "Alagoas"),
@@ -43,17 +43,17 @@ public enum UnidadeFederativaEnum implements BaseEnum, Serializable {
 	SAO_PAULO("SP", "São Paulo"),
 	SERGIPE("SE", "Sergipe"),
 	TOCANTINS("TO", "Tocantins");
-
-	private final String codigo;
-	private final String descricao;
-
+ 
+	private final String sigla;
+	private final String nome;
+ 
 	@JsonCreator
 	public static UnidadeFederativaEnum forValue(final String value) {
 		if (value == null) {
 			return null;
 		}
 		try {
-			Optional<UnidadeFederativaEnum> enumValue = findByCodigo(value.toUpperCase());
+			Optional<UnidadeFederativaEnum> enumValue = findBySigla(value.toUpperCase());
 			if (enumValue.isPresent()) {
 				return enumValue.get();
 			}
@@ -62,26 +62,26 @@ public enum UnidadeFederativaEnum implements BaseEnum, Serializable {
 		}
 		return null;
 	}
-
-	public static Optional<UnidadeFederativaEnum> findByCodigo(final String codigo) {
-		return stream().filter(e -> e.getCodigo().equalsIgnoreCase(codigo)).findFirst();
+ 
+	public static Optional<UnidadeFederativaEnum> findBySigla(final String sigla) {
+		return stream().filter(e -> e.getSigla().equalsIgnoreCase(sigla)).findFirst();
 	}
-
+ 
 	public static Stream<UnidadeFederativaEnum> stream() {
 		return Stream.of(UnidadeFederativaEnum.values());
 	}
-
-	private UnidadeFederativaEnum(String codigo, String descricao) {
-		this.codigo = codigo;
-		this.descricao = descricao;
+ 
+	private UnidadeFederativaEnum(String sigla, String nome) {
+		this.sigla = sigla;
+		this.nome = nome;
 	}
-
+ 
 	@JsonValue
-	public String getCodigo() {
-		return codigo;
+	public String getSigla() {
+		return sigla;
 	}
-
-	public String getDescricao() {
-		return descricao;
+ 
+	public String getNome() {
+		return nome;
 	}
 }
