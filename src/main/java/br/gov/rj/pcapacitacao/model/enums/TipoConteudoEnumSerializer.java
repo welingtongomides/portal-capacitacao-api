@@ -7,10 +7,10 @@ import com.fasterxml.jackson.databind.JsonSerializer;
 import com.fasterxml.jackson.databind.SerializerProvider;
 
 public class TipoConteudoEnumSerializer extends JsonSerializer<TipoConteudoEnum> {
-	
+
     @Override
     public void serialize(TipoConteudoEnum value, JsonGenerator gen, SerializerProvider serializers) throws IOException {
-        gen.writeString(value.getDescricao());
+        gen.writeString(value.getValor());
     }
-    
+
 }

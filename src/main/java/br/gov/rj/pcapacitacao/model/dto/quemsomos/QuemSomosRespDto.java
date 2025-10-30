@@ -17,7 +17,9 @@ public class QuemSomosRespDto {
     private Long id;
     
     private String titulo;
-    
+
+    private String descricao;
+
     private Boolean publicado;
     
     private Integer ordenacao;

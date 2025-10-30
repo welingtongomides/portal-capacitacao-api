@@ -1,4 +1,4 @@
-package br.gov.rj.pcapacitacao.model.dto;
+package br.gov.rj.pcapacitacao.model.dto.quemsomos;
 
 import java.time.LocalDate;
 

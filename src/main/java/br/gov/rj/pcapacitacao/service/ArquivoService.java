@@ -22,6 +22,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import static java.lang.Boolean.FALSE;
 import static java.lang.Boolean.TRUE;
 
 @Service
@@ -72,23 +73,24 @@ public class ArquivoService {
         return mapper.toMapArquivoRespDto(arquivosSalvos);
     }
 
-    public void confirmaArquivoUpload(Long idArquivo) throws RecursoNaoEncontradoException {
+    public ArquivoEntity confirmaArquivoUpload(Long idArquivo) throws ApplicationException {
         Optional<ArquivoEntity> arquivoEntityOptional = repository.findById(idArquivo);
         if (arquivoEntityOptional.isEmpty()) {
             throw new RecursoNaoEncontradoException();
         }
 
-        arquivoEntityOptional.get().setIsTemporario(TRUE);
-        repository.save(arquivoEntityOptional.get());
+        arquivoEntityOptional.get().setIsTemporario(FALSE);
+        ArquivoEntity saved = repository.save(arquivoEntityOptional.get());
+        return this.obterArquivoEntidade(idArquivo);
     }
 
-    public void confirmaArquivoUpload(List<Long> idArquivos) {
+    public List<ArquivoEntity> confirmaArquivoUpload(List<Long> idArquivos) {
         List<ArquivoEntity> arquivos = repository.findAllById(idArquivos);
         for (ArquivoEntity arquivoEntity : arquivos) {
-            arquivoEntity.setIsTemporario(TRUE);
+            arquivoEntity.setIsTemporario(FALSE);
         }
 
-        repository.saveAll(arquivos);
+        return repository.saveAll(arquivos);
     }
 
     public ArquivoRespDto obterArquivo(Long idArquivo) throws ApplicationException {
@@ -101,4 +103,12 @@ public class ArquivoService {
         return entity;
     }
 
+    public void excluirArquivo(Long idArquivo) throws RecursoNaoEncontradoException {
+        Optional<ArquivoEntity> arquivoEntityOptional = repository.findById(idArquivo);
+        if (arquivoEntityOptional.isEmpty()) {
+            throw new RecursoNaoEncontradoException();
+        }
+
+        repository.deleteById(idArquivo);
+    }
 }

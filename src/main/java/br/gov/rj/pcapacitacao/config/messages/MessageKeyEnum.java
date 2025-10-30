@@ -84,6 +84,11 @@ public enum MessageKeyEnum {
 	 * MSG039 – Um ou mais arquivos estao invalidos, favor verificar e realizar uma nova tentativa.
 	 */
 	MSG039("MSG039"),
+
+	/**
+	 * MSG039 – Ocorreu um erro ao salvar os arquivos do bloco, verificar se os arquivos foram submetidos ao precesso de upload.
+	 */
+	MSG040("MSG040"),
 	
 	/**
 	 * ENTITY_NOTFOUND – Valor para {0} inválido ou inexistente.
