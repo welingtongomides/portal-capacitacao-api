@@ -39,7 +39,6 @@ public class AvisoEntity {
     @Column(name = "DS_TITULO", nullable = false, length = 250)
     private String dsTitulo;
 
-    @NotNull
     @Column(name = "FL_PUBLICADO", nullable = false)
     @Convert(converter = SimNaoBooleanConverter.class)
     private Boolean publicado;

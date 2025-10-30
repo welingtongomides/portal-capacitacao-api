@@ -14,14 +14,17 @@ import lombok.Data;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import static java.lang.Boolean.FALSE;
 import static java.lang.Boolean.TRUE;
 
 @Service
@@ -101,4 +104,30 @@ public class ArquivoService {
         return entity;
     }
 
+    @Transactional(propagation = Propagation.REQUIRED, readOnly = false)
+    public ArquivoEntity incluir(String descricao, TipoArquivoEnum tipoArquivo, MultipartFile file) {
+
+        ArquivoEntity arquivoEntity = new ArquivoEntity();
+        try {
+            arquivoEntity.setArquivo(file.getBytes());
+        } catch (IOException e) {
+            //
+        }
+        arquivoEntity.setDataCadastro(LocalDateTime.now());
+        arquivoEntity.setNome(file.getOriginalFilename());
+        arquivoEntity.setTipo(tipoArquivo);
+        arquivoEntity.setIsTemporario(FALSE);
+        return repository.save(arquivoEntity);
+    }
+
+    @Transactional(propagation = Propagation.REQUIRED, readOnly = false)
+    public void remover(Long id) throws ApplicationException {
+        if (!repository.existsById(id)) {
+            throw new RecursoNaoEncontradoException();
+        }
+
+        repository.deleteReferenciaDocumento(id);
+
+        repository.deleteById(id);
+    }
 }

@@ -22,6 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -42,18 +43,27 @@ public class AvisoController {
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<Void> incluirAviso(@RequestPart("dto") AvisoDto dto,
-                                       @RequestParam Map<String, MultipartFile> arquivos) throws IOException, ApplicationException {
+    public ResponseEntity<Void> incluirAviso(
+            @RequestPart("dto") AvisoDto dto,
+            @RequestPart(name = "file", required = false) List<MultipartFile> files) throws ApplicationException {
 
-        avisoService.incluirAviso(dto, arquivos);
+        MultipartFile file = null;
+        if (files != null && !files.isEmpty()) {
+            file = files.get(0);
+        }
+        avisoService.incluirAviso(dto, file);
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 
     @PutMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<Void> alterarAviso(@RequestPart("dto") AvisoDto dto,
-                                             @RequestParam Map<String, MultipartFile> arquivos) throws IOException, ApplicationException {
-
-        avisoService.alterarAviso(dto, arquivos);
+    public ResponseEntity<Void> alterarAviso(
+        @RequestPart("dto") AvisoDto dto,
+        @RequestPart(name = "file", required = false) List<MultipartFile> files) throws ApplicationException {
+            MultipartFile file = null;
+        if (files != null && !files.isEmpty()) {
+            file = files.get(0);
+        }
+        avisoService.alterarAviso(dto, file);
         return ResponseEntity.status(HttpStatus.OK).build();
     }
 

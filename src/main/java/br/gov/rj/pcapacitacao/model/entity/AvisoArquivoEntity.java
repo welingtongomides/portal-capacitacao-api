@@ -25,7 +25,7 @@ public class AvisoArquivoEntity {
     @SequenceGenerator(name = "AVISO_ARQUIVO_SEQ_GENERATOR", sequenceName = "SQ_AVISO_ARQUIVO", allocationSize = 1, initialValue = 1, schema = "PORTAL_CAPACITACAO")
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "AVISO_ARQUIVO_SEQ_GENERATOR")
     @Column(name = "ID_AVISO_ARQUIVO", nullable = false)
-    private Long id;
+    private Long idAvisoArquivo;
 
     @NotNull
     @ManyToOne(fetch = FetchType.LAZY, optional = false)

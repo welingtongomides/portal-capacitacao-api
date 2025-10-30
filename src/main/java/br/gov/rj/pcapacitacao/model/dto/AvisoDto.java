@@ -17,8 +17,6 @@ public class AvisoDto {
     private Long id;
     @NotNull
     private String dsTitulo;
-    @NotNull
-    private String flPublicado;
     private Integer nrOrdenacao;
     private LocalDateTime dtCriacao;
     private LocalDateTime dtAtualizacao;

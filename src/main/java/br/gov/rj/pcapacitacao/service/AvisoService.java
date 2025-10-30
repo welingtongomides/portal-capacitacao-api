@@ -1,11 +1,16 @@
 package br.gov.rj.pcapacitacao.service;
 
 import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
+import br.gov.rj.pcapacitacao.exception.ApplicationException;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
+import br.gov.rj.pcapacitacao.model.dto.AvisoArquivoDto;
 import br.gov.rj.pcapacitacao.model.dto.AvisoDto;
 import br.gov.rj.pcapacitacao.model.dto.AvisoFiltroDto;
 import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
+import br.gov.rj.pcapacitacao.model.entity.AvisoArquivoEntity;
 import br.gov.rj.pcapacitacao.model.entity.AvisoEntity;
+import br.gov.rj.pcapacitacao.model.enums.TipoArquivoEnum;
+import br.gov.rj.pcapacitacao.repository.AvisoArquivoRepository;
 import br.gov.rj.pcapacitacao.repository.AvisoRepository;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
@@ -35,8 +40,12 @@ public class AvisoService {
 
     @Autowired
     private AvisoRepository avisoRepository;
+    @Autowired
+    private AvisoArquivoRepository avisoArquivoRepository;
+    @Autowired
+    private ArquivoService arquivoService;
 
-    public Boolean incluirAviso(AvisoDto avisoDto, Map<String, MultipartFile> arquivosMultipart) throws NegocioException {
+    public Boolean incluirAviso(AvisoDto avisoDto, MultipartFile file) throws NegocioException {
         // Não permitir títulos repetidos
         List<AvisoEntity> lista = avisoRepository.findByDsTitulo(avisoDto.getDsTitulo());
 
@@ -50,14 +59,21 @@ public class AvisoService {
         aviso.setNrOrdenacao(avisoDto.getNrOrdenacao());
         aviso.setDtAtualizacao(LocalDateTime.now());
         aviso.setDtCriacao(LocalDateTime.now());
-        // aviso.setArquivos(Lists.newArrayList());
+
+        if (file != null) {
+            AvisoArquivoEntity  avisoArquivo = new AvisoArquivoEntity();
+            avisoArquivo.setAviso(aviso);
+            avisoArquivo.setArquivo(arquivoService.incluir(null, TipoArquivoEnum.DOCUMENTO, file));
+            aviso.setArquivos(new ArrayList<>());
+            aviso.getArquivos().add(avisoArquivo);
+        }
 
         avisoRepository.save(aviso);
 
         return Boolean.TRUE;
     }
 
-    public Boolean alterarAviso(AvisoDto avisoDto, Map<String, MultipartFile> arquivosMultipart) throws NegocioException {
+    public Boolean alterarAviso(AvisoDto avisoDto, MultipartFile file) throws ApplicationException {
         // Não permitir títulos repetidos
         List<AvisoEntity> lista = avisoRepository.findByDsTitulo(avisoDto.getDsTitulo());
 
@@ -75,7 +91,24 @@ public class AvisoService {
         aviso.setNrOrdenacao(avisoDto.getNrOrdenacao());
         aviso.setDtAtualizacao(LocalDateTime.now());
         aviso.setDtCriacao(LocalDateTime.now());
-        // aviso.setArquivos(Lists.newArrayList());
+
+        if (avisoDto.getArquivos() != null) {
+            for (AvisoArquivoDto arq : avisoDto.getArquivos()) {
+                if (arq.getFlAtivo().equals("N")) {
+                    aviso.getArquivos().clear();
+                    avisoArquivoRepository.deleteById(arq.getIdAvisoArquivo());
+                    arquivoService.remover(arq.getArquivo().getId());
+                }
+            }
+        }
+
+        if (file != null) {
+            AvisoArquivoEntity  avisoArquivo = new AvisoArquivoEntity();
+            avisoArquivo.setAviso(aviso);
+            avisoArquivo.setArquivo(arquivoService.incluir(null, TipoArquivoEnum.DOCUMENTO, file));
+            aviso.setArquivos(new ArrayList<>());
+            aviso.getArquivos().add(avisoArquivo);
+        }
 
         avisoRepository.save(aviso);
 
@@ -91,21 +124,22 @@ public class AvisoService {
 
     public PageableRespDto<AvisoDto> pesquisarAvisos(AvisoFiltroDto filtro) {
         Page<AvisoEntity> page = avisoRepository.findAll(getAvisoSpecification(filtro),
-                PageRequest.of(filtro.getPageNumber(), filtro.getPageSize(),
+                PageRequest.of(filtro.getPageNumber() - 1, filtro.getPageSize(),
                         Sort.by(Sort.Direction.ASC, "nrOrdenacao")));
 
         PageableRespDto<AvisoDto> pageMap = new PageableRespDto<>();
         AvisoDto newDto;
+
         List<AvisoDto> avisos = new ArrayList<>();
 
-        for (AvisoEntity avisoEntity : page.getContent()) {
+        for (AvisoEntity entity : page.getContent()) {
             newDto = new AvisoDto();
-            BeanUtils.copyProperties(avisoEntity, newDto);
+            BeanUtils.copyProperties(entity, newDto);
             avisos.add(newDto);
         }
 
         pageMap.setContent(avisos);
-        pageMap.setPageNumber(page.getNumber());
+        pageMap.setPageNumber(filtro.getPageNumber());
         pageMap.setPageSize(page.getSize());
         pageMap.setNumberOfElements(page.getNumberOfElements());
         pageMap.setTotalElements(Integer.decode(Long.toString(page.getTotalElements())));
