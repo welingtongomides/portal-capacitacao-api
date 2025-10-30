@@ -28,6 +28,7 @@ spring:
     database: oracle
     database-platform: org.hibernate.dialect.OracleDialect
     generate-ddl: false
+    show-sql: true
     hibernate:
       ddl-auto: none
       #ddl-auto: update
@@ -87,4 +88,8 @@ info:
     version: "1.0.0"
     description: "Portal de capacitação de Pessoal RJ"
 
-      
+logging:
+  level:
+    br.gov.rj.capacitacao: DEBUG
+    org.hibernate.sql: DEBUG
+    org.hibernate.type.descriptor.sql: DEBUG
