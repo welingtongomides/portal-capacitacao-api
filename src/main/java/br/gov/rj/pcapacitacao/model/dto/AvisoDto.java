@@ -14,8 +14,7 @@ import java.util.List;
 @Getter
 @Setter
 public class AvisoDto {
-    private Long id;
-    @NotNull
+    private Long idAviso;
     private String dsTitulo;
     private Integer nrOrdenacao;
     private LocalDateTime dtCriacao;

@@ -7,6 +7,7 @@ import br.gov.rj.pcapacitacao.model.dto.AvisoArquivoDto;
 import br.gov.rj.pcapacitacao.model.dto.AvisoDto;
 import br.gov.rj.pcapacitacao.model.dto.AvisoFiltroDto;
 import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
+import br.gov.rj.pcapacitacao.model.dto.arquivo.ArquivoRespDto;
 import br.gov.rj.pcapacitacao.model.entity.AvisoArquivoEntity;
 import br.gov.rj.pcapacitacao.model.entity.AvisoEntity;
 import br.gov.rj.pcapacitacao.model.enums.TipoArquivoEnum;
@@ -31,7 +32,6 @@ import java.io.Serial;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 @Service
 @AllArgsConstructor
@@ -63,7 +63,7 @@ public class AvisoService {
         if (file != null) {
             AvisoArquivoEntity  avisoArquivo = new AvisoArquivoEntity();
             avisoArquivo.setAviso(aviso);
-            avisoArquivo.setArquivo(arquivoService.incluir(null, TipoArquivoEnum.DOCUMENTO, file));
+            avisoArquivo.setArquivo(arquivoService.incluir(null, arquivoService.resolveTipoArquivo(file.getContentType()), file));
             aviso.setArquivos(new ArrayList<>());
             aviso.getArquivos().add(avisoArquivo);
         }
@@ -79,13 +79,13 @@ public class AvisoService {
 
         if (!lista.isEmpty()) {
             for (AvisoEntity aviso : lista) {
-                if (!aviso.getIdAviso().equals(avisoDto.getId())) {
+                if (!aviso.getIdAviso().equals(avisoDto.getIdAviso())) {
                     throw new NegocioException(MessageKeyEnum.MSG040);
                 }
             }
         }
 
-        AvisoEntity aviso = avisoRepository.findById(avisoDto.getId()).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
+        AvisoEntity aviso = avisoRepository.findById(avisoDto.getIdAviso()).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
         aviso.setDsTitulo(avisoDto.getDsTitulo());
         aviso.setPublicado(avisoDto.getPublicado());
         aviso.setNrOrdenacao(avisoDto.getNrOrdenacao());
@@ -105,7 +105,7 @@ public class AvisoService {
         if (file != null) {
             AvisoArquivoEntity  avisoArquivo = new AvisoArquivoEntity();
             avisoArquivo.setAviso(aviso);
-            avisoArquivo.setArquivo(arquivoService.incluir(null, TipoArquivoEnum.DOCUMENTO, file));
+            avisoArquivo.setArquivo(arquivoService.incluir(null, arquivoService.resolveTipoArquivo(file.getContentType()), file));
             aviso.setArquivos(new ArrayList<>());
             aviso.getArquivos().add(avisoArquivo);
         }
@@ -174,6 +174,39 @@ public class AvisoService {
                 return builder.and(predicates.toArray(predicatesArray));
             }
         };
+    }
+
+    public AvisoDto obterAviso(Long id) throws NegocioException {
+        AvisoEntity aviso = avisoRepository.findById(id).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
+        AvisoDto dto = new AvisoDto();
+        dto.setIdAviso(aviso.getIdAviso());
+        dto.setDsTitulo(aviso.getDsTitulo());
+        dto.setNrOrdenacao(aviso.getNrOrdenacao());
+        dto.setDtCriacao(aviso.getDtCriacao());
+        dto.setDtAtualizacao(aviso.getDtAtualizacao());
+        dto.setPublicado(aviso.getPublicado());
+
+        if (aviso.getArquivos() != null && aviso.getArquivos().size() > 0) {
+            dto.setArquivos(new ArrayList<>());
+            AvisoArquivoDto arqdto;
+            ArquivoRespDto arquivo;
+
+            for (AvisoArquivoEntity arq : aviso.getArquivos()) {
+                arqdto = new AvisoArquivoDto();
+                arqdto.setIdAvisoArquivo(arq.getIdAvisoArquivo());
+                arquivo = new ArquivoRespDto();
+                arquivo.setId(arq.getArquivo().getId());
+                arquivo.setNome(arq.getArquivo().getNome());
+                arquivo.setDataCadastro(arq.getArquivo().getDataCadastro());
+                arquivo.setTipo(arq.getArquivo().getTipo());
+                arquivo.setIsTemporario(arq.getArquivo().getIsTemporario());
+                arqdto.setArquivo(arquivo);
+                arqdto.setFlAtivo("S");
+                dto.getArquivos().add(arqdto);
+            }
+        }
+
+        return dto;
     }
 }
 

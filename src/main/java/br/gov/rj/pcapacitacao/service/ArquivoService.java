@@ -2,6 +2,7 @@ package br.gov.rj.pcapacitacao.service;
 
 import static java.lang.Boolean.TRUE;
 
+import java.io.File;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -142,5 +143,18 @@ public class ArquivoService {
         repository.deleteReferenciaDocumento(id);
 
         repository.deleteById(id);
+    }
+
+    public TipoArquivoEnum resolveTipoArquivo(String contentType) {
+        if (contentType.contains("audio")) {
+            return TipoArquivoEnum.AUDIO;
+        }
+        if (contentType.contains("video")) {
+            return TipoArquivoEnum.VIDEO;
+        }
+        if (contentType.contains("image")) {
+            return TipoArquivoEnum.IMAGEM;
+        }
+        return TipoArquivoEnum.DOCUMENTO;
     }
 }

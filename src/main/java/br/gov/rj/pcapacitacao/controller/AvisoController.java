@@ -16,14 +16,14 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
 import java.util.List;
-import java.util.Map;
+
+import static org.springframework.http.ResponseEntity.ok;
+
 
 @RestController
 @RequestMapping("/avisos")
@@ -34,12 +34,12 @@ public class AvisoController {
 
     @GetMapping("/paginado")
     public ResponseEntity<PageableRespDto<AvisoDto>> pesquisarAvisos(AvisoFiltroDto filtro) {
-        return ResponseEntity.ok(avisoService.pesquisarAvisos(filtro));
+        return ok(avisoService.pesquisarAvisos(filtro));
     }
 
     @GetMapping("/totalavisos")
     public ResponseEntity<Long> obterTotalAvisos() {
-        return ResponseEntity.ok(avisoService.obterTotalAvisos());
+        return ok(avisoService.obterTotalAvisos());
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -71,5 +71,10 @@ public class AvisoController {
     public ResponseEntity<Void> remover(@PathVariable("id") Long id) throws ApplicationException {
         avisoService.excluirAviso(id);
         return new ResponseEntity<Void>(HttpStatus.OK);
+    }
+
+    @GetMapping(path = "/{id}")
+    public ResponseEntity<AvisoDto> obterAviso(@PathVariable("id") Long id) throws ApplicationException {
+        return ok(avisoService.obterAviso(id));
     }
 }
