@@ -20,7 +20,7 @@ public enum TipoArquivoEnum implements  BaseEnum,  Serializable {
 	VIDEO(2, "Vídeo"),
 	DOCUMENTO(3, "Documento"),
 	AUDIO(4, "Áudio");
-
+	
 	private Integer codigo;
 
 	private String descricao;
