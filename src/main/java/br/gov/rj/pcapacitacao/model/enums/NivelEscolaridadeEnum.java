@@ -20,11 +20,11 @@ public enum NivelEscolaridadeEnum implements  BaseEnum,  Serializable {
 	FUNDAMENTAL(2, "Fundamental"),
 	MEDIO(3, "Médio"),
 	MEDIO_TECNICO(4, "Médio Técnico"),
-	SUPERIOR(4, "Superior"),
-	POS_GRADUACAO(4, "Pós-graduação"),
-	MESTRADO(4, "Mestrado"),
-	DOUTORADO(4, "Doutorado"),
-	POS_DOUTORADO(4, "Pós-doutorado");
+	SUPERIOR(5, "Superior"),
+	POS_GRADUACAO(6, "Pós-graduação"),
+	MESTRADO(7, "Mestrado"),
+	DOUTORADO(8, "Doutorado"),
+	POS_DOUTORADO(9, "Pós-doutorado");
 	
 	private Integer codigo;
 

@@ -20,7 +20,7 @@ public enum GeneroEnum implements  BaseEnum,  Serializable {
 	FEMININO(2, "Feminino"),
 	TRANSGENERO(3, "Transgênero"),
 	NAO_BINARIO(4, "Não binário"),
-	OUTRO(4, "Outro");
+	OUTRO(5, "Outro");
 
 	private Integer codigo;
 

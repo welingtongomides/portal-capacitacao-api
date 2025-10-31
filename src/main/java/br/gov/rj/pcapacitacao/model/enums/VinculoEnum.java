@@ -16,11 +16,13 @@ import br.gov.rj.pcapacitacao.config.annotations.Dominio;
 @Dominio
 public enum VinculoEnum implements  BaseEnum,  Serializable {
 
-	MASCULINO(1, "Masculino"), 
-	FEMININO(2, "Feminino"),
-	TRANSGENERO(3, "Transgênero"),
-	NAO_BINARIO(4, "Não binário"),
-	OUTRO(4, "Outro");
+	SERVIDOR_PUBLICO(1, "Servidor Público"), 
+	EMPREGADO_PUBLICO(2, "Empregado Público"),
+	CONTRATADO_TEMPORARIO(3, "Contratado Temporário"),
+	MILITAR(4, "Militar"),
+	CARGO_COMISSIONADO(5, "Cargo comissionado"),
+	OUTRO_VINCULO_PUBLICO(6, "Outro vínculo com serviço público"),
+	SEM_VINCULO_PUBLICO(7, "Sem vínculo com serviço público");
 
 	private Integer codigo;
 
