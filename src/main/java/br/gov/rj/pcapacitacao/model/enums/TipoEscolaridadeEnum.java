@@ -14,7 +14,7 @@ import br.gov.rj.pcapacitacao.config.annotations.Dominio;
 @JsonSerialize
 @JsonDeserialize
 @Dominio
-public enum NivelEscolaridadeEnum implements  BaseEnum,  Serializable {
+public enum TipoEscolaridadeEnum implements  BaseEnum,  Serializable {
 
 	ELEMENTAR(1, "Elementar"), 
 	FUNDAMENTAL(2, "Fundamental"),
@@ -31,12 +31,12 @@ public enum NivelEscolaridadeEnum implements  BaseEnum,  Serializable {
 	private String descricao;
 
 	@JsonCreator
-	public static NivelEscolaridadeEnum forValue(final String value) {
+	public static TipoEscolaridadeEnum forValue(final String value) {
 		if (value == null) {
 			return null;
 		}
 		try {
-			Optional<NivelEscolaridadeEnum> enumValue = findByCodigo(Integer.valueOf(value));
+			Optional<TipoEscolaridadeEnum> enumValue = findByCodigo(Integer.valueOf(value));
 			if (enumValue.isPresent()) {
 				return enumValue.get();
 			}
@@ -47,12 +47,12 @@ public enum NivelEscolaridadeEnum implements  BaseEnum,  Serializable {
 	}
 
 	@JsonCreator
-	public static NivelEscolaridadeEnum forValue(final Integer value) {
+	public static TipoEscolaridadeEnum forValue(final Integer value) {
 		if (value == null) {
 			return null;
 		}
 		try {
-			Optional<NivelEscolaridadeEnum> enumValue = findByCodigo(value);
+			Optional<TipoEscolaridadeEnum> enumValue = findByCodigo(value);
 			if (enumValue.isPresent()) {
 				return enumValue.get();
 			}
@@ -62,15 +62,15 @@ public enum NivelEscolaridadeEnum implements  BaseEnum,  Serializable {
 		return null;
 	}
 
-	public static Optional<NivelEscolaridadeEnum> findByCodigo(final Integer codigo) {
+	public static Optional<TipoEscolaridadeEnum> findByCodigo(final Integer codigo) {
 		return stream().filter(e -> e.getCodigo().equals(codigo)).findFirst();
 	}
 
-	public static Stream<NivelEscolaridadeEnum> stream() {
-		return Stream.of(NivelEscolaridadeEnum.values());
+	public static Stream<TipoEscolaridadeEnum> stream() {
+		return Stream.of(TipoEscolaridadeEnum.values());
 	}
 
-	private NivelEscolaridadeEnum(Integer codigo, String descricao) {
+	private TipoEscolaridadeEnum(Integer codigo, String descricao) {
 		this.codigo = codigo;
 		this.descricao = descricao;
 	}

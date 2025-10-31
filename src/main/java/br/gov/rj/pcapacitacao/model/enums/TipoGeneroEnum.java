@@ -14,7 +14,7 @@ import br.gov.rj.pcapacitacao.config.annotations.Dominio;
 @JsonSerialize
 @JsonDeserialize
 @Dominio
-public enum GeneroEnum implements  BaseEnum,  Serializable {
+public enum TipoGeneroEnum implements  BaseEnum,  Serializable {
 
 	MASCULINO(1, "Masculino"), 
 	FEMININO(2, "Feminino"),
@@ -27,12 +27,12 @@ public enum GeneroEnum implements  BaseEnum,  Serializable {
 	private String descricao;
 
 	@JsonCreator
-	public static GeneroEnum forValue(final String value) {
+	public static TipoGeneroEnum forValue(final String value) {
 		if (value == null) {
 			return null;
 		}
 		try {
-			Optional<GeneroEnum> enumValue = findByCodigo(Integer.valueOf(value));
+			Optional<TipoGeneroEnum> enumValue = findByCodigo(Integer.valueOf(value));
 			if (enumValue.isPresent()) {
 				return enumValue.get();
 			}
@@ -43,12 +43,12 @@ public enum GeneroEnum implements  BaseEnum,  Serializable {
 	}
 
 	@JsonCreator
-	public static GeneroEnum forValue(final Integer value) {
+	public static TipoGeneroEnum forValue(final Integer value) {
 		if (value == null) {
 			return null;
 		}
 		try {
-			Optional<GeneroEnum> enumValue = findByCodigo(value);
+			Optional<TipoGeneroEnum> enumValue = findByCodigo(value);
 			if (enumValue.isPresent()) {
 				return enumValue.get();
 			}
@@ -58,15 +58,15 @@ public enum GeneroEnum implements  BaseEnum,  Serializable {
 		return null;
 	}
 
-	public static Optional<GeneroEnum> findByCodigo(final Integer codigo) {
+	public static Optional<TipoGeneroEnum> findByCodigo(final Integer codigo) {
 		return stream().filter(e -> e.getCodigo().equals(codigo)).findFirst();
 	}
 
-	public static Stream<GeneroEnum> stream() {
-		return Stream.of(GeneroEnum.values());
+	public static Stream<TipoGeneroEnum> stream() {
+		return Stream.of(TipoGeneroEnum.values());
 	}
 
-	private GeneroEnum(Integer codigo, String descricao) {
+	private TipoGeneroEnum(Integer codigo, String descricao) {
 		this.codigo = codigo;
 		this.descricao = descricao;
 	}

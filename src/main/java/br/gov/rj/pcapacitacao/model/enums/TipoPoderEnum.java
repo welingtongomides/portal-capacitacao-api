@@ -14,7 +14,7 @@ import br.gov.rj.pcapacitacao.config.annotations.Dominio;
 @JsonSerialize
 @JsonDeserialize
 @Dominio
-public enum PoderEnum implements  BaseEnum,  Serializable {
+public enum TipoPoderEnum implements  BaseEnum,  Serializable {
 
 	EXECUTIVO(1, "Executivo"), 
 	LEGISLATIVO(2, "Legislativo"),
@@ -25,12 +25,12 @@ public enum PoderEnum implements  BaseEnum,  Serializable {
 	private String descricao;
 
 	@JsonCreator
-	public static PoderEnum forValue(final String value) {
+	public static TipoPoderEnum forValue(final String value) {
 		if (value == null) {
 			return null;
 		}
 		try {
-			Optional<PoderEnum> enumValue = findByCodigo(Integer.valueOf(value));
+			Optional<TipoPoderEnum> enumValue = findByCodigo(Integer.valueOf(value));
 			if (enumValue.isPresent()) {
 				return enumValue.get();
 			}
@@ -41,12 +41,12 @@ public enum PoderEnum implements  BaseEnum,  Serializable {
 	}
 
 	@JsonCreator
-	public static PoderEnum forValue(final Integer value) {
+	public static TipoPoderEnum forValue(final Integer value) {
 		if (value == null) {
 			return null;
 		}
 		try {
-			Optional<PoderEnum> enumValue = findByCodigo(value);
+			Optional<TipoPoderEnum> enumValue = findByCodigo(value);
 			if (enumValue.isPresent()) {
 				return enumValue.get();
 			}
@@ -56,15 +56,15 @@ public enum PoderEnum implements  BaseEnum,  Serializable {
 		return null;
 	}
 
-	public static Optional<PoderEnum> findByCodigo(final Integer codigo) {
+	public static Optional<TipoPoderEnum> findByCodigo(final Integer codigo) {
 		return stream().filter(e -> e.getCodigo().equals(codigo)).findFirst();
 	}
 
-	public static Stream<PoderEnum> stream() {
-		return Stream.of(PoderEnum.values());
+	public static Stream<TipoPoderEnum> stream() {
+		return Stream.of(TipoPoderEnum.values());
 	}
 
-	private PoderEnum(Integer codigo, String descricao) {
+	private TipoPoderEnum(Integer codigo, String descricao) {
 		this.codigo = codigo;
 		this.descricao = descricao;
 	}

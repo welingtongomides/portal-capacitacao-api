@@ -14,7 +14,7 @@ import br.gov.rj.pcapacitacao.config.annotations.Dominio;
 @JsonSerialize
 @JsonDeserialize
 @Dominio
-public enum EsferaEnum implements  BaseEnum,  Serializable {
+public enum TipoEsferaEnum implements  BaseEnum,  Serializable {
 
 	FEDERAL(1, "Federal"), 
 	ESTADUAL(2, "Estadual"),
@@ -26,12 +26,12 @@ public enum EsferaEnum implements  BaseEnum,  Serializable {
 	private String descricao;
 
 	@JsonCreator
-	public static EsferaEnum forValue(final String value) {
+	public static TipoEsferaEnum forValue(final String value) {
 		if (value == null) {
 			return null;
 		}
 		try {
-			Optional<EsferaEnum> enumValue = findByCodigo(Integer.valueOf(value));
+			Optional<TipoEsferaEnum> enumValue = findByCodigo(Integer.valueOf(value));
 			if (enumValue.isPresent()) {
 				return enumValue.get();
 			}
@@ -42,12 +42,12 @@ public enum EsferaEnum implements  BaseEnum,  Serializable {
 	}
 
 	@JsonCreator
-	public static EsferaEnum forValue(final Integer value) {
+	public static TipoEsferaEnum forValue(final Integer value) {
 		if (value == null) {
 			return null;
 		}
 		try {
-			Optional<EsferaEnum> enumValue = findByCodigo(value);
+			Optional<TipoEsferaEnum> enumValue = findByCodigo(value);
 			if (enumValue.isPresent()) {
 				return enumValue.get();
 			}
@@ -57,15 +57,15 @@ public enum EsferaEnum implements  BaseEnum,  Serializable {
 		return null;
 	}
 
-	public static Optional<EsferaEnum> findByCodigo(final Integer codigo) {
+	public static Optional<TipoEsferaEnum> findByCodigo(final Integer codigo) {
 		return stream().filter(e -> e.getCodigo().equals(codigo)).findFirst();
 	}
 
-	public static Stream<EsferaEnum> stream() {
-		return Stream.of(EsferaEnum.values());
+	public static Stream<TipoEsferaEnum> stream() {
+		return Stream.of(TipoEsferaEnum.values());
 	}
 
-	private EsferaEnum(Integer codigo, String descricao) {
+	private TipoEsferaEnum(Integer codigo, String descricao) {
 		this.codigo = codigo;
 		this.descricao = descricao;
 	}

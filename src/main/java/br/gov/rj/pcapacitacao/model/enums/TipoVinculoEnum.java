@@ -14,7 +14,7 @@ import br.gov.rj.pcapacitacao.config.annotations.Dominio;
 @JsonSerialize
 @JsonDeserialize
 @Dominio
-public enum VinculoEnum implements  BaseEnum,  Serializable {
+public enum TipoVinculoEnum implements  BaseEnum,  Serializable {
 
 	SERVIDOR_PUBLICO(1, "Servidor Público"), 
 	EMPREGADO_PUBLICO(2, "Empregado Público"),
@@ -29,12 +29,12 @@ public enum VinculoEnum implements  BaseEnum,  Serializable {
 	private String descricao;
 
 	@JsonCreator
-	public static VinculoEnum forValue(final String value) {
+	public static TipoVinculoEnum forValue(final String value) {
 		if (value == null) {
 			return null;
 		}
 		try {
-			Optional<VinculoEnum> enumValue = findByCodigo(Integer.valueOf(value));
+			Optional<TipoVinculoEnum> enumValue = findByCodigo(Integer.valueOf(value));
 			if (enumValue.isPresent()) {
 				return enumValue.get();
 			}
@@ -45,12 +45,12 @@ public enum VinculoEnum implements  BaseEnum,  Serializable {
 	}
 
 	@JsonCreator
-	public static VinculoEnum forValue(final Integer value) {
+	public static TipoVinculoEnum forValue(final Integer value) {
 		if (value == null) {
 			return null;
 		}
 		try {
-			Optional<VinculoEnum> enumValue = findByCodigo(value);
+			Optional<TipoVinculoEnum> enumValue = findByCodigo(value);
 			if (enumValue.isPresent()) {
 				return enumValue.get();
 			}
@@ -60,15 +60,15 @@ public enum VinculoEnum implements  BaseEnum,  Serializable {
 		return null;
 	}
 
-	public static Optional<VinculoEnum> findByCodigo(final Integer codigo) {
+	public static Optional<TipoVinculoEnum> findByCodigo(final Integer codigo) {
 		return stream().filter(e -> e.getCodigo().equals(codigo)).findFirst();
 	}
 
-	public static Stream<VinculoEnum> stream() {
-		return Stream.of(VinculoEnum.values());
+	public static Stream<TipoVinculoEnum> stream() {
+		return Stream.of(TipoVinculoEnum.values());
 	}
 
-	private VinculoEnum(Integer codigo, String descricao) {
+	private TipoVinculoEnum(Integer codigo, String descricao) {
 		this.codigo = codigo;
 		this.descricao = descricao;
 	}
