@@ -4,12 +4,12 @@ package br.gov.rj.pcapacitacao.model.enums;
 import java.io.Serializable;
 import java.util.Optional;
 import java.util.stream.Stream;
- 
+
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
- 
+
 import br.gov.rj.pcapacitacao.config.annotations.Dominio;
  
 @JsonSerialize
