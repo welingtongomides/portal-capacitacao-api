@@ -29,8 +29,8 @@ public abstract class QuemSomosMapper implements BaseGenericObjectMapper {
 	@Mapping(target = "id", expression = "java(toLong(value, 0))")
 	@Mapping(target = "publicado", expression = "java(toBooleanFromSimNao(value, 1))")
 	@Mapping(target = "ordenacao", expression = "java(toInteger(value, 2))")
-	@Mapping(target = "dataCriacao", expression = "java(toLocalDate(value, 3))")
-	@Mapping(target = "dataAtualizacao", expression = "java(toLocalDate(value, 4))")
+	@Mapping(target = "dataCriacao", expression = "java(toLocalDateTime(value, 3))")
+	@Mapping(target = "dataAtualizacao", expression = "java(toLocalDateTime(value, 4))")
 	@Mapping(target = "titulo", expression = "java(toString(value, 5))")	
 	public abstract QuemSomosDto toMapNativeQuemSomos(Object value);
 	

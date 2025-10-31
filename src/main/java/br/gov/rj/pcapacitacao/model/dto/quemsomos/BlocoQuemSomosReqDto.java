@@ -19,18 +19,13 @@ import lombok.NoArgsConstructor;
 public class BlocoQuemSomosReqDto {
 
     private Long id;
-
     private String titulo;
-
     private String descricao;
-
     @NotNull
     private Integer ordenacao;
-
     @NotBlank
     @ValidacaoTipoEnum(TipoConteudoEnum.class)
     private TipoConteudoEnum tipo;
-    
     private List<ArquivoReqDto> arquivos;
     
 }

@@ -19,15 +19,11 @@ public class QuemSomosReqDto {
 
     @NotBlank
     private String titulo;
-
     private String descricao;
-
     @NotNull
     private Integer ordenacao;
-
     @NotNull
     private Boolean publicado;
-
     private List<BlocoQuemSomosReqDto> blocos;
     
 }
