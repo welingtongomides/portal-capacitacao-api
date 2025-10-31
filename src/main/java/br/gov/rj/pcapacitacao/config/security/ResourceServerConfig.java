@@ -28,15 +28,7 @@ public class ResourceServerConfig {
 
 				.authorizeHttpRequests((authz) -> authz.requestMatchers(
 						"/actuator/**",
-						"/tipo-documento/ext/**", 
-						"/legislacao-destaque/ext/**" ,
-						"/documento/ext/**" ,
-						"/arquivo/ext/**",
-						"/retificacao-documento/ext/**" ,
-						"/outros-portais/ext/**",
-						"/sobre/ext/**",
-						"/chat/**",
-						"/comunicado/ext/**"
+						"/dominio/**"
 						)
 						.permitAll().anyRequest().authenticated())
 

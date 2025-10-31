@@ -9,13 +9,17 @@ import com.fasterxml.jackson.annotation.JsonValue;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 
+import br.gov.rj.pcapacitacao.config.annotations.Dominio;
+
 @JsonSerialize
 @JsonDeserialize
-public enum TipoArquivoEnum implements Serializable {
+@Dominio
+public enum TipoArquivoEnum implements  BaseEnum,  Serializable {
 
 	IMAGEM(1, "Imagem"), 
 	VIDEO(2, "Vídeo"),
-	DOCUMENTO(3, "Documento");
+	DOCUMENTO(3, "Documento"),
+	AUDIO(4, "Áudio");
 	
 	private Integer codigo;
 
