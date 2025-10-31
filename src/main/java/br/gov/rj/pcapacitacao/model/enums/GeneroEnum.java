@@ -22,7 +22,6 @@ public enum GeneroEnum implements  BaseEnum,  Serializable {
 	NAO_BINARIO(4, "Não binário"),
 	OUTRO(4, "Outro");
 
-	
 	private Integer codigo;
 
 	private String descricao;

@@ -25,7 +25,6 @@ public enum NivelEscolaridadeEnum implements  BaseEnum,  Serializable {
 	MESTRADO(4, "Mestrado"),
 	DOUTORADO(4, "Doutorado"),
 	POS_DOUTORADO(4, "Pós-doutorado");
-
 	
 	private Integer codigo;
 
