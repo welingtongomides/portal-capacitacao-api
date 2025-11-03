@@ -85,10 +85,16 @@ public enum MessageKeyEnum {
 	 */
 	MSG039("MSG039"),
 
+    /**
+     * MSG040 – Já existe um aviso com esse título
+     */
+    MSG040("MSG040"),
+
+
 	/**
 	 * MSG039 – Ocorreu um erro ao salvar os arquivos do bloco, verificar se os arquivos foram submetidos ao precesso de upload.
 	 */
-	MSG040("MSG040"),
+	MSG041("MSG041"),
 
 	/**
 	 * ENTITY_NOTFOUND – Valor para {0} inválido ou inexistente.
