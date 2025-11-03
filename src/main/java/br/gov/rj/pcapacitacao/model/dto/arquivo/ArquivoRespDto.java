@@ -2,9 +2,7 @@ package br.gov.rj.pcapacitacao.model.dto.arquivo;
 
 import java.time.LocalDateTime;
 
-import br.gov.rj.pcapacitacao.model.converter.TipoArquivoEnumConverter;
 import br.gov.rj.pcapacitacao.model.enums.TipoArquivoEnum;
-import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;

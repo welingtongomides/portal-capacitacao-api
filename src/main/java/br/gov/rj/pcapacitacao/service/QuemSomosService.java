@@ -34,30 +34,30 @@ import static br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum.MSG040;
 @Data
 public class QuemSomosService {
 
-	private final QuemSomosRepository repository;
-	private final QuemSomosMapper mapper;
-	private final BlocoQuemSomosMapper blocoQuemSomosMapper;
-	private final ArquivoService arquivoService;
+    private final QuemSomosRepository repository;
+    private final QuemSomosMapper mapper;
+    private final BlocoQuemSomosMapper blocoQuemSomosMapper;
+    private final ArquivoService arquivoService;
 
-	private static final Logger logger = LoggerFactory.getLogger(QuemSomosService.class);
+    private static final Logger logger = LoggerFactory.getLogger(QuemSomosService.class);
 
-	public PageableRespDto<QuemSomosDto> pesquisar(Integer pageNumber, Integer pageSize, String titulo, String descricao, Boolean publicado) {
+    public PageableRespDto<QuemSomosDto> pesquisar(Integer pageNumber, Integer pageSize, String titulo, String descricao, Boolean publicado) {
 
-		DynamicParameters parameters = DynamicParameters.get();
-		parameters.appendLike("titulo", titulo != null ? titulo.toUpperCase() : null);
-		parameters.appendLike("descricao", descricao != null ? descricao.toUpperCase() : null);
-		parameters.appendSimNao("publicado", publicado);
+        DynamicParameters parameters = DynamicParameters.get();
+        parameters.appendLike("titulo", titulo != null ? titulo.toUpperCase() : null);
+        parameters.appendLike("descricao", descricao != null ? descricao.toUpperCase() : null);
+        parameters.appendSimNao("publicado", publicado);
 
-		Integer count = mapper
-				.toInteger(repository.findOneNative("quemsomos-paginado-count", parameters));
+        Integer count = mapper
+                .toInteger(repository.findOneNative("quemsomos-paginado-count", parameters));
 
-		PageableRespDto<QuemSomosDto> pageMap = PaginacaoUtils.toPageMap(parameters, count, pageNumber, pageSize);
+        PageableRespDto<QuemSomosDto> pageMap = PaginacaoUtils.toPageMap(parameters, count, pageNumber, pageSize);
 
-		List<QuemSomosDto> itens = mapper
-				.toMapNativeQuemSomos(repository.findNative("quemsomos-paginado", parameters));
+        List<QuemSomosDto> itens = mapper
+                .toMapNativeQuemSomos(repository.findNative("quemsomos-paginado", parameters));
 
-		pageMap.setContent(itens);
-		return pageMap;
+        pageMap.setContent(itens);
+        return pageMap;
 	}
 
 	public QuemSomosRespDto pesquisarPorId(Long id) throws RecursoNaoEncontradoException {
@@ -68,11 +68,12 @@ public class QuemSomosService {
 	public void deletar(Long id) throws RecursoNaoEncontradoException {
 		QuemSomosEntity quemSomosEntity = repository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
 		repository.delete(quemSomosEntity);
-	}
+    }
 
-	@Transactional
+    @Transactional
+
 	public QuemSomosRespDto salvar(QuemSomosReqDto dto) throws NegocioException {
-		// Converte DTO principal para entidade
+        // Converte DTO principal para entidade
 		QuemSomosEntity entity = mapper.toEntitySemBlocos(dto); // sem os blocos inicialmente
 		List<BlocoQuemSomosEntity> blocos = new ArrayList<>();
 
@@ -100,7 +101,7 @@ public class QuemSomosService {
 
 		// Salva a entidade principal com os blocos e arquivos (via tabela intermediária)
 		return mapper.toQuemSomosRespDto(repository.save(entity));
-	}
+    }
 
 	public List<QuemSomosRespDto> pesquisarQuemSomosPublico() {
 		List<QuemSomosEntity> quemSomosPublicados = repository.findAllByPublicado(Boolean.TRUE);
