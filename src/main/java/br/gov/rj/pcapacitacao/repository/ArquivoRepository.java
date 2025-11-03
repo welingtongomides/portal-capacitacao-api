@@ -13,10 +13,6 @@ import br.gov.rj.pcapacitacao.model.entity.ArquivoEntity;
 
 @Repository
 public interface ArquivoRepository extends JpaRepository<ArquivoEntity, Long>, DynamicQueryRepository, DynamicNativeQueryRepository {
-	
-	@Modifying
-	@Query(nativeQuery = true, value = "DELETE FROM PORTAL_CAPACITACAO.RL_QUEMSOMOS_BLOCO_ARQUIVO rl WHERE rl.ID_ARQUIVO = :idArquivo")
-	void deleteReferenciaDocumento(@Param(value = "idArquivo") Long idArquivo);
 
 	/**
 	 * A variavel :qtdDias é a quantidade de dias que o arquivo temporario pode ficar armazenado.

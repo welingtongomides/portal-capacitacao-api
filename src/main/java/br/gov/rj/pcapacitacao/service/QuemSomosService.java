@@ -27,7 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum.MSG040;
+import static br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum.MSG042;
 
 @Service
 @AllArgsConstructor
@@ -58,148 +58,148 @@ public class QuemSomosService {
 
         pageMap.setContent(itens);
         return pageMap;
-	}
+    }
 
-	public QuemSomosRespDto pesquisarPorId(Long id) throws RecursoNaoEncontradoException {
-		QuemSomosEntity quemSomosEntity = repository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
-		return mapper.toQuemSomosRespDto(quemSomosEntity);
-	}
+    public QuemSomosRespDto pesquisarPorId(Long id) throws RecursoNaoEncontradoException {
+        QuemSomosEntity quemSomosEntity = repository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
+        return mapper.toQuemSomosRespDto(quemSomosEntity);
+    }
 
-	public void deletar(Long id) throws RecursoNaoEncontradoException {
-		QuemSomosEntity quemSomosEntity = repository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
-		repository.delete(quemSomosEntity);
+    public void deletar(Long id) throws RecursoNaoEncontradoException {
+        QuemSomosEntity quemSomosEntity = repository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
+        repository.delete(quemSomosEntity);
     }
 
     @Transactional
 
-	public QuemSomosRespDto salvar(QuemSomosReqDto dto) throws NegocioException {
+    public QuemSomosRespDto salvar(QuemSomosReqDto dto) throws NegocioException {
         // Converte DTO principal para entidade
-		QuemSomosEntity entity = mapper.toEntitySemBlocos(dto); // sem os blocos inicialmente
-		List<BlocoQuemSomosEntity> blocos = new ArrayList<>();
+        QuemSomosEntity entity = mapper.toEntitySemBlocos(dto); // sem os blocos inicialmente
+        List<BlocoQuemSomosEntity> blocos = new ArrayList<>();
 
-		// Mapeia e adiciona os blocos com arquivos
-		for (BlocoQuemSomosReqDto blocoReqDto : dto.getBlocos()) {
-			BlocoQuemSomosEntity bloco = mapper.toEntity(blocoReqDto);
-			bloco.setQuemSomos(entity); // vincula o quemSomos pai
+        // Mapeia e adiciona os blocos com arquivos
+        for (BlocoQuemSomosReqDto blocoReqDto : dto.getBlocos()) {
+            BlocoQuemSomosEntity bloco = mapper.toEntity(blocoReqDto);
+            bloco.setQuemSomos(entity); // vincula o quemSomos pai
 
-			// Mapeia arquivos para o bloco
-			List<ArquivoEntity> arquivos = new ArrayList<>();
-			for (ArquivoReqDto arquivoReqDto : blocoReqDto.getArquivos()) {
+            // Mapeia arquivos para o bloco
+            List<ArquivoEntity> arquivos = new ArrayList<>();
+            for (ArquivoReqDto arquivoReqDto : blocoReqDto.getArquivos()) {
 
-				try {//confirma o arquivo temporário
-					ArquivoEntity arquivoConfirmado = arquivoService.confirmaArquivoUpload(arquivoReqDto.getId());
-					arquivos.add(arquivoConfirmado);
-				} catch (Exception e) {
-					throw new NegocioException(MSG040);
-				}
-			}
+                try {//confirma o arquivo temporário
+                    ArquivoEntity arquivoConfirmado = arquivoService.confirmaArquivoUpload(arquivoReqDto.getId());
+                    arquivos.add(arquivoConfirmado);
+                } catch (Exception e) {
+                    throw new NegocioException(MSG042);
+                }
+            }
 
-			bloco.setArquivos(arquivos);
-			blocos.add(bloco);
-		}
-		entity.setBlocos(blocos);
+            bloco.setArquivos(arquivos);
+            blocos.add(bloco);
+        }
+        entity.setBlocos(blocos);
 
-		// Salva a entidade principal com os blocos e arquivos (via tabela intermediária)
-		return mapper.toQuemSomosRespDto(repository.save(entity));
+        // Salva a entidade principal com os blocos e arquivos (via tabela intermediária)
+        return mapper.toQuemSomosRespDto(repository.save(entity));
     }
 
-	public List<QuemSomosRespDto> pesquisarQuemSomosPublico() {
-		List<QuemSomosEntity> quemSomosPublicados = repository.findAllByPublicado(Boolean.TRUE);
-		return mapper.toQuemSomosRespDto(quemSomosPublicados);
-	}
+    public List<QuemSomosRespDto> pesquisarQuemSomosPublico() {
+        List<QuemSomosEntity> quemSomosPublicados = repository.findAllByPublicado(Boolean.TRUE);
+        return mapper.toQuemSomosRespDto(quemSomosPublicados);
+    }
 
-	@Transactional
-	public QuemSomosRespDto atualizar(@Valid QuemSomosReqDto quemSomosReqDto) throws RecursoNaoEncontradoException, NegocioException {
-		QuemSomosEntity quemSomosEntity = repository.findById(quemSomosReqDto.getId()).orElseThrow(RecursoNaoEncontradoException::new);
+    @Transactional
+    public QuemSomosRespDto atualizar(@Valid QuemSomosReqDto quemSomosReqDto) throws RecursoNaoEncontradoException, NegocioException {
+        QuemSomosEntity quemSomosEntity = repository.findById(quemSomosReqDto.getId()).orElseThrow(RecursoNaoEncontradoException::new);
 
-		mapper.updateEntitySemBlocosFromDto(quemSomosReqDto, quemSomosEntity);
+        mapper.updateEntitySemBlocosFromDto(quemSomosReqDto, quemSomosEntity);
 
-		sincronizarBlocos(quemSomosEntity, quemSomosReqDto.getBlocos());
+        sincronizarBlocos(quemSomosEntity, quemSomosReqDto.getBlocos());
 
-		return mapper.toQuemSomosRespDto(repository.save(quemSomosEntity));
-	}
+        return mapper.toQuemSomosRespDto(repository.save(quemSomosEntity));
+    }
 
-	private void sincronizarBlocos(QuemSomosEntity quemSomosEntity, List<BlocoQuemSomosReqDto> blocosAtualizar) throws NegocioException {
-		Map<Long, BlocoQuemSomosEntity> blocosExistentes = quemSomosEntity.getBlocos().stream()
-				.collect(Collectors.toMap(BlocoQuemSomosEntity::getId, b -> b));
+    private void sincronizarBlocos(QuemSomosEntity quemSomosEntity, List<BlocoQuemSomosReqDto> blocosAtualizar) throws NegocioException {
+        Map<Long, BlocoQuemSomosEntity> blocosExistentes = quemSomosEntity.getBlocos().stream()
+                .collect(Collectors.toMap(BlocoQuemSomosEntity::getId, b -> b));
 
-		List<BlocoQuemSomosEntity> blocosAtualizados = new ArrayList<>();
+        List<BlocoQuemSomosEntity> blocosAtualizados = new ArrayList<>();
 
-		for (BlocoQuemSomosReqDto blocoDto : blocosAtualizar) {
-			BlocoQuemSomosEntity bloco;
+        for (BlocoQuemSomosReqDto blocoDto : blocosAtualizar) {
+            BlocoQuemSomosEntity bloco;
 
-			//verifica se o bloco existe
-			if (blocoDto.getId() != null && blocosExistentes.containsKey(blocoDto.getId())) {
-				bloco = blocosExistentes.get(blocoDto.getId());
-				blocoQuemSomosMapper.updateBlocoFromDto(blocoDto, bloco);
+            //verifica se o bloco existe
+            if (blocoDto.getId() != null && blocosExistentes.containsKey(blocoDto.getId())) {
+                bloco = blocosExistentes.get(blocoDto.getId());
+                blocoQuemSomosMapper.updateBlocoFromDto(blocoDto, bloco);
 
-			} else { //novo bloco
-				bloco = mapper.toEntity(blocoDto);
-				bloco.setQuemSomos(quemSomosEntity);
-			}
+            } else { //novo bloco
+                bloco = mapper.toEntity(blocoDto);
+                bloco.setQuemSomos(quemSomosEntity);
+            }
 
-			//Sincroniza os arquivos
-			if(bloco.getId() == null){
-				sincronizaArquivosParaBlocoNovo(bloco); // bloco novo
-			}else{
-				sincronizarArquivos(bloco, blocoDto.getArquivos()); // bloco já existente
-			}
+            //Sincroniza os arquivos
+            if (bloco.getId() == null) {
+                sincronizaArquivosParaBlocoNovo(bloco); // bloco novo
+            } else {
+                sincronizarArquivos(bloco, blocoDto.getArquivos()); // bloco já existente
+            }
 
-			blocosAtualizados.add(bloco);
-		}
+            blocosAtualizados.add(bloco);
+        }
 
-		quemSomosEntity.getBlocos().clear();
-		quemSomosEntity.getBlocos().addAll(blocosAtualizados);
-	}
+        quemSomosEntity.getBlocos().clear();
+        quemSomosEntity.getBlocos().addAll(blocosAtualizados);
+    }
 
-	private void sincronizarArquivos(BlocoQuemSomosEntity bloco, List<ArquivoReqDto> arquivosDto) throws NegocioException {
+    private void sincronizarArquivos(BlocoQuemSomosEntity bloco, List<ArquivoReqDto> arquivosDto) throws NegocioException {
 
-		Map<Long, ArquivoEntity> arquivosExistentes = bloco.getArquivos().stream()
-				.collect(Collectors.toMap(ArquivoEntity::getId, a -> a));
+        Map<Long, ArquivoEntity> arquivosExistentes = bloco.getArquivos().stream()
+                .collect(Collectors.toMap(ArquivoEntity::getId, a -> a));
 
-		List<ArquivoEntity> arquivosAtualizados = new ArrayList<>();
-		Set<Long> idsMantidos = new HashSet<>();
+        List<ArquivoEntity> arquivosAtualizados = new ArrayList<>();
+        Set<Long> idsMantidos = new HashSet<>();
 
-		for (ArquivoReqDto arquivoDto : arquivosDto) {
-			ArquivoEntity arquivo;
+        for (ArquivoReqDto arquivoDto : arquivosDto) {
+            ArquivoEntity arquivo;
 
-			if (arquivoDto.getId() != null && arquivosExistentes.containsKey(arquivoDto.getId())) {
-				// Arquivo já existente → mantém
-				arquivo = arquivosExistentes.get(arquivoDto.getId());
-				idsMantidos.add(arquivo.getId());
-			} else {
-				// Novo arquivo → confirma upload
-				try {
-					arquivo = arquivoService.confirmaArquivoUpload(arquivoDto.getId());
-					idsMantidos.add(arquivo.getId());
-				} catch (Exception e) {
-					throw new NegocioException(MSG040);
-				}
-			}
+            if (arquivoDto.getId() != null && arquivosExistentes.containsKey(arquivoDto.getId())) {
+                // Arquivo já existente → mantém
+                arquivo = arquivosExistentes.get(arquivoDto.getId());
+                idsMantidos.add(arquivo.getId());
+            } else {
+                // Novo arquivo → confirma upload
+                try {
+                    arquivo = arquivoService.confirmaArquivoUpload(arquivoDto.getId());
+                    idsMantidos.add(arquivo.getId());
+                } catch (Exception e) {
+                    throw new NegocioException(MSG042);
+                }
+            }
 
-			arquivosAtualizados.add(arquivo);
-		}
+            arquivosAtualizados.add(arquivo);
+        }
 
-		//Remover arquivos que não foram mantidos
-		for (ArquivoEntity arquivoAntigo : bloco.getArquivos()) {
-			if (!idsMantidos.contains(arquivoAntigo.getId())) {
-				try {
-					arquivoService.excluirArquivo(arquivoAntigo.getId());
-				} catch (Exception e) {
-					// Loga o erro mas não interrompe a transação principal
-					logger.warn("Falha ao excluir arquivo de ID={} do bloco ID={}", arquivoAntigo.getId(), bloco.getId(), e);
-				}
-			}
-		}
+        //Remover arquivos que não foram mantidos
+        for (ArquivoEntity arquivoAntigo : bloco.getArquivos()) {
+            if (!idsMantidos.contains(arquivoAntigo.getId())) {
+                try {
+                    arquivoService.excluirArquivo(arquivoAntigo.getId());
+                } catch (Exception e) {
+                    // Loga o erro mas não interrompe a transação principal
+                    logger.warn("Falha ao excluir arquivo de ID={} do bloco ID={}", arquivoAntigo.getId(), bloco.getId(), e);
+                }
+            }
+        }
 
-		bloco.getArquivos().clear();
-		bloco.getArquivos().addAll(arquivosAtualizados);
-	}
+        bloco.getArquivos().clear();
+        bloco.getArquivos().addAll(arquivosAtualizados);
+    }
 
-	private void sincronizaArquivosParaBlocoNovo(BlocoQuemSomosEntity bloco) {
-		List<Long> idsArquivos = bloco.getArquivos().stream().map(ArquivoEntity::getId).toList();
-		List<ArquivoEntity> arquivosConfirmados = arquivoService.confirmaArquivoUpload(idsArquivos);
-		bloco.getArquivos().clear();
-		bloco.setArquivos(arquivosConfirmados);
-	}
+    private void sincronizaArquivosParaBlocoNovo(BlocoQuemSomosEntity bloco) {
+        List<Long> idsArquivos = bloco.getArquivos().stream().map(ArquivoEntity::getId).toList();
+        List<ArquivoEntity> arquivosConfirmados = arquivoService.confirmaArquivoUpload(idsArquivos);
+        bloco.getArquivos().clear();
+        bloco.setArquivos(arquivosConfirmados);
+    }
 }

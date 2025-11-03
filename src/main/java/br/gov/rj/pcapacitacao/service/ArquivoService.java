@@ -14,6 +14,7 @@ import lombok.Data;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -111,43 +112,12 @@ public class ArquivoService {
 
         repository.deleteById(idArquivo);
     }
-    @Transactional(propagation = Propagation.REQUIRED, readOnly = false)
-    public ArquivoEntity incluir(String descricao, TipoArquivoEnum tipoArquivo, MultipartFile file) {
-
-        ArquivoEntity arquivoEntity = new ArquivoEntity();
-        try {
-            arquivoEntity.setArquivo(file.getBytes());
-        } catch (IOException e) {
-            //
-        }
-        arquivoEntity.setDataCadastro(LocalDateTime.now());
-        arquivoEntity.setNome(file.getOriginalFilename());
-        arquivoEntity.setTipo(tipoArquivo);
-        arquivoEntity.setIsTemporario(FALSE);
-        return repository.save(arquivoEntity);
-    }
 
     @Transactional(propagation = Propagation.REQUIRED, readOnly = false)
     public void remover(Long id) throws ApplicationException {
         if (!repository.existsById(id)) {
             throw new RecursoNaoEncontradoException();
         }
-
-        repository.deleteReferenciaDocumento(id);
-
         repository.deleteById(id);
-    }
-
-    public TipoArquivoEnum resolveTipoArquivo(String contentType) {
-        if (contentType.contains("audio")) {
-            return TipoArquivoEnum.AUDIO;
-        }
-        if (contentType.contains("video")) {
-            return TipoArquivoEnum.VIDEO;
-        }
-        if (contentType.contains("image")) {
-            return TipoArquivoEnum.IMAGEM;
-        }
-        return TipoArquivoEnum.DOCUMENTO;
     }
 }

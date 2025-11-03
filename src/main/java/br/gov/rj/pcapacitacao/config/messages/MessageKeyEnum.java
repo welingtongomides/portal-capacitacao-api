@@ -92,9 +92,15 @@ public enum MessageKeyEnum {
 
 
 	/**
-	 * MSG039 – Ocorreu um erro ao salvar os arquivos do bloco, verificar se os arquivos foram submetidos ao precesso de upload.
+	 * MSG041 – Não foi possivel excluir esse registro.
 	 */
 	MSG041("MSG041"),
+
+	/**
+	 * MSG039 – Ocorreu um erro ao salvar os arquivos do bloco, verificar se os arquivos foram submetidos ao precesso de upload.
+	 */
+	MSG042("MSG042"),
+
 
 	/**
 	 * ENTITY_NOTFOUND – Valor para {0} inválido ou inexistente.
