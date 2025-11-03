@@ -86,6 +86,11 @@ public enum MessageKeyEnum {
 	MSG039("MSG039"),
 
     /**
+     * MSG040 – Já existe um aviso com esse título
+     */
+    MSG040("MSG040"),
+
+    /**
      * MSG041 – Essa pergunta já existe.
      */
     MSG041("MSG041"),
