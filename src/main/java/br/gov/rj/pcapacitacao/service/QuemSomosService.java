@@ -15,10 +15,10 @@ import org.springframework.web.multipart.MultipartFile;
 
 import br.com.devsuite.spring.dynamicquery.parameters.DynamicParameters;
 import br.gov.rj.pcapacitacao.exception.ApplicationException;
-import br.gov.rj.pcapacitacao.model.dto.arquivo.ArquivoReqDto;
-import br.gov.rj.pcapacitacao.model.dto.quemsomos.BlocoQuemSomosReqDto;
 import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
 import br.gov.rj.pcapacitacao.model.dto.QuemSomosDto;
+import br.gov.rj.pcapacitacao.model.dto.arquivo.ArquivoReqDto;
+import br.gov.rj.pcapacitacao.model.dto.quemsomos.BlocoQuemSomosReqDto;
 import br.gov.rj.pcapacitacao.model.dto.quemsomos.QuemSomosReqDto;
 import br.gov.rj.pcapacitacao.model.entity.ArquivoEntity;
 import br.gov.rj.pcapacitacao.model.entity.BlocoQuemSomosEntity;

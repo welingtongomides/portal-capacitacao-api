@@ -31,7 +31,7 @@ public class ModuloEntity {
     @SequenceGenerator(name = "MODULO_SEQ_GENERATOR", sequenceName = "SQ_TBMODULO", allocationSize = 1, initialValue = 1, schema = "PORTAL_CAPACITACAO")
 	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "MODULO_SEQ_GENERATOR")
     @Column(name = "ID_MODULO", nullable = false)
-    private Long idModulo;
+    private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(
