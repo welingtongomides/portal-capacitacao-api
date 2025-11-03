@@ -1,44 +1,45 @@
 package br.gov.rj.pcapacitacao.service;
 
-import java.io.IOException;
-import java.io.UncheckedIOException;
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
-import java.util.stream.IntStream;
-
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.multipart.MultipartFile;
-
 import br.com.devsuite.spring.dynamicquery.parameters.DynamicParameters;
-import br.gov.rj.pcapacitacao.exception.ApplicationException;
+import br.gov.rj.pcapacitacao.exception.NegocioException;
+import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
+import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
 import br.gov.rj.pcapacitacao.model.dto.arquivo.ArquivoReqDto;
 import br.gov.rj.pcapacitacao.model.dto.quemsomos.BlocoQuemSomosReqDto;
-import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
-import br.gov.rj.pcapacitacao.model.dto.QuemSomosDto;
+import br.gov.rj.pcapacitacao.model.dto.quemsomos.QuemSomosDto;
 import br.gov.rj.pcapacitacao.model.dto.quemsomos.QuemSomosReqDto;
+import br.gov.rj.pcapacitacao.model.dto.quemsomos.QuemSomosRespDto;
 import br.gov.rj.pcapacitacao.model.entity.ArquivoEntity;
 import br.gov.rj.pcapacitacao.model.entity.BlocoQuemSomosEntity;
 import br.gov.rj.pcapacitacao.model.entity.QuemSomosEntity;
+import br.gov.rj.pcapacitacao.model.mapper.BlocoQuemSomosMapper;
 import br.gov.rj.pcapacitacao.model.mapper.QuemSomosMapper;
 import br.gov.rj.pcapacitacao.repository.QuemSomosRepository;
 import br.gov.rj.pcapacitacao.service.utils.PaginacaoUtils;
+import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.*;
+import java.util.stream.Collectors;
+
+import static br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum.MSG040;
 
 @Service
 @AllArgsConstructor
 @Data
 public class QuemSomosService {
 
-	@Autowired
-	private QuemSomosRepository repository;
+	private final QuemSomosRepository repository;
+	private final QuemSomosMapper mapper;
+	private final BlocoQuemSomosMapper blocoQuemSomosMapper;
+	private final ArquivoService arquivoService;
 
-	@Autowired
-	private QuemSomosMapper mapper;
+	private static final Logger logger = LoggerFactory.getLogger(QuemSomosService.class);
 
 	public PageableRespDto<QuemSomosDto> pesquisar(Integer pageNumber, Integer pageSize, String titulo, String descricao, Boolean publicado) {
 
@@ -57,53 +58,147 @@ public class QuemSomosService {
 
 		pageMap.setContent(itens);
 		return pageMap;
-
 	}
-	
+
+	public QuemSomosRespDto pesquisarPorId(Long id) throws RecursoNaoEncontradoException {
+		QuemSomosEntity quemSomosEntity = repository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
+		return mapper.toQuemSomosRespDto(quemSomosEntity);
+	}
+
+	public void deletar(Long id) throws RecursoNaoEncontradoException {
+		QuemSomosEntity quemSomosEntity = repository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
+		repository.delete(quemSomosEntity);
+	}
+
 	@Transactional
-	public void salvar(QuemSomosReqDto dto, Map<String, MultipartFile> arquivosMultipart) 
-													throws IOException, ApplicationException {
+	public QuemSomosRespDto salvar(QuemSomosReqDto dto) throws NegocioException {
 		// Converte DTO principal para entidade
-	    QuemSomosEntity entity = mapper.toEntitySemBlocos(dto); // sem os blocos inicialmente
+		QuemSomosEntity entity = mapper.toEntitySemBlocos(dto); // sem os blocos inicialmente
+		List<BlocoQuemSomosEntity> blocos = new ArrayList<>();
 
-	    // Mapeia e adiciona os blocos com arquivos
-	    List<BlocoQuemSomosEntity> blocos = IntStream.range(0, dto.getBlocos().size())
-	        .mapToObj(i -> {
-	            BlocoQuemSomosReqDto blocoDto = dto.getBlocos().get(i);
-	            BlocoQuemSomosEntity bloco = mapper.toEntity(blocoDto);
-	            bloco.setQuemSomos(entity); // vincula o quemSomos pai
-	            
-	            // Mapeia arquivos para o bloco
-	            List<ArquivoEntity> arquivos = IntStream.range(0, blocoDto.getArquivos().size())
-	                .mapToObj(j -> {
-	                    ArquivoReqDto arqDto = blocoDto.getArquivos().get(j);
-	                    ArquivoEntity arquivo = mapper.toEntity(arqDto);
+		// Mapeia e adiciona os blocos com arquivos
+		for (BlocoQuemSomosReqDto blocoReqDto : dto.getBlocos()) {
+			BlocoQuemSomosEntity bloco = mapper.toEntity(blocoReqDto);
+			bloco.setQuemSomos(entity); // vincula o quemSomos pai
 
-	                    String key = String.format("blocos[%d].arquivos[%d].file", i, j);
-	                    MultipartFile file = arquivosMultipart.get(key);
+			// Mapeia arquivos para o bloco
+			List<ArquivoEntity> arquivos = new ArrayList<>();
+			for (ArquivoReqDto arquivoReqDto : blocoReqDto.getArquivos()) {
 
-	                    if (file != null && !file.isEmpty()) {
-	                        try {
-	                            arquivo.setArquivo(file.getBytes());
-	                            arquivo.setDataCadastro(LocalDateTime.now());
-	                        } catch (IOException e) {
-	                            throw new UncheckedIOException("Erro ao ler o arquivo: " + file.getOriginalFilename(), e);
-	                        }
-	                    }
+				try {//confirma o arquivo temporário
+					ArquivoEntity arquivoConfirmado = arquivoService.confirmaArquivoUpload(arquivoReqDto.getId());
+					arquivos.add(arquivoConfirmado);
+				} catch (Exception e) {
+					throw new NegocioException(MSG040);
+				}
+			}
 
-	                    return arquivo;
-	                })
-	                .collect(Collectors.toList());
+			bloco.setArquivos(arquivos);
+			blocos.add(bloco);
+		}
+		entity.setBlocos(blocos);
 
-	            bloco.setArquivos(arquivos);
-	            return bloco;
-	        })
-	        .collect(Collectors.toList());
-
-	    entity.setBlocos(blocos);
-
-	    // Salva a entidade principal com os blocos e arquivos (via tabela intermediária)
-	    repository.save(entity);
+		// Salva a entidade principal com os blocos e arquivos (via tabela intermediária)
+		return mapper.toQuemSomosRespDto(repository.save(entity));
 	}
 
+	public List<QuemSomosRespDto> pesquisarQuemSomosPublico() {
+		List<QuemSomosEntity> quemSomosPublicados = repository.findAllByPublicado(Boolean.TRUE);
+		return mapper.toQuemSomosRespDto(quemSomosPublicados);
+	}
+
+	@Transactional
+	public QuemSomosRespDto atualizar(@Valid QuemSomosReqDto quemSomosReqDto) throws RecursoNaoEncontradoException, NegocioException {
+		QuemSomosEntity quemSomosEntity = repository.findById(quemSomosReqDto.getId()).orElseThrow(RecursoNaoEncontradoException::new);
+
+		mapper.updateEntitySemBlocosFromDto(quemSomosReqDto, quemSomosEntity);
+
+		sincronizarBlocos(quemSomosEntity, quemSomosReqDto.getBlocos());
+
+		return mapper.toQuemSomosRespDto(repository.save(quemSomosEntity));
+	}
+
+	private void sincronizarBlocos(QuemSomosEntity quemSomosEntity, List<BlocoQuemSomosReqDto> blocosAtualizar) throws NegocioException {
+		Map<Long, BlocoQuemSomosEntity> blocosExistentes = quemSomosEntity.getBlocos().stream()
+				.collect(Collectors.toMap(BlocoQuemSomosEntity::getId, b -> b));
+
+		List<BlocoQuemSomosEntity> blocosAtualizados = new ArrayList<>();
+
+		for (BlocoQuemSomosReqDto blocoDto : blocosAtualizar) {
+			BlocoQuemSomosEntity bloco;
+
+			//verifica se o bloco existe
+			if (blocoDto.getId() != null && blocosExistentes.containsKey(blocoDto.getId())) {
+				bloco = blocosExistentes.get(blocoDto.getId());
+				blocoQuemSomosMapper.updateBlocoFromDto(blocoDto, bloco);
+
+			} else { //novo bloco
+				bloco = mapper.toEntity(blocoDto);
+				bloco.setQuemSomos(quemSomosEntity);
+			}
+
+			//Sincroniza os arquivos
+			if(bloco.getId() == null){
+				sincronizaArquivosParaBlocoNovo(bloco); // bloco novo
+			}else{
+				sincronizarArquivos(bloco, blocoDto.getArquivos()); // bloco já existente
+			}
+
+			blocosAtualizados.add(bloco);
+		}
+
+		quemSomosEntity.getBlocos().clear();
+		quemSomosEntity.getBlocos().addAll(blocosAtualizados);
+	}
+
+	private void sincronizarArquivos(BlocoQuemSomosEntity bloco, List<ArquivoReqDto> arquivosDto) throws NegocioException {
+
+		Map<Long, ArquivoEntity> arquivosExistentes = bloco.getArquivos().stream()
+				.collect(Collectors.toMap(ArquivoEntity::getId, a -> a));
+
+		List<ArquivoEntity> arquivosAtualizados = new ArrayList<>();
+		Set<Long> idsMantidos = new HashSet<>();
+
+		for (ArquivoReqDto arquivoDto : arquivosDto) {
+			ArquivoEntity arquivo;
+
+			if (arquivoDto.getId() != null && arquivosExistentes.containsKey(arquivoDto.getId())) {
+				// Arquivo já existente → mantém
+				arquivo = arquivosExistentes.get(arquivoDto.getId());
+				idsMantidos.add(arquivo.getId());
+			} else {
+				// Novo arquivo → confirma upload
+				try {
+					arquivo = arquivoService.confirmaArquivoUpload(arquivoDto.getId());
+					idsMantidos.add(arquivo.getId());
+				} catch (Exception e) {
+					throw new NegocioException(MSG040);
+				}
+			}
+
+			arquivosAtualizados.add(arquivo);
+		}
+
+		//Remover arquivos que não foram mantidos
+		for (ArquivoEntity arquivoAntigo : bloco.getArquivos()) {
+			if (!idsMantidos.contains(arquivoAntigo.getId())) {
+				try {
+					arquivoService.excluirArquivo(arquivoAntigo.getId());
+				} catch (Exception e) {
+					// Loga o erro mas não interrompe a transação principal
+					logger.warn("Falha ao excluir arquivo de ID={} do bloco ID={}", arquivoAntigo.getId(), bloco.getId(), e);
+				}
+			}
+		}
+
+		bloco.getArquivos().clear();
+		bloco.getArquivos().addAll(arquivosAtualizados);
+	}
+
+	private void sincronizaArquivosParaBlocoNovo(BlocoQuemSomosEntity bloco) {
+		List<Long> idsArquivos = bloco.getArquivos().stream().map(ArquivoEntity::getId).toList();
+		List<ArquivoEntity> arquivosConfirmados = arquivoService.confirmaArquivoUpload(idsArquivos);
+		bloco.getArquivos().clear();
+		bloco.setArquivos(arquivosConfirmados);
+	}
 }

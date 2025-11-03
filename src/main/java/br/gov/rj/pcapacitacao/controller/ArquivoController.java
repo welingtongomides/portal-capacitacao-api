@@ -3,6 +3,9 @@ package br.gov.rj.pcapacitacao.controller;
 import br.gov.rj.pcapacitacao.exception.ApplicationException;
 import br.gov.rj.pcapacitacao.model.dto.arquivo.ArquivoRespDto;
 import br.gov.rj.pcapacitacao.model.entity.ArquivoEntity;
+import br.gov.rj.pcapacitacao.model.enums.TipoArquivoEnum;
+import br.gov.rj.pcapacitacao.model.enums.TipoConteudoEnum;
+import br.gov.rj.pcapacitacao.model.enums.ValidacaoTipoEnum;
 import br.gov.rj.pcapacitacao.service.ArquivoService;
 import lombok.Data;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,7 +30,7 @@ public class ArquivoController {
 
     @PostMapping(value = "/pre-upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<?> enviaArquivosPreUpload(@RequestParam("arquivos") List<MultipartFile> arquivos,
-                                                    @RequestParam("tipoArquivo") Integer tipoArquivo) throws ApplicationException {
+                                                    @RequestParam("tipoArquivo") @ValidacaoTipoEnum(TipoArquivoEnum.class) Integer tipoArquivo) throws ApplicationException {
         List<ArquivoRespDto> uploadArquivoResponse = service.enviaArquivosPreUpload(arquivos, tipoArquivo);
         return ResponseEntity.status(HttpStatus.CREATED).body(uploadArquivoResponse);
     }
