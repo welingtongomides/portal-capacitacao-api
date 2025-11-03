@@ -45,7 +45,7 @@ public class AvisoService {
     @Autowired
     private ArquivoService arquivoService;
 
-    public Boolean incluirAviso(AvisoDto avisoDto, MultipartFile file) throws NegocioException {
+    public Boolean incluirAviso(AvisoDto avisoDto, List<MultipartFile> files) throws NegocioException {
         // Não permitir títulos repetidos
         List<AvisoEntity> lista = avisoRepository.findByDsTitulo(avisoDto.getDsTitulo());
 
@@ -60,12 +60,16 @@ public class AvisoService {
         aviso.setDtAtualizacao(LocalDateTime.now());
         aviso.setDtCriacao(LocalDateTime.now());
 
-        if (file != null) {
-            AvisoArquivoEntity  avisoArquivo = new AvisoArquivoEntity();
-            avisoArquivo.setAviso(aviso);
-            avisoArquivo.setArquivo(arquivoService.incluir(null, arquivoService.resolveTipoArquivo(file.getContentType()), file));
-            aviso.setArquivos(new ArrayList<>());
-            aviso.getArquivos().add(avisoArquivo);
+        if (files != null && !files.isEmpty()) {
+            AvisoArquivoEntity  avisoArquivo;
+
+            for (MultipartFile file : files) {
+                avisoArquivo = new AvisoArquivoEntity();
+                avisoArquivo.setAviso(aviso);
+                avisoArquivo.setArquivo(arquivoService.incluir(null, arquivoService.resolveTipoArquivo(file.getContentType()), file));
+                aviso.setArquivos(new ArrayList<>());
+                aviso.getArquivos().add(avisoArquivo);
+            }
         }
 
         avisoRepository.save(aviso);
@@ -73,7 +77,7 @@ public class AvisoService {
         return Boolean.TRUE;
     }
 
-    public Boolean alterarAviso(AvisoDto avisoDto, MultipartFile file) throws ApplicationException {
+    public Boolean alterarAviso(AvisoDto avisoDto, List<MultipartFile> files) throws ApplicationException {
         // Não permitir títulos repetidos
         List<AvisoEntity> lista = avisoRepository.findByDsTitulo(avisoDto.getDsTitulo());
 
@@ -102,12 +106,16 @@ public class AvisoService {
             }
         }
 
-        if (file != null) {
-            AvisoArquivoEntity  avisoArquivo = new AvisoArquivoEntity();
-            avisoArquivo.setAviso(aviso);
-            avisoArquivo.setArquivo(arquivoService.incluir(null, arquivoService.resolveTipoArquivo(file.getContentType()), file));
-            aviso.setArquivos(new ArrayList<>());
-            aviso.getArquivos().add(avisoArquivo);
+        if (files != null && !files.isEmpty()) {
+            AvisoArquivoEntity  avisoArquivo;
+
+            for (MultipartFile file : files) {
+                avisoArquivo = new AvisoArquivoEntity();
+                avisoArquivo.setAviso(aviso);
+                avisoArquivo.setArquivo(arquivoService.incluir(null, arquivoService.resolveTipoArquivo(file.getContentType()), file));
+                aviso.setArquivos(new ArrayList<>());
+                aviso.getArquivos().add(avisoArquivo);
+            }
         }
 
         avisoRepository.save(aviso);

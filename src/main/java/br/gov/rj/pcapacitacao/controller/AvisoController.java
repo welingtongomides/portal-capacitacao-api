@@ -45,25 +45,17 @@ public class AvisoController {
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<Void> incluirAviso(
             @RequestPart("dto") AvisoDto dto,
-            @RequestPart(name = "file", required = false) List<MultipartFile> files) throws ApplicationException {
+            @RequestPart(name = "files", required = false) List<MultipartFile> files) throws ApplicationException {
 
-        MultipartFile file = null;
-        if (files != null && !files.isEmpty()) {
-            file = files.get(0);
-        }
-        avisoService.incluirAviso(dto, file);
+        avisoService.incluirAviso(dto, files);
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 
     @PutMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<Void> alterarAviso(
         @RequestPart("dto") AvisoDto dto,
-        @RequestPart(name = "file", required = false) List<MultipartFile> files) throws ApplicationException {
-            MultipartFile file = null;
-        if (files != null && !files.isEmpty()) {
-            file = files.get(0);
-        }
-        avisoService.alterarAviso(dto, file);
+        @RequestPart(name = "files", required = false) List<MultipartFile> files) throws ApplicationException {
+        avisoService.alterarAviso(dto, files);
         return ResponseEntity.status(HttpStatus.OK).build();
     }
 
