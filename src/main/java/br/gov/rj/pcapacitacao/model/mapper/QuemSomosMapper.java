@@ -2,8 +2,8 @@ package br.gov.rj.pcapacitacao.model.mapper;
 
 import java.util.List;
 
+import br.gov.rj.pcapacitacao.model.dto.quemsomos.QuemSomosDto;
 import br.gov.rj.pcapacitacao.model.dto.quemsomos.QuemSomosRespDto;
-import jakarta.validation.Valid;
 import org.mapstruct.InjectionStrategy;
 import org.mapstruct.IterableMapping;
 import org.mapstruct.Mapper;
@@ -11,7 +11,6 @@ import org.mapstruct.Mapping;
 import org.mapstruct.Named;
 import org.mapstruct.ReportingPolicy;
 
-import br.gov.rj.pcapacitacao.model.dto.QuemSomosDto;
 import br.gov.rj.pcapacitacao.model.dto.arquivo.ArquivoReqDto;
 import br.gov.rj.pcapacitacao.model.dto.quemsomos.BlocoQuemSomosReqDto;
 import br.gov.rj.pcapacitacao.model.dto.quemsomos.QuemSomosReqDto;
