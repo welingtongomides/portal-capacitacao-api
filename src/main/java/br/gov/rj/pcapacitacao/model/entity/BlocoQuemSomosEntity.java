@@ -49,7 +49,7 @@ public class BlocoQuemSomosEntity {
 	@Column(name = "DS_DESCRICAO")
 	private String descricao;
 	
-	@Column(name = "TP_TIPO_CONTEUDO", length = 20)
+	@Column(name = "SG_TIPO", length = 20)
 	@Convert(converter = TipoConteudoEnumConverter.class)
 	private TipoConteudoEnum tipo;
 
