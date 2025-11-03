@@ -11,7 +11,7 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class ContaReqDTO {
+public class ContaReqDto {
 
 	private Long id;
 	
