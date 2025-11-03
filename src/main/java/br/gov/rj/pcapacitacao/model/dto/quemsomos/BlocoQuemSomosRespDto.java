@@ -3,7 +3,6 @@ package br.gov.rj.pcapacitacao.model.dto.quemsomos;
 import java.util.List;
 
 import br.gov.rj.pcapacitacao.model.dto.arquivo.ArquivoRespDto;
-import br.gov.rj.pcapacitacao.model.enums.TipoConteudoEnum;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -16,10 +15,15 @@ import lombok.NoArgsConstructor;
 public class BlocoQuemSomosRespDto {
 
     private Long id;
+    
+    private Long idQuemSomos;
+    
     private String titulo;
+    
     private String descricao;
+    
     private Integer ordenacao;
-    private TipoConteudoEnum tipo;
+    
     private List<ArquivoRespDto> arquivos;
     
 }
