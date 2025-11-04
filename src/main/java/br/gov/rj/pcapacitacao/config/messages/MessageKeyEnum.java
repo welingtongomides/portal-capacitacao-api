@@ -94,8 +94,13 @@ public enum MessageKeyEnum {
      * MSG041 – Essa pergunta já existe.
      */
     MSG041("MSG041"),
-	
-	/**
+
+    /**
+     * MSG043 – Essa pergunta já existe.
+     */
+    MSG043("MSG043"),
+
+    /**
 	 * ENTITY_NOTFOUND – Valor para {0} inválido ou inexistente.
 	 */
 	ENTITY_NOTFOUND("ENTITY_NOTFOUND"),

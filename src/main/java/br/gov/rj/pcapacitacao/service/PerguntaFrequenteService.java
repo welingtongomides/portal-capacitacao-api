@@ -38,7 +38,7 @@ public class PerguntaFrequenteService {
         List<PerguntaFrequenteEntity> lista = perguntaFrequenteRepository.findByDsPergunta(perguntaDto.getDsPergunta());
 
         if (!lista.isEmpty()) {
-            throw new NegocioException(MessageKeyEnum.MSG041);
+            throw new NegocioException(MessageKeyEnum.MSG043);
         }
 
         PerguntaFrequenteEntity pergunta = new PerguntaFrequenteEntity();
@@ -61,7 +61,7 @@ public class PerguntaFrequenteService {
         if (!lista.isEmpty()) {
             for (PerguntaFrequenteEntity pergunta : lista) {
                 if (!pergunta.getIdPerguntaFrequente().equals(perguntaDto.getIdPerguntaFrequente())) {
-                    throw new NegocioException(MessageKeyEnum.MSG041);
+                    throw new NegocioException(MessageKeyEnum.MSG043);
                 }
             }
         }
@@ -86,21 +86,21 @@ public class PerguntaFrequenteService {
     }
 
     public PageableRespDto<PerguntaFrequenteDto> pesquisarPerguntas(PerguntaFiltroDto filtro) {
-        Page<PerguntaFrequenteEntity> page = perguntaFrequenteRepository.findAll(getPerguntaSpecification(filtro),
+        String dsPergunta = filtro.getDsPergunta() == null ? null : "%" + filtro.getDsPergunta().toUpperCase() + "%";
+        Page<Object[]> page = perguntaFrequenteRepository.findAllPerguntas(dsPergunta, filtro.getPublicado(),
                 PageRequest.of(filtro.getPageNumber() - 1, filtro.getPageSize(),
                         Sort.by(Sort.Direction.ASC, "nrOrdenacao")));
-
         PageableRespDto<PerguntaFrequenteDto> pageMap = new PageableRespDto<>();
         PerguntaFrequenteDto newDto;
 
         List<PerguntaFrequenteDto> perguntas = new ArrayList<>();
 
-        for (PerguntaFrequenteEntity entity : page.getContent()) {
+        for (Object[] entity : page.getContent()) {
             newDto = new PerguntaFrequenteDto();
-            newDto.setIdPerguntaFrequente(entity.getIdPerguntaFrequente());
-            newDto.setDsPergunta(entity.getDsPergunta());
-            newDto.setNrOrdenacao(entity.getNrOrdenacao());
-            newDto.setPublicado(entity.getPublicado());
+            newDto.setIdPerguntaFrequente((Long) entity[0]);
+            newDto.setDsPergunta((String) entity[1]);
+            newDto.setPublicado((Boolean) entity[2]);
+            newDto.setNrOrdenacao((Long) entity[3]);
 
             perguntas.add(newDto);
         }
