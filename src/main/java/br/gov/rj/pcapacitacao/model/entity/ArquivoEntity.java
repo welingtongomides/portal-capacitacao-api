@@ -17,6 +17,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.springframework.data.annotation.CreatedDate;
 
 @Entity
 @Table(name = "TB_ARQUIVO", schema = "PORTAL_CAPACITACAO")
@@ -39,6 +40,7 @@ public class ArquivoEntity {
 	@Column(name = "DS_ARQUIVO_BLOB")
 	private byte[] arquivo;
 
+	@CreatedDate
 	@Column(name = "DT_CADASTRO")
 	private LocalDateTime dataCadastro;
 
