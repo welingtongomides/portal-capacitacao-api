@@ -10,7 +10,6 @@ import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
 import br.gov.rj.pcapacitacao.model.dto.arquivo.ArquivoRespDto;
 import br.gov.rj.pcapacitacao.model.entity.AvisoArquivoEntity;
 import br.gov.rj.pcapacitacao.model.entity.AvisoEntity;
-import br.gov.rj.pcapacitacao.model.enums.TipoArquivoEnum;
 import br.gov.rj.pcapacitacao.repository.AvisoArquivoRepository;
 import br.gov.rj.pcapacitacao.repository.AvisoRepository;
 import jakarta.persistence.criteria.CriteriaBuilder;
@@ -45,7 +44,7 @@ public class AvisoService {
     @Autowired
     private ArquivoService arquivoService;
 
-    public Boolean incluirAviso(AvisoDto avisoDto, List<MultipartFile> files) throws NegocioException {
+    public Boolean incluirAviso(AvisoDto avisoDto) throws ApplicationException {
         // Não permitir títulos repetidos
         List<AvisoEntity> lista = avisoRepository.findByDsTitulo(avisoDto.getDsTitulo());
 
@@ -60,24 +59,23 @@ public class AvisoService {
         aviso.setDtAtualizacao(LocalDateTime.now());
         aviso.setDtCriacao(LocalDateTime.now());
 
-        if (files != null && !files.isEmpty()) {
-            AvisoArquivoEntity  avisoArquivo;
+        AvisoArquivoEntity avisoArquivo;
 
-            for (MultipartFile file : files) {
-                avisoArquivo = new AvisoArquivoEntity();
-                avisoArquivo.setAviso(aviso);
-                avisoArquivo.setArquivo(arquivoService.incluir(null, arquivoService.resolveTipoArquivo(file.getContentType()), file));
-                aviso.setArquivos(new ArrayList<>());
-                aviso.getArquivos().add(avisoArquivo);
-            }
+        for (AvisoArquivoDto arquivo : avisoDto.getArquivos()) {
+            avisoArquivo = new AvisoArquivoEntity();
+            avisoArquivo.setAviso(aviso);
+            avisoArquivo.setArquivo(arquivoService.confirmaArquivoUpload(arquivo.getIdAvisoArquivo()));
+            aviso.setArquivos(new ArrayList<>());
+            aviso.getArquivos().add(avisoArquivo);
         }
+
 
         avisoRepository.save(aviso);
 
         return Boolean.TRUE;
     }
 
-    public Boolean alterarAviso(AvisoDto avisoDto, List<MultipartFile> files) throws ApplicationException {
+    public Boolean alterarAviso(AvisoDto avisoDto) throws ApplicationException {
         // Não permitir títulos repetidos
         List<AvisoEntity> lista = avisoRepository.findByDsTitulo(avisoDto.getDsTitulo());
 
@@ -106,17 +104,16 @@ public class AvisoService {
             }
         }
 
-        if (files != null && !files.isEmpty()) {
-            AvisoArquivoEntity  avisoArquivo;
+            AvisoArquivoEntity avisoArquivo;
 
-            for (MultipartFile file : files) {
+            for (AvisoArquivoDto arquivo : avisoDto.getArquivos()) {
                 avisoArquivo = new AvisoArquivoEntity();
                 avisoArquivo.setAviso(aviso);
-                avisoArquivo.setArquivo(arquivoService.incluir(null, arquivoService.resolveTipoArquivo(file.getContentType()), file));
+                avisoArquivo.setArquivo(arquivoService.confirmaArquivoUpload(arquivo.getIdAvisoArquivo()));
                 aviso.setArquivos(new ArrayList<>());
                 aviso.getArquivos().add(avisoArquivo);
             }
-        }
+
 
         avisoRepository.save(aviso);
 

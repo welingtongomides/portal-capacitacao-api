@@ -18,7 +18,6 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -31,10 +30,13 @@ import static java.lang.Boolean.TRUE;
 @AllArgsConstructor
 @Data
 public class ArquivoService {
+
     @Autowired
     private ArquivoRepository repository;
+
     @Autowired
     private ArquivoMapper mapper;
+
     private static final Integer QTD_DIAS_ARQUIVOS_TEMPORARIOS_ARMAZENADOS = 1;
 
     /**
@@ -72,23 +74,24 @@ public class ArquivoService {
         return mapper.toMapArquivoRespDto(arquivosSalvos);
     }
 
-    public void confirmaArquivoUpload(Long idArquivo) throws RecursoNaoEncontradoException {
+    public ArquivoEntity confirmaArquivoUpload(Long idArquivo) throws ApplicationException {
         Optional<ArquivoEntity> arquivoEntityOptional = repository.findById(idArquivo);
         if (arquivoEntityOptional.isEmpty()) {
             throw new RecursoNaoEncontradoException();
         }
 
-        arquivoEntityOptional.get().setIsTemporario(TRUE);
-        repository.save(arquivoEntityOptional.get());
+        arquivoEntityOptional.get().setIsTemporario(FALSE);
+        ArquivoEntity saved = repository.save(arquivoEntityOptional.get());
+        return this.obterArquivoEntidade(idArquivo);
     }
 
-    public void confirmaArquivoUpload(List<Long> idArquivos) {
+    public List<ArquivoEntity> confirmaArquivoUpload(List<Long> idArquivos) {
         List<ArquivoEntity> arquivos = repository.findAllById(idArquivos);
         for (ArquivoEntity arquivoEntity : arquivos) {
-            arquivoEntity.setIsTemporario(TRUE);
+            arquivoEntity.setIsTemporario(FALSE);
         }
 
-        repository.saveAll(arquivos);
+        return repository.saveAll(arquivos);
     }
 
     public ArquivoRespDto obterArquivo(Long idArquivo) throws ApplicationException {
@@ -101,20 +104,13 @@ public class ArquivoService {
         return entity;
     }
 
-    @Transactional(propagation = Propagation.REQUIRED, readOnly = false)
-    public ArquivoEntity incluir(String descricao, TipoArquivoEnum tipoArquivo, MultipartFile file) {
-
-        ArquivoEntity arquivoEntity = new ArquivoEntity();
-        try {
-            arquivoEntity.setArquivo(file.getBytes());
-        } catch (IOException e) {
-            //
+    public void excluirArquivo(Long idArquivo) throws RecursoNaoEncontradoException {
+        Optional<ArquivoEntity> arquivoEntityOptional = repository.findById(idArquivo);
+        if (arquivoEntityOptional.isEmpty()) {
+            throw new RecursoNaoEncontradoException();
         }
-        arquivoEntity.setDataCadastro(LocalDateTime.now());
-        arquivoEntity.setNome(file.getOriginalFilename());
-        arquivoEntity.setTipo(tipoArquivo);
-        arquivoEntity.setIsTemporario(FALSE);
-        return repository.save(arquivoEntity);
+
+        repository.deleteById(idArquivo);
     }
 
     @Transactional(propagation = Propagation.REQUIRED, readOnly = false)
@@ -122,22 +118,6 @@ public class ArquivoService {
         if (!repository.existsById(id)) {
             throw new RecursoNaoEncontradoException();
         }
-
-        repository.deleteReferenciaDocumento(id);
-
         repository.deleteById(id);
-    }
-
-    public TipoArquivoEnum resolveTipoArquivo(String contentType) {
-        if (contentType.contains("audio")) {
-            return TipoArquivoEnum.AUDIO;
-        }
-        if (contentType.contains("video")) {
-            return TipoArquivoEnum.VIDEO;
-        }
-        if (contentType.contains("image")) {
-            return TipoArquivoEnum.IMAGEM;
-        }
-        return TipoArquivoEnum.DOCUMENTO;
     }
 }

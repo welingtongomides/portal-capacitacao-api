@@ -11,7 +11,7 @@ public enum MessageKeyEnum {
 	 * MSG006 - Não é possivel excluir o registro, pois existem publicações vinculadas à tipos de documento!
 	 */
 	MSG006("MSG006"),
-	
+
 	/**
 	 * MSG018 - Não é possível excluir o registro, o comunicado está publicado.
 	 */
@@ -32,49 +32,49 @@ public enum MessageKeyEnum {
 	 * MSG022 – Não é possível excluir o registro, o documento está publicado.
 	 */
 	MSG022("MSG022"),
-	
-	
+
+
 	/**
 	 * MSG030 – Falha ao realizar uma pergunta ao H2O GPT.
 	 */
 	MSG030("MSG030"),
-	
+
 	/**
 	 * MSG031 – Falha ao enviar um documento ao H20 GPT.
 	 */
 	MSG031("MSG031"),
-	
+
 	/**
 	 * MSG032 – Falha ao verificar documento no H20 GPT.
 	 */
 	MSG032("MSG032"),
-	
+
 	/**
 	 * MSG034 – Falha ao remover documento do H20 GPT.
 	 */
 	MSG033("MSG033"),
-	
+
 	/**
 	 * MSG035 – Url valida
 	 */
 	MSG034("MSG034"),
-	
-	
+
+
 	/**
 	 * MSG035 – Usuário já cadastrado na base ou com dados divergentes. Favor revisar os dados
 	 */
 	MSG035("MSG035"),
-	
+
 	/**
 	 * MSG036 – Erro de integração com o cadastro de usuário! Tentar novamente mais tarde!
 	 */
 	MSG036("MSG036"),
-	
+
 	/**
 	 * MSG037 – Não foi possível remover esse usuário. Remover direto no Keycloak.
 	 */
 	MSG037("MSG037"),
-	
+
 	/**
 	 * MSG038 – Não foi possível fazer o reset da senha. Realizar a troca de senha direto no Keycloak.
 	 */
@@ -89,7 +89,19 @@ public enum MessageKeyEnum {
      * MSG040 – Já existe um aviso com esse título
      */
     MSG040("MSG040"),
-	
+
+
+	/**
+	 * MSG041 – Não foi possivel excluir esse registro.
+	 */
+	MSG041("MSG041"),
+
+	/**
+	 * MSG039 – Ocorreu um erro ao salvar os arquivos do bloco, verificar se os arquivos foram submetidos ao precesso de upload.
+	 */
+	MSG042("MSG042"),
+
+
 	/**
 	 * ENTITY_NOTFOUND – Valor para {0} inválido ou inexistente.
 	 */
