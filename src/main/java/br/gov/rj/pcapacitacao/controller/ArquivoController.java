@@ -28,9 +28,8 @@ public class ArquivoController {
     private final ArquivoService service;
 
     @PostMapping(value = "/pre-upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<?> enviaArquivosPreUpload(@RequestParam("arquivos") List<MultipartFile> arquivos,
-                                                    @RequestParam("tipoArquivo") @ValidacaoTipoEnum(TipoArquivoEnum.class) Integer tipoArquivo) throws ApplicationException {
-        List<ArquivoRespDto> uploadArquivoResponse = service.enviaArquivosPreUpload(arquivos, tipoArquivo);
+    public ResponseEntity<?> enviaArquivosPreUpload(@RequestParam("arquivos") List<MultipartFile> arquivos) throws ApplicationException {
+        List<ArquivoRespDto> uploadArquivoResponse = service.enviaArquivosPreUpload(arquivos);
         return ResponseEntity.status(HttpStatus.CREATED).body(uploadArquivoResponse);
     }
 

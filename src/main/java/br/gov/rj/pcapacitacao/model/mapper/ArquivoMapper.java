@@ -18,15 +18,7 @@ public abstract class ArquivoMapper implements BaseGenericObjectMapper {
 	public abstract List<ArquivoRespDto> toMapArquivoRespDto(List<ArquivoEntity> list);
 
 	@Named("toMapArquivoRespDto")
-	public ArquivoRespDto toMapArquivoRespDto(ArquivoEntity entity) {
-		ArquivoRespDto arquivoRespDto = new ArquivoRespDto();
-		arquivoRespDto.setId(entity.getId());
-		arquivoRespDto.setNome(entity.getNome());
-		arquivoRespDto.setDataCadastro(entity.getDataCadastro());
-		arquivoRespDto.setTipo(entity.getTipo());
-		arquivoRespDto.setIsTemporario(entity.getIsTemporario());
-		return arquivoRespDto;
-	}
+	public abstract ArquivoRespDto toMapArquivoRespDto(ArquivoEntity entity);
 
 
 }
