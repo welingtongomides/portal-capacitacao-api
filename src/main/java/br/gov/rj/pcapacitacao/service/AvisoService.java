@@ -95,25 +95,25 @@ public class AvisoService {
         aviso.setDtCriacao(LocalDateTime.now());
 
         if (avisoDto.getArquivos() != null) {
+            AvisoArquivoEntity avisoArquivo;
             for (AvisoArquivoDto arq : avisoDto.getArquivos()) {
                 if (arq.getFlAtivo().equals("N")) {
-                    aviso.getArquivos().clear();
                     avisoArquivoRepository.deleteById(arq.getIdAvisoArquivo());
                     arquivoService.remover(arq.getArquivo().getId());
                 }
+
+                if (arq.getFlAtivo().equals("A")) {
+                    avisoArquivo = new AvisoArquivoEntity();
+                    avisoArquivo.setAviso(aviso);
+                    avisoArquivo.setArquivo(arquivoService.confirmaArquivoUpload(arq.getArquivo().getId()));
+                    aviso.setArquivos(new ArrayList<>());
+                    if (aviso.getArquivos() == null) {
+                        aviso.setArquivos(new ArrayList<>());
+                    }
+                    aviso.getArquivos().add(avisoArquivo);
+                }
             }
         }
-
-            AvisoArquivoEntity avisoArquivo;
-
-            for (AvisoArquivoDto arquivo : avisoDto.getArquivos()) {
-                avisoArquivo = new AvisoArquivoEntity();
-                avisoArquivo.setAviso(aviso);
-                avisoArquivo.setArquivo(arquivoService.confirmaArquivoUpload(arquivo.getIdAvisoArquivo()));
-                aviso.setArquivos(new ArrayList<>());
-                aviso.getArquivos().add(avisoArquivo);
-            }
-
 
         avisoRepository.save(aviso);
 
@@ -122,7 +122,11 @@ public class AvisoService {
 
     public Boolean excluirAviso(Long id) throws NegocioException {
         AvisoEntity aviso = avisoRepository.findById(id).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
-        avisoRepository.delete(aviso);
+        try {
+            avisoRepository.delete(aviso);
+        } catch (Exception e) {
+            throw new NegocioException(MessageKeyEnum.MSG041);
+        }
 
         return Boolean.TRUE;
     }
