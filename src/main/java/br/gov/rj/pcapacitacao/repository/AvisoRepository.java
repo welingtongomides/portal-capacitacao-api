@@ -13,9 +13,8 @@ import java.util.List;
 
 @Repository
 public interface AvisoRepository extends JpaRepository<AvisoEntity, Long>, JpaSpecificationExecutor<AvisoEntity> {
-
-    @Query("select o.nrOrdenacao from AvisoEntity o order by o.nrOrdenacao")
-    public List<Long> getNrOrdenacaoList();
+    @Query("select o.idAviso, o.dsTitulo, o.publicado, o.nrOrdenacao from AvisoEntity o where (?1 is null or upper(o.dsTitulo) like ?1) and (o.publicado = ?2)")
+    Page<Object[]> findAllAvisos(String dsTitulo, Boolean publicado, Pageable pageable);
 
     List<AvisoEntity> findByDsTitulo(String dsTitulo);
 }

@@ -18,6 +18,6 @@ import java.util.List;
 public interface PerguntaFrequenteRepository extends JpaRepository<PerguntaFrequenteEntity, Long>, JpaSpecificationExecutor<PerguntaFrequenteEntity> {
     List<PerguntaFrequenteEntity> findByDsPergunta(String dsPergunta);
 
-    @Query("select o.idPerguntaFrequente, o.dsPergunta, o.publicado, o.nrOrdenacao from PerguntaFrequenteEntity o where :dsPergunta is null or upper(o.dsPergunta) like :dsPergunta and o.publicado = :publicado")
-    Page<Object[]> findAllPerguntas(@Param("dsPergunta") String dsPergunta, @Param("publicado") Boolean publicado, Pageable pageable);
+    @Query("select o.idPerguntaFrequente, o.dsPergunta, o.publicado, o.nrOrdenacao from PerguntaFrequenteEntity o where ?1 is null or upper(o.dsPergunta) like ?1 and o.publicado = ?2")
+    Page<Object[]> findAllPerguntas(String dsPergunta, Boolean publicado, Pageable pageable);
 }

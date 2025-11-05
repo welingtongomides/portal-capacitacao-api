@@ -16,7 +16,7 @@ import java.util.List;
 public class AvisoDto {
     private Long idAviso;
     private String dsTitulo;
-    private Integer nrOrdenacao;
+    private Long nrOrdenacao;
     private LocalDateTime dtCriacao;
     private LocalDateTime dtAtualizacao;
     private List<AvisoArquivoDto> arquivos;
