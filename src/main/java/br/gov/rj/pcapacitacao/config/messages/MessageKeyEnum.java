@@ -85,10 +85,20 @@ public enum MessageKeyEnum {
 	 */
 	MSG039("MSG039"),
 
-    /**
-     * MSG040 – Já existe um aviso com esse título
-     */
-    MSG040("MSG040"),
+	/**
+	 * MSG040 – Já existe um aviso com esse título
+	 */
+	MSG040("MSG040"),
+
+	/**
+	 * MSG040 – CPF ja cadastrado na nossa base
+	 */
+	MSG050("MSG050"),
+
+	/**
+	 * MSG040 – Senha inválida
+	 */
+	MSG051("MSG051"),
 	
 	/**
 	 * ENTITY_NOTFOUND – Valor para {0} inválido ou inexistente.

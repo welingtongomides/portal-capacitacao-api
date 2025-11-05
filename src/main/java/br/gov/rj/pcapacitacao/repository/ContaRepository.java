@@ -1,6 +1,8 @@
 package br.gov.rj.pcapacitacao.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import br.com.devsuite.spring.dynamicquery.repository.DynamicNativeQueryRepository;
@@ -11,4 +13,7 @@ import br.gov.rj.pcapacitacao.model.entity.ContaEntity;
 @Repository
 public interface ContaRepository extends JpaRepository<ContaEntity, Long>, DynamicQueryRepository, DynamicNativeQueryRepository {
 	
+	@Query(value = "SELECT CASE WHEN (COUNT(1) > 0) THEN true ELSE false END  FROM ContaEntity c WHERE c.numeroCpf = :cpf ")
+	Boolean cpfJaCadastradado(@Param(value = "cpf") String cpf);
+
 }
