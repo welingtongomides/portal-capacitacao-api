@@ -80,7 +80,11 @@ public class PerguntaFrequenteService {
 
     public Boolean excluirPergunta(Long id) throws NegocioException {
         PerguntaFrequenteEntity pergunta = perguntaFrequenteRepository.findById(id).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
+        try {
         perguntaFrequenteRepository.delete(pergunta);
+        } catch (Exception e) {
+            throw new NegocioException(MessageKeyEnum.MSG041);
+        }
 
         return Boolean.TRUE;
     }

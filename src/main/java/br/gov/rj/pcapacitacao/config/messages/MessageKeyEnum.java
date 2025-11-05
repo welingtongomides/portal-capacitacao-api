@@ -97,12 +97,16 @@ public enum MessageKeyEnum {
 	MSG041("MSG041"),
 
 	/**
-	 * MSG039 – Ocorreu um erro ao salvar os arquivos do bloco, verificar se os arquivos foram submetidos ao precesso de upload.
+	 * MSG042 – Ocorreu um erro ao salvar os arquivos do bloco, verificar se os arquivos foram submetidos ao precesso de upload.
 	 */
 	MSG042("MSG042"),
 
+    /**
+     * MSG043 – Essa pergunta já existe
+     */
+    MSG043("MSG043"),
 
-	/**
+    /**
 	 * ENTITY_NOTFOUND – Valor para {0} inválido ou inexistente.
 	 */
 	ENTITY_NOTFOUND("ENTITY_NOTFOUND"),
