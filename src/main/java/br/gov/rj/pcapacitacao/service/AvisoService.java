@@ -12,22 +12,14 @@ import br.gov.rj.pcapacitacao.model.entity.AvisoArquivoEntity;
 import br.gov.rj.pcapacitacao.model.entity.AvisoEntity;
 import br.gov.rj.pcapacitacao.repository.AvisoArquivoRepository;
 import br.gov.rj.pcapacitacao.repository.AvisoRepository;
-import jakarta.persistence.criteria.CriteriaBuilder;
-import jakarta.persistence.criteria.CriteriaQuery;
-import jakarta.persistence.criteria.Predicate;
-import jakarta.persistence.criteria.Root;
 import lombok.AllArgsConstructor;
 import lombok.Data;
-import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
-import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
 
-import java.io.Serial;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -95,25 +87,25 @@ public class AvisoService {
         aviso.setDtCriacao(LocalDateTime.now());
 
         if (avisoDto.getArquivos() != null) {
+            AvisoArquivoEntity avisoArquivo;
             for (AvisoArquivoDto arq : avisoDto.getArquivos()) {
                 if (arq.getFlAtivo().equals("N")) {
-                    aviso.getArquivos().clear();
                     avisoArquivoRepository.deleteById(arq.getIdAvisoArquivo());
                     arquivoService.remover(arq.getArquivo().getId());
                 }
+
+                if (arq.getFlAtivo().equals("A")) {
+                    avisoArquivo = new AvisoArquivoEntity();
+                    avisoArquivo.setAviso(aviso);
+                    avisoArquivo.setArquivo(arquivoService.confirmaArquivoUpload(arq.getArquivo().getId()));
+                    aviso.setArquivos(new ArrayList<>());
+                    if (aviso.getArquivos() == null) {
+                        aviso.setArquivos(new ArrayList<>());
+                    }
+                    aviso.getArquivos().add(avisoArquivo);
+                }
             }
         }
-
-            AvisoArquivoEntity avisoArquivo;
-
-            for (AvisoArquivoDto arquivo : avisoDto.getArquivos()) {
-                avisoArquivo = new AvisoArquivoEntity();
-                avisoArquivo.setAviso(aviso);
-                avisoArquivo.setArquivo(arquivoService.confirmaArquivoUpload(arquivo.getIdAvisoArquivo()));
-                aviso.setArquivos(new ArrayList<>());
-                aviso.getArquivos().add(avisoArquivo);
-            }
-
 
         avisoRepository.save(aviso);
 
@@ -122,13 +114,18 @@ public class AvisoService {
 
     public Boolean excluirAviso(Long id) throws NegocioException {
         AvisoEntity aviso = avisoRepository.findById(id).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
-        avisoRepository.delete(aviso);
+        try {
+            avisoRepository.delete(aviso);
+        } catch (Exception e) {
+            throw new NegocioException(MessageKeyEnum.MSG041);
+        }
 
         return Boolean.TRUE;
     }
 
     public PageableRespDto<AvisoDto> pesquisarAvisos(AvisoFiltroDto filtro) {
-        Page<AvisoEntity> page = avisoRepository.findAll(getAvisoSpecification(filtro),
+        String dsTitulo = filtro.getDsTitulo() == null ? null : "%" + filtro.getDsTitulo().toUpperCase() + "%";
+        Page<Object[]> page = avisoRepository.findAllAvisos(dsTitulo, filtro.getPublicado(),
                 PageRequest.of(filtro.getPageNumber() - 1, filtro.getPageSize(),
                         Sort.by(Sort.Direction.ASC, "nrOrdenacao")));
 
@@ -137,9 +134,12 @@ public class AvisoService {
 
         List<AvisoDto> avisos = new ArrayList<>();
 
-        for (AvisoEntity entity : page.getContent()) {
+        for (Object[] entity : page.getContent()) {
             newDto = new AvisoDto();
-            BeanUtils.copyProperties(entity, newDto);
+            newDto.setIdAviso((Long) entity[0]);
+            newDto.setDsTitulo((String) entity[1]);
+            newDto.setPublicado((Boolean) entity[2]);
+            newDto.setNrOrdenacao((Long) entity[3]);
             avisos.add(newDto);
         }
 
@@ -155,30 +155,6 @@ public class AvisoService {
 
     public Long obterTotalAvisos() {
         return avisoRepository.count();
-    }
-
-    private Specification<AvisoEntity> getAvisoSpecification(AvisoFiltroDto filtro) {
-        return new Specification<>() {
-            @Serial
-            private static final long serialVersionUID = 1L;
-
-            @Override
-            public Predicate toPredicate(Root<AvisoEntity> root, CriteriaQuery<?> criteriaQuery, CriteriaBuilder builder) {
-                final List<Predicate> predicates = new ArrayList<>();
-
-                if (filtro.getDsTitulo() != null) {
-                    String value = "%" + filtro.getDsTitulo().toUpperCase() + "%";
-                    predicates.add(builder.like(builder.upper(root.get("dsTitulo")), value));
-                }
-                if (filtro.getPublicado() != null) {
-                    predicates.add(builder.equal(root.get("publicado"), filtro.getPublicado()));
-                }
-
-                Predicate[] predicatesArray = new Predicate[predicates.size()];
-
-                return builder.and(predicates.toArray(predicatesArray));
-            }
-        };
     }
 
     public AvisoDto obterAviso(Long id) throws NegocioException {

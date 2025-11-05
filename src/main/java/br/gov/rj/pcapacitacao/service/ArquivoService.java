@@ -74,15 +74,32 @@ public class ArquivoService {
         return mapper.toMapArquivoRespDto(arquivosSalvos);
     }
 
+    public ArquivoRespDto enviarArquivo(List<MultipartFile> arquivos) throws NegocioException {
+        ArquivoEntity arquivoEntity = new ArquivoEntity();
+        MultipartFile arquivo = arquivos.get(0);
+        try {
+            arquivoEntity.setArquivo(arquivo.getBytes());
+        } catch (Exception e) {
+            throw new NegocioException(MessageKeyEnum.MSG039);
+        }
+
+        arquivoEntity.setNome(arquivo.getOriginalFilename());
+        arquivoEntity.setDataCadastro(LocalDateTime.now());
+        arquivoEntity.setTipo(resolveTipoArquivo(arquivo.getContentType()));
+        arquivoEntity.setIsTemporario(TRUE);
+
+        return mapper.toMapArquivoRespDto(repository.save(arquivoEntity));
+    }
+
     public ArquivoEntity confirmaArquivoUpload(Long idArquivo) throws ApplicationException {
         Optional<ArquivoEntity> arquivoEntityOptional = repository.findById(idArquivo);
         if (arquivoEntityOptional.isEmpty()) {
             throw new RecursoNaoEncontradoException();
         }
 
-        arquivoEntityOptional.get().setIsTemporario(FALSE);
-        ArquivoEntity saved = repository.save(arquivoEntityOptional.get());
-        return this.obterArquivoEntidade(idArquivo);
+        ArquivoEntity arq = arquivoEntityOptional.get();
+        arq.setIsTemporario(FALSE);
+        return repository.save(arq);
     }
 
     public List<ArquivoEntity> confirmaArquivoUpload(List<Long> idArquivos) {
@@ -119,5 +136,18 @@ public class ArquivoService {
             throw new RecursoNaoEncontradoException();
         }
         repository.deleteById(id);
+    }
+
+    public TipoArquivoEnum resolveTipoArquivo(String contentType) {
+        if (contentType.contains("audio")) {
+            return TipoArquivoEnum.AUDIO;
+        }
+        if (contentType.contains("video")) {
+            return TipoArquivoEnum.VIDEO;
+        }
+        if (contentType.contains("image")) {
+            return TipoArquivoEnum.IMAGEM;
+        }
+        return TipoArquivoEnum.DOCUMENTO;
     }
 }

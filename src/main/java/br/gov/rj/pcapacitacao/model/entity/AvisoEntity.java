@@ -9,8 +9,6 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
-import jakarta.persistence.PrePersist;
-import jakarta.persistence.PreUpdate;
 import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotNull;
@@ -20,7 +18,6 @@ import lombok.Setter;
 import org.hibernate.annotations.ColumnDefault;
 
 import java.time.LocalDateTime;
-import java.util.Date;
 import java.util.List;
 
 @Getter
@@ -44,7 +41,7 @@ public class AvisoEntity {
     private Boolean publicado;
 
     @Column(name = "NR_ORDENACAO")
-    private Integer nrOrdenacao;
+    private Long nrOrdenacao;
 
     @ColumnDefault("sysdate")
     @Column(name = "DT_CRIACAO")
