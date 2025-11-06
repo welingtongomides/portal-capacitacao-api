@@ -5,15 +5,6 @@ import java.util.regex.Pattern;
 
 import org.springframework.stereotype.Service;
 
-import org.keycloak.admin.client.CreatedResponseUtil;
-import org.keycloak.admin.client.Keycloak;
-import org.keycloak.admin.client.resource.RealmResource;
-import org.keycloak.admin.client.resource.UserResource;
-import org.keycloak.admin.client.resource.UsersResource;
-import org.keycloak.representations.idm.CredentialRepresentation;
-import org.keycloak.representations.idm.RoleRepresentation;
-import org.keycloak.representations.idm.UserRepresentation;
-
 import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
 import br.gov.rj.pcapacitacao.exception.ApplicationException;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
@@ -80,7 +71,7 @@ public class ContaService {
 
 	}
 	
-	private Boolean incluir(UsuarioDto body) throws NegocioException {
+	/*private Boolean incluir(UsuarioDto body) throws NegocioException {
 		if (body.getId() != null) {
 			throw new NegocioException(MessageKeyEnum.ID_INVALIDO);
 		}
@@ -123,7 +114,7 @@ public class ContaService {
 		}
 
 		return true;
-	}
+	}*/
 
 	
 	private void validarSenha(String senha) throws ApplicationException {
