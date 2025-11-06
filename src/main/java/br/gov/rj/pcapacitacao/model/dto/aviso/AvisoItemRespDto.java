@@ -13,5 +13,5 @@ public class AvisoItemRespDto {
     private Long id;
     private String titulo;
     private Long ordem;
-    private Boolean publicado = Boolean.FALSE;
+    private Boolean publicado;
 }

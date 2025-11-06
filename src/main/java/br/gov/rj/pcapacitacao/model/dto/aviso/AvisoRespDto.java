@@ -19,5 +19,5 @@ public class AvisoRespDto {
     private LocalDateTime dataCriacao;
     private LocalDateTime dataAtualizacao;
     private List<AvisoArquivoDto> arquivos;
-    private Boolean publicado = Boolean.FALSE;
+    private Boolean publicado;
 }

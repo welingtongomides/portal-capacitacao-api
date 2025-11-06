@@ -23,5 +23,5 @@ public class AvisoReqDto {
     private Long ordem;
     private List<AvisoArquivoReqDto> arquivos;
     @NotNull
-    private Boolean publicado = Boolean.FALSE;
+    private Boolean publicado;
 }

@@ -50,10 +50,7 @@ public class PerguntaFrequenteService {
         Long ultimaOrdem = max.isEmpty() ? null : max.get();
 
         PerguntaFrequenteEntity pergunta = mapper.toEntity(perguntaDto);
-//        pergunta.setPergunta(perguntaDto.getPergunta());
-//        pergunta.setResposta(perguntaDto.getResposta());
-//        pergunta.setPublicado(perguntaDto.getPublicado());
-//        pergunta.setOrdem(perguntaDto.getOrdem());
+
         pergunta.setDataAtualizacao(LocalDateTime.now());
         pergunta.setDataCriacao(LocalDateTime.now());
 

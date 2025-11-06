@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 public class PerguntaFrequenteRespDto {
     private Long id;
     private String pergunta;
-    private Boolean publicado = Boolean.FALSE;
+    private Boolean publicado;
     private Long ordem;
     private String resposta;
 }
