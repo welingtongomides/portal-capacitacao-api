@@ -11,12 +11,10 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @Getter
 @Setter
-public class PerguntaFrequenteDto {
+public class PerguntaFrequenteReqDto {
     private Long idPerguntaFrequente;
-    private String dsPergunta;
+    private String pergunta;
     private Boolean publicado = Boolean.FALSE;
-    private Long nrOrdenacao;
-    private String dsResposta;
-    private LocalDateTime dtCriacao;
-    private LocalDateTime dtAtualizacao;
+    private Long ordem;
+    private String resposta;
 }

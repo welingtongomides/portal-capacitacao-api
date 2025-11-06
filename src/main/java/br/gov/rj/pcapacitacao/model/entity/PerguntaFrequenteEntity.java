@@ -26,23 +26,23 @@ public class PerguntaFrequenteEntity {
     private Long idPerguntaFrequente;
 
     @Column(name = "DS_PERGUNTA")
-    private String dsPergunta;
+    private String pergunta;
 
     @Column(name = "DS_RESPOSTA")
-    private String dsResposta;
+    private String resposta;
 
     @Column(name = "FL_PUBLICADO")
     @Convert(converter = SimNaoBooleanConverter.class)
     private Boolean publicado = false;
 
     @Column(name = "NR_ORDENACAO")
-    private Long nrOrdenacao;
+    private Long ordem;
 
 
     @Column(name = "DT_CRIACAO")
-    private LocalDateTime dtCriacao;
+    private LocalDateTime dataCriacao;
 
     @Column(name = "DT_ATUALIZACAO")
-    private LocalDateTime dtAtualizacao;
+    private LocalDateTime dataAtualizacao;
 
 }

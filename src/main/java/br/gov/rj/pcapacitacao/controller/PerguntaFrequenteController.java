@@ -3,12 +3,14 @@ package br.gov.rj.pcapacitacao.controller;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
 import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
 import br.gov.rj.pcapacitacao.model.dto.perguntafrequente.PerguntaFiltroDto;
-import br.gov.rj.pcapacitacao.model.dto.perguntafrequente.PerguntaFrequenteDto;
+import br.gov.rj.pcapacitacao.model.dto.perguntafrequente.PerguntaFrequenteReqDto;
+import br.gov.rj.pcapacitacao.model.dto.perguntafrequente.PerguntaFrequenteRespDto;
 import br.gov.rj.pcapacitacao.service.PerguntaFrequenteService;
 import jakarta.validation.Valid;
 import lombok.Data;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -28,25 +30,25 @@ public class PerguntaFrequenteController {
     private final PerguntaFrequenteService perguntaFrequenteService;
 
 //    @GetMapping("/paginado")
-    @GetMapping
-    public ResponseEntity<PageableRespDto<PerguntaFrequenteDto>> pesquisarAvisos(PerguntaFiltroDto filtro) {
+    @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<PageableRespDto<PerguntaFrequenteRespDto>> pesquisarAvisos(PerguntaFiltroDto filtro) {
         return ResponseEntity.ok(perguntaFrequenteService.pesquisarPerguntas(filtro));
     }
 
-    @GetMapping("/totalperguntas")
+    @GetMapping("/total-perguntas")
     public ResponseEntity<Long> obterTotalAvisos() {
         return ResponseEntity.ok(perguntaFrequenteService.obterTotalPerguntas());
     }
 
-    @PostMapping
-    public ResponseEntity<Void> incluirPergunta(@Valid @RequestBody PerguntaFrequenteDto dto) throws NegocioException {
+    @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Void> incluirPergunta(@Valid @RequestBody PerguntaFrequenteReqDto dto) throws NegocioException {
 
         perguntaFrequenteService.incluirPergunta(dto);
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 
-    @PutMapping
-    public ResponseEntity<Void> alterarPergunta(@Valid @RequestBody PerguntaFrequenteDto dto) throws NegocioException {
+    @PutMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Void> alterarPergunta(@Valid @RequestBody PerguntaFrequenteReqDto dto) throws NegocioException {
         perguntaFrequenteService.alterarPergunta(dto);
         return ResponseEntity.status(HttpStatus.OK).build();
     }
@@ -57,8 +59,8 @@ public class PerguntaFrequenteController {
         return new ResponseEntity<Void>(HttpStatus.OK);
     }
 
-    @GetMapping(path = "/{id}")
-    public ResponseEntity<PerguntaFrequenteDto> obterPergunta(@PathVariable("id") Long id) throws NegocioException {
+    @GetMapping(path = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<PerguntaFrequenteRespDto> obterPergunta(@PathVariable("id") Long id) throws NegocioException {
         return ResponseEntity.ok(perguntaFrequenteService.obterPergunta(id));
     }
 }
