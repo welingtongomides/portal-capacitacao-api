@@ -1,4 +1,4 @@
-package br.gov.rj.pcapacitacao.model.dto;
+package br.gov.rj.pcapacitacao.model.dto.aviso;
 
 import br.gov.rj.pcapacitacao.model.dto.arquivo.ArquivoRespDto;
 import lombok.AllArgsConstructor;

@@ -1,4 +1,4 @@
-package br.gov.rj.pcapacitacao.model.dto;
+package br.gov.rj.pcapacitacao.model.dto.aviso;
 
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -13,12 +13,13 @@ import java.util.List;
 @NoArgsConstructor
 @Getter
 @Setter
-public class AvisoDto {
+public class AvisoReqDto {
     private Long idAviso;
-    private String dsTitulo;
-    private Long nrOrdenacao;
-    private LocalDateTime dtCriacao;
-    private LocalDateTime dtAtualizacao;
-    private List<AvisoArquivoDto> arquivos;
+    @NotNull
+    private String titulo;
+    @NotNull
+    private Long ordem;
+    private List<AvisoArquivoReqDto> arquivos;
+    @NotNull
     private Boolean publicado = Boolean.FALSE;
 }

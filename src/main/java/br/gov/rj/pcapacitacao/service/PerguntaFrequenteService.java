@@ -11,6 +11,7 @@ import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
+import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import org.springframework.beans.BeanUtils;
@@ -33,6 +34,7 @@ public class PerguntaFrequenteService {
     @Autowired
     PerguntaFrequenteRepository perguntaFrequenteRepository;
 
+    @Transactional
     public Boolean incluirPergunta(PerguntaFrequenteDto perguntaDto) throws NegocioException {
         // Não permitir perguntas repetidas
         List<PerguntaFrequenteEntity> lista = perguntaFrequenteRepository.findByDsPergunta(perguntaDto.getDsPergunta());
@@ -54,6 +56,7 @@ public class PerguntaFrequenteService {
         return Boolean.TRUE;
     }
 
+    @Transactional
     public Boolean alterarPergunta(PerguntaFrequenteDto perguntaDto) throws NegocioException {
         // Não permitir perguntas repetidas
         List<PerguntaFrequenteEntity> lista = perguntaFrequenteRepository.findByDsPergunta(perguntaDto.getDsPergunta());
@@ -78,6 +81,7 @@ public class PerguntaFrequenteService {
         return Boolean.TRUE;
     }
 
+    @Transactional
     public Boolean excluirPergunta(Long id) throws NegocioException {
         PerguntaFrequenteEntity pergunta = perguntaFrequenteRepository.findById(id).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
         try {
@@ -121,30 +125,6 @@ public class PerguntaFrequenteService {
 
     public Long obterTotalPerguntas() {
         return perguntaFrequenteRepository.count();
-    }
-
-    private Specification<PerguntaFrequenteEntity> getPerguntaSpecification(PerguntaFiltroDto filtro) {
-        return new Specification<>() {
-            @Serial
-            private static final long serialVersionUID = 1L;
-
-            @Override
-            public Predicate toPredicate(Root<PerguntaFrequenteEntity> root, CriteriaQuery<?> criteriaQuery, CriteriaBuilder builder) {
-                final List<Predicate> predicates = new ArrayList<>();
-
-                if (filtro.getDsPergunta() != null) {
-                    String value = "%" + filtro.getDsPergunta().toUpperCase() + "%";
-                    predicates.add(builder.like(builder.upper(root.get("dsPergunta")), value));
-                }
-                if (filtro.getPublicado() != null) {
-                    predicates.add(builder.equal(root.get("publicado"), filtro.getPublicado()));
-                }
-
-                Predicate[] predicatesArray = new Predicate[predicates.size()];
-
-                return builder.and(predicates.toArray(predicatesArray));
-            }
-        };
     }
 
     public PerguntaFrequenteDto obterPergunta(Long id) throws NegocioException {
