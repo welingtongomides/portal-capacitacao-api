@@ -2,6 +2,7 @@ package br.gov.rj.pcapacitacao.model.mapper;
 
 import br.gov.rj.pcapacitacao.model.dto.aviso.AvisoItemListRespDto;
 import br.gov.rj.pcapacitacao.model.dto.aviso.AvisoItemRespDto;
+import br.gov.rj.pcapacitacao.model.dto.aviso.AvisoReqDto;
 import br.gov.rj.pcapacitacao.model.dto.aviso.AvisoRespDto;
 import br.gov.rj.pcapacitacao.model.entity.AvisoEntity;
 import org.mapstruct.IterableMapping;
@@ -33,6 +34,8 @@ public interface AvisoMapper extends BaseGenericObjectMapper {
     AvisoItemRespDto toMapNativeAviso(Object value);
 
     AvisoRespDto toDto(AvisoEntity entity);
+
+    AvisoEntity toEntity(AvisoReqDto dto);
 
     List<AvisoItemRespDto> toDto(List<AvisoEntity> entities);
 }

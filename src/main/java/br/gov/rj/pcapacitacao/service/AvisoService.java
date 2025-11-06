@@ -45,7 +45,7 @@ public class AvisoService {
     private AvisoMapper mapper;
 
     @Transactional
-    public Boolean incluir(AvisoReqDto avisoDto) throws ApplicationException {
+    public AvisoRespDto incluir(AvisoReqDto avisoDto) throws ApplicationException {
         if (avisoDto.getId() != null) {
             throw new NegocioException(MessageKeyEnum.ID_INVALIDO);
         }
@@ -60,10 +60,8 @@ public class AvisoService {
         Optional<Long> max = avisoRepository.maxOrdem();
         Long ultimaOrdem = max.isEmpty() ? null : max.get();
 
-        AvisoEntity aviso = new AvisoEntity();
-        aviso.setTitulo(avisoDto.getTitulo());
-        aviso.setPublicado(avisoDto.getPublicado());
-        aviso.setOrdem(avisoDto.getOrdem());
+        AvisoEntity aviso = mapper.toEntity(avisoDto);
+
         aviso.setDataAtualizacao(LocalDateTime.now());
         aviso.setDataCriacao(LocalDateTime.now());
 
@@ -72,7 +70,7 @@ public class AvisoService {
         for (AvisoArquivoReqDto arquivo : avisoDto.getArquivos()) {
             avisoArquivo = new AvisoArquivoEntity();
             avisoArquivo.setAviso(aviso);
-            avisoArquivo.setArquivo(arquivoService.confirmaArquivoUpload(arquivo.getId()));
+            avisoArquivo.setArquivo(arquivoService.confirmaArquivoUpload(arquivo.getArquivo().getId()));
             aviso.setArquivos(new ArrayList<>());
             aviso.getArquivos().add(avisoArquivo);
         }
@@ -83,11 +81,11 @@ public class AvisoService {
             realizarOrdenacao(aviso);
         }
 
-        return Boolean.TRUE;
+        return mapper.toDto(aviso);
     }
 
     @Transactional
-    public Boolean alterar(Long id, AvisoReqDto avisoDto) throws ApplicationException {
+    public AvisoRespDto alterar(Long id, AvisoReqDto avisoDto) throws ApplicationException {
         if (id.compareTo(avisoDto.getId()) != 0) {
             throw new NegocioException(MessageKeyEnum.ID_INVALIDO_URL);
         }
@@ -134,13 +132,13 @@ public class AvisoService {
             }
         }
 
-        avisoRepository.save(aviso);
+        aviso = avisoRepository.save(aviso);
 
         if (ordemAlterada) {
             realizarOrdenacao(aviso);
         }
 
-        return Boolean.TRUE;
+        return mapper.toDto(aviso);
     }
 
     @Transactional

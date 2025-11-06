@@ -17,7 +17,6 @@ import java.util.List;
 @Setter
 public class AvisoReqDto {
     private Long id;
-    @NotNull
     @NotBlank
     private String titulo;
     @NotNull

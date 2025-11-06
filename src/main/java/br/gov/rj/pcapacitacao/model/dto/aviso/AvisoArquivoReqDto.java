@@ -1,5 +1,6 @@
 package br.gov.rj.pcapacitacao.model.dto.aviso;
 
+import br.gov.rj.pcapacitacao.model.dto.arquivo.ArquivoReqDto;
 import br.gov.rj.pcapacitacao.model.dto.arquivo.ArquivoRespDto;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -14,7 +15,7 @@ import lombok.Setter;
 public class AvisoArquivoReqDto {
     private Long id;
     @NotNull
-    private ArquivoRespDto arquivo;
+    private ArquivoReqDto arquivo;
     @NotNull
     private String ativo;
 }

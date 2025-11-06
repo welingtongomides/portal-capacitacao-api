@@ -48,16 +48,14 @@ public class PerguntaFrequenteController {
         return ResponseEntity.ok(perguntaFrequenteService.ultimaOrdem());
     }
 
-    @PostMapping("{id}")
-    public ResponseEntity<Void> incluir( @Valid @RequestBody PerguntaFrequenteReqDto dto) throws NegocioException {
-        perguntaFrequenteService.incluir(dto);
-        return ResponseEntity.status(HttpStatus.CREATED).build();
+    @PostMapping
+    public ResponseEntity<PerguntaFrequenteRespDto> incluir( @Valid @RequestBody PerguntaFrequenteReqDto dto) throws NegocioException {
+        return ResponseEntity.ok(perguntaFrequenteService.incluir(dto));
     }
 
     @PutMapping(value = "/{id}")
-    public ResponseEntity<Void> alterar(@PathVariable("id") Long id, @Valid @RequestBody PerguntaFrequenteReqDto dto) throws NegocioException {
-        perguntaFrequenteService.alterar(id, dto);
-        return ResponseEntity.status(HttpStatus.OK).build();
+    public ResponseEntity<PerguntaFrequenteRespDto> alterar(@PathVariable("id") Long id, @Valid @RequestBody PerguntaFrequenteReqDto dto) throws NegocioException {
+        return ResponseEntity.ok(perguntaFrequenteService.alterar(id, dto));
     }
 
     @DeleteMapping(path = "/{id}")

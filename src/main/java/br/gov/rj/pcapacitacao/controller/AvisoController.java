@@ -35,18 +35,13 @@ public class AvisoController {
     private final AvisoService avisoService;
 
     @PostMapping
-    public ResponseEntity<Void> incluir(
-            @Valid @RequestBody AvisoReqDto dto) throws ApplicationException {
-
-        avisoService.incluir(dto);
-        return ResponseEntity.status(HttpStatus.CREATED).build();
+    public ResponseEntity<AvisoRespDto> incluir(@Valid @RequestBody AvisoReqDto dto) throws ApplicationException {
+        return ResponseEntity.ok(avisoService.incluir(dto));
     }
 
     @PutMapping("{id}")
-    public ResponseEntity<Void> alterar(@PathVariable("id") Long id,
-            @Valid @RequestBody AvisoReqDto dto) throws ApplicationException {
-        avisoService.alterar(id, dto);
-        return ResponseEntity.status(HttpStatus.OK).build();
+    public ResponseEntity<AvisoRespDto> alterar(@PathVariable("id") Long id, @Valid @RequestBody AvisoReqDto dto) throws ApplicationException {
+        return ResponseEntity.ok(avisoService.alterar(id, dto));
     }
 
     @GetMapping(path = "/{id}")
