@@ -1,5 +1,7 @@
 package br.gov.rj.pcapacitacao.model.dto.aviso;
 
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -14,8 +16,9 @@ import java.util.List;
 @Getter
 @Setter
 public class AvisoReqDto {
-    private Long idAviso;
+    private Long id;
     @NotNull
+    @NotBlank
     private String titulo;
     @NotNull
     private Long ordem;

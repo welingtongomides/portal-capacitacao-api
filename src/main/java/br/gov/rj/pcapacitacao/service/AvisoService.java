@@ -7,6 +7,7 @@ import br.gov.rj.pcapacitacao.exception.NegocioException;
 import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
 import br.gov.rj.pcapacitacao.model.dto.aviso.AvisoArquivoReqDto;
 import br.gov.rj.pcapacitacao.model.dto.aviso.AvisoFiltroDto;
+import br.gov.rj.pcapacitacao.model.dto.aviso.AvisoItemListRespDto;
 import br.gov.rj.pcapacitacao.model.dto.aviso.AvisoItemRespDto;
 import br.gov.rj.pcapacitacao.model.dto.aviso.AvisoReqDto;
 import br.gov.rj.pcapacitacao.model.dto.aviso.AvisoRespDto;
@@ -44,7 +45,11 @@ public class AvisoService {
     private AvisoMapper mapper;
 
     @Transactional
-    public Boolean incluirAviso(AvisoReqDto avisoDto) throws ApplicationException {
+    public Boolean incluir(AvisoReqDto avisoDto) throws ApplicationException {
+        if (avisoDto.getId() != null) {
+            throw new NegocioException(MessageKeyEnum.ID_INVALIDO);
+        }
+
         // Não permitir títulos repetidos
         List<AvisoEntity> lista = avisoRepository.findByTitulo(avisoDto.getTitulo());
 
@@ -67,7 +72,7 @@ public class AvisoService {
         for (AvisoArquivoReqDto arquivo : avisoDto.getArquivos()) {
             avisoArquivo = new AvisoArquivoEntity();
             avisoArquivo.setAviso(aviso);
-            avisoArquivo.setArquivo(arquivoService.confirmaArquivoUpload(arquivo.getIdAvisoArquivo()));
+            avisoArquivo.setArquivo(arquivoService.confirmaArquivoUpload(arquivo.getId()));
             aviso.setArquivos(new ArrayList<>());
             aviso.getArquivos().add(avisoArquivo);
         }
@@ -82,19 +87,23 @@ public class AvisoService {
     }
 
     @Transactional
-    public Boolean alterarAviso(AvisoReqDto avisoDto) throws ApplicationException {
+    public Boolean alterar(Long id, AvisoReqDto avisoDto) throws ApplicationException {
+        if (id.compareTo(avisoDto.getId()) != 0) {
+            throw new NegocioException(MessageKeyEnum.ID_INVALIDO_URL);
+        }
+
         // Não permitir títulos repetidos
         List<AvisoEntity> lista = avisoRepository.findByTitulo(avisoDto.getTitulo());
 
         if (!lista.isEmpty()) {
             for (AvisoEntity aviso : lista) {
-                if (!aviso.getIdAviso().equals(avisoDto.getIdAviso())) {
+                if (!aviso.getId().equals(avisoDto.getId())) {
                     throw new NegocioException(MessageKeyEnum.MSG040);
                 }
             }
         }
 
-        AvisoEntity aviso = avisoRepository.findById(avisoDto.getIdAviso()).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
+        AvisoEntity aviso = avisoRepository.findById(avisoDto.getId()).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
 
         boolean ordemAlterada = avisoDto.getOrdem().compareTo(aviso.getOrdem()) != 0;
 
@@ -108,7 +117,7 @@ public class AvisoService {
             AvisoArquivoEntity avisoArquivo;
             for (AvisoArquivoReqDto arq : avisoDto.getArquivos()) {
                 if (arq.getAtivo().equals("N")) {
-                    avisoArquivoRepository.deleteById(arq.getIdAvisoArquivo());
+                    avisoArquivoRepository.deleteById(arq.getId());
                     arquivoService.remover(arq.getArquivo().getId());
                 }
 
@@ -135,7 +144,7 @@ public class AvisoService {
     }
 
     @Transactional
-    public Boolean excluirAviso(Long id) throws NegocioException {
+    public Boolean excluir(Long id) throws NegocioException {
         AvisoEntity aviso = avisoRepository.findById(id).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
 
         try {
@@ -148,7 +157,11 @@ public class AvisoService {
         return Boolean.TRUE;
     }
 
-    public PageableRespDto<AvisoItemRespDto> pesquisarAvisos(AvisoFiltroDto filtro) {
+    public List<AvisoItemListRespDto> listar() {
+        return mapper.toMapNativeAvisoList(avisoRepository.findNative("aviso-list", DynamicParameters.get()));
+    }
+
+    public PageableRespDto<AvisoItemRespDto> pesquisar(AvisoFiltroDto filtro) {
         DynamicParameters parameters = DynamicParameters.get();
         String titulo = filtro.getTitulo() == null ? null : filtro.getTitulo().toUpperCase();
         parameters.appendLike("titulo", titulo);
@@ -165,23 +178,21 @@ public class AvisoService {
         return pageMap;
     }
 
-    public Long obterTotalAvisos() {
+    public Long ultimaOrdem() {
         Optional<Long> max = avisoRepository.maxOrdem();
-        Long ultimaOrdem = max.isEmpty() ? 0 : max.get();
-        return ultimaOrdem;
+        return max.isEmpty() ? 0 : max.get();
     }
 
-    public AvisoRespDto obterAviso(Long id) throws NegocioException {
+    public AvisoRespDto obter(Long id) throws NegocioException {
         AvisoEntity aviso = avisoRepository.findById(id).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
-        AvisoRespDto dto = mapper.toDto(aviso);
-        return dto;
+        return mapper.toDto(aviso);
     }
 
     @Transactional(propagation = Propagation.REQUIRED, readOnly = false)
     public void realizarOrdenacao(AvisoEntity entity) {
         Long ordem = 1L;
         for (AvisoEntity ordemAtual : avisoRepository.findAll(Sort.by("ordem"))) {
-            if (entity.getIdAviso().equals(ordemAtual.getIdAviso())) {
+            if (entity.getId().equals(ordemAtual.getId())) {
                 continue;
             }
             if (entity.getOrdem().equals(ordem)) {

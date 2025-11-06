@@ -21,12 +21,4 @@ public interface AvisoRepository extends JpaRepository<AvisoEntity, Long>, Dynam
 
     @Query(value = "SELECT max(t.ordem) FROM AvisoEntity t")
     Optional<Long> maxOrdem();
-
-    @Modifying
-    @Query(value = "update tb_aviso set nr_ordenacao = nr_ordenacao + 1 where nr_ordenacao >= ?2 and id_aviso <> ?1", nativeQuery = true)
-    int updateOrdemToPosterior(Long idAviso, Long ordem);
-
-    @Modifying
-    @Query(value = "update tb_aviso set nr_ordenacao = nr_ordenacao - 1 where nr_ordenacao > ?2 and id_aviso <> ?1", nativeQuery = true)
-    int updateOrdemToAnterior(Long idAviso, Long ordem);
 }

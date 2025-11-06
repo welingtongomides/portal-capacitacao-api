@@ -11,7 +11,7 @@ import lombok.Setter;
 @Getter
 @Setter
 public class AvisoArquivoDto {
-    private Long idAvisoArquivo;
+    private Long id;
     private ArquivoRespDto arquivo;
     private String ativo;
 }

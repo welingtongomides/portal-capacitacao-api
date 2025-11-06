@@ -26,7 +26,7 @@ public class AvisoEntity {
     @SequenceGenerator(name = "AVISO_SEQ_GENERATOR", sequenceName = "SQ_AVISO", allocationSize = 1, initialValue = 1, schema = "PORTAL_CAPACITACAO")
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "AVISO_SEQ_GENERATOR")
     @Column(name = "ID_AVISO")
-    private Long idAviso;
+    private Long id;
 
     @Column(name = "DS_TITULO")
     private String titulo;

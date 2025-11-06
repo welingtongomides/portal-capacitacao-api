@@ -13,7 +13,7 @@ import java.util.List;
 @Getter
 @Setter
 public class AvisoRespDto {
-    private Long idAviso;
+    private Long id;
     private String titulo;
     private Long ordem;
     private LocalDateTime dataCriacao;

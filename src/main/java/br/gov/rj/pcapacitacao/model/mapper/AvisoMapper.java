@@ -1,5 +1,6 @@
 package br.gov.rj.pcapacitacao.model.mapper;
 
+import br.gov.rj.pcapacitacao.model.dto.aviso.AvisoItemListRespDto;
 import br.gov.rj.pcapacitacao.model.dto.aviso.AvisoItemRespDto;
 import br.gov.rj.pcapacitacao.model.dto.aviso.AvisoRespDto;
 import br.gov.rj.pcapacitacao.model.entity.AvisoEntity;
@@ -13,13 +14,19 @@ import java.util.List;
 
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface AvisoMapper extends BaseGenericObjectMapper {
+    @IterableMapping(qualifiedByName = "toMapNativeAvisoList")
+    List<AvisoItemListRespDto> toMapNativeAvisoList(List<Object> list);
 
+    @Named("toMapNativeAvisoList")
+    @Mapping(target = "id", expression = "java(toLong(value, 0))")
+    @Mapping(target = "titulo", expression = "java(toString(value, 1))")
+    AvisoItemListRespDto toMapNativeAvisoList(Object value);
 
     @IterableMapping(qualifiedByName = "toMapNativeAviso")
     List<AvisoItemRespDto> toMapNativeAviso(List<Object> list);
 
     @Named("toMapNativeAviso")
-    @Mapping(target = "idAviso", expression = "java(toLong(value, 0))")
+    @Mapping(target = "id", expression = "java(toLong(value, 0))")
     @Mapping(target = "titulo", expression = "java(toString(value, 1))")
     @Mapping(target = "ordem", expression = "java(toLong(value, 2))")
     @Mapping(target = "publicado", expression = "java(toBooleanFromSimNao(value, 3))")
@@ -28,9 +35,4 @@ public interface AvisoMapper extends BaseGenericObjectMapper {
     AvisoRespDto toDto(AvisoEntity entity);
 
     List<AvisoItemRespDto> toDto(List<AvisoEntity> entities);
-
-//    AvisoRespDto toDtoLoad(AvisoEntity entity);
-//
-//
-//    List<AvisoItemRespDto> toDtoLoad(List<AvisoEntity> entities);
 }

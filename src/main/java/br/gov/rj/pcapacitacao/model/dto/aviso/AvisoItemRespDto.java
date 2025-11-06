@@ -10,7 +10,7 @@ import lombok.Setter;
 @Getter
 @Setter
 public class AvisoItemRespDto {
-    private Long idAviso;
+    private Long id;
     private String titulo;
     private Long ordem;
     private Boolean publicado = Boolean.FALSE;
