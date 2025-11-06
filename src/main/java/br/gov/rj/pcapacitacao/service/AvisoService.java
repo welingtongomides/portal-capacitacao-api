@@ -4,14 +4,12 @@ import br.com.devsuite.spring.dynamicquery.parameters.DynamicParameters;
 import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
 import br.gov.rj.pcapacitacao.exception.ApplicationException;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
-import br.gov.rj.pcapacitacao.model.dto.aviso.AvisoArquivoDto;
-import br.gov.rj.pcapacitacao.model.dto.aviso.AvisoArquivoReqDto;
-import br.gov.rj.pcapacitacao.model.dto.aviso.AvisoRespDto;
-import br.gov.rj.pcapacitacao.model.dto.aviso.AvisoFiltroDto;
 import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
-import br.gov.rj.pcapacitacao.model.dto.arquivo.ArquivoRespDto;
+import br.gov.rj.pcapacitacao.model.dto.aviso.AvisoArquivoReqDto;
+import br.gov.rj.pcapacitacao.model.dto.aviso.AvisoFiltroDto;
 import br.gov.rj.pcapacitacao.model.dto.aviso.AvisoItemRespDto;
 import br.gov.rj.pcapacitacao.model.dto.aviso.AvisoReqDto;
+import br.gov.rj.pcapacitacao.model.dto.aviso.AvisoRespDto;
 import br.gov.rj.pcapacitacao.model.entity.AvisoArquivoEntity;
 import br.gov.rj.pcapacitacao.model.entity.AvisoEntity;
 import br.gov.rj.pcapacitacao.model.mapper.AvisoMapper;
@@ -54,8 +52,8 @@ public class AvisoService {
             throw new NegocioException(MessageKeyEnum.MSG040);
         }
 
-        Optional<Integer> max = avisoRepository.maxOrdem();
-        Integer ultimaOrdem = max.isEmpty() ? null : max.get();
+        Optional<Long> max = avisoRepository.maxOrdem();
+        Long ultimaOrdem = max.isEmpty() ? null : max.get();
 
         AvisoEntity aviso = new AvisoEntity();
         aviso.setTitulo(avisoDto.getTitulo());
@@ -76,7 +74,7 @@ public class AvisoService {
 
         aviso = avisoRepository.save(aviso);
 
-        if (ultimaOrdem.longValue() != aviso.getOrdem().longValue()) {
+        if (ultimaOrdem != null && ultimaOrdem.longValue() != aviso.getOrdem().longValue()) {
             realizarOrdenacao(aviso);
         }
 
@@ -109,12 +107,12 @@ public class AvisoService {
         if (avisoDto.getArquivos() != null) {
             AvisoArquivoEntity avisoArquivo;
             for (AvisoArquivoReqDto arq : avisoDto.getArquivos()) {
-                if (arq.getFlAtivo().equals("N")) {
+                if (arq.getAtivo().equals("N")) {
                     avisoArquivoRepository.deleteById(arq.getIdAvisoArquivo());
                     arquivoService.remover(arq.getArquivo().getId());
                 }
 
-                if (arq.getFlAtivo().equals("A")) {
+                if (arq.getAtivo().equals("A")) {
                     avisoArquivo = new AvisoArquivoEntity();
                     avisoArquivo.setAviso(aviso);
                     avisoArquivo.setArquivo(arquivoService.confirmaArquivoUpload(arq.getArquivo().getId()));
@@ -168,44 +166,19 @@ public class AvisoService {
     }
 
     public Long obterTotalAvisos() {
-        return avisoRepository.count();
+        Optional<Long> max = avisoRepository.maxOrdem();
+        Long ultimaOrdem = max.isEmpty() ? 0 : max.get();
+        return ultimaOrdem;
     }
 
     public AvisoRespDto obterAviso(Long id) throws NegocioException {
         AvisoEntity aviso = avisoRepository.findById(id).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
-        AvisoRespDto dto = new AvisoRespDto();
-        dto.setIdAviso(aviso.getIdAviso());
-        dto.setTitulo(aviso.getTitulo());
-        dto.setOrdem(aviso.getOrdem());
-        dto.setDataCriacao(aviso.getDataCriacao());
-        dto.setDataAtualizacao(aviso.getDataAtualizacao());
-        dto.setPublicado(aviso.getPublicado());
-
-        if (aviso.getArquivos() != null && aviso.getArquivos().size() > 0) {
-            dto.setArquivos(new ArrayList<>());
-            AvisoArquivoDto arqdto;
-            ArquivoRespDto arquivo;
-
-            for (AvisoArquivoEntity arq : aviso.getArquivos()) {
-                arqdto = new AvisoArquivoDto();
-                arqdto.setIdAvisoArquivo(arq.getIdAvisoArquivo());
-                arquivo = new ArquivoRespDto();
-                arquivo.setId(arq.getArquivo().getId());
-                arquivo.setNome(arq.getArquivo().getNome());
-                arquivo.setDataCadastro(arq.getArquivo().getDataCadastro());
-                arquivo.setTipo(arq.getArquivo().getTipo());
-                arquivo.setIsTemporario(arq.getArquivo().getIsTemporario());
-                arqdto.setArquivo(arquivo);
-                arqdto.setFlAtivo("S");
-                dto.getArquivos().add(arqdto);
-            }
-        }
-
+        AvisoRespDto dto = mapper.toDto(aviso);
         return dto;
     }
 
     @Transactional(propagation = Propagation.REQUIRED, readOnly = false)
-    private void realizarOrdenacao(AvisoEntity entity) {
+    public void realizarOrdenacao(AvisoEntity entity) {
         Long ordem = 1L;
         for (AvisoEntity ordemAtual : avisoRepository.findAll(Sort.by("ordem"))) {
             if (entity.getIdAviso().equals(ordemAtual.getIdAviso())) {

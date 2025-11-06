@@ -15,5 +15,5 @@ public class AvisoArquivoReqDto {
     private Long idAvisoArquivo;
     private ArquivoRespDto arquivo;
     @NotNull
-    private String flAtivo;
+    private String ativo;
 }

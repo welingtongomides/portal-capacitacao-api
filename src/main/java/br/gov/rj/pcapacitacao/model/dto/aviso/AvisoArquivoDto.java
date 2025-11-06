@@ -13,5 +13,5 @@ import lombok.Setter;
 public class AvisoArquivoDto {
     private Long idAvisoArquivo;
     private ArquivoRespDto arquivo;
-    private String flAtivo;
+    private String ativo;
 }

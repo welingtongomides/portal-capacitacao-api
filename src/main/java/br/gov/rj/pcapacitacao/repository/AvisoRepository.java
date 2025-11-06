@@ -20,7 +20,7 @@ public interface AvisoRepository extends JpaRepository<AvisoEntity, Long>, Dynam
     List<AvisoEntity> findByTitulo(String dsTitulo);
 
     @Query(value = "SELECT max(t.ordem) FROM AvisoEntity t")
-    Optional<Integer> maxOrdem();
+    Optional<Long> maxOrdem();
 
     @Modifying
     @Query(value = "update tb_aviso set nr_ordenacao = nr_ordenacao + 1 where nr_ordenacao >= ?2 and id_aviso <> ?1", nativeQuery = true)
