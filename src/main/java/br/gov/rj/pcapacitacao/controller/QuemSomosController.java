@@ -11,7 +11,6 @@ import jakarta.validation.Valid;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -23,43 +22,43 @@ import java.util.List;
 @RestController
 public class QuemSomosController {
 
-	private final QuemSomosService service;
+    private final QuemSomosService service;
 
-	@GetMapping(path = "/paginado", produces = MediaType.APPLICATION_JSON_VALUE)
-	public ResponseEntity<PageableRespDto<QuemSomosDto>> pesquisar(
-			@RequestParam(name = "pageNumber", defaultValue = "1") Integer pageNumber,
-			@RequestParam(name = "pageSize", defaultValue = "10") Integer pageSize,
-			@RequestParam(name = "titulo", required = false) String titulo,
-			@RequestParam(name = "descricao", required = false) String descricao,
-			@RequestParam(name = "publicado", required = false) Boolean publicado
-	) {
-		return ResponseEntity.ok(service.pesquisar(pageNumber, pageSize, titulo, descricao, publicado));
-	}
+    @GetMapping(path = "/paginado")
+    public ResponseEntity<PageableRespDto<QuemSomosDto>> pesquisar(
+            @RequestParam(name = "pageNumber", defaultValue = "1") Integer pageNumber,
+            @RequestParam(name = "pageSize", defaultValue = "10") Integer pageSize,
+            @RequestParam(name = "titulo", required = false) String titulo,
+            @RequestParam(name = "descricao", required = false) String descricao,
+            @RequestParam(name = "publicado", required = false) Boolean publicado
+    ) {
+        return ResponseEntity.ok(service.pesquisar(pageNumber, pageSize, titulo, descricao, publicado));
+    }
 
-	@GetMapping("/{id}")
-	public ResponseEntity<QuemSomosRespDto> pesquisarPorId(@PathVariable("id") Long id) throws RecursoNaoEncontradoException {
-		return ResponseEntity.ok(service.pesquisarPorId(id));
-	}
+    @GetMapping("/{id}")
+    public ResponseEntity<QuemSomosRespDto> obter(@PathVariable("id") Long id) throws RecursoNaoEncontradoException {
+        return ResponseEntity.ok(service.obter(id));
+    }
 
-	@DeleteMapping("/{id}")
-	public ResponseEntity<Void> deletar(@PathVariable("id") Long id) throws RecursoNaoEncontradoException {
-		service.deletar(id);
-		return ResponseEntity.ok().build();
-	}
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deletar(@PathVariable("id") Long id) throws RecursoNaoEncontradoException {
+        service.deletar(id);
+        return ResponseEntity.ok().build();
+    }
 
-	@GetMapping("/publico")
-	public ResponseEntity<List<QuemSomosRespDto>> pesquisarQuemSomosPublico() throws RecursoNaoEncontradoException {
-		return ResponseEntity.ok(service.pesquisarQuemSomosPublico());
-	}
+    @GetMapping
+    public ResponseEntity<List<QuemSomosRespDto>> listar() {
+        return ResponseEntity.ok(service.listar());
+    }
 
-	@PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
-	public ResponseEntity<QuemSomosRespDto> salvar(@RequestBody @Valid QuemSomosReqDto quemSomosReqDto) throws ApplicationException {
-		return ResponseEntity.status(HttpStatus.CREATED).body(service.salvar(quemSomosReqDto));
-	}
+    @PostMapping
+    public ResponseEntity<QuemSomosRespDto> salvar(@RequestBody @Valid QuemSomosReqDto quemSomosReqDto) throws ApplicationException {
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.salvar(quemSomosReqDto));
+    }
 
-	@PutMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
-	public ResponseEntity<QuemSomosRespDto> atualizar(@RequestBody @Valid QuemSomosReqDto quemSomosReqDto) throws ApplicationException {
-		return ResponseEntity.status(HttpStatus.OK).body(service.atualizar(quemSomosReqDto));
-	}
+    @PutMapping
+    public ResponseEntity<QuemSomosRespDto> atualizar(@RequestBody @Valid QuemSomosReqDto quemSomosReqDto) throws ApplicationException {
+        return ResponseEntity.status(HttpStatus.OK).body(service.atualizar(quemSomosReqDto));
+    }
 
 }
