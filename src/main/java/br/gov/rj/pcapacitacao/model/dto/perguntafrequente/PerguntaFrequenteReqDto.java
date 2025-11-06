@@ -1,5 +1,8 @@
 package br.gov.rj.pcapacitacao.model.dto.perguntafrequente;
 
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -12,9 +15,13 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 public class PerguntaFrequenteReqDto {
-    private Long idPerguntaFrequente;
+    private Long id;
+    @NotBlank
     private String pergunta;
-    private Boolean publicado = Boolean.FALSE;
-    private Long ordem;
+    @NotBlank
     private String resposta;
+    @NotNull
+    private Boolean publicado;
+    @NotNull
+    private Long ordem;
 }

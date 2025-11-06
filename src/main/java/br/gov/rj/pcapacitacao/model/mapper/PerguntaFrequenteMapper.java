@@ -1,6 +1,7 @@
 package br.gov.rj.pcapacitacao.model.mapper;
 
 import br.gov.rj.pcapacitacao.model.dto.perguntafrequente.PerguntaFrequenteRespDto;
+import br.gov.rj.pcapacitacao.model.dto.perguntafrequente.PerguntaFrequenteItemRespDto;
 import br.gov.rj.pcapacitacao.model.entity.PerguntaFrequenteEntity;
 import org.mapstruct.IterableMapping;
 import org.mapstruct.Mapper;
@@ -12,11 +13,19 @@ import java.util.List;
 
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface PerguntaFrequenteMapper extends BaseGenericObjectMapper {
+    @IterableMapping(qualifiedByName = "toMapNativePesquisaItemList")
+    List<PerguntaFrequenteItemRespDto> toMapNativePesquisaItemList(List<Object> list);
+
+    @Named("toMapNativePesquisaItemList")
+    @Mapping(target = "id", expression = "java(toLong(value, 0))")
+    @Mapping(target = "pergunta", expression = "java(toString(value, 1))")
+    PerguntaFrequenteItemRespDto toMapNativePesquisaItemList(Object value);
+
     @IterableMapping(qualifiedByName = "toMapNativePerguntaFrequente")
     List<PerguntaFrequenteRespDto> toMapNativePerguntaFrequente(List<Object> list);
 
     @Named("toMapNativePerguntaFrequente")
-    @Mapping(target = "idPerguntaFrequente", expression = "java(toLong(value, 0))")
+    @Mapping(target = "id", expression = "java(toLong(value, 0))")
     @Mapping(target = "pergunta", expression = "java(toString(value, 1))")
     @Mapping(target = "ordem", expression = "java(toLong(value, 2))")
     @Mapping(target = "publicado", expression = "java(toBooleanFromSimNao(value, 3))")

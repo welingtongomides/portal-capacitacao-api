@@ -3,6 +3,7 @@ package br.gov.rj.pcapacitacao.controller;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
 import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
 import br.gov.rj.pcapacitacao.model.dto.perguntafrequente.PerguntaFiltroDto;
+import br.gov.rj.pcapacitacao.model.dto.perguntafrequente.PerguntaFrequenteItemRespDto;
 import br.gov.rj.pcapacitacao.model.dto.perguntafrequente.PerguntaFrequenteReqDto;
 import br.gov.rj.pcapacitacao.model.dto.perguntafrequente.PerguntaFrequenteRespDto;
 import br.gov.rj.pcapacitacao.service.PerguntaFrequenteService;
@@ -10,7 +11,6 @@ import jakarta.validation.Valid;
 import lombok.Data;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -21,6 +21,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
+
+import static org.springframework.http.ResponseEntity.ok;
+
 
 @RestController
 @RequestMapping("/perguntas")
@@ -29,38 +33,41 @@ public class PerguntaFrequenteController {
     @Autowired
     private final PerguntaFrequenteService perguntaFrequenteService;
 
-//    @GetMapping("/paginado")
-    @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<PageableRespDto<PerguntaFrequenteRespDto>> pesquisarAvisos(PerguntaFiltroDto filtro) {
-        return ResponseEntity.ok(perguntaFrequenteService.pesquisarPerguntas(filtro));
+    @GetMapping("pesquisa")
+    public ResponseEntity<PageableRespDto<PerguntaFrequenteRespDto>> pesquisar(PerguntaFiltroDto filtro) {
+        return ResponseEntity.ok(perguntaFrequenteService.pesquisar(filtro));
     }
 
-    @GetMapping("/total-perguntas")
-    public ResponseEntity<Long> obterTotalAvisos() {
-        return ResponseEntity.ok(perguntaFrequenteService.obterTotalPerguntas());
+    @GetMapping(path = "/listar")
+    public ResponseEntity<List<PerguntaFrequenteItemRespDto>> listar() {
+        return ok(perguntaFrequenteService.listar());
     }
 
-    @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Void> incluirPergunta(@Valid @RequestBody PerguntaFrequenteReqDto dto) throws NegocioException {
+    @GetMapping("/ultima-ordem")
+    public ResponseEntity<Long> ultimaOrdem() {
+        return ResponseEntity.ok(perguntaFrequenteService.ultimaOrdem());
+    }
 
-        perguntaFrequenteService.incluirPergunta(dto);
+    @PostMapping("{id}")
+    public ResponseEntity<Void> incluir( @Valid @RequestBody PerguntaFrequenteReqDto dto) throws NegocioException {
+        perguntaFrequenteService.incluir(dto);
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 
-    @PutMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Void> alterarPergunta(@Valid @RequestBody PerguntaFrequenteReqDto dto) throws NegocioException {
-        perguntaFrequenteService.alterarPergunta(dto);
+    @PutMapping(value = "/{id}")
+    public ResponseEntity<Void> alterar(@PathVariable("id") Long id, @Valid @RequestBody PerguntaFrequenteReqDto dto) throws NegocioException {
+        perguntaFrequenteService.alterar(id, dto);
         return ResponseEntity.status(HttpStatus.OK).build();
     }
 
     @DeleteMapping(path = "/{id}")
     public ResponseEntity<Void> remover(@PathVariable("id") Long id) throws NegocioException {
-        perguntaFrequenteService.excluirPergunta(id);
+        perguntaFrequenteService.excluir(id);
         return new ResponseEntity<Void>(HttpStatus.OK);
     }
 
-    @GetMapping(path = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(path = "/{id}")
     public ResponseEntity<PerguntaFrequenteRespDto> obterPergunta(@PathVariable("id") Long id) throws NegocioException {
-        return ResponseEntity.ok(perguntaFrequenteService.obterPergunta(id));
+        return ResponseEntity.ok(perguntaFrequenteService.obter(id));
     }
 }

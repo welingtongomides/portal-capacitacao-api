@@ -5,21 +5,22 @@ import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
 import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
 import br.gov.rj.pcapacitacao.model.dto.perguntafrequente.PerguntaFiltroDto;
+import br.gov.rj.pcapacitacao.model.dto.perguntafrequente.PerguntaFrequenteItemRespDto;
 import br.gov.rj.pcapacitacao.model.dto.perguntafrequente.PerguntaFrequenteReqDto;
 import br.gov.rj.pcapacitacao.model.dto.perguntafrequente.PerguntaFrequenteRespDto;
 import br.gov.rj.pcapacitacao.model.entity.PerguntaFrequenteEntity;
+import br.gov.rj.pcapacitacao.model.mapper.AvisoMapper;
 import br.gov.rj.pcapacitacao.model.mapper.PerguntaFrequenteMapper;
 import br.gov.rj.pcapacitacao.repository.PerguntaFrequenteRepository;
 import br.gov.rj.pcapacitacao.service.utils.PaginacaoUtils;
-
 import lombok.AllArgsConstructor;
 import lombok.Data;
-import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -32,9 +33,15 @@ public class PerguntaFrequenteService {
     PerguntaFrequenteRepository perguntaFrequenteRepository;
 
     private PerguntaFrequenteMapper mapper;
+    @Autowired
+    private AvisoMapper avisoMapper;
 
     @Transactional
-    public Boolean incluirPergunta(PerguntaFrequenteReqDto perguntaDto) throws NegocioException {
+    public Boolean incluir(PerguntaFrequenteReqDto perguntaDto) throws NegocioException {
+        if (perguntaDto.getId() != null) {
+            throw new NegocioException(MessageKeyEnum.ID_INVALIDO);
+        }
+
         // Não permitir perguntas repetidas
         List<PerguntaFrequenteEntity> lista = perguntaFrequenteRepository.findByPergunta(perguntaDto.getPergunta());
 
@@ -63,19 +70,23 @@ public class PerguntaFrequenteService {
     }
 
     @Transactional
-    public Boolean alterarPergunta(PerguntaFrequenteReqDto perguntaDto) throws NegocioException {
+    public Boolean alterar(Long id, PerguntaFrequenteReqDto perguntaDto) throws NegocioException {
+        if (id.compareTo(perguntaDto.getId()) != 0) {
+            throw new NegocioException(MessageKeyEnum.ID_INVALIDO_URL);
+        }
+
         // Não permitir perguntas repetidas
         List<PerguntaFrequenteEntity> lista = perguntaFrequenteRepository.findByPergunta(perguntaDto.getPergunta());
 
         if (!lista.isEmpty()) {
             for (PerguntaFrequenteEntity pergunta : lista) {
-                if (!pergunta.getIdPerguntaFrequente().equals(perguntaDto.getIdPerguntaFrequente())) {
+                if (!pergunta.getId().equals(perguntaDto.getId())) {
                     throw new NegocioException(MessageKeyEnum.MSG043);
                 }
             }
         }
 
-        PerguntaFrequenteEntity pergunta = perguntaFrequenteRepository.findById(perguntaDto.getIdPerguntaFrequente()).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
+        PerguntaFrequenteEntity pergunta = perguntaFrequenteRepository.findById(perguntaDto.getId()).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
 
         boolean ordemAlterada = perguntaDto.getOrdem().compareTo(pergunta.getOrdem()) != 0;
 
@@ -95,10 +106,10 @@ public class PerguntaFrequenteService {
     }
 
     @Transactional
-    public Boolean excluirPergunta(Long id) throws NegocioException {
+    public Boolean excluir(Long id) throws NegocioException {
         PerguntaFrequenteEntity pergunta = perguntaFrequenteRepository.findById(id).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
         try {
-        perguntaFrequenteRepository.delete(pergunta);
+            perguntaFrequenteRepository.delete(pergunta);
         } catch (Exception e) {
             throw new NegocioException(MessageKeyEnum.MSG041);
         }
@@ -106,7 +117,7 @@ public class PerguntaFrequenteService {
         return Boolean.TRUE;
     }
 
-    public PageableRespDto<PerguntaFrequenteRespDto> pesquisarPerguntas(PerguntaFiltroDto filtro) {
+    public PageableRespDto<PerguntaFrequenteRespDto> pesquisar(PerguntaFiltroDto filtro) {
         DynamicParameters parameters = DynamicParameters.get();
         String pergunta = filtro.getPergunta() == null ? null : filtro.getPergunta().toUpperCase();
         parameters.appendLike("pergunta", pergunta);
@@ -123,13 +134,17 @@ public class PerguntaFrequenteService {
         return pageMap;
     }
 
-    public Long obterTotalPerguntas() {
+    public List<PerguntaFrequenteItemRespDto> listar() {
+        return mapper.toMapNativePesquisaItemList(perguntaFrequenteRepository.findNative("pergunta-frequente-list", DynamicParameters.get()));
+    }
+
+    public Long ultimaOrdem() {
         Optional<Long> max = perguntaFrequenteRepository.maxOrdem();
         Long ultimaOrdem = max.isEmpty() ? 0 : max.get();
         return ultimaOrdem;
     }
 
-    public PerguntaFrequenteRespDto obterPergunta(Long id) throws NegocioException {
+    public PerguntaFrequenteRespDto obter(Long id) throws NegocioException {
         PerguntaFrequenteEntity pergunta = perguntaFrequenteRepository.findById(id).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
         return mapper.toDto(pergunta);
     }
@@ -138,7 +153,7 @@ public class PerguntaFrequenteService {
     public void realizarOrdenacao(PerguntaFrequenteEntity entity) {
         Long ordem = 1L;
         for (PerguntaFrequenteEntity ordemAtual : perguntaFrequenteRepository.findAll(Sort.by("ordem"))) {
-            if (entity.getIdPerguntaFrequente().equals(ordemAtual.getIdPerguntaFrequente())) {
+            if (entity.getId().equals(ordemAtual.getId())) {
                 continue;
             }
             if (entity.getOrdem().equals(ordem)) {

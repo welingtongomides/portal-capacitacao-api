@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 public class PerguntaFrequenteRespDto {
-    private Long idPerguntaFrequente;
+    private Long id;
     private String pergunta;
     private Boolean publicado = Boolean.FALSE;
     private Long ordem;

@@ -23,7 +23,7 @@ public class PerguntaFrequenteEntity {
     @SequenceGenerator(name = "PERGUNTA_SEQ_GENERATOR", sequenceName = "SQ_PERGUNTA_FREQUENTE", allocationSize = 1, initialValue = 1, schema = "PORTAL_CAPACITACAO")
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "PERGUNTA_SEQ_GENERATOR")
     @Column(name = "ID_PERGUNTA_FREQUENTE")
-    private Long idPerguntaFrequente;
+    private Long id;
 
     @Column(name = "DS_PERGUNTA")
     private String pergunta;
