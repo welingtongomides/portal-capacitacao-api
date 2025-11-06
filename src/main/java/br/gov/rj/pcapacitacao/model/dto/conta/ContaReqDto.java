@@ -2,9 +2,14 @@ package br.gov.rj.pcapacitacao.model.dto.conta;
 
 import java.time.LocalDate;
 
+import br.gov.rj.pcapacitacao.model.enums.TipoEscolaridadeEnum;
+import br.gov.rj.pcapacitacao.model.enums.TipoEsferaEnum;
+import br.gov.rj.pcapacitacao.model.enums.TipoGeneroEnum;
+import br.gov.rj.pcapacitacao.model.enums.TipoPoderEnum;
+import br.gov.rj.pcapacitacao.model.enums.TipoVinculoEnum;
+import br.gov.rj.pcapacitacao.model.enums.UnidadeFederativaEnum;
 import br.gov.rj.pcapacitacao.service.utils.validation.CPF;
 import br.gov.rj.pcapacitacao.service.utils.validation.OnlyNumbers;
-import br.gov.rj.pcapacitacao.service.utils.validation.UF;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -24,48 +29,48 @@ public class ContaReqDto {
 	@CPF
 	private String numeroCpf;
 
-	@NotBlank(message = "Nome do usuário é obrigatório.")
+	@NotBlank
 	private String nomeUsuario;
 
-	@NotBlank(message = "Email do usuário é obrigatório.")
-	@Email(message = "Email inválido.")
+	@NotBlank
+	@Email
 	private String emailUsuario;
 
-	@NotBlank(message = "Numero do telefone usuário é obrigatório.")
+	@NotBlank
 	@OnlyNumbers
 	private String numeroTelefone;
 
-	@NotBlank(message = "Sigla da UF do usuario é obrigatório.")
-	@UF
-	private String ufOrgao;
-
-	@NotBlank(message = "Nome da cidade é obrigatório.")
+	@NotBlank
 	private String cidade;
 
-	@NotBlank(message = "Nome do pais é obrigatório.")
+	@NotBlank
 	private String pais;
 
-	@NotBlank(message = "Nome do orgão do usuário é obrigatório.")
+	@NotBlank
 	private String orgao;
 
-	@NotNull(message = "Data de nascimento do usuario é obrigatório.")
+	@NotNull
 	private LocalDate dataNascimento;
 
-	@NotNull(message = "Tipo de vínculo do usuario é obrigatório.")
-	private Integer tipoVinculo;
+	@NotNull
+	private UnidadeFederativaEnum ufOrgao;
 
-	@NotNull(message = "Escolaridade do usuario é obrigatório.")
-	private Integer tipoEscolaridade;
+	@NotNull
+	private TipoVinculoEnum tipoVinculo;
 
-	@NotNull(message = "Gênero do usuario é obrigatório.")
-	private Integer tipoGenero;
+	@NotNull
+	private TipoEscolaridadeEnum tipoEscolaridade;
 
-	@NotNull(message = "Esfera é obrigatório.")
-	private Integer tipoEsfera;
+	@NotNull
+	private TipoGeneroEnum tipoGenero;
 
-	@NotNull(message = "Tipo de poder é obrigatório.")
-	private Integer tipoPoder;
+	@NotNull
+	private TipoEsferaEnum tipoEsfera;
 
+	@NotNull
+	private TipoPoderEnum tipoPoder;
+
+	@NotNull
 	private Boolean temFuncaoComissionada;
 
 	private String funcaoComissionada;
