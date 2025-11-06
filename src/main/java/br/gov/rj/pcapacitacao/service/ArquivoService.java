@@ -49,22 +49,22 @@ public class ArquivoService {
         repository.deletaArquivosTemporarios(QTD_DIAS_ARQUIVOS_TEMPORARIOS_ARMAZENADOS);
     }
 
-    public List<ArquivoRespDto> enviaArquivosPreUpload(List<MultipartFile> arquivosMultipart, Integer tipoArquivo) throws NegocioException {
+    public List<ArquivoRespDto> enviaArquivosPreUpload(List<MultipartFile> arquivosMultipart) throws NegocioException {
         List<ArquivoEntity> arquivos = new ArrayList<>();
-
 
         for (MultipartFile arquivo : arquivosMultipart) {
 
             ArquivoEntity arquivoEntity = new ArquivoEntity();
             try {
                 arquivoEntity.setArquivo(arquivo.getBytes());
+                arquivoEntity.setTamanho(arquivo.getSize());
             } catch (Exception e) {
                 throw new NegocioException(MessageKeyEnum.MSG039);
             }
 
             arquivoEntity.setNome(arquivo.getOriginalFilename());
             arquivoEntity.setDataCadastro(LocalDateTime.now());
-            arquivoEntity.setTipo(TipoArquivoEnum.forValue(tipoArquivo));
+            arquivoEntity.setTipo(resolveTipoArquivo(arquivo.getContentType()));
             arquivoEntity.setIsTemporario(TRUE);
 
             arquivos.add(arquivoEntity);
@@ -79,6 +79,7 @@ public class ArquivoService {
         MultipartFile arquivo = arquivos.get(0);
         try {
             arquivoEntity.setArquivo(arquivo.getBytes());
+            arquivoEntity.setTamanho(arquivo.getSize());
         } catch (Exception e) {
             throw new NegocioException(MessageKeyEnum.MSG039);
         }

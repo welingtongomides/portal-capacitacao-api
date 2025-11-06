@@ -19,5 +19,6 @@ public class ArquivoRespDto {
 	private LocalDateTime dataCadastro;
 	private TipoArquivoEnum tipo;
 	private Boolean isTemporario = false;
+	private Long tamanho;
 
 }
