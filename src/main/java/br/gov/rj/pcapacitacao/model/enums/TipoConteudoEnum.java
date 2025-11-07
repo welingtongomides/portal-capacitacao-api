@@ -6,8 +6,6 @@ import br.gov.rj.pcapacitacao.model.dto.dominio.DominioDto;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonValue;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
@@ -17,7 +15,7 @@ import java.util.stream.Stream;
 
 @Getter
 @RequiredArgsConstructor
-public enum TipoConteudoEnum implements  BaseEnum, Serializable {
+public enum TipoConteudoEnum implements BaseEnum, Serializable {
 
     TEXTO(1, "TEXTO"),
     IMAGEM(2, "IMAGEM"),
@@ -37,27 +35,28 @@ public enum TipoConteudoEnum implements  BaseEnum, Serializable {
     }
 
     @JsonCreator
-    public static TipoArquivoEnum forValue(final @JsonProperty Integer value) {
+    public static TipoConteudoEnum forValue(final @JsonProperty Integer value) {
         if (value == null) {
             return null;
         }
         try {
-            Optional<TipoArquivoEnum> enumValue = findByCodigo(value);
+            Optional<TipoConteudoEnum> enumValue = findByCodigo(value);
             if (enumValue.isPresent()) {
                 return enumValue.get();
+            }else{
+                throw new DominioException(MessageKeyEnum.ID_DOMINIO_INVALIDO, "TIPO_CONTEUDO");
             }
         } catch (Exception e) {
-            throw new DominioException(MessageKeyEnum.MSG040);
+            throw new DominioException(MessageKeyEnum.ID_DOMINIO_INVALIDO,  "TIPO_CONTEUDO");
         }
-        return null;
     }
 
-    public static Optional<TipoArquivoEnum> findByCodigo(final Integer codigo) {
+    public static Optional<TipoConteudoEnum> findByCodigo(final Integer codigo) {
         return stream().filter(e -> e.getCodigo().equals(codigo)).findFirst();
     }
 
-    public static Stream<TipoArquivoEnum> stream() {
-        return Stream.of(TipoArquivoEnum.values());
+    public static Stream<TipoConteudoEnum> stream() {
+        return Stream.of(TipoConteudoEnum.values());
     }
 
     @JsonValue
