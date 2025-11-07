@@ -1,72 +1,36 @@
-image: gradle:8.10.1-jdk22
+image: maven:3.9.6-eclipse-temurin-17
 
 #
-# Stages, estágios, do pipeline.
+# Stages (estágios) do pipeline.
 #
 stages:
-- test
-- assembly
-- build
-- deploy
+  - test
+  - assembly
+  - build
+  - deploy
 
-# 
-# Variáveis a serem utilizadas no pipeline.
-# 
-# Doc: https://docs.gitlab.com/ee/ci/variables/ 
-# 
+#
+# Variáveis globais.
+#
 variables:
-   
-   # Namespace do cluster Kubernets onde a aplicação será disponibilizada.
-   NAMESPACE: default
-   
-   # Nome da aplicação.
-   APP_NAME: portal-capacitacao-api
-   
-   # "Nome" da imagem. Neste caso utiliza-se a Tag para definir a imagem.
-   IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_TAG
-   
-   # Qual configuração o cluster Kubernetes deve utilizar para recupera a imagem
-   # a partir de container registry "privado".
-   IMG_PULL_SECRET: registry.cicd-gitlab.lan
-   
-   # -- Configurações do "Service"
-   
-   # Porta "exposta" pelo cluster.
-   APP_PORT: 80
-   
-   # Porta da aplicação.
-   APP_TARGET_PORT: 8080
-   
-   # Protocolo da aplicação.
-   APP_PORT_NAME: http
-   
-   # Quantos Pods serão instanciados ao realizar o deploy. 
-   APP_REPLICAS: 1
-   
-   # -- Configurações do "Ingress".
-   
-   # Qual o nome do servidor (http request header "Host").
-   INGRESS_HOST: cicd-rancher.lan
-   
-   # "Context path" em que a aplicação responde.
-   # Neste exemplo, o mesmo "host" é compartilhado por várias aplicações.
-   INGRESS_PATH: /tks
-   
-   # -- Configurações de disponibilidade dos Pods.
-   
-   # URL para indicar se o Pod está disponível. 
-   HTTP_LIVENESS_URI: $INGRESS_PATH/actuator/health
-   
-   # URL que indica se o Pod está pronto para receber requisições.
-   HTTP_READINESS_URI: $INGRESS_PATH/actuator/health
-   #
-#
+  NAMESPACE: default
+  APP_NAME: portal-capacitacao-api
+  IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_TAG
+  IMG_PULL_SECRET: registry.cicd-gitlab.lan
 
+  APP_PORT: 80
+  APP_TARGET_PORT: 8080
+  APP_PORT_NAME: http
+  APP_REPLICAS: 1
+
+  INGRESS_HOST: cicd-rancher.lan
+  INGRESS_PATH: /tks
+
+  HTTP_LIVENESS_URI: $INGRESS_PATH/actuator/health
+  HTTP_READINESS_URI: $INGRESS_PATH/actuator/health
 
 #
-# Executado ao iniciar cada job.
-#
-# Doc: https://docs.gitlab.com/ee/ci/yaml/index.html#before_script
+# Configuração padrão para cada job.
 #
 before_script:
   - export MAVEN_OPTS="-Dmaven.repo.local=.m2/repository"
@@ -79,136 +43,109 @@ before_script:
     fi
 
 #
-# Arquivos e diretórios em cache entre os jobs.
-#
-# Doc: https://docs.gitlab.com/ee/ci/yaml/index.html#cache
+# Cache Maven local entre jobs.
 #
 cache:
   paths:
     - .m2/repository
 
-
+#
+# TEST — executa os testes automatizados.
+#
 test:
-   stage: test
-   #
-   variables:
-      GIT_STRATEGY: clone
-      GIT_CHECKOUT: false
-   #
-   cache:
-      untracked: false
-      paths:
+  stage: test
+  variables:
+    GIT_STRATEGY: clone
+    GIT_CHECKOUT: false
+  cache:
+    untracked: false
+    paths:
       - .m2/repository
-   #
-   script:
-   - echo $CI_REGISTRY
-   - echo $CI_REGISTRY_USER
-   - echo $CI_REGISTRY_PASSWORD
-   - echo $IMAGE_TAG
-   - echo $APP_NAME
-   - echo $CI_COMMIT_TAG
-   - echo $CI_COMMIT_BRANCH
-   - |
+  script:
+    - echo "===== TESTE DO PROJETO ====="
+    - echo $CI_REGISTRY
+    - echo $CI_REGISTRY_USER
+    - echo $CI_REGISTRY_PASSWORD
+    - echo $IMAGE_TAG
+    - echo $APP_NAME
+    - echo $CI_COMMIT_TAG
+    - echo $CI_COMMIT_BRANCH
+    - |
       if [[ -z "$CI_COMMIT_TAG" ]]; then
         git checkout -B $CI_COMMIT_BRANCH origin/$CI_COMMIT_BRANCH
       else
         git checkout -B "tmp-$CI_COMMIT_TAG" tags/$CI_COMMIT_TAG
       fi
-   - gradle build --build-cache --parallel --info
-   #
-   artifacts:
-      when: on_failure
-      expire_in: 1 week
-      paths:
-      - build/reports
-   #
-#
+    - mvn clean test -B -V
+  artifacts:
+    when: on_failure
+    expire_in: 1 week
+    paths:
+      - target/surefire-reports
+      - target/site
 
+#
+# ASSEMBLY — compila e gera o artefato JAR.
+#
 assembly:
-   stage: assembly
-   #
-   # Monta e publica a imagem apenas quando for definida uma tag.
-   #
-   rules:
-   -  if: $CI_COMMIT_TAG
-   #
-   variables:
-      GIT_STRATEGY: clone
-      GIT_CHECKOUT: false
-   #
-   cache:
-      untracked: false
-      paths:
+  stage: assembly
+  rules:
+    - if: $CI_COMMIT_TAG
+  variables:
+    GIT_STRATEGY: clone
+    GIT_CHECKOUT: false
+  cache:
+    untracked: false
+    paths:
       - .m2/repository
-   #
-   script:
-   - |
+  script:
+    - echo "===== BUILD ASSEMBLY ====="
+    - |
       if [[ -z "$CI_COMMIT_TAG" ]]; then
         git checkout -B $CI_COMMIT_BRANCH origin/$CI_COMMIT_BRANCH
       else
         git checkout -B "tmp-$CI_COMMIT_TAG" tags/$CI_COMMIT_TAG
       fi
-   - gradle build --build-cache --parallel --info
-   #
-   artifacts:
-      when: on_success
-      expire_in: 1 week
-      paths:
-      - build/libs/*.jar
-   #
-#
+    - mvn clean package -DskipTests -B
+  artifacts:
+    when: on_success
+    expire_in: 1 week
+    paths:
+      - target/*.jar
 
-# Importa e configura o Docker para uso pelo script.
+#
+# BUILD — constrói e publica imagem Docker.
+#
 include:
-# Documentacao:
-#    https://gitlab.com/gitlab-org/gitlab-foss/-/blob/master/lib/gitlab/ci/templates/Jobs/Build.gitlab-ci.yml 
-#    https://gitlab.com/gitlab-org/cluster-integration/auto-build-image
--  template: Jobs/Build.gitlab-ci.yml
+  - template: Jobs/Build.gitlab-ci.yml
 
 build:
-   stage: build
-   #
-   needs: ["assembly"]
-   #
-   # Monta e publica a imagem apenas quando for definida uma tag.
-   #
-   rules:
-   -  if: $CI_COMMIT_TAG
-   #
-   script:
-   - echo $CI_REGISTRY
-   - echo $CI_REGISTRY_USER
-   - echo $IMAGE_TAG
-   - echo $APP_NAME
-   #
-   # Montagem e publicacao da imagem no container registry do GitLab.
-   #
-   - echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin
-   - docker build -t $IMAGE_TAG .
-   - docker push $IMAGE_TAG
-#
+  stage: build
+  needs: ["assembly"]
+  rules:
+    - if: $CI_COMMIT_TAG
+  script:
+    - echo "===== BUILD DOCKER IMAGE ====="
+    - echo $CI_REGISTRY
+    - echo $CI_REGISTRY_USER
+    - echo $IMAGE_TAG
+    - echo $APP_NAME
+    - echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin
+    - docker build -t $IMAGE_TAG .
+    - docker push $IMAGE_TAG
 
-deploy:
-   stage: deploy
-   #
-   needs: ["build"]
-   #
-   # Executa o deploy apenas se for definida uma tag e
-   # a execução é manual.
-   #
-   rules:
-   -  if: $CI_COMMIT_TAG
-      when: manual
-   #
-   image: alpine/k8s:1.30.4
-   #
-   script:
-   #
-   # Deploy no Rancher.
-   #
-   - apk add --no-cache gettext
-   - echo $CI_KUBECONFIG | base64 -d > KUBECONFIG
-   - envsubst < ./k8s-services.yml | kubectl --insecure-skip-tls-verify --kubeconfig=KUBECONFIG --validate=false apply -f -
-   #
 #
-# EOF
+# DEPLOY — publica no cluster Kubernetes.
+#
+deploy:
+  stage: deploy
+  needs: ["build"]
+  rules:
+    - if: $CI_COMMIT_TAG
+      when: manual
+  image: alpine/k8s:1.30.4
+  script:
+    - echo "===== DEPLOY ====="
+    - apk add --no-cache gettext
+    - echo $CI_KUBECONFIG | base64 -d > KUBECONFIG
+    - envsubst < ./k8s-services.yml | kubectl --insecure-skip-tls-verify --kubeconfig=KUBECONFIG --validate=false apply -f -
