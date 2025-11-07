@@ -14,7 +14,7 @@ stages:
 #
 variables:
   NAMESPACE: default
-  APP_NAME: tarea-kube-sample
+  APP_NAME: portal-capacitacao-api
   IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_TAG
   IMG_PULL_SECRET: registry.cicd-gitlab.lan
 
