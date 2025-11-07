@@ -33,8 +33,8 @@ public class ArquivoController {
         return ResponseEntity.status(HttpStatus.CREATED).body(uploadArquivoResponse);
     }
 
-    @PostMapping(value = "/pre-upload-individual", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<?> enviarArquivos(@RequestPart("arquivo") List<MultipartFile> arquivo) throws ApplicationException {
+    @PostMapping(value = "/pre-upload-individual")
+    public ResponseEntity<?> enviarArquivos(@RequestParam("arquivo") MultipartFile arquivo) throws ApplicationException {
         ArquivoRespDto uploadArquivoResponse = service.enviarArquivo(arquivo);
         return ResponseEntity.status(HttpStatus.CREATED).body(uploadArquivoResponse);
     }
