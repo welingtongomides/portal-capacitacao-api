@@ -19,4 +19,4 @@ COPY --from=build /build/target/*.jar /deployments/
 
 EXPOSE 8080
 
-ENV JAVA_APP_JAR="/deployments/silep-api-1.0.0.jar"
+ENV JAVA_APP_JAR="/deployments/portal-capacitacao-api-1.0.0.jar"
