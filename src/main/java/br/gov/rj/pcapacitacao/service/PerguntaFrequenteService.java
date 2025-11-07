@@ -1,30 +1,28 @@
 package br.gov.rj.pcapacitacao.service;
 
+import br.com.devsuite.spring.dynamicquery.parameters.DynamicParameters;
 import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
 import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
 import br.gov.rj.pcapacitacao.model.dto.perguntafrequente.PerguntaFiltroDto;
-import br.gov.rj.pcapacitacao.model.dto.perguntafrequente.PerguntaFrequenteDto;
+import br.gov.rj.pcapacitacao.model.dto.perguntafrequente.PerguntaFrequenteItemRespDto;
+import br.gov.rj.pcapacitacao.model.dto.perguntafrequente.PerguntaFrequenteReqDto;
+import br.gov.rj.pcapacitacao.model.dto.perguntafrequente.PerguntaFrequenteRespDto;
 import br.gov.rj.pcapacitacao.model.entity.PerguntaFrequenteEntity;
+import br.gov.rj.pcapacitacao.model.mapper.PerguntaFrequenteMapper;
 import br.gov.rj.pcapacitacao.repository.PerguntaFrequenteRepository;
-import jakarta.persistence.criteria.CriteriaBuilder;
-import jakarta.persistence.criteria.CriteriaQuery;
-import jakarta.persistence.criteria.Predicate;
-import jakarta.persistence.criteria.Root;
+import br.gov.rj.pcapacitacao.service.utils.PaginacaoUtils;
 import lombok.AllArgsConstructor;
 import lombok.Data;
-import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
-import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.io.Serial;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @AllArgsConstructor
@@ -32,56 +30,81 @@ import java.util.List;
 public class PerguntaFrequenteService {
     @Autowired
     PerguntaFrequenteRepository perguntaFrequenteRepository;
+    @Autowired
+    PerguntaFrequenteMapper mapper;
 
-    public Boolean incluirPergunta(PerguntaFrequenteDto perguntaDto) throws NegocioException {
+    @Transactional
+    public PerguntaFrequenteRespDto incluir(PerguntaFrequenteReqDto perguntaDto) throws NegocioException {
+        if (perguntaDto.getId() != null) {
+            throw new NegocioException(MessageKeyEnum.ID_INVALIDO);
+        }
+
         // Não permitir perguntas repetidas
-        List<PerguntaFrequenteEntity> lista = perguntaFrequenteRepository.findByDsPergunta(perguntaDto.getDsPergunta());
+        List<PerguntaFrequenteEntity> lista = perguntaFrequenteRepository.findByPergunta(perguntaDto.getPergunta());
 
         if (!lista.isEmpty()) {
             throw new NegocioException(MessageKeyEnum.MSG043);
         }
 
-        PerguntaFrequenteEntity pergunta = new PerguntaFrequenteEntity();
-        pergunta.setDsPergunta(perguntaDto.getDsPergunta());
-        pergunta.setDsResposta(perguntaDto.getDsResposta());
-        pergunta.setPublicado(perguntaDto.getPublicado());
-        pergunta.setNrOrdenacao(perguntaDto.getNrOrdenacao());
-        pergunta.setDtAtualizacao(LocalDateTime.now());
-        pergunta.setDtCriacao(LocalDateTime.now());
+        Optional<Long> max = perguntaFrequenteRepository.maxOrdem();
+        Long ultimaOrdem = max.isEmpty() ? null : max.get();
 
-        perguntaFrequenteRepository.save(pergunta);
+        PerguntaFrequenteEntity pergunta = mapper.toEntity(perguntaDto);
 
-        return Boolean.TRUE;
+        pergunta.setDataAtualizacao(LocalDateTime.now());
+        pergunta.setDataCriacao(LocalDateTime.now());
+
+        pergunta = perguntaFrequenteRepository.save(pergunta);
+
+        if (ultimaOrdem != null && ultimaOrdem.longValue() != pergunta.getOrdem().longValue()) {
+            realizarOrdenacao(pergunta);
+        }
+
+        return mapper.toDto(pergunta);
     }
 
-    public Boolean alterarPergunta(PerguntaFrequenteDto perguntaDto) throws NegocioException {
+    @Transactional
+    public PerguntaFrequenteRespDto alterar(Long id, PerguntaFrequenteReqDto perguntaDto) throws NegocioException {
+        if (id.compareTo(perguntaDto.getId()) != 0) {
+            throw new NegocioException(MessageKeyEnum.ID_INVALIDO_URL);
+        }
+
         // Não permitir perguntas repetidas
-        List<PerguntaFrequenteEntity> lista = perguntaFrequenteRepository.findByDsPergunta(perguntaDto.getDsPergunta());
+        List<PerguntaFrequenteEntity> lista = perguntaFrequenteRepository.findByPergunta(perguntaDto.getPergunta());
 
         if (!lista.isEmpty()) {
             for (PerguntaFrequenteEntity pergunta : lista) {
-                if (!pergunta.getIdPerguntaFrequente().equals(perguntaDto.getIdPerguntaFrequente())) {
+                if (!pergunta.getId().equals(perguntaDto.getId())) {
                     throw new NegocioException(MessageKeyEnum.MSG043);
                 }
             }
         }
 
-        PerguntaFrequenteEntity pergunta = perguntaFrequenteRepository.findById(perguntaDto.getIdPerguntaFrequente()).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
-        pergunta.setDsPergunta(perguntaDto.getDsPergunta());
-        pergunta.setDsResposta(perguntaDto.getDsResposta());
-        pergunta.setNrOrdenacao(perguntaDto.getNrOrdenacao());
-        pergunta.setDtAtualizacao(LocalDateTime.now());
-        pergunta.setPublicado(perguntaDto.getPublicado());
+        PerguntaFrequenteEntity pergunta = perguntaFrequenteRepository.findById(perguntaDto.getId()).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
+        boolean ordemAlterada = perguntaDto.getOrdem().compareTo(pergunta.getOrdem()) != 0;
 
-        perguntaFrequenteRepository.save(pergunta);
+        mapper.updateEntityFromDto(pergunta, perguntaDto);
 
-        return Boolean.TRUE;
+//        pergunta.setPergunta(perguntaDto.getPergunta());
+//        pergunta.setResposta(perguntaDto.getResposta());
+//        pergunta.setOrdem(perguntaDto.getOrdem());
+//        pergunta.setPublicado(perguntaDto.getPublicado());
+        pergunta.setDataAtualizacao(LocalDateTime.now());
+
+        pergunta = perguntaFrequenteRepository.save(pergunta);
+
+        if (ordemAlterada) {
+            realizarOrdenacao(pergunta);
+        }
+
+        return mapper.toDto(pergunta);
     }
 
-    public Boolean excluirPergunta(Long id) throws NegocioException {
+    @Transactional
+    public Boolean excluir(Long id) throws NegocioException {
         PerguntaFrequenteEntity pergunta = perguntaFrequenteRepository.findById(id).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
         try {
-        perguntaFrequenteRepository.delete(pergunta);
+            perguntaFrequenteRepository.delete(pergunta);
         } catch (Exception e) {
             throw new NegocioException(MessageKeyEnum.MSG041);
         }
@@ -89,76 +112,53 @@ public class PerguntaFrequenteService {
         return Boolean.TRUE;
     }
 
-    public PageableRespDto<PerguntaFrequenteDto> pesquisarPerguntas(PerguntaFiltroDto filtro) {
-        String dsPergunta = filtro.getDsPergunta() == null ? null : "%" + filtro.getDsPergunta().toUpperCase() + "%";
-        Page<Object[]> page = perguntaFrequenteRepository.findAllPerguntas(dsPergunta, filtro.getPublicado(),
-                PageRequest.of(filtro.getPageNumber() - 1, filtro.getPageSize(),
-                        Sort.by(Sort.Direction.ASC, "nrOrdenacao")));
-        PageableRespDto<PerguntaFrequenteDto> pageMap = new PageableRespDto<>();
-        PerguntaFrequenteDto newDto;
+    public PageableRespDto<PerguntaFrequenteRespDto> pesquisar(PerguntaFiltroDto filtro) {
+        DynamicParameters parameters = DynamicParameters.get();
+        String pergunta = filtro.getPergunta() == null ? null : filtro.getPergunta().toUpperCase();
+        parameters.appendLike("pergunta", pergunta);
+        parameters.appendSimNao("publicado", filtro.getPublicado());
 
-        List<PerguntaFrequenteDto> perguntas = new ArrayList<>();
+        Integer count = mapper.toInteger(perguntaFrequenteRepository.findOneNative("pergunta-frequente-paginado-count", parameters));
 
-        for (Object[] entity : page.getContent()) {
-            newDto = new PerguntaFrequenteDto();
-            newDto.setIdPerguntaFrequente((Long) entity[0]);
-            newDto.setDsPergunta((String) entity[1]);
-            newDto.setPublicado((Boolean) entity[2]);
-            newDto.setNrOrdenacao((Long) entity[3]);
+        PageableRespDto<PerguntaFrequenteRespDto> pageMap = PaginacaoUtils.toPageMap(parameters, count, filtro.getPageNumber(), filtro.getPageSize());
 
-            perguntas.add(newDto);
-        }
+        List<PerguntaFrequenteRespDto> itens = mapper.toMapNativePerguntaFrequente(perguntaFrequenteRepository.findNative("pergunta-frequente-paginado", parameters));
 
-        pageMap.setContent(perguntas);
-        pageMap.setPageNumber(filtro.getPageNumber());
-        pageMap.setPageSize(page.getSize());
-        pageMap.setNumberOfElements(page.getNumberOfElements());
-        pageMap.setTotalElements(Integer.decode(Long.toString(page.getTotalElements())));
-        pageMap.setTotalPages(page.getTotalPages());
+        pageMap.setContent(itens);
 
         return pageMap;
     }
 
-    public Long obterTotalPerguntas() {
-        return perguntaFrequenteRepository.count();
+    public List<PerguntaFrequenteItemRespDto> listar() {
+        return mapper.toMapNativePesquisaItemList(perguntaFrequenteRepository.findNative("pergunta-frequente-list", DynamicParameters.get()));
     }
 
-    private Specification<PerguntaFrequenteEntity> getPerguntaSpecification(PerguntaFiltroDto filtro) {
-        return new Specification<>() {
-            @Serial
-            private static final long serialVersionUID = 1L;
-
-            @Override
-            public Predicate toPredicate(Root<PerguntaFrequenteEntity> root, CriteriaQuery<?> criteriaQuery, CriteriaBuilder builder) {
-                final List<Predicate> predicates = new ArrayList<>();
-
-                if (filtro.getDsPergunta() != null) {
-                    String value = "%" + filtro.getDsPergunta().toUpperCase() + "%";
-                    predicates.add(builder.like(builder.upper(root.get("dsPergunta")), value));
-                }
-                if (filtro.getPublicado() != null) {
-                    predicates.add(builder.equal(root.get("publicado"), filtro.getPublicado()));
-                }
-
-                Predicate[] predicatesArray = new Predicate[predicates.size()];
-
-                return builder.and(predicates.toArray(predicatesArray));
-            }
-        };
+    public Long ultimaOrdem() {
+        Optional<Long> max = perguntaFrequenteRepository.maxOrdem();
+        Long ultimaOrdem = max.isEmpty() ? 0 : max.get();
+        return ultimaOrdem;
     }
 
-    public PerguntaFrequenteDto obterPergunta(Long id) throws NegocioException {
+    public PerguntaFrequenteRespDto obter(Long id) throws NegocioException {
         PerguntaFrequenteEntity pergunta = perguntaFrequenteRepository.findById(id).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
-        PerguntaFrequenteDto dto = new PerguntaFrequenteDto();
-        BeanUtils.copyProperties(pergunta, dto);
-//        dto.setIdPerguntaFrequente(pergunta.getIdPerguntaFrequente());
-//        dto.setDsPergunta(pergunta.getDsPergunta());
-//        dto.setDsResposta(pergunta.getDsResposta());
-//        dto.setNrOrdenacao(pergunta.getNrOrdenacao());
-//        dto.setDtCriacao(pergunta.getDtCriacao());
-//        dto.setDtAtualizacao(pergunta.getDtAtualizacao());
-//        dto.setPublicado(pergunta.getPublicado());
+        return mapper.toDto(pergunta);
+    }
 
-        return dto;
+    @Transactional(propagation = Propagation.REQUIRED, readOnly = false)
+    public void realizarOrdenacao(PerguntaFrequenteEntity entity) {
+        Long ordem = 1L;
+        for (PerguntaFrequenteEntity ordemAtual : perguntaFrequenteRepository.findAll(Sort.by("ordem"))) {
+            if (entity.getId().equals(ordemAtual.getId())) {
+                continue;
+            }
+            if (entity.getOrdem().equals(ordem)) {
+                ordem++;
+            }
+            if (!ordemAtual.getOrdem().equals(ordem)) {
+                ordemAtual.setOrdem(ordem);
+                perguntaFrequenteRepository.save(ordemAtual);
+            }
+            ordem++;
+        }
     }
 }

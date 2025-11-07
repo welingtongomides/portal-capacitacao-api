@@ -1,4 +1,4 @@
-package br.gov.rj.pcapacitacao.model.dto;
+package br.gov.rj.pcapacitacao.model.dto.aviso;
 
 import br.gov.rj.pcapacitacao.model.dto.arquivo.ArquivoRespDto;
 import lombok.AllArgsConstructor;
@@ -11,7 +11,7 @@ import lombok.Setter;
 @Getter
 @Setter
 public class AvisoArquivoDto {
-    private Long idAvisoArquivo;
+    private Long id;
     private ArquivoRespDto arquivo;
-    private String flAtivo;
+    private String ativo;
 }

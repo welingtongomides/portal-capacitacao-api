@@ -1,0 +1,20 @@
+package br.gov.rj.pcapacitacao.model.dto.perguntafrequente;
+
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+import java.time.LocalDateTime;
+
+@AllArgsConstructor
+@NoArgsConstructor
+@Getter
+@Setter
+public class PerguntaFrequenteRespDto {
+    private Long id;
+    private String pergunta;
+    private Boolean publicado;
+    private Long ordem;
+    private String resposta;
+}
