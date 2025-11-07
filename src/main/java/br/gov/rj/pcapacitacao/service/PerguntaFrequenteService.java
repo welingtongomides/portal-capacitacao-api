@@ -83,11 +83,13 @@ public class PerguntaFrequenteService {
         PerguntaFrequenteEntity pergunta = perguntaFrequenteRepository.findById(perguntaDto.getId()).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
         boolean ordemAlterada = perguntaDto.getOrdem().compareTo(pergunta.getOrdem()) != 0;
 
-        pergunta.setPergunta(perguntaDto.getPergunta());
-        pergunta.setResposta(perguntaDto.getResposta());
-        pergunta.setOrdem(perguntaDto.getOrdem());
+        mapper.updateEntityFromDto(pergunta, perguntaDto);
+
+//        pergunta.setPergunta(perguntaDto.getPergunta());
+//        pergunta.setResposta(perguntaDto.getResposta());
+//        pergunta.setOrdem(perguntaDto.getOrdem());
+//        pergunta.setPublicado(perguntaDto.getPublicado());
         pergunta.setDataAtualizacao(LocalDateTime.now());
-        pergunta.setPublicado(perguntaDto.getPublicado());
 
         pergunta = perguntaFrequenteRepository.save(pergunta);
 
