@@ -9,6 +9,12 @@ variables:
   MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository"
   MAVEN_CLI_OPTS: "-B -V"
   IMAGE_NAME: "registry.local/${CI_PROJECT_PATH}/prd:${CI_COMMIT_TAG}"
+  NAMESPACE: default
+  IMG_PULL_SECRET: registry.cicd-gitlab.lan
+  INGRESS_HOST: cicd-rancher.lan
+  HTTP_LIVENESS_URI: $INGRESS_PATH/actuator/health
+  HTTP_READINESS_URI: $INGRESS_PATH/actuator/health
+
 
 cache:
   key: maven-cache
