@@ -1,7 +1,7 @@
 #!/bin/sh
 
-v_image_name="my-app:latest"
-v_container_name="my-app"
+v_image_name="portal-capacitacao-api:latest"
+v_container_name="portal-capacitacao-api"
 
 v_param="${1}"
 

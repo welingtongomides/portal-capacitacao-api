@@ -11,5 +11,5 @@ metadata:
           .: {}
           f:application.yml: {}
       manager: rancher
-  name: tarea-kube-sample-conf
+  name: tarea-kube-portal-capacitacao-api-conf
   namespace: default

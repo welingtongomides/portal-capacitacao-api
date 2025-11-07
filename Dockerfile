@@ -24,7 +24,7 @@ RUN apt-get update && \
 ENV TZ="America/Sao_Paulo"
 ENV LOG_PATH="/home/java/logs"
 ENV LOG_FILE="${LOG_PATH}/tarea-kube-sample.log"
-ENV APP_DEPLOY_PACKAGE="build/libs/tareakubesample.jar"
+ENV APP_DEPLOY_PACKAGE="build/libs/portal-capacitacao-api.jar"
 ENV APP_PACKAGE="/home/java/app.jar"
 
 # A partir deste ponto o usuário "java" vai "executar""
