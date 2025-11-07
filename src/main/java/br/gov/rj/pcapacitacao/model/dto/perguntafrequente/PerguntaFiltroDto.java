@@ -10,7 +10,7 @@ import lombok.Setter;
 @Getter
 @Setter
 public class PerguntaFiltroDto {
-    private String dsPergunta;
+    private String pergunta;
     private Boolean publicado;
     private Integer pageSize;
     private Integer pageNumber;

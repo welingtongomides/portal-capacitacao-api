@@ -1,18 +1,26 @@
 package br.gov.rj.pcapacitacao.controller;
 
 import br.gov.rj.pcapacitacao.exception.ApplicationException;
-import br.gov.rj.pcapacitacao.model.dto.AvisoDto;
-import br.gov.rj.pcapacitacao.model.dto.AvisoFiltroDto;
 import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
-import br.gov.rj.pcapacitacao.model.dto.arquivo.ArquivoRespDto;
+import br.gov.rj.pcapacitacao.model.dto.aviso.AvisoFiltroDto;
+import br.gov.rj.pcapacitacao.model.dto.aviso.AvisoItemListRespDto;
+import br.gov.rj.pcapacitacao.model.dto.aviso.AvisoItemRespDto;
+import br.gov.rj.pcapacitacao.model.dto.aviso.AvisoReqDto;
+import br.gov.rj.pcapacitacao.model.dto.aviso.AvisoRespDto;
 import br.gov.rj.pcapacitacao.service.AvisoService;
+import jakarta.validation.Valid;
 import lombok.Data;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
@@ -26,39 +34,39 @@ public class AvisoController {
     @Autowired
     private final AvisoService avisoService;
 
-    @GetMapping("/paginado")
-    public ResponseEntity<PageableRespDto<AvisoDto>> pesquisarAvisos(AvisoFiltroDto filtro) {
-        return ok(avisoService.pesquisarAvisos(filtro));
+    @PostMapping
+    public ResponseEntity<AvisoRespDto> incluir(@Valid @RequestBody AvisoReqDto dto) throws ApplicationException {
+        return ResponseEntity.ok(avisoService.incluir(dto));
     }
 
-    @GetMapping("/totalavisos")
-    public ResponseEntity<Long> obterTotalAvisos() {
-        return ok(avisoService.obterTotalAvisos());
+    @PutMapping("{id}")
+    public ResponseEntity<AvisoRespDto> alterar(@PathVariable("id") Long id, @Valid @RequestBody AvisoReqDto dto) throws ApplicationException {
+        return ResponseEntity.ok(avisoService.alterar(id, dto));
     }
 
-    @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Void> incluirAviso(
-            @RequestBody AvisoDto dto) throws ApplicationException {
-
-        avisoService.incluirAviso(dto);
-        return ResponseEntity.status(HttpStatus.CREATED).build();
+    @GetMapping(path = "/{id}")
+    public ResponseEntity<AvisoRespDto> obter(@PathVariable("id") Long id) throws ApplicationException {
+        return ok(avisoService.obter(id));
     }
 
-    @PutMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Void> alterarAviso(
-            @RequestBody AvisoDto dto) throws ApplicationException {
-        avisoService.alterarAviso(dto);
-        return ResponseEntity.status(HttpStatus.OK).build();
+    @GetMapping(path = "/pesquisar")
+    public ResponseEntity<PageableRespDto<AvisoItemRespDto>> pesquisar(@Valid AvisoFiltroDto filtro) {
+        return ok(avisoService.pesquisar(filtro));
+    }
+
+    @GetMapping(path = "/listar")
+    public ResponseEntity<List<AvisoItemListRespDto>> listar() {
+        return ok(avisoService.listar());
+    }
+
+    @GetMapping("/ultima-ordem")
+    public ResponseEntity<Long> ultimaOrdem() {
+        return ok(avisoService.ultimaOrdem());
     }
 
     @DeleteMapping(path = "/{id}")
     public ResponseEntity<Void> remover(@PathVariable("id") Long id) throws ApplicationException {
-        avisoService.excluirAviso(id);
-        return new ResponseEntity<Void>(HttpStatus.OK);
-    }
-
-    @GetMapping(path = "/{id}")
-    public ResponseEntity<AvisoDto> obterAviso(@PathVariable("id") Long id) throws ApplicationException {
-        return ok(avisoService.obterAviso(id));
+        avisoService.excluir(id);
+        return new ResponseEntity<>(HttpStatus.OK);
     }
 }

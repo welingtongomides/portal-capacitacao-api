@@ -55,6 +55,7 @@ public class ArquivoService {
         for (MultipartFile arquivo : arquivosMultipart) {
 
             ArquivoEntity arquivoEntity = new ArquivoEntity();
+
             try {
                 arquivoEntity.setArquivo(arquivo.getBytes());
                 arquivoEntity.setTamanho(arquivo.getSize());
@@ -74,9 +75,9 @@ public class ArquivoService {
         return mapper.toMapArquivoRespDto(arquivosSalvos);
     }
 
-    public ArquivoRespDto enviarArquivo(List<MultipartFile> arquivos) throws NegocioException {
+    public ArquivoRespDto enviarArquivo(MultipartFile arquivo) throws NegocioException {
         ArquivoEntity arquivoEntity = new ArquivoEntity();
-        MultipartFile arquivo = arquivos.get(0);
+
         try {
             arquivoEntity.setArquivo(arquivo.getBytes());
             arquivoEntity.setTamanho(arquivo.getSize());
