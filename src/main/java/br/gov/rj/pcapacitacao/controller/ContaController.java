@@ -32,8 +32,8 @@ public class ContaController {
 	}
 
 	@PutMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-	public ResponseEntity<ContaRespDto> alterar(@Valid @RequestBody ContaReqDto body) throws ApplicationException {
-		return ResponseEntity.ok(service.alterar(body));
+	public ResponseEntity<ContaRespDto> alterar(@PathVariable Long id, @Valid @RequestBody ContaReqDto body) throws ApplicationException {
+		return ResponseEntity.ok(service.alterar(id, body));
 	}
 
 	@GetMapping(path = "/{id}")

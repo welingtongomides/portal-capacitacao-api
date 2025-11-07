@@ -120,7 +120,12 @@ public enum MessageKeyEnum {
 	 * ID_INVALIDO_URL -Identificador do registro no corpo da mensagem é diferente
 	 * da url
 	 */
-	ID_INVALIDO_URL("ID_INVALIDO_URL");
+	ID_INVALIDO_URL("ID_INVALIDO_URL"),
+	
+	/**
+	 * DOMINIO_INVALIDO - Domínio inválido (ENUM)
+	 */
+	DOMINIO_INVALIDO("DOMINIO_INVALIDO");
 
 	private String key;
 

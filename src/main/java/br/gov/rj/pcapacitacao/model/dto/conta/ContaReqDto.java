@@ -48,6 +48,9 @@ public class ContaReqDto {
 
 	@NotBlank
 	private String orgao;
+	
+	@NotBlank
+	private String perfil;
 
 	@NotNull
 	private LocalDate dataNascimento;

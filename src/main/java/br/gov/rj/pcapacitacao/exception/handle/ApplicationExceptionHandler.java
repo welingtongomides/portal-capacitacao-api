@@ -40,7 +40,6 @@ public class ApplicationExceptionHandler extends ResponseEntityExceptionHandler 
 		return ex.getClass().getAnnotation(ResponseStatus.class).value();
 	}
 
-
     @Override
     protected ResponseEntity<Object> handleMethodArgumentNotValid(
 			MethodArgumentNotValidException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
