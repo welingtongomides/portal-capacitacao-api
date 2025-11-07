@@ -8,6 +8,7 @@ import br.gov.rj.pcapacitacao.model.entity.AvisoEntity;
 import org.mapstruct.IterableMapping;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
+import org.mapstruct.MappingTarget;
 import org.mapstruct.Named;
 import org.mapstruct.ReportingPolicy;
 
@@ -38,4 +39,6 @@ public interface AvisoMapper extends BaseGenericObjectMapper {
     AvisoEntity toEntity(AvisoReqDto dto);
 
     List<AvisoItemRespDto> toDto(List<AvisoEntity> entities);
+
+    void updateEntityFromDto(@MappingTarget AvisoEntity entity, AvisoReqDto dto);
 }

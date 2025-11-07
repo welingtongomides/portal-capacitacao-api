@@ -102,23 +102,21 @@ public class AvisoService {
         }
 
         AvisoEntity aviso = avisoRepository.findById(avisoDto.getId()).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
-
         boolean ordemAlterada = avisoDto.getOrdem().compareTo(aviso.getOrdem()) != 0;
 
-        aviso.setTitulo(avisoDto.getTitulo());
-        aviso.setPublicado(avisoDto.getPublicado());
-        aviso.setOrdem(avisoDto.getOrdem());
+        mapper.updateEntityFromDto(aviso, avisoDto);
         aviso.setDataAtualizacao(LocalDateTime.now());
-        aviso.setDataCriacao(LocalDateTime.now());
 
         if (avisoDto.getArquivos() != null) {
             AvisoArquivoEntity avisoArquivo;
             for (AvisoArquivoReqDto arq : avisoDto.getArquivos()) {
+                // exclui arquivo
                 if (arq.getAtivo().equals("N")) {
                     avisoArquivoRepository.deleteById(arq.getId());
                     arquivoService.remover(arq.getArquivo().getId());
                 }
 
+                // inclui novo arquivo
                 if (arq.getAtivo().equals("A")) {
                     avisoArquivo = new AvisoArquivoEntity();
                     avisoArquivo.setAviso(aviso);
