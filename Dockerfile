@@ -1,5 +1,5 @@
 # Imagem base.
-FROM openjdk:22-jdk-slim-buster
+FROM openjdk:17-jdk-slim
 
 # Atualizando e instalando programas utilitários e
 # criação do usuário que vai executar a aplicação.
