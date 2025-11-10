@@ -10,10 +10,15 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 @Configuration
 @EnableScheduling
 @SpringBootApplication
-@ComponentScan(basePackages = { "br.gov.rj.pcapacitacao", "br.com.devsuite.spring.dynamicquery" })
-@ComponentScan(basePackages = { "br.gov.rj.pcapacitacao.model.entity" })
-@EnableJpaRepositories(basePackages = { "br.gov.rj.pcapacitacao.repository",
-		"br.com.devsuite.spring.dynamicquery.repository" })
+@ComponentScan(basePackages = { 
+		"br.gov.rj.pcapacitacao", 
+		"br.com.devsuite.spring.dynamicquery", 
+		"br.gov.rj.pcapacitacao.model.entity" 
+		})
+@EnableJpaRepositories(basePackages = { 
+		"br.gov.rj.pcapacitacao.repository",
+		"br.com.devsuite.spring.dynamicquery.repository" 
+		})
 public class PortalCapacitacaoApiApplication {
 
 	public static void main(String[] args) {
