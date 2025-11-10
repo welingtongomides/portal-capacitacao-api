@@ -28,7 +28,8 @@ public class ResourceServerConfig {
 
 				.authorizeHttpRequests((authz) -> authz.requestMatchers(
 						"/actuator/**",
-						"/dominio/**"
+						"/dominio/**",
+						"/**"
 						)
 						.permitAll().anyRequest().authenticated())
 
