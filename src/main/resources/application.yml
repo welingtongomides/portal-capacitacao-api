@@ -84,8 +84,9 @@ management:
 info:
   application:
     name: ${spring.application.name}
-    version: "1.0.0"
+    version: "@project.version@"
     description: "Portal de capacitação de Pessoal RJ"
+
 
 logging:
   level:
