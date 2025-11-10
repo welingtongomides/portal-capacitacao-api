@@ -1,5 +1,5 @@
 # Imagem base.
-FROM openjdk:17-jdk-slim
+FROM openjdk:17-slim-bullseye
 
 # Atualizando e instalando programas utilitários e
 # criação do usuário que vai executar a aplicação.
