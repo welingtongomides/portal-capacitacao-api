@@ -44,7 +44,7 @@ public class ContaController {
 	}
 	
 	@DeleteMapping(path = "/{id}")
-	public ResponseEntity<Void> remover(@PathVariable("id") Long id) throws ApplicationException {
+	public ResponseEntity<Void> remover(@PathVariable Long id) throws ApplicationException {
 		service.remover(id);
 		return new ResponseEntity<Void>(HttpStatus.OK);
 	}

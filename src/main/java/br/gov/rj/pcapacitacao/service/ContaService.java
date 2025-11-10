@@ -31,12 +31,22 @@ public class ContaService {
 
 	public ContaRespDto incluir(ContaReqDto requestDto) throws ApplicationException{
 	
+		if (requestDto.getNumeroCpf() == null) {
+			throw new NegocioException(MessageKeyEnum.MSG054);
+		}
 		if (contaRepository.cpfJaCadastradado(requestDto.getNumeroCpf())) {
 			throw new NegocioException(MessageKeyEnum.MSG050);
 		}
+		if (contaRepository.emailJaCadastradado(requestDto.getEmailUsuario())) {
+			throw new NegocioException(MessageKeyEnum.MSG053);
+		}
+        if(requestDto.getSenha() == null) {
+        	throw new NegocioException(MessageKeyEnum.MSG052);
+        }		
 
+        validarSenha(requestDto.getSenha());
+		
 		verificaVinculoComoServidor(requestDto.getNumeroCpf()); 
-		//validarSenha(requestDto.getSenha());
 
 		requestDto.setNomeUsuario(requestDto.getNomeUsuario().toUpperCase());
 		
@@ -64,6 +74,10 @@ public class ContaService {
 
 		}
 
+		if (requestDto.getSenha() != null) {
+			validarSenha(requestDto.getSenha());
+		}
+		
 		requestDto.setNomeUsuario(requestDto.getNomeUsuario().toUpperCase());
 		
 		entity = contaMapper.toEntity(requestDto);
@@ -121,7 +135,7 @@ public class ContaService {
         	throw new NegocioException(MessageKeyEnum.MSG051);
         }
 
-        String regex = "^(?=.*[A-Z])(?=.*[!@#$%^&*-])(?=.*[0-9]).{1,10}$";
+        String regex = "^(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*()_+\\-={}\\[\\]:;\"'<>,.?/|\\\\]).+$";
 
         Pattern pattern = Pattern.compile(regex);
         Matcher matcher = pattern.matcher(senha);

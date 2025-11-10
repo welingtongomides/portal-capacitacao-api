@@ -16,4 +16,7 @@ public interface ContaRepository extends JpaRepository<ContaEntity, Long>, Dynam
 	@Query(value = "SELECT CASE WHEN (COUNT(1) > 0) THEN true ELSE false END  FROM ContaEntity c WHERE c.numeroCpf = :cpf ")
 	Boolean cpfJaCadastradado(@Param(value = "cpf") String cpf);
 
+	@Query(value = "SELECT CASE WHEN (COUNT(1) > 0) THEN true ELSE false END  FROM ContaEntity c WHERE c.emailUsuario = :emailUsuario ")
+	Boolean emailJaCadastradado(@Param(value = "emailUsuario") String emailUsuario);
+
 }

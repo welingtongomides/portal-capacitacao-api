@@ -91,14 +91,29 @@ public enum MessageKeyEnum {
 	MSG040("MSG040"),
 
 	/**
-	 * MSG040 – CPF ja cadastrado na nossa base
+	 * MSG050 – CPF ja cadastrado na nossa base
 	 */
 	MSG050("MSG050"),
 
 	/**
-	 * MSG040 – Senha inválida
+	 * MSG051 – Senha inválida
 	 */
 	MSG051("MSG051"),
+	
+	/**
+	 * MSG052 – Senha obrigatória
+	 */
+	MSG052("MSG052"),
+	
+	/**
+	 * MSG053 – Email já cadastrado
+	 */
+	MSG053("MSG053"),
+	
+	/**
+	 * MSG040 – CPF obrigatório
+	 */
+	MSG054("MSG054"),
 	
 	/**
 	 * ENTITY_NOTFOUND – Valor para {0} inválido ou inexistente.
