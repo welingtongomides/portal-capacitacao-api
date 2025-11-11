@@ -29,7 +29,8 @@ public class ResourceServerConfig {
 				.authorizeHttpRequests((authz) -> authz.requestMatchers(
 						"/actuator/**",
 						"/dominio/**",
-						"/**"
+						"/swagger-ui/**",
+						"/v3/api-docs/**"
 						)
 						.permitAll().anyRequest().authenticated())
 
