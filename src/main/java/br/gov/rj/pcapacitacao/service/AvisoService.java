@@ -161,7 +161,9 @@ public class AvisoService {
         DynamicParameters parameters = DynamicParameters.get();
         String titulo = filtro.getTitulo() == null ? null : filtro.getTitulo().toUpperCase();
         parameters.appendLike("titulo", titulo);
-        parameters.appendSimNao("publicado", filtro.getPublicado());
+        if (filtro.getPublicado() != null && !filtro.getPublicado().equals("T")) {
+            parameters.appendSimNao("publicado", filtro.getPublicado().equals("S"));
+        }
 
         Integer count = mapper.toInteger(avisoRepository.findOneNative("aviso-paginado-count", parameters));
 

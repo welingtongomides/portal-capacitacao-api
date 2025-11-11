@@ -27,7 +27,7 @@ import java.util.Optional;
 @Service
 @AllArgsConstructor
 @Data
-public class TipologiaTrilhaService {
+public class TipologiaCursoService {
     @Autowired
     TipologiaTrilhaRepository tipologiaRepository;
     @Autowired
@@ -113,7 +113,10 @@ public class TipologiaTrilhaService {
         String titulo = filtro.getTitulo() == null ? null : filtro.getTitulo().toUpperCase();
 
         parameters.appendLike("titulo", titulo);
-        parameters.appendSimNao("publicado", filtro.getPublicado());
+
+        if (filtro.getPublicado() != null && !filtro.getPublicado().equals("T")) {
+            parameters.appendSimNao("publicado", filtro.getPublicado().equals("S"));
+        }
 
         Integer count = mapper.toInteger(tipologiaRepository.findOneNative("tipologia-count", parameters));
         PageableRespDto<TipologiaRespDto> pageMap = PaginacaoUtils.toPageMap(parameters, count, filtro.getPageNumber(), filtro.getPageSize());
@@ -142,7 +145,7 @@ public class TipologiaTrilhaService {
     @Transactional(propagation = Propagation.REQUIRED, readOnly = false)
     public void realizarOrdenacao(TipologiaCursoEntity entity) {
         Long ordem = 1L;
-        for (TipologiaCursoEntity ordemAtual : tipologiaRepository.findAll(Sort.by("ordem"))) {
+        for (TipologiaCursoEntity ordemAtual : tipologiaRepository.findAll(Sort.by("ordenacao"))) {
             if (entity.getId().equals(ordemAtual.getId())) {
                 continue;
             }

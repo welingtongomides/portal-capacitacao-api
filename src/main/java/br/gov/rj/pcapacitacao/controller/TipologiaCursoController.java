@@ -6,7 +6,7 @@ import br.gov.rj.pcapacitacao.model.dto.tipologia.TipologiaFiltroDto;
 import br.gov.rj.pcapacitacao.model.dto.tipologia.TipologiaItemListRespDto;
 import br.gov.rj.pcapacitacao.model.dto.tipologia.TipologiaReqDto;
 import br.gov.rj.pcapacitacao.model.dto.tipologia.TipologiaRespDto;
-import br.gov.rj.pcapacitacao.service.TipologiaTrilhaService;
+import br.gov.rj.pcapacitacao.service.TipologiaCursoService;
 import jakarta.validation.Valid;
 import lombok.Data;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,41 +31,41 @@ import static org.springframework.http.ResponseEntity.ok;
 @Data
 public class TipologiaCursoController {
     @Autowired
-    private final TipologiaTrilhaService tipologiaTrilhaService;
+    private final TipologiaCursoService tipologiaCursoService;
 
     @GetMapping("pesquisa")
     public ResponseEntity<PageableRespDto<TipologiaRespDto>> pesquisar(TipologiaFiltroDto filtro) {
-        return ResponseEntity.ok(tipologiaTrilhaService.pesquisar(filtro));
+        return ResponseEntity.ok(tipologiaCursoService.pesquisar(filtro));
     }
 
     @GetMapping(path = "/listar")
     public ResponseEntity<List<TipologiaItemListRespDto>> listar() {
-        return ok(tipologiaTrilhaService.listar());
+        return ok(tipologiaCursoService.listar());
     }
 
     @GetMapping("/ultima-ordem")
     public ResponseEntity<Long> ultimaOrdem() {
-        return ResponseEntity.ok(tipologiaTrilhaService.ultimaOrdem());
+        return ResponseEntity.ok(tipologiaCursoService.ultimaOrdem());
     }
 
     @PostMapping
     public ResponseEntity<TipologiaRespDto> incluir( @Valid @RequestBody TipologiaReqDto dto) throws NegocioException {
-        return ResponseEntity.ok(tipologiaTrilhaService.incluir(dto));
+        return ResponseEntity.ok(tipologiaCursoService.incluir(dto));
     }
 
     @PutMapping(value = "/{id}")
     public ResponseEntity<TipologiaRespDto> alterar(@PathVariable("id") Long id, @Valid @RequestBody TipologiaReqDto dto) throws NegocioException {
-        return ResponseEntity.ok(tipologiaTrilhaService.alterar(id, dto));
+        return ResponseEntity.ok(tipologiaCursoService.alterar(id, dto));
     }
 
     @DeleteMapping(path = "/{id}")
     public ResponseEntity<Void> remover(@PathVariable("id") Long id) throws NegocioException {
-        tipologiaTrilhaService.excluir(id);
+        tipologiaCursoService.excluir(id);
         return new ResponseEntity<Void>(HttpStatus.OK);
     }
 
     @GetMapping(path = "/{id}")
     public ResponseEntity<TipologiaRespDto> obter(@PathVariable("id") Long id) throws NegocioException {
-        return ResponseEntity.ok(tipologiaTrilhaService.obter(id));
+        return ResponseEntity.ok(tipologiaCursoService.obter(id));
     }
 }
