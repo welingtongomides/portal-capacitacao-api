@@ -107,6 +107,10 @@ public enum MessageKeyEnum {
     MSG043("MSG043"),
 
     /**
+     * MSG201 - Esta tipologia já existe
+     */
+    MSG201("MSG201"),
+    /**
 	 * ENTITY_NOTFOUND – Valor para {0} inválido ou inexistente.
 	 */
 	ENTITY_NOTFOUND("ENTITY_NOTFOUND"),

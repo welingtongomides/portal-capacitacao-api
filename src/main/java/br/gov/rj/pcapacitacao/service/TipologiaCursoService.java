@@ -75,7 +75,7 @@ public class TipologiaCursoService {
         if (!lista.isEmpty()) {
             for (TipologiaCursoEntity tipologia : lista) {
                 if (!tipologia.getId().equals(tipologiaDto.getId())) {
-                    throw new NegocioException(MessageKeyEnum.MSG043);
+                    throw new NegocioException(MessageKeyEnum.MSG201);
                 }
             }
         }
