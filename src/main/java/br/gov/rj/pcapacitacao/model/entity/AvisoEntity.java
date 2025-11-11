@@ -1,10 +1,5 @@
 package br.gov.rj.pcapacitacao.model.entity;
 
-import java.time.LocalDateTime;
-import java.util.List;
-
-import org.hibernate.annotations.ColumnDefault;
-
 import br.gov.rj.pcapacitacao.model.converter.SimNaoBooleanConverter;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -16,10 +11,11 @@ import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
+
+import java.time.LocalDateTime;
+import java.util.List;
 
 @Getter
 @Setter
@@ -29,28 +25,24 @@ public class AvisoEntity {
     @Id
     @SequenceGenerator(name = "AVISO_SEQ_GENERATOR", sequenceName = "SQ_AVISO", allocationSize = 1, initialValue = 1, schema = "PORTAL_CAPACITACAO")
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "AVISO_SEQ_GENERATOR")
-    @Column(name = "ID_AVISO", nullable = false)
-    private Long idAviso;
+    @Column(name = "ID_AVISO")
+    private Long id;
 
-    @Size(max = 250)
-    @NotNull
-    @Column(name = "DS_TITULO", nullable = false, length = 250)
-    private String dsTitulo;
+    @Column(name = "DS_TITULO")
+    private String titulo;
 
-    @Column(name = "FL_PUBLICADO", nullable = false)
+    @Column(name = "FL_PUBLICADO")
     @Convert(converter = SimNaoBooleanConverter.class)
     private Boolean publicado;
 
     @Column(name = "NR_ORDENACAO")
-    private Integer nrOrdenacao;
+    private Long ordem;
 
-    @ColumnDefault("sysdate")
     @Column(name = "DT_CRIACAO")
-    private LocalDateTime dtCriacao;
+    private LocalDateTime dataCriacao;
 
-    @ColumnDefault("sysdate")
     @Column(name = "DT_ATUALIZACAO")
-    private LocalDateTime dtAtualizacao;
+    private LocalDateTime dataAtualizacao;
 
     @OneToMany(cascade = CascadeType.ALL, mappedBy = "aviso")
     private List<AvisoArquivoEntity> arquivos;

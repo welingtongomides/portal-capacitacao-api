@@ -10,7 +10,6 @@ import br.gov.rj.pcapacitacao.model.enums.TipoVinculoEnum;
 import br.gov.rj.pcapacitacao.model.enums.UnidadeFederativaEnum;
 import br.gov.rj.pcapacitacao.service.utils.validation.CPF;
 import br.gov.rj.pcapacitacao.service.utils.validation.OnlyNumbers;
-import br.gov.rj.pcapacitacao.service.utils.validation.UF;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;

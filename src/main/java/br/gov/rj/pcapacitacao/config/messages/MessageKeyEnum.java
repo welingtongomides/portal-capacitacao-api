@@ -33,7 +33,6 @@ public enum MessageKeyEnum {
 	 */
 	MSG022("MSG022"),
 	
-	
 	/**
 	 * MSG030 – Falha ao realizar uma pergunta ao H2O GPT.
 	 */
@@ -65,16 +64,13 @@ public enum MessageKeyEnum {
 	 */
 	MSG035("MSG035"),
 	
-	/**
-	 * MSG036 – Erro de integração com o cadastro de usuário! Tentar novamente mais tarde!
-	 */
 	MSG036("MSG036"),
-	
+
 	/**
 	 * MSG037 – Não foi possível remover esse usuário. Remover direto no Keycloak.
 	 */
 	MSG037("MSG037"),
-	
+
 	/**
 	 * MSG038 – Não foi possível fazer o reset da senha. Realizar a troca de senha direto no Keycloak.
 	 */
@@ -85,10 +81,27 @@ public enum MessageKeyEnum {
 	 */
 	MSG039("MSG039"),
 
+    /**
+     * MSG040 – Já existe um aviso com esse título
+     */
+    MSG040("MSG040"),
+
+
 	/**
-	 * MSG040 – Já existe um aviso com esse título
+	 * MSG041 – Não foi possivel excluir esse registro.
 	 */
-	MSG040("MSG040"),
+	MSG041("MSG041"),
+
+	/**
+	 * MSG042 – Ocorreu um erro ao salvar os arquivos do bloco, verificar se os arquivos foram submetidos ao precesso de upload.
+	 */
+	MSG042("MSG042"),
+
+    /**
+     * MSG043 – Essa pergunta já existe
+     */
+    MSG043("MSG043"),
+
 
 	/**
 	 * MSG050 – CPF ja cadastrado na nossa base
@@ -140,7 +153,12 @@ public enum MessageKeyEnum {
 	/**
 	 * DOMINIO_INVALIDO - Domínio inválido (ENUM)
 	 */
-	DOMINIO_INVALIDO("DOMINIO_INVALIDO");
+	DOMINIO_INVALIDO("DOMINIO_INVALIDO"),
+	
+	/**
+	 * ID_DOMINIO_INVALIDO - ID Domínio inválido (ENUM)
+	 */
+	ID_DOMINIO_INVALIDO("ID_DOMINIO_INVALIDO");
 
 	private String key;
 

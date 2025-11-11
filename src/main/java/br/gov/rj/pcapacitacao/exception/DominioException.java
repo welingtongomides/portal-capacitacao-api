@@ -1,11 +1,10 @@
 package br.gov.rj.pcapacitacao.exception;
 
-import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.ResponseStatus;
-
 import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
 import br.gov.rj.pcapacitacao.config.messages.MessageSource;
 import br.gov.rj.pcapacitacao.exception.dto.ExceptionEventDto;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.ResponseStatus;
 
 @ResponseStatus(HttpStatus.UNPROCESSABLE_ENTITY)
 public class DominioException extends ApplicationExceptionRuntime {
@@ -38,4 +37,3 @@ public class DominioException extends ApplicationExceptionRuntime {
     }
 
 }
-

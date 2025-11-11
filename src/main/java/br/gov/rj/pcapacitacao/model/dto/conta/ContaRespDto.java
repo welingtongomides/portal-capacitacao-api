@@ -8,7 +8,6 @@ import br.gov.rj.pcapacitacao.model.enums.TipoGeneroEnum;
 import br.gov.rj.pcapacitacao.model.enums.TipoPoderEnum;
 import br.gov.rj.pcapacitacao.model.enums.TipoVinculoEnum;
 import br.gov.rj.pcapacitacao.model.enums.UnidadeFederativaEnum;
-import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;

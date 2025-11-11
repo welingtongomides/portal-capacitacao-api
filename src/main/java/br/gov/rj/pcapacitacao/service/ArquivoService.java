@@ -1,21 +1,5 @@
 package br.gov.rj.pcapacitacao.service;
 
-import static java.lang.Boolean.FALSE;
-import static java.lang.Boolean.TRUE;
-
-import java.io.IOException;
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.scheduling.annotation.Scheduled;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.multipart.MultipartFile;
-
 import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
 import br.gov.rj.pcapacitacao.exception.ApplicationException;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
@@ -27,15 +11,32 @@ import br.gov.rj.pcapacitacao.model.mapper.ArquivoMapper;
 import br.gov.rj.pcapacitacao.repository.ArquivoRepository;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+import static java.lang.Boolean.FALSE;
+import static java.lang.Boolean.TRUE;
 
 @Service
 @AllArgsConstructor
 @Data
 public class ArquivoService {
+
     @Autowired
     private ArquivoRepository repository;
+
     @Autowired
     private ArquivoMapper mapper;
+
     private static final Integer QTD_DIAS_ARQUIVOS_TEMPORARIOS_ARMAZENADOS = 1;
 
     /**
@@ -48,22 +49,23 @@ public class ArquivoService {
         repository.deletaArquivosTemporarios(QTD_DIAS_ARQUIVOS_TEMPORARIOS_ARMAZENADOS);
     }
 
-    public List<ArquivoRespDto> enviaArquivosPreUpload(List<MultipartFile> arquivosMultipart, Integer tipoArquivo) throws NegocioException {
+    public List<ArquivoRespDto> enviaArquivosPreUpload(List<MultipartFile> arquivosMultipart) throws NegocioException {
         List<ArquivoEntity> arquivos = new ArrayList<>();
-
 
         for (MultipartFile arquivo : arquivosMultipart) {
 
             ArquivoEntity arquivoEntity = new ArquivoEntity();
+
             try {
                 arquivoEntity.setArquivo(arquivo.getBytes());
+                arquivoEntity.setTamanho(arquivo.getSize());
             } catch (Exception e) {
                 throw new NegocioException(MessageKeyEnum.MSG039);
             }
 
             arquivoEntity.setNome(arquivo.getOriginalFilename());
             arquivoEntity.setDataCadastro(LocalDateTime.now());
-            arquivoEntity.setTipo(TipoArquivoEnum.forValue(tipoArquivo));
+            arquivoEntity.setTipo(resolveTipoArquivo(arquivo.getContentType()));
             arquivoEntity.setIsTemporario(TRUE);
 
             arquivos.add(arquivoEntity);
@@ -73,23 +75,42 @@ public class ArquivoService {
         return mapper.toMapArquivoRespDto(arquivosSalvos);
     }
 
-    public void confirmaArquivoUpload(Long idArquivo) throws RecursoNaoEncontradoException {
+    public ArquivoRespDto enviarArquivo(MultipartFile arquivo) throws NegocioException {
+        ArquivoEntity arquivoEntity = new ArquivoEntity();
+
+        try {
+            arquivoEntity.setArquivo(arquivo.getBytes());
+            arquivoEntity.setTamanho(arquivo.getSize());
+        } catch (Exception e) {
+            throw new NegocioException(MessageKeyEnum.MSG039);
+        }
+
+        arquivoEntity.setNome(arquivo.getOriginalFilename());
+        arquivoEntity.setDataCadastro(LocalDateTime.now());
+        arquivoEntity.setTipo(resolveTipoArquivo(arquivo.getContentType()));
+        arquivoEntity.setIsTemporario(TRUE);
+
+        return mapper.toMapArquivoRespDto(repository.save(arquivoEntity));
+    }
+
+    public ArquivoEntity confirmaArquivoUpload(Long idArquivo) throws ApplicationException {
         Optional<ArquivoEntity> arquivoEntityOptional = repository.findById(idArquivo);
         if (arquivoEntityOptional.isEmpty()) {
             throw new RecursoNaoEncontradoException();
         }
 
-        arquivoEntityOptional.get().setIsTemporario(TRUE);
-        repository.save(arquivoEntityOptional.get());
+        ArquivoEntity arq = arquivoEntityOptional.get();
+        arq.setIsTemporario(FALSE);
+        return repository.save(arq);
     }
 
-    public void confirmaArquivoUpload(List<Long> idArquivos) {
+    public List<ArquivoEntity> confirmaArquivoUpload(List<Long> idArquivos) {
         List<ArquivoEntity> arquivos = repository.findAllById(idArquivos);
         for (ArquivoEntity arquivoEntity : arquivos) {
-            arquivoEntity.setIsTemporario(TRUE);
+            arquivoEntity.setIsTemporario(FALSE);
         }
 
-        repository.saveAll(arquivos);
+        return repository.saveAll(arquivos);
     }
 
     public ArquivoRespDto obterArquivo(Long idArquivo) throws ApplicationException {
@@ -102,20 +123,13 @@ public class ArquivoService {
         return entity;
     }
 
-    @Transactional(propagation = Propagation.REQUIRED, readOnly = false)
-    public ArquivoEntity incluir(String descricao, TipoArquivoEnum tipoArquivo, MultipartFile file) {
-
-        ArquivoEntity arquivoEntity = new ArquivoEntity();
-        try {
-            arquivoEntity.setArquivo(file.getBytes());
-        } catch (IOException e) {
-            //
+    public void excluirArquivo(Long idArquivo) throws RecursoNaoEncontradoException {
+        Optional<ArquivoEntity> arquivoEntityOptional = repository.findById(idArquivo);
+        if (arquivoEntityOptional.isEmpty()) {
+            throw new RecursoNaoEncontradoException();
         }
-        arquivoEntity.setDataCadastro(LocalDateTime.now());
-        arquivoEntity.setNome(file.getOriginalFilename());
-        arquivoEntity.setTipo(tipoArquivo);
-        arquivoEntity.setIsTemporario(FALSE);
-        return repository.save(arquivoEntity);
+
+        repository.deleteById(idArquivo);
     }
 
     @Transactional(propagation = Propagation.REQUIRED, readOnly = false)
@@ -123,9 +137,6 @@ public class ArquivoService {
         if (!repository.existsById(id)) {
             throw new RecursoNaoEncontradoException();
         }
-
-        repository.deleteReferenciaDocumento(id);
-
         repository.deleteById(id);
     }
 

@@ -14,11 +14,11 @@ import lombok.Setter;
 @Setter
 public class ArquivoRespDto {
 
-
 	private Long id;
 	private String nome;
 	private LocalDateTime dataCadastro;
 	private TipoArquivoEnum tipo;
 	private Boolean isTemporario = false;
+	private Long tamanho;
 
 }

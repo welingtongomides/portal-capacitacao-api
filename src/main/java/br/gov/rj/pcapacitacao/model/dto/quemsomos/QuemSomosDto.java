@@ -1,11 +1,11 @@
-package br.gov.rj.pcapacitacao.model.dto;
-
-import java.time.LocalDate;
+package br.gov.rj.pcapacitacao.model.dto.quemsomos;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
+import java.time.LocalDateTime;
 
 @Data
 @Builder
@@ -14,15 +14,10 @@ import lombok.NoArgsConstructor;
 public class QuemSomosDto {
 
     private Long id;
-    
     private String titulo;
-    
     private Boolean publicado;
-    
     private Integer ordenacao;
-    
-    private LocalDate dataCriacao;
-    
-    private LocalDate dataAtualizacao;
-    
+    private LocalDateTime dataCriacao;
+    private LocalDateTime dataAtualizacao;
+
 }
