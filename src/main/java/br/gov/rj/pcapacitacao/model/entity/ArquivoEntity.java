@@ -2,6 +2,8 @@ package br.gov.rj.pcapacitacao.model.entity;
 
 import java.time.LocalDateTime;
 
+import org.springframework.data.annotation.CreatedDate;
+
 import br.gov.rj.pcapacitacao.model.converter.TipoArquivoEnumConverter;
 import br.gov.rj.pcapacitacao.model.enums.TipoArquivoEnum;
 import jakarta.persistence.Column;
@@ -17,7 +19,6 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.springframework.data.annotation.CreatedDate;
 
 @Entity
 @Table(name = "TB_ARQUIVO", schema = "PORTAL_CAPACITACAO")

@@ -1,6 +1,5 @@
 package br.gov.rj.pcapacitacao.model.dto.arquivo;
 
-import br.gov.rj.pcapacitacao.model.enums.TipoArquivoEnum;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
