@@ -43,7 +43,6 @@ public class ContaService {
         if(requestDto.getSenha() == null) {
         	throw new NegocioException(MessageKeyEnum.MSG052);
         }		
-
         validarSenha(requestDto.getSenha());
 		
 		verificaVinculoComoServidor(requestDto.getNumeroCpf()); 
@@ -71,13 +70,17 @@ public class ContaService {
 
 		if (!id.equals(requestDto.getId())) {
 			throw new NegocioException(MessageKeyEnum.ID_INVALIDO_URL);
-
+		}
+		
+		if (contaRepository.emailJaCadastradado(requestDto.getEmailUsuario())) {
+			throw new NegocioException(MessageKeyEnum.MSG053);
 		}
 
 		if (requestDto.getSenha() != null) {
 			validarSenha(requestDto.getSenha());
 		}
 		
+		requestDto.setNumeroCpf(entity.getNumeroCpf()); 
 		requestDto.setNomeUsuario(requestDto.getNomeUsuario().toUpperCase());
 		
 		entity = contaMapper.toEntity(requestDto);
@@ -145,7 +148,7 @@ public class ContaService {
         }
     }
 	
-    //TODO: falta verificar como fazer a consulta se o usuário eh um servidor publico.
+    //TODO: falta verificar como fazer a consulta para verificar se  o usuário eh um servidor publico.
 	private void verificaVinculoComoServidor(String numeroCPF) {
     	
     }
