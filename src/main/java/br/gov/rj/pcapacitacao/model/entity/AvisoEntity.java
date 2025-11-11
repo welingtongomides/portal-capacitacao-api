@@ -31,6 +31,9 @@ public class AvisoEntity {
     @Column(name = "DS_TITULO")
     private String titulo;
 
+    @Column(name = "DS_DESCRICAO")
+    private String descricao;
+
     @Column(name = "FL_PUBLICADO")
     @Convert(converter = SimNaoBooleanConverter.class)
     private Boolean publicado;

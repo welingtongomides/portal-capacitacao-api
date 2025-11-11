@@ -19,6 +19,8 @@ public class AvisoReqDto {
     private Long id;
     @NotBlank
     private String titulo;
+    @NotBlank
+    private String descricao;
     @NotNull
     private Long ordem;
     private List<AvisoArquivoReqDto> arquivos;
