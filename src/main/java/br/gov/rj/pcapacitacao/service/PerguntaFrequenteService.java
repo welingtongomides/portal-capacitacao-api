@@ -116,7 +116,10 @@ public class PerguntaFrequenteService {
         DynamicParameters parameters = DynamicParameters.get();
         String pergunta = filtro.getPergunta() == null ? null : filtro.getPergunta().toUpperCase();
         parameters.appendLike("pergunta", pergunta);
-        parameters.appendSimNao("publicado", filtro.getPublicado());
+
+        if (filtro.getPublicado() != null && !filtro.getPublicado().equals("T")) {
+            parameters.appendSimNao("publicado", filtro.getPublicado().equals("S"));
+        }
 
         Integer count = mapper.toInteger(perguntaFrequenteRepository.findOneNative("pergunta-frequente-paginado-count", parameters));
 
