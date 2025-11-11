@@ -127,8 +127,9 @@ spec:
                   port: ${APP_TARGET_PORT}
                   scheme: HTTP
                #
-               initialDelaySeconds: 1
-               periodSeconds: 3
+               initialDelaySeconds: 25
+               periodSeconds: 30
+               timeoutSeconds: 10
                #
             #
             readinessProbe:
@@ -137,13 +138,14 @@ spec:
                   port: ${APP_TARGET_PORT}
                   scheme: HTTP
                #
-               initialDelaySeconds: 1
-               periodSeconds: 3
+               initialDelaySeconds: 25
+               periodSeconds: 30
+               timeoutSeconds: 10
             #
             volumeMounts:
             -  name: ${APP_NAME}-conf
                subPath: application.yml
-               mountPath: /home/java/application.yml
+               mountPath: /home/default/application.yml
             #
          #
       #
