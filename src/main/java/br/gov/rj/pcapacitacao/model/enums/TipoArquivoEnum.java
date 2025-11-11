@@ -4,6 +4,9 @@ import java.io.Serializable;
 import java.util.Optional;
 import java.util.stream.Stream;
 
+import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
+import br.gov.rj.pcapacitacao.exception.DominioException;
+import br.gov.rj.pcapacitacao.model.dto.dominio.DominioDto;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
@@ -26,22 +29,6 @@ public enum TipoArquivoEnum implements  BaseEnum,  Serializable {
 	private String descricao;
 
 	@JsonCreator
-	public static TipoArquivoEnum forValue(final String value) {
-		if (value == null) {
-			return null;
-		}
-		try {
-			Optional<TipoArquivoEnum> enumValue = findByCodigo(Integer.valueOf(value));
-			if (enumValue.isPresent()) {
-				return enumValue.get();
-			}
-		} catch (Exception e) {
-			//
-		}
-		return null;
-	}
-
-	@JsonCreator
 	public static TipoArquivoEnum forValue(final Integer value) {
 		if (value == null) {
 			return null;
@@ -52,7 +39,7 @@ public enum TipoArquivoEnum implements  BaseEnum,  Serializable {
 				return enumValue.get();
 			}
 		} catch (Exception e) {
-			//
+			throw new DominioException(MessageKeyEnum.MSG040);
 		}
 		return null;
 	}
@@ -70,12 +57,16 @@ public enum TipoArquivoEnum implements  BaseEnum,  Serializable {
 		this.descricao = descricao;
 	}
 
-	@JsonValue
 	public Integer getCodigo() {
 		return codigo;
 	}
 
 	public String getDescricao() {
 		return descricao;
+	}
+
+	@JsonValue
+	public DominioDto getDominio() {
+		return new DominioDto(this.name(), this.getCodigo(), this.getDescricao());
 	}
 }

@@ -60,7 +60,7 @@ public class QuemSomosService {
         return pageMap;
     }
 
-    public QuemSomosRespDto pesquisarPorId(Long id) throws RecursoNaoEncontradoException {
+    public QuemSomosRespDto obter(Long id) throws RecursoNaoEncontradoException {
         QuemSomosEntity quemSomosEntity = repository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
         return mapper.toQuemSomosRespDto(quemSomosEntity);
     }
@@ -103,7 +103,7 @@ public class QuemSomosService {
         return mapper.toQuemSomosRespDto(repository.save(entity));
     }
 
-    public List<QuemSomosRespDto> pesquisarQuemSomosPublico() {
+    public List<QuemSomosRespDto> listar() {
         List<QuemSomosEntity> quemSomosPublicados = repository.findAllByPublicado(Boolean.TRUE);
         return mapper.toQuemSomosRespDto(quemSomosPublicados);
     }
