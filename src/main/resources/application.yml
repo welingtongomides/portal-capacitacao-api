@@ -1,5 +1,7 @@
 server:
   port: ${SERVER_PORT:8080}
+  servlet: 
+    context-path: ${APP_BASE_CONTEXT:/portal-capacitacao-api}
 
 keycloak:
   integracao:
@@ -11,7 +13,7 @@ keycloak:
 spring:
   application:
     name: portal-capacitacao-api
-    base-context: ${APP_BASE_CONTEXT:/portal-capacitacao-api}
+
     timezone: 'America/Sao_Paulo'
   datasource:
     url: ${DATASOURCE_URL:jdbc:oracle:thin:@//172.16.1.10:1521/silep.tarea.lan}
