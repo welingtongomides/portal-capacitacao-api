@@ -26,8 +26,8 @@ variables:
   INGRESS_HOST: deli.tarea.lan
   INGRESS_PATH: /portal-capacitacao-api
 
-  HTTP_LIVENESS_URI: /actuator/info
-  HTTP_READINESS_URI: /actuator/info
+  HTTP_LIVENESS_URI: $INGRESS_PATH/actuator/info
+  HTTP_READINESS_URI: $INGRESS_PATH/actuator/info
 
 #
 # Configuração padrão para cada job.
