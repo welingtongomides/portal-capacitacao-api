@@ -54,7 +54,7 @@ public enum TipoPoderEnum implements  BaseEnum,  Serializable {
 				return enumValue.get();
 			}
 		} catch (Exception e) {
-			throw new DominioException(MessageKeyEnum.DOMINIO_INVALIDO);
+			throw new DominioException(MessageKeyEnum.ID_DOMINIO_INVALIDO, "TIPO_ESFERA");
 		}
 		return null;
 	}
