@@ -16,7 +16,7 @@ import io.swagger.v3.oas.annotations.servers.Server;
                 description = "${info.application.description}"
         ),
         security = @SecurityRequirement(name = "bearerAuth") , // globalmente exige esse esquema
-        servers = {@Server(url = "/", description = "${info.application.description}")}
+        servers = {@Server(url = "${server.servlet.context-path}", description = "${info.application.description}")}
 )
 @SecurityScheme(
         name = "bearerAuth", 

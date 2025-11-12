@@ -17,4 +17,8 @@ public interface AvisoRepository extends JpaRepository<AvisoEntity, Long>, Dynam
 
     @Query(value = "SELECT max(t.ordem) FROM AvisoEntity t")
     Optional<Long> maxOrdem();
+
+    @Modifying
+    @Query("delete from AvisoArquivoEntity o where o.aviso.id = ?1")
+    int removerArquivos(Long id);
 }

@@ -15,6 +15,7 @@ import lombok.Setter;
 public class AvisoRespDto {
     private Long id;
     private String titulo;
+    private String descricao;
     private Long ordem;
     private LocalDateTime dataCriacao;
     private LocalDateTime dataAtualizacao;

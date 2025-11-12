@@ -11,7 +11,7 @@ public enum MessageKeyEnum {
 	 * MSG006 - Não é possivel excluir o registro, pois existem publicações vinculadas à tipos de documento!
 	 */
 	MSG006("MSG006"),
-	
+
 	/**
 	 * MSG018 - Não é possível excluir o registro, o comunicado está publicado.
 	 */
@@ -32,38 +32,42 @@ public enum MessageKeyEnum {
 	 * MSG022 – Não é possível excluir o registro, o documento está publicado.
 	 */
 	MSG022("MSG022"),
-	
+
+
 	/**
 	 * MSG030 – Falha ao realizar uma pergunta ao H2O GPT.
 	 */
 	MSG030("MSG030"),
-	
+
 	/**
 	 * MSG031 – Falha ao enviar um documento ao H20 GPT.
 	 */
 	MSG031("MSG031"),
-	
+
 	/**
 	 * MSG032 – Falha ao verificar documento no H20 GPT.
 	 */
 	MSG032("MSG032"),
-	
+
 	/**
 	 * MSG034 – Falha ao remover documento do H20 GPT.
 	 */
 	MSG033("MSG033"),
-	
+
 	/**
 	 * MSG035 – Url valida
 	 */
 	MSG034("MSG034"),
-	
-	
+
+
 	/**
 	 * MSG035 – Usuário já cadastrado na base ou com dados divergentes. Favor revisar os dados
 	 */
 	MSG035("MSG035"),
-	
+
+	/**
+	 * MSG036 – Erro de integração com o cadastro de usuário! Tentar novamente mais tarde!
+	 */
 	MSG036("MSG036"),
 
 	/**
@@ -102,33 +106,11 @@ public enum MessageKeyEnum {
      */
     MSG043("MSG043"),
 
-
-	/**
-	 * MSG050 – CPF ja cadastrado na nossa base
-	 */
-	MSG050("MSG050"),
-
-	/**
-	 * MSG051 – Senha inválida
-	 */
-	MSG051("MSG051"),
-	
-	/**
-	 * MSG052 – Senha obrigatória
-	 */
-	MSG052("MSG052"),
-	
-	/**
-	 * MSG053 – Email já cadastrado
-	 */
-	MSG053("MSG053"),
-	
-	/**
-	 * MSG040 – CPF obrigatório
-	 */
-	MSG054("MSG054"),
-	
-	/**
+    /**
+     * MSG201 - Esta tipologia já existe
+     */
+    MSG201("MSG201"),
+    /**
 	 * ENTITY_NOTFOUND – Valor para {0} inválido ou inexistente.
 	 */
 	ENTITY_NOTFOUND("ENTITY_NOTFOUND"),
@@ -149,15 +131,7 @@ public enum MessageKeyEnum {
 	 * da url
 	 */
 	ID_INVALIDO_URL("ID_INVALIDO_URL"),
-	
-	/**
-	 * DOMINIO_INVALIDO - Domínio inválido (ENUM)
-	 */
-	DOMINIO_INVALIDO("DOMINIO_INVALIDO"),
-	
-	/**
-	 * ID_DOMINIO_INVALIDO - ID Domínio inválido (ENUM)
-	 */
+
 	ID_DOMINIO_INVALIDO("ID_DOMINIO_INVALIDO");
 
 	private String key;
