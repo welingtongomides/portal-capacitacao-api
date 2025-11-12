@@ -23,7 +23,7 @@ variables:
   APP_PORT_NAME: http
   APP_REPLICAS: 1
 
-  INGRESS_HOST: deli.tarea.lan
+  INGRESS_HOST: kubedev.tarea.lan
   INGRESS_PATH: /portal-capacitacao-api
 
   HTTP_LIVENESS_URI: $INGRESS_PATH/actuator/info
