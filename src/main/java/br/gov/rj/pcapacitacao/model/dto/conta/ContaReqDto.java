@@ -27,7 +27,7 @@ public class ContaReqDto {
 	private Long id;
 	
 	@CPF
-	private String numeroCpf;
+	private String cpf;
 
 	@NotBlank
 	private String nomeUsuario;
@@ -38,7 +38,7 @@ public class ContaReqDto {
 
 	@NotBlank
 	@OnlyNumbers
-	private String numeroTelefone;
+	private String telefone;
 
 	@NotBlank
 	private String cidade;
@@ -59,19 +59,19 @@ public class ContaReqDto {
 	private UnidadeFederativaEnum ufOrgao;
 
 	@NotNull
-	private TipoVinculoEnum tipoVinculo;
+	private TipoVinculoEnum vinculo;
 
 	@NotNull
-	private TipoEscolaridadeEnum tipoEscolaridade;
+	private TipoEscolaridadeEnum escolaridade;
 
 	@NotNull
-	private TipoGeneroEnum tipoGenero;
+	private TipoGeneroEnum genero;
 
 	@NotNull
-	private TipoEsferaEnum tipoEsfera;
+	private TipoEsferaEnum esfera;
 
 	@NotNull
-	private TipoPoderEnum tipoPoder;
+	private TipoPoderEnum poder;
 
 	@NotNull
 	private Boolean temFuncaoComissionada;

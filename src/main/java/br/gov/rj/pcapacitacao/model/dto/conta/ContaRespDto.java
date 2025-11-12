@@ -21,13 +21,13 @@ public class ContaRespDto {
 
 	private Long id;
 	
-	private String numeroCpf;
+	private String cpf;
 
 	private String nomeUsuario;
 
 	private String emailUsuario;
 
-	private String numeroTelefone;
+	private String telefone;
 
 	private String cidade;
 
@@ -41,15 +41,15 @@ public class ContaRespDto {
 
 	private UnidadeFederativaEnum ufOrgao;
 
-	private TipoVinculoEnum tipoVinculo;
+	private TipoVinculoEnum vinculo;
 
-	private TipoEscolaridadeEnum tipoEscolaridade;
+	private TipoEscolaridadeEnum escolaridade;
 
-	private TipoGeneroEnum tipoGenero;
+	private TipoGeneroEnum genero;
 
-	private TipoEsferaEnum tipoEsfera;
+	private TipoEsferaEnum esfera;
 
-	private TipoPoderEnum tipoPoder;
+	private TipoPoderEnum poder;
 
 	private Boolean temFuncaoComissionada;
 

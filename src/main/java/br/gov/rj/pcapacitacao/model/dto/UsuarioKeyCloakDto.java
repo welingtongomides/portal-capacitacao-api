@@ -9,7 +9,7 @@ import lombok.Setter;
 @NoArgsConstructor
 @Getter
 @Setter
-public class UsuarioDto {
+public class UsuarioKeyCloakDto {
 	private String id;
 	private String username;
 	private String nome;

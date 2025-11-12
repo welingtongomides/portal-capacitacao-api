@@ -9,7 +9,7 @@ import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
 import br.gov.rj.pcapacitacao.exception.ApplicationException;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
 import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
-import br.gov.rj.pcapacitacao.model.dto.UsuarioDto;
+import br.gov.rj.pcapacitacao.model.dto.UsuarioKeyCloakDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.ContaReqDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.ContaRespDto;
 import br.gov.rj.pcapacitacao.model.entity.ContaEntity;
@@ -27,14 +27,14 @@ public class ContaService {
 
 	private final ContaMapper contaMapper;
 	
-	private final UsuarioService usuarioService;
+	private final UsuarioKeyCloakService usuarioService;
 
 	public ContaRespDto incluir(ContaReqDto requestDto) throws ApplicationException{
 	
-		if (requestDto.getNumeroCpf() == null) {
+		if (requestDto.getCpf() == null) {
 			throw new NegocioException(MessageKeyEnum.MSG054);
 		}
-		if (contaRepository.cpfJaCadastradado(requestDto.getNumeroCpf())) {
+		if (contaRepository.cpfJaCadastradado(requestDto.getCpf())) {
 			throw new NegocioException(MessageKeyEnum.MSG050);
 		}
 		if (contaRepository.emailJaCadastradado(requestDto.getEmailUsuario())) {
@@ -45,7 +45,7 @@ public class ContaService {
         }		
         validarSenha(requestDto.getSenha());
 		
-		verificaVinculoComoServidor(requestDto.getNumeroCpf()); 
+		verificaVinculoComoServidor(requestDto.getCpf()); 
 
 		requestDto.setNomeUsuario(requestDto.getNomeUsuario().toUpperCase());
 		
@@ -80,7 +80,7 @@ public class ContaService {
 			validarSenha(requestDto.getSenha());
 		}
 		
-		requestDto.setNumeroCpf(entity.getNumeroCpf()); 
+		requestDto.setCpf(entity.getCpf()); 
 		requestDto.setNomeUsuario(requestDto.getNomeUsuario().toUpperCase());
 		
 		entity = contaMapper.toEntity(requestDto);
@@ -110,7 +110,7 @@ public class ContaService {
 	}
 	
 	private Boolean incluirUsuarioKeyCloak(ContaReqDto requestDto) throws ApplicationException {
-		UsuarioDto usuarioDto = new UsuarioDto(); 
+		UsuarioKeyCloakDto usuarioDto = new UsuarioKeyCloakDto(); 
 		usuarioDto.setId(requestDto.getId().toString());
 		usuarioDto.setPerfil(requestDto.getPerfil());
 		usuarioDto.setUsername(requestDto.getNomeUsuario());
@@ -120,7 +120,7 @@ public class ContaService {
 	}
 	
 	private Boolean alterarUsuarioKeyCloak(ContaReqDto requestDto) throws ApplicationException {
-		UsuarioDto usuarioDto = new UsuarioDto(); 
+		UsuarioKeyCloakDto usuarioDto = new UsuarioKeyCloakDto(); 
 		usuarioDto.setId(requestDto.getId().toString());
 		usuarioDto.setPerfil(requestDto.getPerfil());
 		usuarioDto.setUsername(requestDto.getNomeUsuario());

@@ -30,14 +30,14 @@ import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
 import br.gov.rj.pcapacitacao.config.props.KeycloakProperties;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
 import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
-import br.gov.rj.pcapacitacao.model.dto.UsuarioDto;
+import br.gov.rj.pcapacitacao.model.dto.UsuarioKeyCloakDto;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
 @Service
 @AllArgsConstructor
 @Data
-public class UsuarioService {
+public class UsuarioKeyCloakService {
 
 	private static final String SENHA_DEFAULT = "Silep123@";
 
@@ -47,7 +47,7 @@ public class UsuarioService {
 	@Autowired
 	private final KeycloakProperties props;
 
-	public Boolean incluir(UsuarioDto body) throws NegocioException {
+	public Boolean incluir(UsuarioKeyCloakDto body) throws NegocioException {
 		if (body.getId() != null) {
 			throw new NegocioException(MessageKeyEnum.ID_INVALIDO);
 		}
@@ -92,7 +92,7 @@ public class UsuarioService {
 		return true;
 	}
 
-	public Boolean atualizar(UsuarioDto body) throws NegocioException {
+	public Boolean atualizar(UsuarioKeyCloakDto body) throws NegocioException {
 		if (body.getId() == null) {
 			throw new NegocioException(MessageKeyEnum.ID_INVALIDO); // Id não informado
 		}
@@ -125,9 +125,9 @@ public class UsuarioService {
 
 	}
 
-	public PageableRespDto<UsuarioDto> pesquisar(Integer pageNumber, Integer pageSize, String usuario) {
+	public PageableRespDto<UsuarioKeyCloakDto> pesquisar(Integer pageNumber, Integer pageSize, String usuario) {
 
-		List<UsuarioDto> usuarios = new ArrayList<>();
+		List<UsuarioKeyCloakDto> usuarios = new ArrayList<>();
 
 		RealmResource realmResource = keycloak.realm(props.getRealm());
 		UsersResource usersResource = realmResource.users();
@@ -143,10 +143,10 @@ public class UsuarioService {
 
 		});
 
-		Collections.sort(usuarios, new Comparator<UsuarioDto>() {
+		Collections.sort(usuarios, new Comparator<UsuarioKeyCloakDto>() {
 
 			@Override
-			public int compare(UsuarioDto u, UsuarioDto ou) {
+			public int compare(UsuarioKeyCloakDto u, UsuarioKeyCloakDto ou) {
 				return u.getNome().compareTo(ou.getNome());
 			}
 
@@ -155,14 +155,14 @@ public class UsuarioService {
 		int start = (pageNumber - 1) * pageSize;
 		int end = Math.min(start + pageSize, usuarios.size());
 
-		List<UsuarioDto> ret = null;
+		List<UsuarioKeyCloakDto> ret = null;
 		try {
 			ret = usuarios.subList(start, end);
 		} catch (Exception e) {
 			// Lançar Exception erro de navegação
 		}
 
-		PageableRespDto<UsuarioDto> pageMap = new PageableRespDto<UsuarioDto>(pageNumber, pageSize, ret, pageNumber,
+		PageableRespDto<UsuarioKeyCloakDto> pageMap = new PageableRespDto<UsuarioKeyCloakDto>(pageNumber, pageSize, ret, pageNumber,
 				usuarios.size(), pageSize);
 		return pageMap;
 	}
@@ -191,12 +191,12 @@ public class UsuarioService {
 		}
 	}
 
-	public UsuarioDto obterUsuario(String id) {
+	public UsuarioKeyCloakDto obterUsuario(String id) {
 		UserResource userResource = keycloak.realm(props.getRealm()).users().get(id);
 		return convertUsusario(userResource.toRepresentation(), userResource.roles().getAll().getRealmMappings());
 	}
 
-	public UsuarioDto userInfo() {
+	public UsuarioKeyCloakDto userInfo() {
 		Authentication auth = SecurityContextHolder.getContext().getAuthentication();
 
 		if (auth != null) {
@@ -225,14 +225,14 @@ public class UsuarioService {
 				}
 			}
 
-			UsuarioDto usuarioDto = new UsuarioDto(auth.getName(), d.getClaim("preferred_username"), d.getClaim("name"),
+			UsuarioKeyCloakDto usuarioDto = new UsuarioKeyCloakDto(auth.getName(), d.getClaim("preferred_username"), d.getClaim("name"),
 					d.getClaim("email"), perfil, null);
 			return usuarioDto;
 		}
 		return null;
 	}
 
-	private void convertCampoNome(UsuarioDto body, UserRepresentation user) {
+	private void convertCampoNome(UsuarioKeyCloakDto body, UserRepresentation user) {
 		String nomeUsuario = body.getNome().trim();
 		String firstName = "";
 		String lastName = "";
@@ -248,14 +248,14 @@ public class UsuarioService {
 		user.setLastName(lastName);
 	}
 
-	private UsuarioDto convertUsusario(UserRepresentation u, List<RoleRepresentation> roles) {
+	private UsuarioKeyCloakDto convertUsusario(UserRepresentation u, List<RoleRepresentation> roles) {
 		String perfil = "";
 
 		if (roles != null) {
 			perfil = oberPerfil(roles, perfil);
 		}
 
-		var usuarioDto = new UsuarioDto(u.getId(), u.getUsername(),
+		var usuarioDto = new UsuarioKeyCloakDto(u.getId(), u.getUsername(),
 				u.getFirstName()
 						+ ((u.getLastName() != null && !u.getLastName().isBlank()) ? " " + u.getLastName() : ""),
 				u.getEmail(), perfil, null);

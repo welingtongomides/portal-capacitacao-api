@@ -89,7 +89,6 @@ public enum MessageKeyEnum {
      */
     MSG040("MSG040"),
 
-
 	/**
 	 * MSG041 – Não foi possivel excluir esse registro.
 	 */
