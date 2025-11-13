@@ -44,7 +44,7 @@ public class TipologiaCursoService {
         List<TipologiaCursoEntity> lista = tipologiaRepository.findByTitulo(tipologiaDto.getTitulo());
 
         if (!lista.isEmpty()) {
-            throw new NegocioException(MessageKeyEnum.MSG043);
+            throw new NegocioException(MessageKeyEnum.MSG201);
         }
 
         Optional<Long> max = tipologiaRepository.maxOrdem();
