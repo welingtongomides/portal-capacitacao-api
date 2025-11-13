@@ -1,0 +1,201 @@
+package br.gov.rj.pcapacitacao.service;
+
+import br.com.devsuite.spring.dynamicquery.parameters.DynamicParameters;
+import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
+import br.gov.rj.pcapacitacao.exception.ApplicationException;
+import br.gov.rj.pcapacitacao.exception.NegocioException;
+import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
+import br.gov.rj.pcapacitacao.model.dto.trilhaaprendizagem.TrilhaAprendizadoArquivoReqDto;
+import br.gov.rj.pcapacitacao.model.dto.trilhaaprendizagem.TrilhaAprendizagemFiltroDto;
+import br.gov.rj.pcapacitacao.model.dto.trilhaaprendizagem.TrilhaAprendizagemItemRespDto;
+import br.gov.rj.pcapacitacao.model.dto.trilhaaprendizagem.TrilhaAprendizagemReqDto;
+import br.gov.rj.pcapacitacao.model.dto.trilhaaprendizagem.TrilhaAprendizagemRespDto;
+import br.gov.rj.pcapacitacao.model.entity.AvisoArquivoEntity;
+import br.gov.rj.pcapacitacao.model.entity.TrilhaAprendizadoArquivoEntity;
+import br.gov.rj.pcapacitacao.model.entity.TrilhaAprendizagemEntity;
+import br.gov.rj.pcapacitacao.model.mapper.TrilhaAprendizagemMapper;
+import br.gov.rj.pcapacitacao.repository.CursoRepository;
+import br.gov.rj.pcapacitacao.repository.TrilhaAprendizagemArquivoRepository;
+import br.gov.rj.pcapacitacao.repository.TrilhaAprendizagemRepository;
+import br.gov.rj.pcapacitacao.service.utils.PaginacaoUtils;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+@Service
+@AllArgsConstructor
+@Data
+public class TrilhaAprendizagemService {
+    private final TrilhaAprendizagemArquivoRepository trilhaAprendizagemArquivoRepository;
+    private CursoRepository cursoRepository;
+    private TrilhaAprendizagemRepository trilhaAprendizagemRepository;
+    private ArquivoService arquivoService;
+    private TrilhaAprendizagemMapper mapper;
+    
+    @Transactional
+    public TrilhaAprendizagemRespDto incluir(TrilhaAprendizagemReqDto trilhaDto) throws ApplicationException {
+        if (trilhaDto.getId() != null) {
+            throw new NegocioException(MessageKeyEnum.ID_INVALIDO);
+        }
+
+        // Não permitir títulos repetidos
+        List<TrilhaAprendizagemEntity> lista = trilhaAprendizagemRepository.findByTitulo(trilhaDto.getTitulo());
+
+        if (!lista.isEmpty()) {
+            throw new NegocioException(MessageKeyEnum.MSG202);
+        }
+
+        Optional<Long> max = trilhaAprendizagemRepository.maxOrdem();
+        Long ultimaOrdem = max.isEmpty() ? null : max.get();
+
+        TrilhaAprendizagemEntity trilhaEntity = mapper.toEntity(trilhaDto);
+
+        trilhaEntity.setDataAtualizacao(LocalDateTime.now());
+        trilhaEntity.setDataCriacao(LocalDateTime.now());
+
+        TrilhaAprendizadoArquivoEntity trilhaArquivo;
+
+        for (TrilhaAprendizadoArquivoReqDto arquivo : trilhaDto.getArquivos()) {
+            trilhaArquivo = new TrilhaAprendizadoArquivoEntity();
+            trilhaArquivo.setTrilhaAprendizagem(trilhaEntity);
+            trilhaArquivo.setArquivo(arquivoService.confirmaArquivoUpload(arquivo.getArquivo().getId()));
+            trilhaEntity.setArquivos(new ArrayList<>());
+            trilhaEntity.getArquivos().add(trilhaArquivo);
+        }
+
+        trilhaEntity = trilhaAprendizagemRepository.save(trilhaEntity);
+
+        if (ultimaOrdem != null && ultimaOrdem.longValue() != trilhaEntity.getOrdenacao().longValue()) {
+            realizarOrdenacao(trilhaEntity);
+        }
+
+        return mapper.toDto(trilhaEntity);
+    }
+
+    @Transactional
+    public TrilhaAprendizagemRespDto alterar(Long id, TrilhaAprendizagemReqDto trilhaDto) throws ApplicationException {
+        if (id.compareTo(trilhaDto.getId()) != 0) {
+            throw new NegocioException(MessageKeyEnum.ID_INVALIDO_URL);
+        }
+
+        // Não permitir títulos repetidos
+        List<TrilhaAprendizagemEntity> lista = trilhaAprendizagemRepository.findByTitulo(trilhaDto.getTitulo());
+
+        if (!lista.isEmpty()) {
+            for (TrilhaAprendizagemEntity aviso : lista) {
+                if (!aviso.getId().equals(trilhaDto.getId())) {
+                    throw new NegocioException(MessageKeyEnum.MSG040);
+                }
+            }
+        }
+
+        TrilhaAprendizagemEntity trilhaEntity = trilhaAprendizagemRepository.findById(trilhaDto.getId()).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
+        boolean ordemAlterada = trilhaDto.getOrdenacao().compareTo(trilhaEntity.getOrdenacao()) != 0;
+
+        mapper.updateEntityFromDto(trilhaEntity, trilhaDto);
+        trilhaEntity.setDataAtualizacao(LocalDateTime.now());
+
+        if (trilhaDto.getArquivos() != null) {
+            TrilhaAprendizadoArquivoEntity trilhaArquivo;
+            for (TrilhaAprendizadoArquivoReqDto arq : trilhaDto.getArquivos()) {
+                // exclui arquivo
+                if (arq.getAtivo().equals("N")) {
+                    trilhaAprendizagemArquivoRepository.deleteById(arq.getId());
+                    arquivoService.remover(arq.getArquivo().getId());
+                }
+
+                // inclui novo arquivo
+                if (arq.getAtivo().equals("A")) {
+                    trilhaArquivo = new TrilhaAprendizadoArquivoEntity();
+                    trilhaArquivo.setTrilhaAprendizagem(trilhaEntity);
+                    trilhaArquivo.setArquivo(arquivoService.confirmaArquivoUpload(arq.getArquivo().getId()));
+                    trilhaEntity.setArquivos(new ArrayList<>());
+                    if (trilhaEntity.getArquivos() == null) {
+                        trilhaEntity.setArquivos(new ArrayList<>());
+                    }
+                    trilhaEntity.getArquivos().add(trilhaArquivo);
+                }
+            }
+        }
+
+        trilhaEntity = trilhaAprendizagemRepository.save(trilhaEntity);
+
+        if (ordemAlterada) {
+            realizarOrdenacao(trilhaEntity);
+        }
+
+        return mapper.toDto(trilhaEntity);
+    }
+
+    @Transactional
+    public Boolean excluir(Long id) throws NegocioException {
+        TrilhaAprendizagemEntity aviso = trilhaAprendizagemRepository.findById(id).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
+
+        try {
+            trilhaAprendizagemArquivoRepository.removerArquivos(id);
+            trilhaAprendizagemRepository.delete(aviso);
+        } catch (Exception e) {
+            throw new NegocioException(MessageKeyEnum.MSG041);
+        }
+
+        return Boolean.TRUE;
+    }
+
+    public PageableRespDto<TrilhaAprendizagemItemRespDto> pesquisar(TrilhaAprendizagemFiltroDto filtro) {
+        DynamicParameters parameters = DynamicParameters.get();
+        String titulo = filtro.getTitulo() == null ? null : filtro.getTitulo().toUpperCase();
+        String descricao = filtro.getDescricao() == null ? null : filtro.getDescricao().toUpperCase();
+        parameters.appendLike("titulo", titulo);
+        parameters.appendLike("descricao", descricao);
+
+        if (filtro.getPublicado() != null && !filtro.getPublicado().equals("T")) {
+            parameters.appendSimNao("publicado", filtro.getPublicado().equals("S"));
+        }
+
+        Integer count = mapper.toInteger(trilhaAprendizagemRepository.findOneNative("aviso-paginado-count", parameters));
+
+        PageableRespDto<TrilhaAprendizagemItemRespDto> pageMap = PaginacaoUtils.toPageMap(parameters, count, filtro.getPageNumber(), filtro.getPageSize());
+
+        List<TrilhaAprendizagemItemRespDto> itens = mapper.toMapNativeTrilha(trilhaAprendizagemRepository.findNative("aviso-paginado", parameters));
+
+        pageMap.setContent(itens);
+
+        return pageMap;
+    }
+
+    public Long ultimaOrdem() {
+        Optional<Long> max = trilhaAprendizagemRepository.maxOrdem();
+        return max.isEmpty() ? 0 : max.get();
+    }
+
+    public TrilhaAprendizagemRespDto obter(Long id) throws NegocioException {
+        TrilhaAprendizagemEntity aviso = trilhaAprendizagemRepository.findById(id).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
+        return mapper.toDto(aviso);
+    }
+
+    @Transactional(propagation = Propagation.REQUIRED, readOnly = false)
+    public void realizarOrdenacao(TrilhaAprendizagemEntity entity) {
+        Long ordem = 1L;
+        for (TrilhaAprendizagemEntity ordemAtual : trilhaAprendizagemRepository.findAll(Sort.by("ordem"))) {
+            if (entity.getId().equals(ordemAtual.getId())) {
+                continue;
+            }
+            if (entity.getOrdenacao().equals(ordem)) {
+                ordem++;
+            }
+            if (!ordemAtual.getOrdenacao().equals(ordem)) {
+                ordemAtual.setOrdenacao(ordem);
+                trilhaAprendizagemRepository.save(ordemAtual);
+            }
+            ordem++;
+        }
+    }
+}
