@@ -144,9 +144,8 @@ public class AvisoService {
         AvisoEntity aviso = avisoRepository.findById(id).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
 
         try {
-            avisoRepository.removerArquivos(id);
+            avisoArquivoRepository.removerArquivos(id);
             avisoRepository.delete(aviso);
-
         } catch (Exception e) {
             throw new NegocioException(MessageKeyEnum.MSG041);
         }
