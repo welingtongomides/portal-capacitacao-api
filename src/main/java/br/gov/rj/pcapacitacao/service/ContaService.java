@@ -30,11 +30,12 @@ public class ContaService {
 	
 	private final UsuarioKeyCloakService usuarioService;
 
-	@Transactional
-	public ContaRespDto incluir(ContaReqDto requestDto) throws ApplicationException{
-	
+	@Transactional(rollbackFor = Exception.class)
+	public ContaRespDto incluir(ContaReqDto requestDto) throws ApplicationException {
+		ContaEntity entity = null;
+
 		String idStringKeyCloak = null;
-		
+
 		if (requestDto.getCpf() == null) {
 			throw new NegocioException(MessageKeyEnum.MSG054);
 		}
@@ -44,33 +45,35 @@ public class ContaService {
 		if (contaRepository.emailJaCadastradado(requestDto.getEmailUsuario())) {
 			throw new NegocioException(MessageKeyEnum.MSG053);
 		}
-        if(requestDto.getSenha() == null) {
-        	throw new NegocioException(MessageKeyEnum.MSG052);
-        }		
-        validarSenha(requestDto.getSenha());
-		
-		verificaVinculoComoServidor(requestDto.getCpf()); 
+		if (requestDto.getSenha() == null) {
+			throw new NegocioException(MessageKeyEnum.MSG052);
+		}
+		validarSenha(requestDto.getSenha());
+
+		verificaVinculoComoServidor(requestDto.getCpf());
 
 		requestDto.setNomeUsuario(requestDto.getNomeUsuario().toUpperCase());
-		
-		ContaEntity entity = contaMapper.toEntity(requestDto);
+
+		entity = contaMapper.toEntity(requestDto);
 
 		contaRepository.save(entity);
 		requestDto.setId(entity.getId());
-		
+
 		idStringKeyCloak = incluirUsuarioKeyCloak(requestDto);
-		
+
 		entity.setIdKeyCloak(idStringKeyCloak);
 		contaRepository.save(entity);
-		
+
 		return contaMapper.toDto(entity);
 
 	}
 
+	@Transactional(rollbackFor = Exception.class)
 	public void habilitar(String idKeyCloak, Boolean habilitado) throws ApplicationException {
 		usuarioService.habilitar(idKeyCloak, habilitado);
 	}
 	
+	@Transactional(rollbackFor = Exception.class)
 	public ContaRespDto alterar(Long id, ContaReqDto requestDto) throws ApplicationException{
 
 		ContaEntity entity = contaRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
@@ -97,7 +100,7 @@ public class ContaService {
 		entity = contaMapper.toEntity(requestDto);
 		contaRepository.save(entity);
 		
-		//alterarUsuarioKeyCloak(requestDto);
+		alterarUsuarioKeyCloak(requestDto);
 		
 		return contaMapper.toDto(entity);
 
@@ -109,7 +112,7 @@ public class ContaService {
 			throw new RecursoNaoEncontradoException();
 		}
 		
-		//removerUsuarioKeyCloak(id);
+		removerUsuarioKeyCloak(id);
 		
 		contaRepository.deleteById(id);
 	}
