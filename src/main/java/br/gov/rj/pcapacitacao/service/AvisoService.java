@@ -1,5 +1,16 @@
 package br.gov.rj.pcapacitacao.service;
 
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+
 import br.com.devsuite.spring.dynamicquery.parameters.DynamicParameters;
 import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
 import br.gov.rj.pcapacitacao.exception.ApplicationException;
@@ -19,16 +30,6 @@ import br.gov.rj.pcapacitacao.repository.AvisoRepository;
 import br.gov.rj.pcapacitacao.service.utils.PaginacaoUtils;
 import lombok.AllArgsConstructor;
 import lombok.Data;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Sort;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
 
 @Service
 @AllArgsConstructor
@@ -144,6 +145,7 @@ public class AvisoService {
         AvisoEntity aviso = avisoRepository.findById(id).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
 
         try {
+            avisoRepository.removerArquivos(id);
             avisoRepository.delete(aviso);
 
         } catch (Exception e) {
@@ -161,7 +163,9 @@ public class AvisoService {
         DynamicParameters parameters = DynamicParameters.get();
         String titulo = filtro.getTitulo() == null ? null : filtro.getTitulo().toUpperCase();
         parameters.appendLike("titulo", titulo);
-        parameters.appendSimNao("publicado", filtro.getPublicado());
+        if (filtro.getPublicado() != null && !filtro.getPublicado().equals("T")) {
+            parameters.appendSimNao("publicado", filtro.getPublicado().equals("S"));
+        }
 
         Integer count = mapper.toInteger(avisoRepository.findOneNative("aviso-paginado-count", parameters));
 

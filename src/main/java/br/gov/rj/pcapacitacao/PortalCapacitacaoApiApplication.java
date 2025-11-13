@@ -2,9 +2,7 @@ package br.gov.rj.pcapacitacao;
 
 import java.net.InetAddress;
 import java.net.UnknownHostException;
-import java.util.logging.Logger;
 
-import org.springframework.beans.factory.config.ConfigurableListableBeanFactory;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.ConfigurableApplicationContext;
@@ -46,7 +44,15 @@ public class PortalCapacitacaoApiApplication {
                     InetAddress.getLoopbackAddress().getHostAddress(), env.getProperty("server.port"),
                     InetAddress.getLocalHost().getHostAddress(), env.getProperty("server.port"),
                     InetAddress.getLocalHost().getHostAddress(),
-                    env.getProperty("server.port") + "/swagger-ui/index.html");
+                    env.getProperty("server.port") +
+                    
+							(env.getProperty("server.servlet.context-path") != null
+									&& !env.getProperty("server.servlet.context-path").equals("/")
+											? env.getProperty("server.servlet.context-path")
+											: "")
+							+
+        
+                    "/swagger-ui/index.html");
 
         } catch (UnknownHostException e) {
         	log .error("Falha ao executar aplicacao: {}", e);

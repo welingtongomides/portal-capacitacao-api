@@ -1,5 +1,7 @@
 package br.gov.rj.pcapacitacao.model.entity;
 
+import java.time.LocalDateTime;
+
 import br.gov.rj.pcapacitacao.model.converter.SimNaoBooleanConverter;
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
@@ -11,8 +13,6 @@ import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
-
-import java.time.LocalDateTime;
 
 @Getter
 @Setter

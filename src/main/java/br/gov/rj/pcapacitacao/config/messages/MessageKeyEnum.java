@@ -59,7 +59,6 @@ public enum MessageKeyEnum {
 	 */
 	MSG034("MSG034"),
 
-
 	/**
 	 * MSG035 – Usuário já cadastrado na base ou com dados divergentes. Favor revisar os dados
 	 */
@@ -106,6 +105,35 @@ public enum MessageKeyEnum {
      */
     MSG043("MSG043"),
 
+	/**
+	 * MSG050 – CPF ja cadastrado na nossa base
+	 */
+	MSG050("MSG050"),
+
+	/**
+	 * MSG051 – Senha inválida
+	 */
+	MSG051("MSG051"),
+	
+	/**
+	 * MSG052 – Senha obrigatória
+	 */
+	MSG052("MSG052"),
+	
+	/**
+	 * MSG053 – Email já cadastrado
+	 */
+	MSG053("MSG053"),
+	
+	/**
+	 * MSG040 – CPF obrigatório
+	 */
+	MSG054("MSG054"),
+    
+    /**
+     * MSG201 - Esta tipologia já existe
+     */
+    MSG201("MSG201"),
     /**
 	 * ENTITY_NOTFOUND – Valor para {0} inválido ou inexistente.
 	 */

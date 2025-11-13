@@ -10,6 +10,9 @@ import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 
 import br.gov.rj.pcapacitacao.config.annotations.Dominio;
+import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
+import br.gov.rj.pcapacitacao.exception.DominioException;
+import br.gov.rj.pcapacitacao.model.dto.dominio.DominioDto;
 
 @JsonSerialize
 @JsonDeserialize
@@ -57,7 +60,7 @@ public enum TipoEscolaridadeEnum implements  BaseEnum,  Serializable {
 				return enumValue.get();
 			}
 		} catch (Exception e) {
-			//
+			throw new DominioException(MessageKeyEnum.ID_DOMINIO_INVALIDO, "TIPO_ESCOLARIDADE");
 		}
 		return null;
 	}
@@ -75,7 +78,6 @@ public enum TipoEscolaridadeEnum implements  BaseEnum,  Serializable {
 		this.descricao = descricao;
 	}
 
-	@JsonValue
 	public Integer getCodigo() {
 		return codigo;
 	}
@@ -83,4 +85,9 @@ public enum TipoEscolaridadeEnum implements  BaseEnum,  Serializable {
 	public String getDescricao() {
 		return descricao;
 	}
+	
+	@JsonValue
+    public DominioDto getDominio() {
+        return new DominioDto(this.name(), this.getCodigo(), this.getDescricao());
+    }
 }

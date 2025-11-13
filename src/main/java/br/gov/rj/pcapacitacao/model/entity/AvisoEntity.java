@@ -1,5 +1,8 @@
 package br.gov.rj.pcapacitacao.model.entity;
 
+import java.time.LocalDateTime;
+import java.util.List;
+
 import br.gov.rj.pcapacitacao.model.converter.SimNaoBooleanConverter;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -14,9 +17,6 @@ import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.time.LocalDateTime;
-import java.util.List;
-
 @Getter
 @Setter
 @Entity
@@ -30,6 +30,9 @@ public class AvisoEntity {
 
     @Column(name = "DS_TITULO")
     private String titulo;
+
+    @Column(name = "DS_DESCRICAO")
+    private String descricao;
 
     @Column(name = "FL_PUBLICADO")
     @Convert(converter = SimNaoBooleanConverter.class)

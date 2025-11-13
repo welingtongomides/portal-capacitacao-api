@@ -61,7 +61,7 @@ public class UsuarioService {
 
 			CredentialRepresentation credential = new CredentialRepresentation();
 			credential.setType(CredentialRepresentation.PASSWORD);
-			credential.setValue(SENHA_DEFAULT);
+			credential.setValue(body.getSenha());
 			credential.setTemporary(true);
 			UserRepresentation user = new UserRepresentation();
 			user.singleAttribute("locale", "pt-BR");
@@ -226,7 +226,7 @@ public class UsuarioService {
 			}
 
 			UsuarioDto usuarioDto = new UsuarioDto(auth.getName(), d.getClaim("preferred_username"), d.getClaim("name"),
-					d.getClaim("email"), perfil);
+					d.getClaim("email"), perfil, null);
 			return usuarioDto;
 		}
 		return null;
@@ -258,7 +258,7 @@ public class UsuarioService {
 		var usuarioDto = new UsuarioDto(u.getId(), u.getUsername(),
 				u.getFirstName()
 						+ ((u.getLastName() != null && !u.getLastName().isBlank()) ? " " + u.getLastName() : ""),
-				u.getEmail(), perfil);
+				u.getEmail(), perfil, null);
 		return usuarioDto;
 	}
 
