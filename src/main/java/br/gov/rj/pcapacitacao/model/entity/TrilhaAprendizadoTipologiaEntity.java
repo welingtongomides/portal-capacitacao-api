@@ -31,7 +31,7 @@ public class TrilhaAprendizadoTipologiaEntity {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @OnDelete(action = OnDeleteAction.RESTRICT)
     @JoinColumn(name = "ID_TRILHA_APRENDIZAGEM", nullable = false)
-    private TrilhaAprendizagem trilhaAprendizagem;
+    private TrilhaAprendizagemEntity trilhaAprendizagemEntity;
 
     @NotNull
     @ManyToOne(fetch = FetchType.LAZY, optional = false)

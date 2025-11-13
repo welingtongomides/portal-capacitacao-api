@@ -1,11 +1,12 @@
 package br.gov.rj.pcapacitacao.model.dto.trilhaaprendizagem;
 
 import br.gov.rj.pcapacitacao.model.dto.arquivo.ArquivoRespDto;
-import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
+import java.util.List;
 
 @AllArgsConstructor
 @NoArgsConstructor
@@ -15,7 +16,9 @@ public class TrilhaAprendizagemRespDto {
     private Long id;
     private String titulo;
     private String descricao;
+    private String cursos;
     private Boolean publicado;
     private Long ordenacao;
-    private ArquivoRespDto arquivo;
+    private ArquivoRespDto imagem;
+    private List<TrilhaAprendizadoArquivoReqDto> arquivos;
 }

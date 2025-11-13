@@ -12,6 +12,7 @@ import lombok.Setter;
 @Setter
 public class TrilhaAprendizagemFiltroDto {
     private String titulo;
+    private String descricao;
     private String publicado;
     @NotNull
     private Integer pageSize;

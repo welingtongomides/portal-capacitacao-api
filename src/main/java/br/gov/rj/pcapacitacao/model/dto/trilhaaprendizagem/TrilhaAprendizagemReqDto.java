@@ -7,6 +7,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.util.List;
+
 @AllArgsConstructor
 @NoArgsConstructor
 @Getter
@@ -21,5 +23,7 @@ public class TrilhaAprendizagemReqDto {
     private Boolean publicado;
     @NotNull
     private Long ordenacao;
-    private ArquivoRespDto arquivo;
+    @NotNull
+    private TrilhaAprendizadoArquivoReqDto imagem;
+    private List<TrilhaAprendizadoArquivoReqDto> arquivos;
 }
