@@ -4,6 +4,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
 import br.gov.rj.pcapacitacao.exception.ApplicationException;
@@ -29,8 +30,11 @@ public class ContaService {
 	
 	private final UsuarioKeyCloakService usuarioService;
 
+	@Transactional
 	public ContaRespDto incluir(ContaReqDto requestDto) throws ApplicationException{
 	
+		String idStringKeyCloak = null;
+		
 		if (requestDto.getCpf() == null) {
 			throw new NegocioException(MessageKeyEnum.MSG054);
 		}
@@ -54,12 +58,19 @@ public class ContaService {
 		contaRepository.save(entity);
 		requestDto.setId(entity.getId());
 		
-		//incluirUsuarioKeyCloak(requestDto);
+		idStringKeyCloak = incluirUsuarioKeyCloak(requestDto);
+		
+		entity.setIdKeyCloak(idStringKeyCloak);
+		contaRepository.save(entity);
 		
 		return contaMapper.toDto(entity);
 
 	}
 
+	public void habilitar(String idKeyCloak, Boolean habilitado) throws ApplicationException {
+		usuarioService.habilitar(idKeyCloak, habilitado);
+	}
+	
 	public ContaRespDto alterar(Long id, ContaReqDto requestDto) throws ApplicationException{
 
 		ContaEntity entity = contaRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
@@ -109,23 +120,23 @@ public class ContaService {
 
 	}
 	
-	private Boolean incluirUsuarioKeyCloak(ContaReqDto requestDto) throws ApplicationException {
+	private String incluirUsuarioKeyCloak(ContaReqDto conta) throws ApplicationException {
 		UsuarioKeyCloakDto usuarioDto = new UsuarioKeyCloakDto(); 
-		usuarioDto.setId(requestDto.getId().toString());
-		usuarioDto.setPerfil(requestDto.getPerfil());
-		usuarioDto.setUsername(requestDto.getNomeUsuario());
-		usuarioDto.setEmail(requestDto.getEmailUsuario());
-		usuarioDto.setSenha(requestDto.getSenha());
+		usuarioDto.setPerfil(conta.getPerfil());
+		usuarioDto.setUsername(conta.getCpf());
+		usuarioDto.setNome(conta.getNomeUsuario());
+		usuarioDto.setEmail(conta.getEmailUsuario());
+		usuarioDto.setSenha(conta.getSenha());
 		return usuarioService.incluir(usuarioDto);
 	}
 	
-	private Boolean alterarUsuarioKeyCloak(ContaReqDto requestDto) throws ApplicationException {
+	private Boolean alterarUsuarioKeyCloak(ContaReqDto conta) throws ApplicationException {
 		UsuarioKeyCloakDto usuarioDto = new UsuarioKeyCloakDto(); 
-		usuarioDto.setId(requestDto.getId().toString());
-		usuarioDto.setPerfil(requestDto.getPerfil());
-		usuarioDto.setUsername(requestDto.getNomeUsuario());
-		usuarioDto.setEmail(requestDto.getEmailUsuario());
-		usuarioDto.setSenha(requestDto.getSenha());
+		usuarioDto.setId(conta.getId().toString());
+		usuarioDto.setPerfil(conta.getPerfil());
+		usuarioDto.setUsername(conta.getNomeUsuario());
+		usuarioDto.setEmail(conta.getEmailUsuario());
+		usuarioDto.setSenha(conta.getSenha());
 		return usuarioService.atualizar(usuarioDto);
 	}
 	

@@ -8,6 +8,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
+import javax.ws.rs.NotFoundException;
 import javax.ws.rs.core.Response;
 
 import org.keycloak.admin.client.CreatedResponseUtil;
@@ -47,7 +48,10 @@ public class UsuarioKeyCloakService {
 	@Autowired
 	private final KeycloakProperties props;
 
-	public Boolean incluir(UsuarioKeyCloakDto body) throws NegocioException {
+	public String incluir(UsuarioKeyCloakDto body) throws NegocioException {
+		
+		String userId = null;
+		
 		if (body.getId() != null) {
 			throw new NegocioException(MessageKeyEnum.ID_INVALIDO);
 		}
@@ -55,7 +59,7 @@ public class UsuarioKeyCloakService {
 		List<UserRepresentation> usersSearch = keycloak.realm(props.getRealm()).users().search(body.getUsername());
 
 		if (usersSearch != null && !usersSearch.isEmpty()) {
-			throw new NegocioException(MessageKeyEnum.ID_INVALIDO);// Usuario já cadastrado
+			throw new NegocioException(MessageKeyEnum.MSG055);// Usuario já cadastrado
 		}
 		try {
 
@@ -68,7 +72,7 @@ public class UsuarioKeyCloakService {
 			user.setUsername(body.getUsername());
 			user.setEmail(body.getEmail());
 			convertCampoNome(body, user);
-			user.setEnabled(true);
+			user.setEnabled(false);
 			user.setCredentials(Arrays.asList(credential));
 
 			Response response = keycloak.realm(props.getRealm()).users().create(user);
@@ -76,7 +80,7 @@ public class UsuarioKeyCloakService {
 
 			if (status == HttpStatus.CREATED.value()) {
 
-				String userId = CreatedResponseUtil.getCreatedId(response);
+				userId = CreatedResponseUtil.getCreatedId(response);
 
 				UserResource userResource = keycloak.realm(props.getRealm()).users().get(userId);
 
@@ -86,10 +90,11 @@ public class UsuarioKeyCloakService {
 				throw new NegocioException(MessageKeyEnum.MSG035);
 			}
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw new NegocioException(MessageKeyEnum.MSG035);
 		}
 
-		return true;
+		return userId;
 	}
 
 	public Boolean atualizar(UsuarioKeyCloakDto body) throws NegocioException {
@@ -109,12 +114,12 @@ public class UsuarioKeyCloakService {
 
 			user.setEmail(body.getEmail());
 
-			user.setEnabled(true);
+			//user.setEnabled(true);
 
 			userResource.update(user);
 
 			userResource.roles().realmLevel().remove(Arrays.asList(obterRole("administrador").get(),
-					obterRole("cadastrador").get(), obterRole("revisor").get()));
+					obterRole("aluno").get(), obterRole("instrutor").get()));
 
 			userResource.roles().realmLevel().add(Arrays.asList(obterRole(body.getPerfil()).get()));
 
@@ -124,6 +129,23 @@ public class UsuarioKeyCloakService {
 		return true;
 
 	}
+	
+	public void habilitar(String id, Boolean habilitado) throws NegocioException {
+		try {
+			UserResource userResource = keycloak.realm(props.getRealm()).users().get(id);
+			
+			UserRepresentation user = userResource.toRepresentation();
+
+			user.setEnabled(habilitado);
+
+			userResource.update(user);
+
+		} catch (NotFoundException e) {
+			throw new NegocioException(MessageKeyEnum.MSG056);
+		}
+	}
+
+	
 
 	public PageableRespDto<UsuarioKeyCloakDto> pesquisar(Integer pageNumber, Integer pageSize, String usuario) {
 
@@ -191,9 +213,14 @@ public class UsuarioKeyCloakService {
 		}
 	}
 
-	public UsuarioKeyCloakDto obterUsuario(String id) {
-		UserResource userResource = keycloak.realm(props.getRealm()).users().get(id);
-		return convertUsusario(userResource.toRepresentation(), userResource.roles().getAll().getRealmMappings());
+	public UsuarioKeyCloakDto obterUsuario(String id) throws NegocioException {
+		try {
+			UserResource userResource = keycloak.realm(props.getRealm()).users().get(id);
+			return convertUsusario(userResource.toRepresentation(), userResource.roles().getAll().getRealmMappings());
+		} catch (NotFoundException e) {
+			throw new NegocioException(MessageKeyEnum.MSG056);
+		}
+	
 	}
 
 	public UsuarioKeyCloakDto userInfo() {
@@ -207,16 +234,16 @@ public class UsuarioKeyCloakService {
 			if (authorities != null && !authorities.isEmpty()) {
 				for (GrantedAuthority grantedAuthority : authorities) {
 					switch (grantedAuthority.getAuthority()) {
-					case "ROLE_ROLES-SILEP-ADMINISTRADOR": {
+					case "ROLE_ROLES-PCAPACITACAO-ADMINISTRADOR": {
 						perfil = "administrador";
 						break;
 					}
-					case "ROLE_ROLES-SILEP-CADASTRADOR": {
-						perfil = "cadastrador";
+					case "ROLE_ROLES-PCAPACITACAO-ALUNO": {
+						perfil = "aluno";
 						break;
 					}
-					case "ROLE_ROLES-SILEP-REVISOR": {
-						perfil = "revisor";
+					case "ROLE_ROLES-PCAPACITACAO-INSTRUTOR": {
+						perfil = "instrutor";
 						break;
 					}
 
@@ -264,12 +291,12 @@ public class UsuarioKeyCloakService {
 
 	private Optional<RoleRepresentation> obterRole(String perfil) {
 		final Optional<RoleRepresentation> first = keycloak.realm(props.getRealm()).roles().list().stream()
-				.filter((r) -> r.getName().equals("roles-silep-" + perfil)).findFirst();
+				.filter((r) -> r.getName().equals("roles-pcapacitacao-" + perfil)).findFirst();
 		return first;
 	}
 
 	private Boolean isAdmUser(UserRepresentation u) {
-		if (u.getUsername().equals("silepadmin") || u.getUsername().equals("silep-adm-user")) {
+		if (u.getUsername().equals("pcapacitacaoadm") || u.getUsername().equals("pcapacitacao-adm-user")) {
 			return true;
 		}
 		return false;

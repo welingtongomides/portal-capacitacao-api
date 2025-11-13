@@ -45,6 +45,9 @@ public class ContaEntity {
 	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "CONTA_SEQ_GENERATOR")
 	@Column(name = "ID_CONTA", nullable = false)
 	private Long id;
+	
+	@Column(name = "ID_KEYCLOAK")
+	private String idKeyCloak;
 
 	@Column(name = "NR_CPF")
 	private String cpf;

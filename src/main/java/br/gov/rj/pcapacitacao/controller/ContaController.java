@@ -28,14 +28,20 @@ public class ContaController {
 	@Autowired
 	private final ContaService service;
 
-	@PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+	@PostMapping
 	public ResponseEntity<ContaRespDto> incluir(@Valid @RequestBody ContaReqDto body) throws ApplicationException {
 		return ResponseEntity.ok(service.incluir(body));
 	}
 
-	@PutMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+	@PutMapping(path = "/{id}")
 	public ResponseEntity<ContaRespDto> alterar(@PathVariable Long id, @Valid @RequestBody ContaReqDto body) throws ApplicationException {
 		return ResponseEntity.ok(service.alterar(id, body));
+	}
+
+	@PutMapping(path = "/habilitar/{idKeyCloak}/{habilitado}")
+	public ResponseEntity<Void> habilitar(@PathVariable String idKeyCloak, @PathVariable Boolean habilitado) throws ApplicationException {
+		service.habilitar(idKeyCloak, habilitado);
+		return new ResponseEntity<Void>(HttpStatus.OK);
 	}
 
 	@GetMapping(path = "/{id}")

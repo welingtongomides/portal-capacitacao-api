@@ -128,7 +128,16 @@ public enum MessageKeyEnum {
 	 * MSG040 – CPF obrigatório
 	 */
 	MSG054("MSG054"),
+	
+	/**
+	 * MSG055 – CPF do usuario ja cadastradro no KeyCloak
+	 */
+	MSG055("MSG055"),
     
+		/**
+	 * MSG056 – Usuario não cadastradro no KeyCloak
+	 */
+	MSG056("MSG056"),
     /**
      * MSG201 - Já existe uma tipologia com esse título. Informe um título diferente.
      */

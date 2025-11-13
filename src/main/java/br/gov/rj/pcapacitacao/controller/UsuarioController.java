@@ -30,7 +30,7 @@ public class UsuarioController {
 	private final UsuarioKeyCloakService service;
 
 	@PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-	public ResponseEntity<Boolean> incluir(@Valid @RequestBody UsuarioKeyCloakDto body) throws ApplicationException {
+	public ResponseEntity<String> incluir(@Valid @RequestBody UsuarioKeyCloakDto body) throws ApplicationException {
 		return ResponseEntity.ok(service.incluir(body));
 	}
 
