@@ -8,11 +8,13 @@ import br.gov.rj.pcapacitacao.model.converter.TipoEsferaEnumConverter;
 import br.gov.rj.pcapacitacao.model.converter.TipoGeneroEnumConverter;
 import br.gov.rj.pcapacitacao.model.converter.TipoPoderEnumConverter;
 import br.gov.rj.pcapacitacao.model.converter.TipoVinculoEnumConverter;
+import br.gov.rj.pcapacitacao.model.converter.UnidadeFederativaEnumConverter;
 import br.gov.rj.pcapacitacao.model.enums.TipoEscolaridadeEnum;
 import br.gov.rj.pcapacitacao.model.enums.TipoEsferaEnum;
 import br.gov.rj.pcapacitacao.model.enums.TipoGeneroEnum;
 import br.gov.rj.pcapacitacao.model.enums.TipoPoderEnum;
 import br.gov.rj.pcapacitacao.model.enums.TipoVinculoEnum;
+import br.gov.rj.pcapacitacao.model.enums.UnidadeFederativaEnum;
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
@@ -56,9 +58,6 @@ public class ContaEntity {
 	@Column(name = "NR_TELEFONE")
 	private String numeroTelefone;
 
-	@Column(name = "SG_UF_ORGAO")
-	private String ufOrgao;
-
 	@Column(name = "DS_CIDADE")
 	private String cidade;
 
@@ -70,6 +69,10 @@ public class ContaEntity {
 
 	@Column(name = "DT_NASCIMENTO")
 	private LocalDate dataNascimento;
+	
+	@Column(name = "SG_UF_ORGAO")
+	@Convert(converter = UnidadeFederativaEnumConverter.class)
+	private UnidadeFederativaEnum ufOrgao;
 
 	@Column(name = "TP_VINCULO")
 	@Convert(converter = TipoVinculoEnumConverter.class)

@@ -1,12 +1,13 @@
 package br.gov.rj.pcapacitacao.exception;
 
-import br.gov.rj.pcapacitacao.exception.dto.ExceptionEventDto;
-import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.ResponseStatus;
-
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.ResponseStatus;
+
+import br.gov.rj.pcapacitacao.exception.dto.ExceptionEventDto;
 
 @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
 public class ApplicationExceptionRuntime extends RuntimeException {

@@ -4,8 +4,6 @@ import java.util.List;
 
 import br.gov.rj.pcapacitacao.model.dto.arquivo.ArquivoReqDto;
 import br.gov.rj.pcapacitacao.model.enums.TipoConteudoEnum;
-import br.gov.rj.pcapacitacao.model.enums.ValidacaoTipoEnum;
-import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;

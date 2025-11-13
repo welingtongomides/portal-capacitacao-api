@@ -1,19 +1,16 @@
 package br.gov.rj.pcapacitacao.repository;
 
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.stereotype.Repository;
+
 import br.com.devsuite.spring.dynamicquery.repository.DynamicNativeQueryRepository;
 import br.com.devsuite.spring.dynamicquery.repository.DynamicQueryRepository;
 import br.gov.rj.pcapacitacao.model.entity.AvisoEntity;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
-import org.springframework.data.jpa.repository.Modifying;
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
-import org.springframework.stereotype.Repository;
-
-import java.util.List;
-import java.util.Optional;
 
 @Repository
 public interface AvisoRepository extends JpaRepository<AvisoEntity, Long>, DynamicQueryRepository, DynamicNativeQueryRepository {

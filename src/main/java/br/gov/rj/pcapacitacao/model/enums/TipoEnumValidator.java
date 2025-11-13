@@ -1,10 +1,10 @@
 package br.gov.rj.pcapacitacao.model.enums;
 
-import jakarta.validation.ConstraintValidator;
-import jakarta.validation.ConstraintValidatorContext;
 import java.lang.reflect.Method;
 import java.util.Arrays;
-import java.util.Optional;
+
+import jakarta.validation.ConstraintValidator;
+import jakarta.validation.ConstraintValidatorContext;
 
 public class TipoEnumValidator implements ConstraintValidator<ValidacaoTipoEnum, Integer> {
 

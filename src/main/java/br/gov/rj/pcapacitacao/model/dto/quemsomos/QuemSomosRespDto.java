@@ -1,6 +1,5 @@
 package br.gov.rj.pcapacitacao.model.dto.quemsomos;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
