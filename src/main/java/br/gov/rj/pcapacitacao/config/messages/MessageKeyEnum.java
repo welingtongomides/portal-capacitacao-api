@@ -101,7 +101,7 @@ public enum MessageKeyEnum {
 	MSG042("MSG042"),
 
     /**
-     * MSG043 – Essa pergunta já existe
+     * MSG043 – Já existe uma pergunta com esse título. Informe um título diferente.
      */
     MSG043("MSG043"),
 
@@ -131,9 +131,13 @@ public enum MessageKeyEnum {
 	MSG054("MSG054"),
     
     /**
-     * MSG201 - Esta tipologia já existe
+     * MSG201 - Já existe uma tipologia com esse título. Informe um título diferente.
      */
     MSG201("MSG201"),
+    /**
+     * MSG202 - Já existe uma trilha com esse título. Informe um título diferente.
+     */
+    MSG202("MSG202"),
     /**
 	 * ENTITY_NOTFOUND – Valor para {0} inválido ou inexistente.
 	 */
