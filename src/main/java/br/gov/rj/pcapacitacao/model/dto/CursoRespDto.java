@@ -1,6 +1,9 @@
 package br.gov.rj.pcapacitacao.model.dto;
 
 import br.gov.rj.pcapacitacao.model.dto.arquivo.ArquivoRespDto;
+import br.gov.rj.pcapacitacao.model.enums.ModalidadeCursoEnum;
+import br.gov.rj.pcapacitacao.model.enums.StatusCursoEnum;
+import br.gov.rj.pcapacitacao.model.enums.TipoInscricaoCursoEnum;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -12,15 +15,15 @@ import lombok.NoArgsConstructor;
 @Builder
 public class CursoRespDto {
 	
-    private Integer idCurso;
-    private Integer statusCurso;
+    private Long id;
+    private StatusCursoEnum statusCurso;
     private String tituloCurso;
     private String descricaoCurso;
     private Integer cargaHoraria;
     private Integer prazoConclusao;
-    private Integer tipoInscricao;
+    private TipoInscricaoCursoEnum tipoInscricao;
     private String suspensaoAbandono;
-    private Integer modalidade;
+    private ModalidadeCursoEnum modalidade;
     private Boolean publicado;
     private ArquivoRespDto arquivoImagemCapa;
     private Integer periodoCancelamento;

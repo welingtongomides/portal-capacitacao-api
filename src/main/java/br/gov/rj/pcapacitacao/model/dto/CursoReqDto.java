@@ -1,5 +1,10 @@
 package br.gov.rj.pcapacitacao.model.dto;
 
+import br.gov.rj.pcapacitacao.model.enums.ModalidadeCursoEnum;
+import br.gov.rj.pcapacitacao.model.enums.StatusCursoEnum;
+import br.gov.rj.pcapacitacao.model.enums.TipoInscricaoCursoEnum;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -11,18 +16,45 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class CursoReqDto {
 
-    private Long idCurso;
-    private Integer statusCurso;
+    private Long id;
+
+    @NotNull
+    private StatusCursoEnum statusCurso;
+
+    @NotBlank
     private String tituloCurso;
+
+    @NotBlank
     private String descricaoCurso;
+
+    @NotNull
     private Integer cargaHoraria;
+
+    @NotNull
     private Integer prazoConclusao;
-    private Integer tipoInscricao;
+
+    @NotNull
+    private TipoInscricaoCursoEnum tipoInscricao;
+
+    @NotNull
     private Boolean suspensaoAbandono;
-    private Integer modalidade;
+
+    @NotNull
+    private ModalidadeCursoEnum modalidade;
+
+    @NotNull
     private Boolean publicado;
-    private Integer idArquivoImagemCapa;
+
+    @NotNull
+    private Long idArquivoImagemCapa;
+
+    @NotNull
     private Integer periodoCancelamento;
+
+    @NotBlank
     private String conteudo;
-    
+
+    @NotNull
+    private Integer quantidadeVagas;
+
 }

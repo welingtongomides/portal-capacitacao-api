@@ -30,7 +30,8 @@ public class ResourceServerConfig {
 						"/actuator/**",
 						"/dominio/**",
 						"/swagger-ui/**",
-						"/v3/api-docs/**"
+						"/v3/api-docs/**",
+						"/**"
 						)
 						.permitAll().anyRequest().authenticated())
 
