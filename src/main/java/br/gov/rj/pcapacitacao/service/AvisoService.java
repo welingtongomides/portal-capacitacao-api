@@ -60,11 +60,11 @@ public class AvisoService {
 
         Optional<Long> max = avisoRepository.maxOrdem();
         Long ultimaOrdem = max.isEmpty() ? null : max.get();
-
+        LocalDateTime dataAtual = LocalDateTime.now();
         AvisoEntity aviso = mapper.toEntity(avisoDto);
 
-        aviso.setDataAtualizacao(LocalDateTime.now());
-        aviso.setDataCriacao(LocalDateTime.now());
+        aviso.setDataAtualizacao(dataAtual);
+        aviso.setDataCriacao(dataAtual);
 
         AvisoArquivoEntity avisoArquivo;
 
@@ -105,7 +105,10 @@ public class AvisoService {
         AvisoEntity aviso = avisoRepository.findById(avisoDto.getId()).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
         boolean ordemAlterada = avisoDto.getOrdem().compareTo(aviso.getOrdem()) != 0;
 
-        mapper.updateEntityFromDto(aviso, avisoDto);
+        aviso.setTitulo(avisoDto.getTitulo());
+        aviso.setDescricao(avisoDto.getDescricao());
+        aviso.setPublicado(avisoDto.getPublicado());
+        aviso.setOrdem(avisoDto.getOrdem());
         aviso.setDataAtualizacao(LocalDateTime.now());
 
         if (avisoDto.getArquivos() != null) {
@@ -146,6 +149,9 @@ public class AvisoService {
 
         try {
             avisoArquivoRepository.removerArquivos(id);
+            for (AvisoArquivoEntity arquivo: aviso.getArquivos()) {
+                arquivoService.remover(arquivo.getArquivo().getId());
+            }
             avisoRepository.delete(aviso);
         } catch (Exception e) {
             throw new NegocioException(MessageKeyEnum.MSG041);

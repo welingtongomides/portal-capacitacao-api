@@ -13,6 +13,7 @@ public class TipologiaRespDto {
     private Long id;
     private String titulo;
     private String descricao;
+    private String cursos;
     private Boolean publicado;
     private Long ordenacao;
 }
