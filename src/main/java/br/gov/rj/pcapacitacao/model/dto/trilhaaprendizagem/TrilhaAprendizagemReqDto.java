@@ -1,5 +1,6 @@
 package br.gov.rj.pcapacitacao.model.dto.trilhaaprendizagem;
 
+import br.gov.rj.pcapacitacao.model.dto.arquivo.ArquivoReqDto;
 import br.gov.rj.pcapacitacao.model.dto.arquivo.ArquivoRespDto;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -24,6 +25,6 @@ public class TrilhaAprendizagemReqDto {
     @NotNull
     private Long ordenacao;
     @NotNull
-    private TrilhaAprendizadoArquivoReqDto imagem;
+    private ArquivoReqDto imagem;
     private List<TrilhaAprendizadoArquivoReqDto> arquivos;
 }

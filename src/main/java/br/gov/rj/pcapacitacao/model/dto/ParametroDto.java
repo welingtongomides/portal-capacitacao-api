@@ -1,5 +1,7 @@
 package br.gov.rj.pcapacitacao.model.dto;
 
+import java.time.LocalDateTime;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -14,5 +16,8 @@ public class ParametroDto {
 	private String sigla;
 	private String descricao;
 	private String valor;
+	private String valorPadrao;
+	private LocalDateTime dataAtualizacao;
+	private String usuario;
 
 }

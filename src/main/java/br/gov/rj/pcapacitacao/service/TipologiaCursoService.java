@@ -49,11 +49,11 @@ public class TipologiaCursoService {
 
         Optional<Long> max = tipologiaRepository.maxOrdem();
         Long ultimaOrdem = max.isEmpty() ? null : max.get();
-
+        LocalDateTime dataAtual = LocalDateTime.now();
         TipologiaCursoEntity tipologiaTrilha = mapper.toEntity(tipologiaDto);
 
-        tipologiaTrilha.setDataAtualizacao(LocalDateTime.now());
-        tipologiaTrilha.setDataCriacao(LocalDateTime.now());
+        tipologiaTrilha.setDataAtualizacao(dataAtual);
+        tipologiaTrilha.setDataCriacao(dataAtual);
 
         tipologiaTrilha = tipologiaRepository.save(tipologiaTrilha);
 

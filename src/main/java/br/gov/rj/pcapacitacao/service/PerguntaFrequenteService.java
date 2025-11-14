@@ -49,11 +49,11 @@ public class PerguntaFrequenteService {
 
         Optional<Long> max = perguntaFrequenteRepository.maxOrdem();
         Long ultimaOrdem = max.isEmpty() ? null : max.get();
-
+        LocalDateTime dataAtual = LocalDateTime.now();
         PerguntaFrequenteEntity pergunta = mapper.toEntity(perguntaDto);
 
-        pergunta.setDataAtualizacao(LocalDateTime.now());
-        pergunta.setDataCriacao(LocalDateTime.now());
+        pergunta.setDataAtualizacao(dataAtual);
+        pergunta.setDataCriacao(dataAtual);
 
         pergunta = perguntaFrequenteRepository.save(pergunta);
 
