@@ -2,7 +2,6 @@ package br.gov.rj.pcapacitacao.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -38,9 +37,15 @@ public class ContaController {
 		return ResponseEntity.ok(service.alterar(id, body));
 	}
 
-	@PutMapping(path = "/habilitar/{idKeyCloak}/{habilitado}")
-	public ResponseEntity<Void> habilitar(@PathVariable String idKeyCloak, @PathVariable Boolean habilitado) throws ApplicationException {
-		service.habilitar(idKeyCloak, habilitado);
+	@PutMapping(path = "/habilitar/{id}")
+	public ResponseEntity<Void> habilitar(@PathVariable Long id) throws ApplicationException {
+		service.habilitar(id, true);
+		return new ResponseEntity<Void>(HttpStatus.OK);
+	}
+
+	@PutMapping(path = "/desabilitar/{id}")
+	public ResponseEntity<Void> desabilitar(@PathVariable Long id) throws ApplicationException {
+		service.habilitar(id, false);
 		return new ResponseEntity<Void>(HttpStatus.OK);
 	}
 

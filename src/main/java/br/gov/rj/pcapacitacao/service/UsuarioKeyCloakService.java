@@ -143,6 +143,7 @@ public class UsuarioKeyCloakService {
 			userResource.update(user);
 
 		} catch (NotFoundException e) {
+			log.error("Erro na habilitar/desabilitar do UsuarioKeyCloak", e);
 			throw new NegocioException(MessageKeyEnum.MSG056);
 		}
 	}
@@ -197,6 +198,7 @@ public class UsuarioKeyCloakService {
 			userResource.remove();
 
 		} catch (Exception e) {
+			log.error("Erro no remover UsuarioKeyCloak", e);
 			throw new NegocioException(MessageKeyEnum.MSG037); // Erro ao atualiar
 		}
 	}
@@ -211,6 +213,7 @@ public class UsuarioKeyCloakService {
 		try {
 			userResource.resetPassword(credential);
 		} catch (Exception e) {
+			log.error("Erro no resetSenha do UsuarioKeyCloak", e);
 			throw new NegocioException(MessageKeyEnum.MSG038);
 		}
 	}
@@ -220,6 +223,7 @@ public class UsuarioKeyCloakService {
 			UserResource userResource = keycloak.realm(props.getRealm()).users().get(id);
 			return convertUsusario(userResource.toRepresentation(), userResource.roles().getAll().getRealmMappings());
 		} catch (NotFoundException e) {
+			log.error("Erro no obterUsuario do UsuarioKeyCloak", e);
 			throw new NegocioException(MessageKeyEnum.MSG056);
 		}
 	

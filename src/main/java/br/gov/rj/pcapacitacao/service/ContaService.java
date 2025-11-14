@@ -69,8 +69,9 @@ public class ContaService {
 	}
 
 	@Transactional(rollbackFor = Exception.class)
-	public void habilitar(String idKeyCloak, Boolean habilitado) throws ApplicationException {
-		usuarioService.habilitar(idKeyCloak, habilitado);
+	public void habilitar(Long id, Boolean habilitado) throws ApplicationException {
+		ContaEntity entity = contaRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
+		usuarioService.habilitar(entity.getIdKeyCloak(), habilitado);
 	}
 	
 	@Transactional(rollbackFor = Exception.class)
@@ -112,12 +113,8 @@ public class ContaService {
 	}
 	
 	public void remover(Long id) throws ApplicationException {
-		
-		if (!contaRepository.existsById(id)) {
-			throw new RecursoNaoEncontradoException();
-		}
-		
-		removerUsuarioKeyCloak(id);
+		ContaEntity entity = contaRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
+		removerUsuarioKeyCloak(entity.getIdKeyCloak());
 		
 		contaRepository.deleteById(id);
 	}
@@ -164,8 +161,8 @@ public class ContaService {
 		return response;
 	}
 	
-	private void removerUsuarioKeyCloak(Long id) throws ApplicationException {
-		usuarioService.remover(id.toString());
+	private void removerUsuarioKeyCloak(String idKeyCloak) throws ApplicationException {
+		usuarioService.remover(idKeyCloak);
 	}
 
 	private void validarSenha(String senha) throws ApplicationException {
