@@ -1,7 +1,9 @@
 package br.gov.rj.pcapacitacao.model.entity;
 
+import br.gov.rj.pcapacitacao.model.converter.SimNaoBooleanConverter;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
@@ -36,6 +38,7 @@ public class TrilhaAprendizagemEntity {
     private String descricao;
 
     @Column(name = "FL_PUBLICADO")
+    @Convert(converter = SimNaoBooleanConverter.class)
     private Boolean publicado;
 
     @Column(name = "NR_ORDENACAO")

@@ -19,6 +19,7 @@ public class TrilhaAprendizagemRespDto {
     private String cursos;
     private Boolean publicado;
     private Long ordenacao;
-    private ArquivoRespDto imagem;
+    private TrilhaAprendizadoArquivoReqDto imagem;
     private List<TrilhaAprendizadoArquivoReqDto> arquivos;
+    private List<TrilhaAprendizadoTipologiaRespDto> tipologias;
 }

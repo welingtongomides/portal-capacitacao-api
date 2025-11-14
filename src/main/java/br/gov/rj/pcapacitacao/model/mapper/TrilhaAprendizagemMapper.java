@@ -35,7 +35,7 @@ public interface TrilhaAprendizagemMapper extends BaseGenericObjectMapper {
 
     TrilhaAprendizagemEntity toEntity(TrilhaAprendizagemReqDto dto);
 
-    List<TrilhaAprendizagemItemRespDto> toDto(List<TrilhaAprendizagemEntity> entities);
+//    List<TrilhaAprendizagemItemRespDto> toDto(List<TrilhaAprendizagemEntity> entities);
 
     void updateEntityFromDto(@MappingTarget TrilhaAprendizagemEntity entity, TrilhaAprendizagemReqDto dto);
 }

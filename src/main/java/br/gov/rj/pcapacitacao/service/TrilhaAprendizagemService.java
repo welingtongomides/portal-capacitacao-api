@@ -10,7 +10,6 @@ import br.gov.rj.pcapacitacao.model.dto.trilhaaprendizagem.TrilhaAprendizagemFil
 import br.gov.rj.pcapacitacao.model.dto.trilhaaprendizagem.TrilhaAprendizagemItemRespDto;
 import br.gov.rj.pcapacitacao.model.dto.trilhaaprendizagem.TrilhaAprendizagemReqDto;
 import br.gov.rj.pcapacitacao.model.dto.trilhaaprendizagem.TrilhaAprendizagemRespDto;
-import br.gov.rj.pcapacitacao.model.entity.AvisoArquivoEntity;
 import br.gov.rj.pcapacitacao.model.entity.TrilhaAprendizadoArquivoEntity;
 import br.gov.rj.pcapacitacao.model.entity.TrilhaAprendizagemEntity;
 import br.gov.rj.pcapacitacao.model.mapper.TrilhaAprendizagemMapper;
@@ -57,9 +56,9 @@ public class TrilhaAprendizagemService {
         Long ultimaOrdem = max.isEmpty() ? null : max.get();
 
         TrilhaAprendizagemEntity trilhaEntity = mapper.toEntity(trilhaDto);
-
-        trilhaEntity.setDataAtualizacao(LocalDateTime.now());
-        trilhaEntity.setDataCriacao(LocalDateTime.now());
+        LocalDateTime dataAtual = LocalDateTime.now();
+        trilhaEntity.setDataAtualizacao(dataAtual);
+        trilhaEntity.setDataCriacao(dataAtual);
 
         TrilhaAprendizadoArquivoEntity trilhaArquivo;
 
@@ -90,17 +89,21 @@ public class TrilhaAprendizagemService {
         List<TrilhaAprendizagemEntity> lista = trilhaAprendizagemRepository.findByTitulo(trilhaDto.getTitulo());
 
         if (!lista.isEmpty()) {
-            for (TrilhaAprendizagemEntity aviso : lista) {
-                if (!aviso.getId().equals(trilhaDto.getId())) {
+            for (TrilhaAprendizagemEntity trilha : lista) {
+                if (!trilha.getId().equals(trilhaDto.getId())) {
                     throw new NegocioException(MessageKeyEnum.MSG040);
                 }
             }
         }
 
         TrilhaAprendizagemEntity trilhaEntity = trilhaAprendizagemRepository.findById(trilhaDto.getId()).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
+
         boolean ordemAlterada = trilhaDto.getOrdenacao().compareTo(trilhaEntity.getOrdenacao()) != 0;
 
-        mapper.updateEntityFromDto(trilhaEntity, trilhaDto);
+        trilhaEntity.setTitulo(trilhaDto.getTitulo());
+        trilhaEntity.setDescricao(trilhaDto.getDescricao());
+        trilhaEntity.setPublicado(trilhaDto.getPublicado());
+        trilhaEntity.setOrdenacao(trilhaDto.getOrdenacao());
         trilhaEntity.setDataAtualizacao(LocalDateTime.now());
 
         if (trilhaDto.getArquivos() != null) {
@@ -137,11 +140,14 @@ public class TrilhaAprendizagemService {
 
     @Transactional
     public Boolean excluir(Long id) throws NegocioException {
-        TrilhaAprendizagemEntity aviso = trilhaAprendizagemRepository.findById(id).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
+        TrilhaAprendizagemEntity trilha = trilhaAprendizagemRepository.findById(id).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
 
         try {
             trilhaAprendizagemArquivoRepository.removerArquivos(id);
-            trilhaAprendizagemRepository.delete(aviso);
+            for (TrilhaAprendizadoArquivoEntity arquivo: trilha.getArquivos()) {
+                arquivoService.remover(arquivo.getArquivo().getId());
+            }
+            trilhaAprendizagemRepository.delete(trilha);
         } catch (Exception e) {
             throw new NegocioException(MessageKeyEnum.MSG041);
         }
@@ -160,11 +166,11 @@ public class TrilhaAprendizagemService {
             parameters.appendSimNao("publicado", filtro.getPublicado().equals("S"));
         }
 
-        Integer count = mapper.toInteger(trilhaAprendizagemRepository.findOneNative("aviso-paginado-count", parameters));
+        Integer count = mapper.toInteger(trilhaAprendizagemRepository.findOneNative("trilha-paginado-count", parameters));
 
         PageableRespDto<TrilhaAprendizagemItemRespDto> pageMap = PaginacaoUtils.toPageMap(parameters, count, filtro.getPageNumber(), filtro.getPageSize());
 
-        List<TrilhaAprendizagemItemRespDto> itens = mapper.toMapNativeTrilha(trilhaAprendizagemRepository.findNative("aviso-paginado", parameters));
+        List<TrilhaAprendizagemItemRespDto> itens = mapper.toMapNativeTrilha(trilhaAprendizagemRepository.findNative("trilha-paginado", parameters));
 
         pageMap.setContent(itens);
 
@@ -177,8 +183,8 @@ public class TrilhaAprendizagemService {
     }
 
     public TrilhaAprendizagemRespDto obter(Long id) throws NegocioException {
-        TrilhaAprendizagemEntity aviso = trilhaAprendizagemRepository.findById(id).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
-        return mapper.toDto(aviso);
+        TrilhaAprendizagemEntity trilha = trilhaAprendizagemRepository.findById(id).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
+        return mapper.toDto(trilha);
     }
 
     @Transactional(propagation = Propagation.REQUIRED, readOnly = false)
