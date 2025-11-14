@@ -52,9 +52,12 @@ public class TrilhaAprendizagemEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "ID_ARQUIVO")
-    private ArquivoEntity arquivo;
+    private ArquivoEntity imagem;
 
     @OneToMany(cascade = CascadeType.ALL, mappedBy = "trilhaAprendizagem")
     private List<TrilhaAprendizadoArquivoEntity> arquivos;
+
+    @OneToMany(cascade = CascadeType.ALL, mappedBy = "trilhaAprendizagem")
+    private List<TrilhaAprendizadoTipologiaEntity> tipologias;
 
 }

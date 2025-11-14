@@ -6,12 +6,15 @@ import br.gov.rj.pcapacitacao.exception.ApplicationException;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
 import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
 import br.gov.rj.pcapacitacao.model.dto.trilhaaprendizagem.TrilhaAprendizadoArquivoReqDto;
+import br.gov.rj.pcapacitacao.model.dto.trilhaaprendizagem.TrilhaAprendizadoTipologiaRespDto;
 import br.gov.rj.pcapacitacao.model.dto.trilhaaprendizagem.TrilhaAprendizagemFiltroDto;
 import br.gov.rj.pcapacitacao.model.dto.trilhaaprendizagem.TrilhaAprendizagemItemRespDto;
 import br.gov.rj.pcapacitacao.model.dto.trilhaaprendizagem.TrilhaAprendizagemReqDto;
 import br.gov.rj.pcapacitacao.model.dto.trilhaaprendizagem.TrilhaAprendizagemRespDto;
+import br.gov.rj.pcapacitacao.model.entity.CursoEntity;
 import br.gov.rj.pcapacitacao.model.entity.TrilhaAprendizadoArquivoEntity;
 import br.gov.rj.pcapacitacao.model.entity.TrilhaAprendizagemEntity;
+import br.gov.rj.pcapacitacao.model.mapper.TipologiaCursoMapper;
 import br.gov.rj.pcapacitacao.model.mapper.TrilhaAprendizagemMapper;
 import br.gov.rj.pcapacitacao.repository.CursoRepository;
 import br.gov.rj.pcapacitacao.repository.TrilhaAprendizagemArquivoRepository;
@@ -34,10 +37,12 @@ import java.util.Optional;
 @Data
 public class TrilhaAprendizagemService {
     private final TrilhaAprendizagemArquivoRepository trilhaAprendizagemArquivoRepository;
+    private final CursoService cursoService;
     private CursoRepository cursoRepository;
     private TrilhaAprendizagemRepository trilhaAprendizagemRepository;
     private ArquivoService arquivoService;
     private TrilhaAprendizagemMapper mapper;
+    private TipologiaCursoMapper tipologiaMapper;
     
     @Transactional
     public TrilhaAprendizagemRespDto incluir(TrilhaAprendizagemReqDto trilhaDto) throws ApplicationException {
@@ -54,21 +59,29 @@ public class TrilhaAprendizagemService {
 
         Optional<Long> max = trilhaAprendizagemRepository.maxOrdem();
         Long ultimaOrdem = max.isEmpty() ? null : max.get();
-
-        TrilhaAprendizagemEntity trilhaEntity = mapper.toEntity(trilhaDto);
         LocalDateTime dataAtual = LocalDateTime.now();
-        trilhaEntity.setDataAtualizacao(dataAtual);
-        trilhaEntity.setDataCriacao(dataAtual);
 
+//        TrilhaAprendizagemEntity trilhaEntity = mapper.toEntity(trilhaDto);
+        //TODO
+        TrilhaAprendizagemEntity trilhaEntity = new TrilhaAprendizagemEntity();
+        trilhaEntity.setTitulo(trilhaDto.getTitulo());
+        trilhaEntity.setDescricao(trilhaDto.getDescricao());
+        trilhaEntity.setPublicado(trilhaDto.getPublicado());
+        trilhaEntity.setOrdenacao(trilhaDto.getOrdenacao());
+        trilhaEntity.setDataCriacao(dataAtual);
+        trilhaEntity.setDataAtualizacao(dataAtual);
+        trilhaEntity.setImagem(arquivoService.confirmaArquivoUpload(trilhaDto.getImagem().getId()));
         TrilhaAprendizadoArquivoEntity trilhaArquivo;
 
-        for (TrilhaAprendizadoArquivoReqDto arquivo : trilhaDto.getArquivos()) {
+        List<TrilhaAprendizadoArquivoEntity> arquivos = new ArrayList<>();
+        for (TrilhaAprendizadoArquivoReqDto item : trilhaDto.getArquivos()) {
             trilhaArquivo = new TrilhaAprendizadoArquivoEntity();
             trilhaArquivo.setTrilhaAprendizagem(trilhaEntity);
-            trilhaArquivo.setArquivo(arquivoService.confirmaArquivoUpload(arquivo.getArquivo().getId()));
-            trilhaEntity.setArquivos(new ArrayList<>());
-            trilhaEntity.getArquivos().add(trilhaArquivo);
+            trilhaArquivo.setArquivo(arquivoService.confirmaArquivoUpload(item.getArquivo().getId()));
+            arquivos.add(trilhaArquivo);
         }
+        trilhaEntity.setArquivos(arquivos);
+        //trilhaEntity.setTipologias();
 
         trilhaEntity = trilhaAprendizagemRepository.save(trilhaEntity);
 
@@ -76,7 +89,7 @@ public class TrilhaAprendizagemService {
             realizarOrdenacao(trilhaEntity);
         }
 
-        return mapper.toDto(trilhaEntity);
+        return obter(trilhaEntity.getId());
     }
 
     @Transactional
@@ -135,7 +148,7 @@ public class TrilhaAprendizagemService {
             realizarOrdenacao(trilhaEntity);
         }
 
-        return mapper.toDto(trilhaEntity);
+        return obter(trilhaEntity.getId());
     }
 
     @Transactional
@@ -182,9 +195,23 @@ public class TrilhaAprendizagemService {
         return max.isEmpty() ? 0 : max.get();
     }
 
-    public TrilhaAprendizagemRespDto obter(Long id) throws NegocioException {
+    public TrilhaAprendizagemRespDto obter(Long id) throws ApplicationException {
+        //        return mapper.toDto(trilha);
         TrilhaAprendizagemEntity trilha = trilhaAprendizagemRepository.findById(id).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
-        return mapper.toDto(trilha);
+        TrilhaAprendizagemRespDto dto = new TrilhaAprendizagemRespDto();
+        dto.setId(trilha.getId());
+        dto.setTitulo(trilha.getTitulo());
+        dto.setDescricao(trilha.getDescricao());
+        List<CursoEntity> cursoList;
+        dto.setPublicado(trilha.getPublicado());
+        dto.setImagem(arquivoService.obterArquivo(trilha.getImagem().getId()));
+        dto.setArquivos(mapper.toArquivosDto(trilha.getArquivos()));
+        dto.setTipologias(mapper.toDto(trilha.getTipologias()));
+        for (TrilhaAprendizadoTipologiaRespDto tipo: dto.getTipologias()) {
+            tipo.setCursos(cursoService.obterCursoPorTipologia(tipo.getId()));
+        }
+
+        return dto;
     }
 
     @Transactional(propagation = Propagation.REQUIRED, readOnly = false)
