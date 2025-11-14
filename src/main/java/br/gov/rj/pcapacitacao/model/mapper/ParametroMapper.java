@@ -21,5 +21,5 @@ public abstract class ParametroMapper implements BaseGenericObjectMapper{
 	public abstract List<ParametroDto> toDtoList(List<ParametroEntity> entities);
 	
 	public abstract List<ParametroEntity> toEntityList(List<ParametroDto> dtos);
-
+	
 }
