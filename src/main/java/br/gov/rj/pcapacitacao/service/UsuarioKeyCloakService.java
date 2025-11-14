@@ -34,13 +34,15 @@ import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
 import br.gov.rj.pcapacitacao.model.dto.UsuarioKeyCloakDto;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.extern.slf4j.Slf4j;
 
 @Service
 @AllArgsConstructor
 @Data
+@Slf4j
 public class UsuarioKeyCloakService {
 
-	private static final String SENHA_DEFAULT = "Silep123@";
+	private static final String SENHA_DEFAULT = "Portal123@";
 
 	@Autowired
 	private final Keycloak keycloak;
@@ -61,6 +63,7 @@ public class UsuarioKeyCloakService {
 		if (usersSearch != null && !usersSearch.isEmpty()) {
 			throw new NegocioException(MessageKeyEnum.MSG055);// Usuario já cadastrado
 		}
+		
 		try {
 
 			CredentialRepresentation credential = new CredentialRepresentation();
@@ -90,7 +93,7 @@ public class UsuarioKeyCloakService {
 				throw new NegocioException(MessageKeyEnum.MSG035);
 			}
 		} catch (Exception e) {
-			e.printStackTrace();
+			log.error("Erro na inclusão do UsuarioKeyCloak", e);
 			throw new NegocioException(MessageKeyEnum.MSG035);
 		}
 
@@ -114,8 +117,6 @@ public class UsuarioKeyCloakService {
 
 			user.setEmail(body.getEmail());
 
-			//user.setEnabled(true);
-
 			userResource.update(user);
 
 			userResource.roles().realmLevel().remove(Arrays.asList(obterRole("administrador").get(),
@@ -124,6 +125,7 @@ public class UsuarioKeyCloakService {
 			userResource.roles().realmLevel().add(Arrays.asList(obterRole(body.getPerfil()).get()));
 
 		} catch (Exception e) {
+			log.error("Erro na atualização do UsuarioKeyCloak", e);
 			throw new NegocioException(MessageKeyEnum.MSG035);
 		}
 		return true;
@@ -248,12 +250,11 @@ public class UsuarioKeyCloakService {
 					}
 
 					}
-
 				}
 			}
 
-			UsuarioKeyCloakDto usuarioDto = new UsuarioKeyCloakDto(auth.getName(), d.getClaim("preferred_username"), d.getClaim("name"),
-					d.getClaim("email"), perfil, null);
+			UsuarioKeyCloakDto usuarioDto = new UsuarioKeyCloakDto(auth.getName(), d.getClaim("preferred_username"),
+					d.getClaim("name"), d.getClaim("email"), perfil, null, null);
 			return usuarioDto;
 		}
 		return null;
@@ -285,7 +286,7 @@ public class UsuarioKeyCloakService {
 		var usuarioDto = new UsuarioKeyCloakDto(u.getId(), u.getUsername(),
 				u.getFirstName()
 						+ ((u.getLastName() != null && !u.getLastName().isBlank()) ? " " + u.getLastName() : ""),
-				u.getEmail(), perfil, null);
+				u.getEmail(), perfil, null, u.isEnabled());
 		return usuarioDto;
 	}
 
@@ -313,12 +314,12 @@ public class UsuarioKeyCloakService {
 	}
 
 	private String oberPerfil(List<RoleRepresentation> roles, String perfil) {
-		if (roles.stream().filter((r) -> r.getName().equals("roles-silep-administrador")).count() > 0) {
+		if (roles.stream().filter((r) -> r.getName().equals("roles-pcapacitacao-administrador")).count() > 0) {
 			perfil = "administrador";
-		} else if (roles.stream().filter((r) -> r.getName().equals("roles-silep-cadastrador")).count() > 0) {
-			perfil = "cadastrador";
-		} else if (roles.stream().filter((r) -> r.getName().equals("roles-silep-revisor")).count() > 0) {
-			perfil = "revisor";
+		} else if (roles.stream().filter((r) -> r.getName().equals("roles-pcapacitacao-aluno")).count() > 0) {
+			perfil = "aluno";
+		} else if (roles.stream().filter((r) -> r.getName().equals("roles-pcapacitacao-instrutor")).count() > 0) {
+			perfil = "instrutor";
 		}
 		return perfil;
 	}

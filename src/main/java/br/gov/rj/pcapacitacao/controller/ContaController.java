@@ -44,9 +44,14 @@ public class ContaController {
 		return new ResponseEntity<Void>(HttpStatus.OK);
 	}
 
-	@GetMapping(path = "/{id}")
+	@GetMapping(path = "/id/{id}")
 	public ResponseEntity<ContaRespDto> obterUsuario(@PathVariable Long id) throws ApplicationException {
 		return ResponseEntity.ok(service.obterConta(id));
+	}
+
+	@GetMapping(path = "/{cpf}")
+	public ResponseEntity<ContaRespDto> obterUsuario(@PathVariable String cpf) throws ApplicationException {
+		return ResponseEntity.ok(service.obterConta(cpf));
 	}
 	
 	@DeleteMapping(path = "/{id}")

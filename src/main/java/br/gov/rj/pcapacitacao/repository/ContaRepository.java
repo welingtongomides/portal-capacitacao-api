@@ -1,5 +1,7 @@
 package br.gov.rj.pcapacitacao.repository;
 
+import java.util.Optional;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -18,5 +20,7 @@ public interface ContaRepository extends JpaRepository<ContaEntity, Long>, Dynam
 
 	@Query(value = "SELECT CASE WHEN (COUNT(1) > 0) THEN true ELSE false END  FROM ContaEntity c WHERE c.emailUsuario = :emailUsuario ")
 	Boolean emailJaCadastradado(@Param(value = "emailUsuario") String emailUsuario);
+	
+	Optional<ContaEntity> findByCpf(@Param(value = "cpf") String cpf);
 
 }

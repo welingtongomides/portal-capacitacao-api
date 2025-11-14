@@ -34,7 +34,7 @@ public class ContaService {
 	public ContaRespDto incluir(ContaReqDto requestDto) throws ApplicationException {
 		ContaEntity entity = null;
 
-		String idStringKeyCloak = null;
+		String idKeyCloak = null;
 
 		if (requestDto.getCpf() == null) {
 			throw new NegocioException(MessageKeyEnum.MSG054);
@@ -55,16 +55,16 @@ public class ContaService {
 		requestDto.setNomeUsuario(requestDto.getNomeUsuario().toUpperCase());
 
 		entity = contaMapper.toEntity(requestDto);
-
+		entity.setIdKeyCloak(idKeyCloak);		
+		
 		contaRepository.save(entity);
 		requestDto.setId(entity.getId());
 
-		idStringKeyCloak = incluirUsuarioKeyCloak(requestDto);
-
-		entity.setIdKeyCloak(idStringKeyCloak);
+		idKeyCloak = incluirUsuarioKeyCloak(requestDto);
+		entity.setIdKeyCloak(idKeyCloak);
 		contaRepository.save(entity);
 
-		return contaMapper.toDto(entity);
+		return toDto(entity);
 
 	}
 
@@ -77,6 +77,7 @@ public class ContaService {
 	public ContaRespDto alterar(Long id, ContaReqDto requestDto) throws ApplicationException{
 
 		ContaEntity entity = contaRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
+		String idKeyCloak = entity.getIdKeyCloak();
 		
 		if (requestDto.getId() == null) {
 			throw new NegocioException(MessageKeyEnum.ID_INVALIDO); 
@@ -86,9 +87,11 @@ public class ContaService {
 			throw new NegocioException(MessageKeyEnum.ID_INVALIDO_URL);
 		}
 		
-		if (contaRepository.emailJaCadastradado(requestDto.getEmailUsuario())) {
-			throw new NegocioException(MessageKeyEnum.MSG053);
-		}
+		if(requestDto.getEmailUsuario() != null && !requestDto.getEmailUsuario().equals(entity.getEmailUsuario())) {
+			if (contaRepository.emailJaCadastradado(requestDto.getEmailUsuario())) {
+				throw new NegocioException(MessageKeyEnum.MSG053);
+			} 
+		} 
 
 		if (requestDto.getSenha() != null) {
 			validarSenha(requestDto.getSenha());
@@ -98,11 +101,13 @@ public class ContaService {
 		requestDto.setNomeUsuario(requestDto.getNomeUsuario().toUpperCase());
 		
 		entity = contaMapper.toEntity(requestDto);
+		entity.setIdKeyCloak(idKeyCloak);
 		contaRepository.save(entity);
 		
-		alterarUsuarioKeyCloak(requestDto);
+		alterarUsuarioKeyCloak(requestDto, idKeyCloak);
+
 		
-		return contaMapper.toDto(entity);
+		return toDto(entity);
 
 	}
 	
@@ -119,7 +124,13 @@ public class ContaService {
 
 	public ContaRespDto obterConta(Long id) throws ApplicationException {
 		ContaEntity entity = contaRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
-		return contaMapper.toDto(entity);
+		return toDto(entity);
+
+	}
+	
+	public ContaRespDto obterConta(String cpf) throws ApplicationException {
+		ContaEntity entity = contaRepository.findByCpf(cpf).orElseThrow(() -> new RecursoNaoEncontradoException());
+		return toDto(entity);
 
 	}
 	
@@ -133,14 +144,24 @@ public class ContaService {
 		return usuarioService.incluir(usuarioDto);
 	}
 	
-	private Boolean alterarUsuarioKeyCloak(ContaReqDto conta) throws ApplicationException {
+	private Boolean alterarUsuarioKeyCloak(ContaReqDto conta, String idKeyCloak) throws ApplicationException {
 		UsuarioKeyCloakDto usuarioDto = new UsuarioKeyCloakDto(); 
-		usuarioDto.setId(conta.getId().toString());
+		usuarioDto.setId(idKeyCloak);
 		usuarioDto.setPerfil(conta.getPerfil());
-		usuarioDto.setUsername(conta.getNomeUsuario());
+		usuarioDto.setUsername(conta.getCpf());
+		usuarioDto.setNome(conta.getNomeUsuario());
 		usuarioDto.setEmail(conta.getEmailUsuario());
 		usuarioDto.setSenha(conta.getSenha());
 		return usuarioService.atualizar(usuarioDto);
+	}
+	
+	private ContaRespDto toDto(ContaEntity entity) throws NegocioException {
+		ContaRespDto response = contaMapper.toDto(entity);
+		UsuarioKeyCloakDto usuarioKeyCloakDto = usuarioService.obterUsuario(entity.getIdKeyCloak());
+		response.setHabilitado(usuarioKeyCloakDto.getHabilitado());
+		response.setPerfil(usuarioKeyCloakDto.getPerfil());
+		
+		return response;
 	}
 	
 	private void removerUsuarioKeyCloak(Long id) throws ApplicationException {
@@ -149,6 +170,10 @@ public class ContaService {
 
 	private void validarSenha(String senha) throws ApplicationException {
         if (senha == null) {
+        	throw new NegocioException(MessageKeyEnum.MSG051);
+        }
+        
+        if (senha.length() > 10) {
         	throw new NegocioException(MessageKeyEnum.MSG051);
         }
 

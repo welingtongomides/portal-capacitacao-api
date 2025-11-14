@@ -21,6 +21,8 @@ public class ContaRespDto {
 
 	private Long id;
 	
+	private String idKeyCloak;
+	
 	private String cpf;
 
 	private String nomeUsuario;
@@ -52,7 +54,10 @@ public class ContaRespDto {
 	private TipoPoderEnum poder;
 
 	private Boolean temFuncaoComissionada;
+	
+	private Boolean habilitado;
 
 	private String funcaoComissionada;
 
+	
 }

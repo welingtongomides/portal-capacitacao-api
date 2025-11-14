@@ -2,6 +2,8 @@ package br.gov.rj.pcapacitacao.model.dto.conta;
 
 import java.time.LocalDate;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import br.gov.rj.pcapacitacao.model.enums.TipoEscolaridadeEnum;
 import br.gov.rj.pcapacitacao.model.enums.TipoEsferaEnum;
 import br.gov.rj.pcapacitacao.model.enums.TipoGeneroEnum;

@@ -16,4 +16,5 @@ public class UsuarioKeyCloakDto {
 	private String email;
 	private String perfil;
 	private String senha;
+	private Boolean habilitado;
 }
