@@ -5,11 +5,11 @@ import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
 import br.gov.rj.pcapacitacao.exception.ApplicationException;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
 import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
-import br.gov.rj.pcapacitacao.model.dto.CursoReqDto;
-import br.gov.rj.pcapacitacao.model.dto.CursoRespDto;
 import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
-import br.gov.rj.pcapacitacao.model.dto.perguntafrequente.PerguntaFrequenteRespDto;
-import br.gov.rj.pcapacitacao.model.dto.quemsomos.QuemSomosDto;
+import br.gov.rj.pcapacitacao.model.dto.arquivo.ArquivoRespDto;
+import br.gov.rj.pcapacitacao.model.dto.curso.CursoReqDto;
+import br.gov.rj.pcapacitacao.model.dto.curso.CursoRespDto;
+import br.gov.rj.pcapacitacao.model.entity.ArquivoEntity;
 import br.gov.rj.pcapacitacao.model.entity.CursoEntity;
 import br.gov.rj.pcapacitacao.model.mapper.CursoMapper;
 import br.gov.rj.pcapacitacao.repository.CursoRepository;
@@ -18,6 +18,7 @@ import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -33,26 +34,38 @@ public class CursoService {
         return mapper.toDto(cursoRepository.findByIdTipologia(id));
     }
 
+    @Transactional(rollbackFor = Exception.class)
     public CursoRespDto incluir(@Valid CursoReqDto request) throws ApplicationException {
 
+        ArquivoEntity arquivoEntity = arquivoService.confirmaArquivoUpload(request.getIdArquivoImagemCapa());
+
         CursoEntity entity = mapper.toEntity(request);
-        CursoEntity cursoEntity = cursoRepository.save(entity);
+        entity.setArquivoImagemCapa(arquivoEntity);
 
-        arquivoService.confirmaArquivoUpload(cursoEntity.getArquivoImagemCapa().getId());
-
-        return mapper.toDto(cursoEntity);
+        return mapper.toDto(cursoRepository.save(entity));
     }
 
-    public CursoRespDto alterar(@Valid CursoReqDto request) throws NegocioException, RecursoNaoEncontradoException {
+    public CursoRespDto alterar(@Valid CursoReqDto request) throws ApplicationException {
 
         if (request.getId() == null) {
             throw new NegocioException(MessageKeyEnum.ID_INVALIDO);
         }
 
         CursoEntity entity = cursoRepository.findById(request.getId()).orElseThrow(RecursoNaoEncontradoException::new);
+        Long idArquivoOriginal = entity.getArquivoImagemCapa().getId();
+
+        //se trocou o arquivo, então atribui o novo e exclui o original.
+        if(!idArquivoOriginal.equals(request.getIdArquivoImagemCapa())){
+            ArquivoEntity arquivoRespDto = arquivoService.obterArquivoEntidade(request.getIdArquivoImagemCapa());
+            entity.setArquivoImagemCapa(arquivoRespDto);
+            arquivoService.excluirArquivo(idArquivoOriginal);
+        }
+
+        mapper.updateEntityFromDto(entity, request);
+        CursoEntity response = cursoRepository.save(entity);
 
 
-        return null;
+        return mapper.toDto(response);
     }
 
     public PageableRespDto<CursoRespDto> pesquisar(Integer pageNumber, Integer pageSize, String titulo,
@@ -60,9 +73,12 @@ public class CursoService {
 
         DynamicParameters parameters = DynamicParameters.get();
         parameters.appendLike("titulo", titulo == null ? null : titulo.toUpperCase());
-        parameters.appendSimNao("publicado", publicado);
         parameters.append("modalidade", modalidade);
         parameters.append("status", status);
+
+        if (publicado != null) {
+            parameters.appendSimNao("publicado", publicado);
+        }
 
         Integer count = mapper.toInteger(cursoRepository.findOneNative("cursos-paginado-count", parameters));
 
@@ -73,5 +89,15 @@ public class CursoService {
         pageMap.setContent(itens);
 
         return pageMap;
+    }
+
+    public CursoRespDto obter(Long id) throws RecursoNaoEncontradoException {
+        CursoEntity entity = cursoRepository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
+        return mapper.toDto(entity);
+    }
+
+    public void deletar(Long id) throws RecursoNaoEncontradoException {
+        CursoEntity entity = cursoRepository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
+        cursoRepository.delete(entity);
     }
 }

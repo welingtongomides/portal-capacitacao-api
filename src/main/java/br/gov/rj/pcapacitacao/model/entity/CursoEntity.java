@@ -67,7 +67,7 @@ public class CursoEntity {
     @Convert(converter = SimNaoBooleanConverter.class)
     private Boolean publicado;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(cascade = CascadeType.ALL)
     @JoinColumn(name = "ID_ARQUIVO_IMAGEM_CAPA", foreignKey = @ForeignKey(name = "FK_TBARQUIVO_TBCURSO"))
     private ArquivoEntity arquivoImagemCapa;
 

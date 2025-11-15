@@ -2,19 +2,11 @@ package br.gov.rj.pcapacitacao.model.entity;
 
 import java.time.LocalDateTime;
 
+import jakarta.persistence.*;
 import org.springframework.data.annotation.CreatedDate;
 
 import br.gov.rj.pcapacitacao.model.converter.TipoArquivoEnumConverter;
 import br.gov.rj.pcapacitacao.model.enums.TipoArquivoEnum;
-import jakarta.persistence.Column;
-import jakarta.persistence.Convert;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Lob;
-import jakarta.persistence.SequenceGenerator;
-import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -55,5 +47,12 @@ public class ArquivoEntity {
 	@Column(name = "FL_TEMPORARIO", nullable = false)
 	private Boolean isTemporario = false;
 
+
+	@PrePersist
+	public void addDataCadastro() {
+		if (this.dataCadastro == null) {
+			this.dataCadastro = LocalDateTime.now();
+		}
+	}
 
 }
