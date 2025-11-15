@@ -1,7 +1,7 @@
 package br.gov.rj.pcapacitacao.controller;
 
 import br.gov.rj.pcapacitacao.exception.ApplicationException;
-import br.gov.rj.pcapacitacao.model.dto.CursoRespDto;
+import br.gov.rj.pcapacitacao.model.dto.CursoTipologiaRespDto;
 import br.gov.rj.pcapacitacao.service.CursoService;
 import lombok.Data;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,7 +22,7 @@ public class CursoController {
     private CursoService cursoService;
 
     @GetMapping(path = "/tipologia/{id}")
-    public ResponseEntity<List<CursoRespDto>> obter(@PathVariable("id") Long id) throws ApplicationException {
+    public ResponseEntity<List<CursoTipologiaRespDto>> obter(@PathVariable("id") Long id) throws ApplicationException {
         return ResponseEntity.ok(cursoService.obterCursoPorTipologia(id));
     }
 }
