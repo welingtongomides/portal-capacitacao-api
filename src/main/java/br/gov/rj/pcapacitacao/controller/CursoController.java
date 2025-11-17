@@ -1,7 +1,11 @@
 package br.gov.rj.pcapacitacao.controller;
 
 import br.gov.rj.pcapacitacao.exception.ApplicationException;
+import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
 import br.gov.rj.pcapacitacao.model.dto.CursoTipologiaRespDto;
+import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
+import br.gov.rj.pcapacitacao.model.dto.curso.CursoReqDto;
+import br.gov.rj.pcapacitacao.model.dto.curso.CursoRespDto;
 import br.gov.rj.pcapacitacao.service.CursoService;
 import jakarta.validation.Valid;
 import lombok.Data;
@@ -22,7 +26,7 @@ public class CursoController {
     private CursoService cursoService;
 
     @GetMapping(path = "/tipologia/{id}")
-    public ResponseEntity<List<CursoTipologiaRespDto>> obter(@PathVariable("id") Long id) throws ApplicationException {
+    public ResponseEntity<List<CursoTipologiaRespDto>> obterCursoPorTipologia(@PathVariable("id") Long id) throws ApplicationException {
         return ResponseEntity.ok(cursoService.obterCursoPorTipologia(id));
     }
 

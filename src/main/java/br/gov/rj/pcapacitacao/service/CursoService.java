@@ -5,8 +5,8 @@ import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
 import br.gov.rj.pcapacitacao.exception.ApplicationException;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
 import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
+import br.gov.rj.pcapacitacao.model.dto.CursoTipologiaRespDto;
 import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
-import br.gov.rj.pcapacitacao.model.dto.arquivo.ArquivoRespDto;
 import br.gov.rj.pcapacitacao.model.dto.curso.CursoReqDto;
 import br.gov.rj.pcapacitacao.model.dto.curso.CursoRespDto;
 import br.gov.rj.pcapacitacao.model.entity.ArquivoEntity;
@@ -58,7 +58,7 @@ public class CursoService {
         Long idArquivoOriginal = entity.getArquivoImagemCapa().getId();
 
         //se trocou o arquivo, então atribui o novo e exclui o original.
-        if(!idArquivoOriginal.equals(request.getIdArquivoImagemCapa())){
+        if (!idArquivoOriginal.equals(request.getIdArquivoImagemCapa())) {
             ArquivoEntity arquivoRespDto = arquivoService.obterArquivoEntidade(request.getIdArquivoImagemCapa());
             entity.setArquivoImagemCapa(arquivoRespDto);
             arquivoService.excluirArquivo(idArquivoOriginal);
