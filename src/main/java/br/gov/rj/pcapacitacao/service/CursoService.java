@@ -30,8 +30,11 @@ public class CursoService {
     private CursoMapper mapper;
     private ArquivoService arquivoService;
 
-    public List<CursoRespDto> obterCursoPorTipologia(Long id) {
-        return mapper.toDto(cursoRepository.findByIdTipologia(id));
+    public List<CursoTipologiaRespDto> obterCursoPorTipologia(Long id) {
+        DynamicParameters parameters = DynamicParameters.get();
+        parameters.append("id", id);
+        return mapper.toCursoTipologiaList(cursoRepository.findNative("curso-tipologia-list", parameters));
+
     }
 
     @Transactional(rollbackFor = Exception.class)

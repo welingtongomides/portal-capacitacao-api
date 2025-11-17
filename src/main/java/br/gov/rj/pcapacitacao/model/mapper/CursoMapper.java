@@ -1,11 +1,10 @@
 package br.gov.rj.pcapacitacao.model.mapper;
 
+import br.gov.rj.pcapacitacao.model.dto.CursoRespDto;
+import br.gov.rj.pcapacitacao.model.dto.CursoTipologiaRespDto;
 import br.gov.rj.pcapacitacao.model.dto.arquivo.ArquivoRespDto;
 import br.gov.rj.pcapacitacao.model.dto.curso.CursoReqDto;
-import br.gov.rj.pcapacitacao.model.dto.curso.CursoRespDto;
-import br.gov.rj.pcapacitacao.model.dto.perguntafrequente.PerguntaFrequenteReqDto;
 import br.gov.rj.pcapacitacao.model.entity.CursoEntity;
-import br.gov.rj.pcapacitacao.model.entity.PerguntaFrequenteEntity;
 import br.gov.rj.pcapacitacao.model.enums.ModalidadeCursoEnum;
 import br.gov.rj.pcapacitacao.model.enums.StatusCursoEnum;
 import br.gov.rj.pcapacitacao.model.enums.TipoArquivoEnum;
@@ -17,13 +16,25 @@ import java.util.List;
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface CursoMapper extends BaseGenericObjectMapper {
 
+    @IterableMapping(qualifiedByName = "toCursoTipologiaList")
+    List<CursoTipologiaRespDto> toCursoTipologiaList(List<Object> list);
+
+    @Named("toCursoTipologiaList")
+    @Mapping(target = "idCurso", expression = "java(toLong(value, 0))")
+    @Mapping(target = "tituloCurso", expression = "java(toString(value, 1))")
+    @Mapping(target = "cargaHoraria", expression = "java(toLong(value, 2))")
+    @Mapping(target = "idTipologia", expression = "java(toLong(value, 3))")
+    CursoTipologiaRespDto toCursoTipologiaList(Object value);
+
     void updateEntityFromDto(@MappingTarget CursoEntity entity, CursoReqDto dto);
 
     CursoRespDto toDto(CursoEntity curso);
+
     List<CursoRespDto> toDto(List<CursoEntity> cursos);
 
     @Mapping(target = "arquivoImagemCapa.id", source = "idArquivoImagemCapa")
     CursoEntity toEntity(CursoReqDto curso);
+
     List<CursoEntity> toEntity(List<CursoReqDto> cursos);
 
     @IterableMapping(qualifiedByName = "toMapNativeCursos")
@@ -42,7 +53,8 @@ public interface CursoMapper extends BaseGenericObjectMapper {
     @Mapping(target = "periodoCancelamento", expression = "java(toInteger(value, 9))")
     @Mapping(target = "descricaoCurso", expression = "java(fromClobToString(value, 10))")
     @Mapping(target = "conteudo", expression = "java(fromClobToString(value, 11))")
-    @Mapping(target = "arquivoImagemCapa", expression = "java(mapArquivoCompletoNative(value))")  // <-- AQUI
+    @Mapping(target = "arquivoImagemCapa", expression = "java(mapArquivoCompletoNative(value))")
+        // <-- AQUI
     CursoRespDto toMapNativeCursos(Object value);
 
     @Named("mapArquivoCompletoNative")
