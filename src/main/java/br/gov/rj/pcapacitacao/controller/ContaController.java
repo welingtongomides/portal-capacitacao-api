@@ -49,12 +49,12 @@ public class ContaController {
 		return new ResponseEntity<Void>(HttpStatus.OK);
 	}
 
-	@GetMapping(path = "/id/{id}")
+	@GetMapping(path = "/{id}")
 	public ResponseEntity<ContaRespDto> obterUsuario(@PathVariable Long id) throws ApplicationException {
 		return ResponseEntity.ok(service.obterConta(id));
 	}
 
-	@GetMapping(path = "/{cpf}")
+	@GetMapping(path = "/cpf/{cpf}")
 	public ResponseEntity<ContaRespDto> obterUsuario(@PathVariable String cpf) throws ApplicationException {
 		return ResponseEntity.ok(service.obterConta(cpf));
 	}
