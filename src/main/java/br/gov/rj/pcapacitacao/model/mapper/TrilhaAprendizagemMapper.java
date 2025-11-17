@@ -23,18 +23,19 @@ public interface TrilhaAprendizagemMapper extends BaseGenericObjectMapper {
     @IterableMapping(qualifiedByName = "toMapNativeTrilha")
     List<TrilhaAprendizagemItemRespDto> toMapNativeTrilha(List<Object> list);
 
+//    TrilhaAprendizagemRespDto toDto(TrilhaAprendizagemEntity entity);
+
+    List<TrilhaAprendizadoTipologiaRespDto> toDto(List<TrilhaAprendizadoTipologiaEntity> tipologias);
+    TrilhaAprendizadoArquivoRespDto toDto(TrilhaAprendizadoArquivoEntity entity);
+    List<TrilhaAprendizadoArquivoRespDto> toArquivosDto(List<TrilhaAprendizadoArquivoEntity> arquivos);
     @Named("toMapNativeTrilha")
     @Mapping(target = "id", expression = "java(toLong(value, 0))")
     @Mapping(target = "titulo", expression = "java(toString(value, 1))")
     @Mapping(target = "descricao", expression = "java(toString(value, 2))")
     @Mapping(target = "ordenacao", expression = "java(toLong(value, 3))")
     @Mapping(target = "publicado", expression = "java(toBooleanFromSimNao(value, 4))")
+    @Mapping(target = "curso", expression = "java(toString(value, 5))")
     TrilhaAprendizagemItemRespDto toMapNativeTrilha(Object value);
-
-//    TrilhaAprendizagemRespDto toDto(TrilhaAprendizagemEntity entity);
-    List<TrilhaAprendizadoTipologiaRespDto> toDto(List<TrilhaAprendizadoTipologiaEntity> tipologias);
-    TrilhaAprendizadoArquivoRespDto toDto(TrilhaAprendizadoArquivoEntity entity);
-    List<TrilhaAprendizadoArquivoRespDto> toArquivosDto(List<TrilhaAprendizadoArquivoEntity> arquivos);
 
 //    TrilhaAprendizagemEntity toEntity(TrilhaAprendizagemReqDto dto);
 

@@ -28,13 +28,11 @@ public class AvisoArquivoEntity {
     @Column(name = "ID_AVISO_ARQUIVO", nullable = false)
     private Long id;
 
-    @NotNull
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @OnDelete(action = OnDeleteAction.RESTRICT)
     @JoinColumn(name = "ID_AVISO", nullable = false)
     private AvisoEntity aviso;
 
-    @NotNull
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @OnDelete(action = OnDeleteAction.RESTRICT)
     @JoinColumn(name = "ID_ARQUIVO", nullable = false)

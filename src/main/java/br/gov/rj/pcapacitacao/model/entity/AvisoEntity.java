@@ -16,6 +16,7 @@ import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
+import org.springframework.data.annotation.CreatedDate;
 
 @Getter
 @Setter
@@ -41,6 +42,7 @@ public class AvisoEntity {
     @Column(name = "NR_ORDENACAO")
     private Long ordem;
 
+    @CreatedDate
     @Column(name = "DT_CRIACAO")
     private LocalDateTime dataCriacao;
 

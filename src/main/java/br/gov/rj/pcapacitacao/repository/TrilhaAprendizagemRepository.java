@@ -16,4 +16,7 @@ public interface TrilhaAprendizagemRepository extends JpaRepository<TrilhaAprend
 
     @Query(value = "SELECT max(t.ordenacao) FROM TrilhaAprendizagemEntity t")
     Optional<Long> maxOrdem();
+
+    @Query(value = "select count(*) from rl_trilha_aprendiz_tipologia where id_tipologia_curso = ?1",  nativeQuery = true)
+    long obterQtdTrilhasByTipologia(Long tipologia);
 }

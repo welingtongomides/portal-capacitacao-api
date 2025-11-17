@@ -12,7 +12,7 @@ import org.mapstruct.ReportingPolicy;
 import br.gov.rj.pcapacitacao.model.dto.tipologia.TipologiaItemListRespDto;
 import br.gov.rj.pcapacitacao.model.dto.tipologia.TipologiaReqDto;
 import br.gov.rj.pcapacitacao.model.dto.tipologia.TipologiaRespDto;
-import br.gov.rj.pcapacitacao.model.entity.TipologiaCursoEntity;
+import br.gov.rj.pcapacitacao.model.entity.TipologiaTrilhaEntity;
 
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface TipologiaCursoMapper extends BaseGenericObjectMapper {
@@ -34,10 +34,10 @@ public interface TipologiaCursoMapper extends BaseGenericObjectMapper {
     @Mapping(target = "publicado", expression = "java(toBooleanFromSimNao(value, 3))")
     TipologiaRespDto toMapNativeTipologiaTrilha(Object value);
 
-    TipologiaRespDto toDto(TipologiaCursoEntity entity);
-    TipologiaCursoEntity toEntity(TipologiaReqDto dto);
+    TipologiaRespDto toDto(TipologiaTrilhaEntity entity);
+    TipologiaTrilhaEntity toEntity(TipologiaReqDto dto);
 
-    List<TipologiaRespDto> toDto(List<TipologiaCursoEntity> entities);
+    List<TipologiaRespDto> toDto(List<TipologiaTrilhaEntity> entities);
 
-    void updateEntityFromDto(@MappingTarget TipologiaCursoEntity entity, TipologiaReqDto dto);
+    void updateEntityFromDto(@MappingTarget TipologiaTrilhaEntity entity, TipologiaReqDto dto);
 }

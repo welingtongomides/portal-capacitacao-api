@@ -12,7 +12,7 @@ import lombok.NoArgsConstructor;
 @Builder
 public class CursoRespDto {
 	
-    private Integer idCurso;
+    private Long idCurso;
     private Integer statusCurso;
     private String tituloCurso;
     private String descricaoCurso;
