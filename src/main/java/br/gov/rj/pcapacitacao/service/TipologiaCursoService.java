@@ -4,7 +4,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import br.gov.rj.pcapacitacao.repository.CursoRepository;
+import br.gov.rj.pcapacitacao.repository.TrilhaAprendizagemRepository;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -18,7 +19,7 @@ import br.gov.rj.pcapacitacao.model.dto.tipologia.TipologiaFiltroDto;
 import br.gov.rj.pcapacitacao.model.dto.tipologia.TipologiaItemListRespDto;
 import br.gov.rj.pcapacitacao.model.dto.tipologia.TipologiaReqDto;
 import br.gov.rj.pcapacitacao.model.dto.tipologia.TipologiaRespDto;
-import br.gov.rj.pcapacitacao.model.entity.TipologiaCursoEntity;
+import br.gov.rj.pcapacitacao.model.entity.TipologiaTrilhaEntity;
 import br.gov.rj.pcapacitacao.model.mapper.TipologiaCursoMapper;
 import br.gov.rj.pcapacitacao.repository.TipologiaTrilhaRepository;
 import br.gov.rj.pcapacitacao.service.utils.PaginacaoUtils;
@@ -29,9 +30,9 @@ import lombok.Data;
 @AllArgsConstructor
 @Data
 public class TipologiaCursoService {
-    @Autowired
     TipologiaTrilhaRepository tipologiaRepository;
-    @Autowired
+    CursoRepository cursoRepository;
+    TrilhaAprendizagemRepository trilhaAprendizagemRepository;
     TipologiaCursoMapper mapper;
 
     @Transactional
@@ -40,8 +41,8 @@ public class TipologiaCursoService {
             throw new NegocioException(MessageKeyEnum.ID_INVALIDO);
         }
 
-        // Não permitir títulos repetidas
-        List<TipologiaCursoEntity> lista = tipologiaRepository.findByTitulo(tipologiaDto.getTitulo());
+        // Não permitir títulos repetidos
+        List<TipologiaTrilhaEntity> lista = tipologiaRepository.findByTitulo(tipologiaDto.getTitulo());
 
         if (!lista.isEmpty()) {
             throw new NegocioException(MessageKeyEnum.MSG201);
@@ -50,7 +51,7 @@ public class TipologiaCursoService {
         Optional<Long> max = tipologiaRepository.maxOrdem();
         Long ultimaOrdem = max.isEmpty() ? null : max.get();
         LocalDateTime dataAtual = LocalDateTime.now();
-        TipologiaCursoEntity tipologiaTrilha = mapper.toEntity(tipologiaDto);
+        TipologiaTrilhaEntity tipologiaTrilha = mapper.toEntity(tipologiaDto);
 
         tipologiaTrilha.setDataAtualizacao(dataAtual);
         tipologiaTrilha.setDataCriacao(dataAtual);
@@ -71,17 +72,17 @@ public class TipologiaCursoService {
         }
 
         // Não permitir títulos repetidos
-        List<TipologiaCursoEntity> lista = tipologiaRepository.findByTitulo(tipologiaDto.getTitulo());
+        List<TipologiaTrilhaEntity> lista = tipologiaRepository.findByTitulo(tipologiaDto.getTitulo());
 
         if (!lista.isEmpty()) {
-            for (TipologiaCursoEntity tipologia : lista) {
+            for (TipologiaTrilhaEntity tipologia : lista) {
                 if (!tipologia.getId().equals(tipologiaDto.getId())) {
                     throw new NegocioException(MessageKeyEnum.MSG201);
                 }
             }
         }
 
-        TipologiaCursoEntity tipologia = tipologiaRepository.findById(tipologiaDto.getId()).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
+        TipologiaTrilhaEntity tipologia = tipologiaRepository.findById(tipologiaDto.getId()).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
         boolean ordemAlterada = tipologiaDto.getOrdenacao().compareTo(tipologia.getOrdenacao()) != 0;
 
         mapper.updateEntityFromDto(tipologia, tipologiaDto);
@@ -99,7 +100,18 @@ public class TipologiaCursoService {
 
     @Transactional
     public Boolean excluir(Long id) throws NegocioException {
-        TipologiaCursoEntity tipologiaTrilha = tipologiaRepository.findById(id).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
+        TipologiaTrilhaEntity tipologiaTrilha = tipologiaRepository.findById(id).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
+
+        long qtCurso = cursoRepository.obterQtdCursoByTipologia(tipologiaTrilha.getId());
+        if (qtCurso > 0) {
+            throw new NegocioException(MessageKeyEnum.MSG203);
+        }
+
+        long qtTrilha = trilhaAprendizagemRepository.obterQtdTrilhasByTipologia(tipologiaTrilha.getId());
+        if (qtTrilha > 0) {
+            throw new NegocioException(MessageKeyEnum.MSG204);
+        }
+
         try {
             tipologiaRepository.delete(tipologiaTrilha);
         } catch (Exception e) {
@@ -139,14 +151,14 @@ public class TipologiaCursoService {
     }
 
     public TipologiaRespDto obter(Long id) throws NegocioException {
-        TipologiaCursoEntity tipologiaTrilha = tipologiaRepository.findById(id).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
+        TipologiaTrilhaEntity tipologiaTrilha = tipologiaRepository.findById(id).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
         return mapper.toDto(tipologiaTrilha);
     }
 
     @Transactional(propagation = Propagation.REQUIRED, readOnly = false)
-    public void realizarOrdenacao(TipologiaCursoEntity entity) {
+    public void realizarOrdenacao(TipologiaTrilhaEntity entity) {
         Long ordem = 1L;
-        for (TipologiaCursoEntity ordemAtual : tipologiaRepository.findAll(Sort.by("ordenacao"))) {
+        for (TipologiaTrilhaEntity ordemAtual : tipologiaRepository.findAll(Sort.by("ordenacao"))) {
             if (entity.getId().equals(ordemAtual.getId())) {
                 continue;
             }

@@ -9,12 +9,12 @@ import org.springframework.stereotype.Repository;
 
 import br.com.devsuite.spring.dynamicquery.repository.DynamicNativeQueryRepository;
 import br.com.devsuite.spring.dynamicquery.repository.DynamicQueryRepository;
-import br.gov.rj.pcapacitacao.model.entity.TipologiaCursoEntity;
+import br.gov.rj.pcapacitacao.model.entity.TipologiaTrilhaEntity;
 
 @Repository
-public interface TipologiaTrilhaRepository extends JpaRepository<TipologiaCursoEntity, Long>, DynamicQueryRepository, DynamicNativeQueryRepository {
-    List<TipologiaCursoEntity> findByTitulo(String titulo);
+public interface TipologiaTrilhaRepository extends JpaRepository<TipologiaTrilhaEntity, Long>, DynamicQueryRepository, DynamicNativeQueryRepository {
+    List<TipologiaTrilhaEntity> findByTitulo(String titulo);
 
-    @Query(value = "SELECT max(t.ordenacao) FROM TipologiaCursoEntity t")
+    @Query(value = "SELECT max(t.ordenacao) FROM TipologiaTrilhaEntity t")
     Optional<Long> maxOrdem();
 }

@@ -33,7 +33,7 @@ import static org.springframework.http.ResponseEntity.ok;
 
 
 @RestController
-@RequestMapping("/trilhasaprendizagem")
+@RequestMapping("/trilhas")
 @Data
 public class TrilhaAprendizagemController {
     @Autowired
