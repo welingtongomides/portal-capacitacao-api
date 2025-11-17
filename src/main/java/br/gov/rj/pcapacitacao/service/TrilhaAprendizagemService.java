@@ -12,8 +12,7 @@ import br.gov.rj.pcapacitacao.model.dto.trilhaaprendizagem.TrilhaAprendizagemFil
 import br.gov.rj.pcapacitacao.model.dto.trilhaaprendizagem.TrilhaAprendizagemItemRespDto;
 import br.gov.rj.pcapacitacao.model.dto.trilhaaprendizagem.TrilhaAprendizagemReqDto;
 import br.gov.rj.pcapacitacao.model.dto.trilhaaprendizagem.TrilhaAprendizagemRespDto;
-import br.gov.rj.pcapacitacao.model.entity.CursoEntity;
-import br.gov.rj.pcapacitacao.model.entity.TipologiaCursoEntity;
+import br.gov.rj.pcapacitacao.model.entity.TipologiaTrilhaEntity;
 import br.gov.rj.pcapacitacao.model.entity.TrilhaAprendizadoArquivoEntity;
 import br.gov.rj.pcapacitacao.model.entity.TrilhaAprendizadoTipologiaEntity;
 import br.gov.rj.pcapacitacao.model.entity.TrilhaAprendizagemEntity;
@@ -90,7 +89,7 @@ public class TrilhaAprendizagemService {
         trilhaEntity.setArquivos(arquivos);
 
         TrilhaAprendizadoTipologiaEntity trilhaTipologia;
-        TipologiaCursoEntity tipologiaEntity;
+        TipologiaTrilhaEntity tipologiaEntity;
         trilhaEntity.setTipologias(new ArrayList<>());
 
         for (TrilhaAprendizadoTipologiaReqDto tipologia : trilhaDto.getTipologias()) {
@@ -161,7 +160,7 @@ public class TrilhaAprendizagemService {
         }
 
         TrilhaAprendizadoTipologiaEntity trilhaTipologia;
-        TipologiaCursoEntity tipologiaEntity;
+        TipologiaTrilhaEntity tipologiaEntity;
         trilhaEntity.setTipologias(new ArrayList<>());
 
         for (TrilhaAprendizadoTipologiaReqDto tipologia : trilhaDto.getTipologias()) {
@@ -193,9 +192,7 @@ public class TrilhaAprendizagemService {
 
         try {
             trilhaAprendizagemArquivoRepository.removerArquivos(id);
-            for (TrilhaAprendizadoArquivoEntity arquivo: trilha.getArquivos()) {
-                arquivoService.remover(arquivo.getArquivo().getId());
-            }
+            trilhaAprendizagemTipologiaRepository.removerTipologias(id);
             trilhaAprendizagemRepository.delete(trilha);
         } catch (Exception e) {
             throw new NegocioException(MessageKeyEnum.MSG041);
