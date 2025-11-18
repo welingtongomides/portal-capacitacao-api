@@ -10,7 +10,6 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
-import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.annotations.OnDelete;
@@ -27,16 +26,14 @@ public class TrilhaAprendizadoTipologiaEntity {
     @Column(name = "TRILHA_APRENDIZ_TIPOLOGIA", nullable = false)
     private Long id;
 
-    @NotNull
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @OnDelete(action = OnDeleteAction.RESTRICT)
     @JoinColumn(name = "ID_TRILHA_APRENDIZAGEM", nullable = false)
     private TrilhaAprendizagemEntity trilhaAprendizagem;
 
-    @NotNull
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne(fetch = FetchType.LAZY)
     @OnDelete(action = OnDeleteAction.RESTRICT)
     @JoinColumn(name = "ID_TIPOLOGIA_CURSO", nullable = false)
-    private TipologiaCursoEntity tipologiaCurso;
+    private TipologiaTrilhaEntity tipologia;
 
 }

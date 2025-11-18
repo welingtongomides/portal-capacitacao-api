@@ -147,6 +147,15 @@ public enum MessageKeyEnum {
      */
     MSG202("MSG202"),
     /**
+     * MSG203 - N\u00E3o foi poss\u00EDvel excluir essa tipologia: h\u00E1 cursos vinculados.
+     */
+    MSG203("MSG203"),
+    /**
+     * MSG204 - N\u00E3o foi poss\u00EDvel excluir essa tipologia: h\u00E1 trilhas de aprendizagem vinculadas.
+     */
+    MSG204("MSG204"),
+
+    /**
 	 * ENTITY_NOTFOUND – Valor para {0} inválido ou inexistente.
 	 */
 	ENTITY_NOTFOUND("ENTITY_NOTFOUND"),
