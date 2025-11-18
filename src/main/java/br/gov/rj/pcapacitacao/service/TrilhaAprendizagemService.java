@@ -137,8 +137,10 @@ public class TrilhaAprendizagemService {
         trilhaEntity.setOrdenacao(trilhaDto.getOrdenacao());
         trilhaEntity.setDataAtualizacao(LocalDateTime.now());
 
-        ArquivoEntity imagem = arquivoService.confirmaArquivoUpload(trilhaDto.getIdImagem());
-        trilhaEntity.setImagem(imagem);
+        if (trilhaEntity.getImagem().getId().compareTo(trilhaDto.getIdImagem()) != 0) {
+            ArquivoEntity imagem = arquivoService.confirmaArquivoUpload(trilhaDto.getIdImagem());
+            trilhaEntity.setImagem(imagem);
+        }
 
         if (trilhaDto.getArquivos() != null) {
             TrilhaAprendizadoArquivoEntity trilhaArquivo;
