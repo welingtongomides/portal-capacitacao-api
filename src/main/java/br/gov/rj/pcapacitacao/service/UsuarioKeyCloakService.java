@@ -43,7 +43,10 @@ import lombok.extern.slf4j.Slf4j;
 public class UsuarioKeyCloakService {
 
 	private static final String SENHA_DEFAULT = "Portal123@";
-
+	private static final String PERFIL_ADMINISTRADOR= "adminstrador";
+	private static final String PERFIL_ALUNO = "aluno";
+	private static final String PERFIL_INSTRUTOR = "instrutor";
+	
 	@Autowired
 	private final Keycloak keycloak;
 
@@ -119,8 +122,8 @@ public class UsuarioKeyCloakService {
 
 			userResource.update(user);
 
-			userResource.roles().realmLevel().remove(Arrays.asList(obterRole("administrador").get(),
-					obterRole("aluno").get(), obterRole("instrutor").get()));
+			userResource.roles().realmLevel().remove(Arrays.asList(obterRole(PERFIL_ADMINISTRADOR).get(),
+					obterRole(PERFIL_ALUNO).get(), obterRole(PERFIL_INSTRUTOR).get()));
 
 			userResource.roles().realmLevel().add(Arrays.asList(obterRole(body.getPerfil()).get()));
 
@@ -241,15 +244,15 @@ public class UsuarioKeyCloakService {
 				for (GrantedAuthority grantedAuthority : authorities) {
 					switch (grantedAuthority.getAuthority()) {
 					case "ROLE_ROLES-PCAPACITACAO-ADMINISTRADOR": {
-						perfil = "administrador";
+						perfil = PERFIL_ADMINISTRADOR;
 						break;
 					}
 					case "ROLE_ROLES-PCAPACITACAO-ALUNO": {
-						perfil = "aluno";
+						perfil = PERFIL_ALUNO;
 						break;
 					}
 					case "ROLE_ROLES-PCAPACITACAO-INSTRUTOR": {
-						perfil = "instrutor";
+						perfil = PERFIL_INSTRUTOR;
 						break;
 					}
 
@@ -319,11 +322,11 @@ public class UsuarioKeyCloakService {
 
 	private String oberPerfil(List<RoleRepresentation> roles, String perfil) {
 		if (roles.stream().filter((r) -> r.getName().equals("roles-pcapacitacao-administrador")).count() > 0) {
-			perfil = "administrador";
+			perfil = PERFIL_ADMINISTRADOR;
 		} else if (roles.stream().filter((r) -> r.getName().equals("roles-pcapacitacao-aluno")).count() > 0) {
-			perfil = "aluno";
+			perfil = PERFIL_ALUNO;
 		} else if (roles.stream().filter((r) -> r.getName().equals("roles-pcapacitacao-instrutor")).count() > 0) {
-			perfil = "instrutor";
+			perfil = PERFIL_INSTRUTOR;
 		}
 		return perfil;
 	}
