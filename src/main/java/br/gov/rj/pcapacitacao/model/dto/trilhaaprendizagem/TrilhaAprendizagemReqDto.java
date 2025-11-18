@@ -25,7 +25,8 @@ public class TrilhaAprendizagemReqDto {
     @NotNull
     private Long ordenacao;
     @NotNull
-    private TrilhaAprendizadoArquivoReqDto imagem;
+    private Long idImagem;
+    private Long idImagemExcluida;
     private List<TrilhaAprendizadoArquivoReqDto> arquivos;
     private List<TrilhaAprendizadoTipologiaReqDto> tipologias;
 }

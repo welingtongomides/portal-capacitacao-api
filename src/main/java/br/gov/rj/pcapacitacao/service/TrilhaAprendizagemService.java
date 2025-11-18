@@ -12,6 +12,7 @@ import br.gov.rj.pcapacitacao.model.dto.trilhaaprendizagem.TrilhaAprendizagemFil
 import br.gov.rj.pcapacitacao.model.dto.trilhaaprendizagem.TrilhaAprendizagemItemRespDto;
 import br.gov.rj.pcapacitacao.model.dto.trilhaaprendizagem.TrilhaAprendizagemReqDto;
 import br.gov.rj.pcapacitacao.model.dto.trilhaaprendizagem.TrilhaAprendizagemRespDto;
+import br.gov.rj.pcapacitacao.model.entity.ArquivoEntity;
 import br.gov.rj.pcapacitacao.model.entity.TipologiaTrilhaEntity;
 import br.gov.rj.pcapacitacao.model.entity.TrilhaAprendizadoArquivoEntity;
 import br.gov.rj.pcapacitacao.model.entity.TrilhaAprendizadoTipologiaEntity;
@@ -76,14 +77,14 @@ public class TrilhaAprendizagemService {
         trilhaEntity.setOrdenacao(trilhaDto.getOrdenacao());
         trilhaEntity.setDataCriacao(dataAtual);
         trilhaEntity.setDataAtualizacao(dataAtual);
-        trilhaEntity.setImagem(arquivoService.confirmaArquivoUpload(trilhaDto.getImagem().getId()));
+        trilhaEntity.setImagem(arquivoService.confirmaArquivoUpload(trilhaDto.getIdImagem()));
         TrilhaAprendizadoArquivoEntity trilhaArquivo;
 
         List<TrilhaAprendizadoArquivoEntity> arquivos = new ArrayList<>();
         for (TrilhaAprendizadoArquivoReqDto item : trilhaDto.getArquivos()) {
             trilhaArquivo = new TrilhaAprendizadoArquivoEntity();
             trilhaArquivo.setTrilhaAprendizagem(trilhaEntity);
-            trilhaArquivo.setArquivo(arquivoService.confirmaArquivoUpload(item.getArquivo().getId()));
+            trilhaArquivo.setArquivo(arquivoService.confirmaArquivoUpload(item.getIdArquivo()));
             arquivos.add(trilhaArquivo);
         }
         trilhaEntity.setArquivos(arquivos);
@@ -92,8 +93,8 @@ public class TrilhaAprendizagemService {
         TipologiaTrilhaEntity tipologiaEntity;
         trilhaEntity.setTipologias(new ArrayList<>());
 
-        for (TrilhaAprendizadoTipologiaReqDto tipologia : trilhaDto.getTipologias()) {
-            tipologiaEntity = tipologiaRepository.findById(tipologia.getTipologia().getId()).get();
+        for (TrilhaAprendizadoTipologiaReqDto value : trilhaDto.getTipologias()) {
+            tipologiaEntity = tipologiaRepository.findById(value.getIdTipologia()).get();
             trilhaTipologia = new  TrilhaAprendizadoTipologiaEntity();
             trilhaTipologia.setTrilhaAprendizagem(trilhaEntity);
             trilhaTipologia.setTipologia(tipologiaEntity);
@@ -136,20 +137,25 @@ public class TrilhaAprendizagemService {
         trilhaEntity.setOrdenacao(trilhaDto.getOrdenacao());
         trilhaEntity.setDataAtualizacao(LocalDateTime.now());
 
+        ArquivoEntity imagem = arquivoService.confirmaArquivoUpload(trilhaDto.getIdImagem());
+        trilhaEntity.setImagem(imagem);
+
         if (trilhaDto.getArquivos() != null) {
             TrilhaAprendizadoArquivoEntity trilhaArquivo;
             for (TrilhaAprendizadoArquivoReqDto arq : trilhaDto.getArquivos()) {
                 // exclui arquivo
                 if (arq.getAtivo().equals("N")) {
+                    TrilhaAprendizadoArquivoEntity item = trilhaAprendizagemArquivoRepository.findById(arq.getId()).get();
+                    trilhaEntity.getArquivos().remove(item);
                     trilhaAprendizagemArquivoRepository.deleteById(arq.getId());
-                    arquivoService.remover(arq.getArquivo().getId());
+                    arquivoService.remover(arq.getIdArquivo());
                 }
 
                 // inclui novo arquivo
                 if (arq.getAtivo().equals("A")) {
                     trilhaArquivo = new TrilhaAprendizadoArquivoEntity();
                     trilhaArquivo.setTrilhaAprendizagem(trilhaEntity);
-                    trilhaArquivo.setArquivo(arquivoService.confirmaArquivoUpload(arq.getArquivo().getId()));
+                    trilhaArquivo.setArquivo(arquivoService.confirmaArquivoUpload(arq.getIdArquivo()));
                     trilhaEntity.setArquivos(new ArrayList<>());
                     if (trilhaEntity.getArquivos() == null) {
                         trilhaEntity.setArquivos(new ArrayList<>());
@@ -161,15 +167,19 @@ public class TrilhaAprendizagemService {
 
         TrilhaAprendizadoTipologiaEntity trilhaTipologia;
         TipologiaTrilhaEntity tipologiaEntity;
-        trilhaEntity.setTipologias(new ArrayList<>());
 
-        for (TrilhaAprendizadoTipologiaReqDto tipologia : trilhaDto.getTipologias()) {
-            if (tipologia.getAtivo().equals("N")) {
-                TrilhaAprendizadoTipologiaEntity trilhaTipologiaEntity = trilhaAprendizagemTipologiaRepository.findById(tipologia.getId()).get();
+        for (TrilhaAprendizadoTipologiaReqDto trihaTipologia : trilhaDto.getTipologias()) {
+            if (trihaTipologia.getAtivo().equals("N")) {
+                TrilhaAprendizadoTipologiaEntity trilhaTipologiaEntity = trilhaAprendizagemTipologiaRepository.findById(trihaTipologia.getId()).get();
                 trilhaEntity.getTipologias().remove(trilhaTipologiaEntity);
+                trilhaAprendizagemTipologiaRepository.deleteById(trilhaTipologiaEntity.getId());
             }
-            if (tipologia.getAtivo().equals("A")) {
-                tipologiaEntity = tipologiaRepository.findById(tipologia.getTipologia().getId()).get();
+            if (trihaTipologia.getAtivo().equals("A")) {
+                if (trilhaEntity.getTipologias() == null) {
+                    trilhaEntity.setTipologias(new ArrayList<>());
+                }
+
+                tipologiaEntity = tipologiaRepository.findById(trihaTipologia.getIdTipologia()).get();
                 trilhaTipologia = new  TrilhaAprendizadoTipologiaEntity();
                 trilhaTipologia.setTrilhaAprendizagem(trilhaEntity);
                 trilhaTipologia.setTipologia(tipologiaEntity);
@@ -178,6 +188,10 @@ public class TrilhaAprendizagemService {
         }
 
         trilhaEntity = trilhaAprendizagemRepository.save(trilhaEntity);
+
+        if (trilhaDto.getIdImagemExcluida() != null) {
+            arquivoService.remover(trilhaDto.getIdImagemExcluida());
+        }
 
         if (ordemAlterada) {
             realizarOrdenacao(trilhaEntity);
