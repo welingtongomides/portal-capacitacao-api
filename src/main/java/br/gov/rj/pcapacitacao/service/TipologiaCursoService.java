@@ -4,8 +4,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
-import br.gov.rj.pcapacitacao.repository.CursoRepository;
-import br.gov.rj.pcapacitacao.repository.TrilhaAprendizagemRepository;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -21,7 +19,9 @@ import br.gov.rj.pcapacitacao.model.dto.tipologia.TipologiaReqDto;
 import br.gov.rj.pcapacitacao.model.dto.tipologia.TipologiaRespDto;
 import br.gov.rj.pcapacitacao.model.entity.TipologiaTrilhaEntity;
 import br.gov.rj.pcapacitacao.model.mapper.TipologiaCursoMapper;
+import br.gov.rj.pcapacitacao.repository.CursoRepository;
 import br.gov.rj.pcapacitacao.repository.TipologiaTrilhaRepository;
+import br.gov.rj.pcapacitacao.repository.TrilhaAprendizagemRepository;
 import br.gov.rj.pcapacitacao.service.utils.PaginacaoUtils;
 import lombok.AllArgsConstructor;
 import lombok.Data;
