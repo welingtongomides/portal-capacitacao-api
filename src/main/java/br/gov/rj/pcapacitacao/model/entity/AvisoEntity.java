@@ -3,6 +3,8 @@ package br.gov.rj.pcapacitacao.model.entity;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import org.springframework.data.annotation.CreatedDate;
+
 import br.gov.rj.pcapacitacao.model.converter.SimNaoBooleanConverter;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -16,7 +18,6 @@ import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
-import org.springframework.data.annotation.CreatedDate;
 
 @Getter
 @Setter

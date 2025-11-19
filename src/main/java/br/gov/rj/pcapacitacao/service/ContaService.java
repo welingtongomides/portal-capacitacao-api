@@ -4,12 +4,13 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
 import br.gov.rj.pcapacitacao.exception.ApplicationException;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
 import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
-import br.gov.rj.pcapacitacao.model.dto.UsuarioDto;
+import br.gov.rj.pcapacitacao.model.dto.UsuarioKeyCloakDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.ContaReqDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.ContaRespDto;
 import br.gov.rj.pcapacitacao.model.entity.ContaEntity;
@@ -27,42 +28,57 @@ public class ContaService {
 
 	private final ContaMapper contaMapper;
 	
-	private final UsuarioService usuarioService;
+	private final UsuarioKeyCloakService usuarioService;
 
-	public ContaRespDto incluir(ContaReqDto requestDto) throws ApplicationException{
-	
-		if (requestDto.getNumeroCpf() == null) {
+	@Transactional(rollbackFor = Exception.class)
+	public ContaRespDto incluir(ContaReqDto requestDto) throws ApplicationException {
+		ContaEntity entity = null;
+
+		String idKeyCloak = null;
+
+		if (requestDto.getCpf() == null) {
 			throw new NegocioException(MessageKeyEnum.MSG054);
 		}
-		if (contaRepository.cpfJaCadastradado(requestDto.getNumeroCpf())) {
+		if (contaRepository.cpfJaCadastradado(requestDto.getCpf())) {
 			throw new NegocioException(MessageKeyEnum.MSG050);
 		}
 		if (contaRepository.emailJaCadastradado(requestDto.getEmailUsuario())) {
 			throw new NegocioException(MessageKeyEnum.MSG053);
 		}
-        if(requestDto.getSenha() == null) {
-        	throw new NegocioException(MessageKeyEnum.MSG052);
-        }		
-        validarSenha(requestDto.getSenha());
-		
-		verificaVinculoComoServidor(requestDto.getNumeroCpf()); 
+		if (requestDto.getSenha() == null) {
+			throw new NegocioException(MessageKeyEnum.MSG052);
+		}
+		validarSenha(requestDto.getSenha());
+
+		verificaVinculoComoServidor(requestDto.getCpf());
 
 		requestDto.setNomeUsuario(requestDto.getNomeUsuario().toUpperCase());
-		
-		ContaEntity entity = contaMapper.toEntity(requestDto);
 
+		entity = contaMapper.toEntity(requestDto);
+		entity.setIdKeyCloak(idKeyCloak);		
+		
 		contaRepository.save(entity);
 		requestDto.setId(entity.getId());
-		
-		//incluirUsuarioKeyCloak(requestDto);
-		
-		return contaMapper.toDto(entity);
+
+		idKeyCloak = incluirUsuarioKeyCloak(requestDto);
+		entity.setIdKeyCloak(idKeyCloak);
+		contaRepository.save(entity);
+
+		return toDto(entity);
 
 	}
 
+	@Transactional(rollbackFor = Exception.class)
+	public void habilitar(Long id, Boolean habilitado) throws ApplicationException {
+		ContaEntity entity = contaRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
+		usuarioService.habilitar(entity.getIdKeyCloak(), habilitado);
+	}
+	
+	@Transactional(rollbackFor = Exception.class)
 	public ContaRespDto alterar(Long id, ContaReqDto requestDto) throws ApplicationException{
 
 		ContaEntity entity = contaRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
+		String idKeyCloak = entity.getIdKeyCloak();
 		
 		if (requestDto.getId() == null) {
 			throw new NegocioException(MessageKeyEnum.ID_INVALIDO); 
@@ -72,69 +88,89 @@ public class ContaService {
 			throw new NegocioException(MessageKeyEnum.ID_INVALIDO_URL);
 		}
 		
-		if (contaRepository.emailJaCadastradado(requestDto.getEmailUsuario())) {
-			throw new NegocioException(MessageKeyEnum.MSG053);
-		}
+		if(requestDto.getEmailUsuario() != null && !requestDto.getEmailUsuario().equals(entity.getEmailUsuario())) {
+			if (contaRepository.emailJaCadastradado(requestDto.getEmailUsuario())) {
+				throw new NegocioException(MessageKeyEnum.MSG053);
+			} 
+		} 
 
 		if (requestDto.getSenha() != null) {
 			validarSenha(requestDto.getSenha());
 		}
 		
-		requestDto.setNumeroCpf(entity.getNumeroCpf()); 
+		requestDto.setCpf(entity.getCpf()); 
 		requestDto.setNomeUsuario(requestDto.getNomeUsuario().toUpperCase());
 		
 		entity = contaMapper.toEntity(requestDto);
+		entity.setIdKeyCloak(idKeyCloak);
 		contaRepository.save(entity);
 		
-		//alterarUsuarioKeyCloak(requestDto);
+		alterarUsuarioKeyCloak(requestDto, idKeyCloak);
+
 		
-		return contaMapper.toDto(entity);
+		return toDto(entity);
 
 	}
 	
 	public void remover(Long id) throws ApplicationException {
-		
-		if (!contaRepository.existsById(id)) {
-			throw new RecursoNaoEncontradoException();
-		}
-		
-		//removerUsuarioKeyCloak(id);
+		ContaEntity entity = contaRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
+		removerUsuarioKeyCloak(entity.getIdKeyCloak());
 		
 		contaRepository.deleteById(id);
 	}
 
 	public ContaRespDto obterConta(Long id) throws ApplicationException {
 		ContaEntity entity = contaRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
-		return contaMapper.toDto(entity);
+		return toDto(entity);
 
 	}
 	
-	private Boolean incluirUsuarioKeyCloak(ContaReqDto requestDto) throws ApplicationException {
-		UsuarioDto usuarioDto = new UsuarioDto(); 
-		usuarioDto.setId(requestDto.getId().toString());
-		usuarioDto.setPerfil(requestDto.getPerfil());
-		usuarioDto.setUsername(requestDto.getNomeUsuario());
-		usuarioDto.setEmail(requestDto.getEmailUsuario());
-		usuarioDto.setSenha(requestDto.getSenha());
+	public ContaRespDto obterConta(String cpf) throws ApplicationException {
+		ContaEntity entity = contaRepository.findByCpf(cpf).orElseThrow(() -> new RecursoNaoEncontradoException());
+		return toDto(entity);
+
+	}
+	
+	private String incluirUsuarioKeyCloak(ContaReqDto conta) throws ApplicationException {
+		UsuarioKeyCloakDto usuarioDto = new UsuarioKeyCloakDto(); 
+		usuarioDto.setPerfil(conta.getPerfil());
+		usuarioDto.setUsername(conta.getCpf());
+		usuarioDto.setNome(conta.getNomeUsuario());
+		usuarioDto.setEmail(conta.getEmailUsuario());
+		usuarioDto.setSenha(conta.getSenha());
 		return usuarioService.incluir(usuarioDto);
 	}
 	
-	private Boolean alterarUsuarioKeyCloak(ContaReqDto requestDto) throws ApplicationException {
-		UsuarioDto usuarioDto = new UsuarioDto(); 
-		usuarioDto.setId(requestDto.getId().toString());
-		usuarioDto.setPerfil(requestDto.getPerfil());
-		usuarioDto.setUsername(requestDto.getNomeUsuario());
-		usuarioDto.setEmail(requestDto.getEmailUsuario());
-		usuarioDto.setSenha(requestDto.getSenha());
+	private Boolean alterarUsuarioKeyCloak(ContaReqDto conta, String idKeyCloak) throws ApplicationException {
+		UsuarioKeyCloakDto usuarioDto = new UsuarioKeyCloakDto(); 
+		usuarioDto.setId(idKeyCloak);
+		usuarioDto.setPerfil(conta.getPerfil());
+		usuarioDto.setUsername(conta.getCpf());
+		usuarioDto.setNome(conta.getNomeUsuario());
+		usuarioDto.setEmail(conta.getEmailUsuario());
+		usuarioDto.setSenha(conta.getSenha());
 		return usuarioService.atualizar(usuarioDto);
 	}
 	
-	private void removerUsuarioKeyCloak(Long id) throws ApplicationException {
-		usuarioService.remover(id.toString());
+	private ContaRespDto toDto(ContaEntity entity) throws NegocioException {
+		ContaRespDto response = contaMapper.toDto(entity);
+		UsuarioKeyCloakDto usuarioKeyCloakDto = usuarioService.obterUsuario(entity.getIdKeyCloak());
+		response.setHabilitado(usuarioKeyCloakDto.getHabilitado());
+		response.setPerfil(usuarioKeyCloakDto.getPerfil());
+		
+		return response;
+	}
+	
+	private void removerUsuarioKeyCloak(String idKeyCloak) throws ApplicationException {
+		usuarioService.remover(idKeyCloak);
 	}
 
 	private void validarSenha(String senha) throws ApplicationException {
         if (senha == null) {
+        	throw new NegocioException(MessageKeyEnum.MSG051);
+        }
+        
+        if (senha.length() > 10) {
         	throw new NegocioException(MessageKeyEnum.MSG051);
         }
 
