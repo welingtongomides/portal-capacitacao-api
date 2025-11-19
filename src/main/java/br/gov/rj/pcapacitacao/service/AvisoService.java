@@ -127,7 +127,6 @@ public class AvisoService {
                     avisoArquivo = new AvisoArquivoEntity();
                     avisoArquivo.setAviso(aviso);
                     avisoArquivo.setArquivo(arquivoService.confirmaArquivoUpload(arq.getArquivo().getId()));
-                    aviso.setArquivos(new ArrayList<>());
                     if (aviso.getArquivos() == null) {
                         aviso.setArquivos(new ArrayList<>());
                     }
