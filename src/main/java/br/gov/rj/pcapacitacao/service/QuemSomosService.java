@@ -76,7 +76,6 @@ public class QuemSomosService {
     }
 
     @Transactional
-
     public QuemSomosRespDto salvar(QuemSomosReqDto dto) throws NegocioException {
         // Converte DTO principal para entidade
         QuemSomosEntity entity = mapper.toEntitySemBlocos(dto); // sem os blocos inicialmente

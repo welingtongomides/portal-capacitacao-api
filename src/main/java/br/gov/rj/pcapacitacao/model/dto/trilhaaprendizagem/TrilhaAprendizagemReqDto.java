@@ -1,14 +1,12 @@
 package br.gov.rj.pcapacitacao.model.dto.trilhaaprendizagem;
 
-import br.gov.rj.pcapacitacao.model.dto.arquivo.ArquivoReqDto;
-import br.gov.rj.pcapacitacao.model.dto.arquivo.ArquivoRespDto;
+import java.util.List;
+
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
-import java.util.List;
 
 @AllArgsConstructor
 @NoArgsConstructor

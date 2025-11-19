@@ -45,9 +45,12 @@ public class ContaEntity {
 	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "CONTA_SEQ_GENERATOR")
 	@Column(name = "ID_CONTA", nullable = false)
 	private Long id;
+	
+	@Column(name = "ID_KEYCLOAK")
+	private String idKeyCloak;
 
 	@Column(name = "NR_CPF")
-	private String numeroCpf;
+	private String cpf;
 
 	@Column(name = "NM_USUARIO")
 	private String nomeUsuario;
@@ -56,7 +59,7 @@ public class ContaEntity {
 	private String emailUsuario;
 
 	@Column(name = "NR_TELEFONE")
-	private String numeroTelefone;
+	private String telefone;
 
 	@Column(name = "DS_CIDADE")
 	private String cidade;
@@ -76,23 +79,23 @@ public class ContaEntity {
 
 	@Column(name = "TP_VINCULO")
 	@Convert(converter = TipoVinculoEnumConverter.class)
-	private TipoVinculoEnum tipoVinculo;
+	private TipoVinculoEnum vinculo;
 
 	@Column(name = "TP_ESCOLARIDADE")
 	@Convert(converter = TipoEscolaridadeEnumConverter.class)
-	private TipoEscolaridadeEnum tipoEscolaridade;
+	private TipoEscolaridadeEnum escolaridade;
 
 	@Column(name = "TP_GENERO")
 	@Convert(converter = TipoGeneroEnumConverter.class)
-	private TipoGeneroEnum tipoGenero;
+	private TipoGeneroEnum genero;
 
 	@Column(name = "TP_ESFERA")
 	@Convert(converter = TipoEsferaEnumConverter.class)
-	private TipoEsferaEnum tipoEsfera;
+	private TipoEsferaEnum esfera;
 
 	@Column(name = "TP_PODER")
 	@Convert(converter = TipoPoderEnumConverter.class)
-	private TipoPoderEnum tipoPoder;
+	private TipoPoderEnum poder;
 
 	@Column(name = "FL_FUNCAO_COMISSIONADA")
 	@Convert(converter = SimNaoBooleanConverter.class)

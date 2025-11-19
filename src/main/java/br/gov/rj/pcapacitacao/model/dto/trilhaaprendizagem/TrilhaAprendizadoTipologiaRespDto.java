@@ -1,14 +1,13 @@
 package br.gov.rj.pcapacitacao.model.dto.trilhaaprendizagem;
 
-import br.gov.rj.pcapacitacao.model.dto.CursoRespDto;
+import java.util.List;
+
 import br.gov.rj.pcapacitacao.model.dto.CursoTipologiaRespDto;
 import br.gov.rj.pcapacitacao.model.dto.tipologia.TipologiaRespDto;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
-import java.util.List;
 
 @AllArgsConstructor
 @NoArgsConstructor
