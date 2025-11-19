@@ -1,5 +1,8 @@
 package br.gov.rj.pcapacitacao.model.entity;
 
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -12,8 +15,6 @@ import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
-import org.hibernate.annotations.OnDelete;
-import org.hibernate.annotations.OnDeleteAction;
 
 @Getter
 @Setter
@@ -23,17 +24,17 @@ public class TrilhaAprendizadoTipologiaEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "RL_TRILHA_APRENDIZ_TIPOLOGIA_id_gen")
     @SequenceGenerator(name = "RL_TRILHA_APRENDIZ_TIPOLOGIA_id_gen", sequenceName = "SQ_TRILHA_APRENDIZ_TIPOLOGIA", allocationSize = 1)
-    @Column(name = "TRILHA_APRENDIZ_TIPOLOGIA", nullable = false)
+    @Column(name = "ID_TRILHA_APRENDIZ_TIPOLOGIA")
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne(fetch = FetchType.LAZY)
     @OnDelete(action = OnDeleteAction.RESTRICT)
-    @JoinColumn(name = "ID_TRILHA_APRENDIZAGEM", nullable = false)
+    @JoinColumn(name = "ID_TRILHA_APRENDIZAGEM")
     private TrilhaAprendizagemEntity trilhaAprendizagem;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @OnDelete(action = OnDeleteAction.RESTRICT)
-    @JoinColumn(name = "ID_TIPOLOGIA_CURSO", nullable = false)
+    @JoinColumn(name = "ID_TIPOLOGIA_CURSO")
     private TipologiaTrilhaEntity tipologia;
 
 }

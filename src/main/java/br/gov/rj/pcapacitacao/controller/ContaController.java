@@ -2,7 +2,6 @@ package br.gov.rj.pcapacitacao.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -28,19 +27,36 @@ public class ContaController {
 	@Autowired
 	private final ContaService service;
 
-	@PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+	@PostMapping
 	public ResponseEntity<ContaRespDto> incluir(@Valid @RequestBody ContaReqDto body) throws ApplicationException {
 		return ResponseEntity.ok(service.incluir(body));
 	}
 
-	@PutMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+	@PutMapping(path = "/{id}")
 	public ResponseEntity<ContaRespDto> alterar(@PathVariable Long id, @Valid @RequestBody ContaReqDto body) throws ApplicationException {
 		return ResponseEntity.ok(service.alterar(id, body));
+	}
+
+	@PutMapping(path = "/habilitar/{id}")
+	public ResponseEntity<Void> habilitar(@PathVariable Long id) throws ApplicationException {
+		service.habilitar(id, true);
+		return new ResponseEntity<Void>(HttpStatus.OK);
+	}
+
+	@PutMapping(path = "/desabilitar/{id}")
+	public ResponseEntity<Void> desabilitar(@PathVariable Long id) throws ApplicationException {
+		service.habilitar(id, false);
+		return new ResponseEntity<Void>(HttpStatus.OK);
 	}
 
 	@GetMapping(path = "/{id}")
 	public ResponseEntity<ContaRespDto> obterUsuario(@PathVariable Long id) throws ApplicationException {
 		return ResponseEntity.ok(service.obterConta(id));
+	}
+
+	@GetMapping(path = "/cpf/{cpf}")
+	public ResponseEntity<ContaRespDto> obterUsuario(@PathVariable String cpf) throws ApplicationException {
+		return ResponseEntity.ok(service.obterConta(cpf));
 	}
 	
 	@DeleteMapping(path = "/{id}")
