@@ -245,12 +245,12 @@ public class TrilhaAprendizagemService {
         return max.isEmpty() ? 0 : max.get();
     }
 
-    public TrilhaAprendizagemRespDto obter(Long id) throws ApplicationException {
+    public TrilhaAprendizagemRespDto obter1(Long id) throws ApplicationException {
         TrilhaAprendizagemEntity trilha = trilhaAprendizagemRepository.findById(id).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
         return mapper.toDto(trilha);
     }
 
-    public TrilhaAprendizagemRespDto obter2(Long id) throws ApplicationException {
+    public TrilhaAprendizagemRespDto obter(Long id) throws ApplicationException {
         //        return mapper.toDto(trilha);
         TrilhaAprendizagemEntity trilha = trilhaAprendizagemRepository.findById(id).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
         TrilhaAprendizagemRespDto dto = new TrilhaAprendizagemRespDto();
