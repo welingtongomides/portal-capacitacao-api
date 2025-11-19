@@ -48,13 +48,10 @@ public class CursoReqDto {
     @NotNull
     private Long idArquivoImagemCapa;
 
-    @NotNull
     private Integer periodoCancelamento;
 
-    @NotBlank
     private String conteudo;
 
-    @NotNull
     private Integer quantidadeVagas;
 
 }

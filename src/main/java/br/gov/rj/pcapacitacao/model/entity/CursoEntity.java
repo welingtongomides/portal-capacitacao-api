@@ -76,7 +76,7 @@ public class CursoEntity {
 
     @Lob
     @JdbcTypeCode(Types.CLOB)
-    @Column(name = "DS_CONTEUDO", nullable = false)
+    @Column(name = "DS_CONTEUDO")
     private String conteudo;
 
     @Column(name = "DT_CADASTRO", insertable = false, updatable = false)
