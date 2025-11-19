@@ -14,7 +14,7 @@ import lombok.Setter;
 public class TrilhaAprendizadoArquivoReqDto {
     private Long id;
     @NotNull
-    private ArquivoReqDto arquivo;
+    private Long idArquivo;
     @NotNull
     private String ativo;
 }

@@ -116,7 +116,9 @@ public class AvisoService {
             for (AvisoArquivoReqDto arq : avisoDto.getArquivos()) {
                 // exclui arquivo
                 if (arq.getAtivo().equals("N")) {
+                    AvisoArquivoEntity arqAviso = avisoArquivoRepository.findById(arq.getId()).get();
                     avisoArquivoRepository.deleteById(arq.getId());
+                    aviso.getArquivos().remove(arqAviso);
                     arquivoService.remover(arq.getArquivo().getId());
                 }
 
@@ -125,7 +127,6 @@ public class AvisoService {
                     avisoArquivo = new AvisoArquivoEntity();
                     avisoArquivo.setAviso(aviso);
                     avisoArquivo.setArquivo(arquivoService.confirmaArquivoUpload(arq.getArquivo().getId()));
-                    aviso.setArquivos(new ArrayList<>());
                     if (aviso.getArquivos() == null) {
                         aviso.setArquivos(new ArrayList<>());
                     }

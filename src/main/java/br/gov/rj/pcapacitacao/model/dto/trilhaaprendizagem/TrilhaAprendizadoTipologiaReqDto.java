@@ -1,6 +1,6 @@
 package br.gov.rj.pcapacitacao.model.dto.trilhaaprendizagem;
 
-import br.gov.rj.pcapacitacao.model.dto.tipologia.TipologiaRespDto;
+import br.gov.rj.pcapacitacao.model.dto.tipologia.TipologiaReqDto;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -14,7 +14,7 @@ import lombok.Setter;
 public class TrilhaAprendizadoTipologiaReqDto {
     private Long id;
     @NotNull
-    private TipologiaRespDto tipologia;
+    private Long idTipologia;
     @NotNull
     private String ativo;
 }
