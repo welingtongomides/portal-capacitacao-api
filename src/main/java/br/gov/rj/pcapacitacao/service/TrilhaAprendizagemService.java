@@ -1,15 +1,5 @@
 package br.gov.rj.pcapacitacao.service;
 
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-
-import org.springframework.data.domain.Sort;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
-
 import br.com.devsuite.spring.dynamicquery.parameters.DynamicParameters;
 import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
 import br.gov.rj.pcapacitacao.exception.ApplicationException;
@@ -37,6 +27,14 @@ import br.gov.rj.pcapacitacao.repository.TrilhaAprendizagemTipologiaRepository;
 import br.gov.rj.pcapacitacao.service.utils.PaginacaoUtils;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 
 @Service
 @AllArgsConstructor
@@ -67,17 +65,14 @@ public class TrilhaAprendizagemService {
 
         Optional<Long> max = trilhaAprendizagemRepository.maxOrdem();
         Long ultimaOrdem = max.isEmpty() ? null : max.get();
-        LocalDateTime dataAtual = LocalDateTime.now();
 
-//        TrilhaAprendizagemEntity trilhaEntity = mapper.toEntity(trilhaDto);
         //TODO
+        // TrilhaAprendizagemEntity trilhaEntity = mapper.toEntity(trilhaDto);
         TrilhaAprendizagemEntity trilhaEntity = new TrilhaAprendizagemEntity();
         trilhaEntity.setTitulo(trilhaDto.getTitulo());
         trilhaEntity.setDescricao(trilhaDto.getDescricao());
         trilhaEntity.setPublicado(trilhaDto.getPublicado());
         trilhaEntity.setOrdenacao(trilhaDto.getOrdenacao());
-        trilhaEntity.setDataCriacao(dataAtual);
-        trilhaEntity.setDataAtualizacao(dataAtual);
         trilhaEntity.setImagem(arquivoService.confirmaArquivoUpload(trilhaDto.getIdImagem()));
         TrilhaAprendizadoArquivoEntity trilhaArquivo;
 
@@ -136,7 +131,6 @@ public class TrilhaAprendizagemService {
         trilhaEntity.setDescricao(trilhaDto.getDescricao());
         trilhaEntity.setPublicado(trilhaDto.getPublicado());
         trilhaEntity.setOrdenacao(trilhaDto.getOrdenacao());
-        trilhaEntity.setDataAtualizacao(LocalDateTime.now());
 
         if (trilhaEntity.getImagem().getId().compareTo(trilhaDto.getIdImagem()) != 0) {
             ArquivoEntity imagem = arquivoService.confirmaArquivoUpload(trilhaDto.getIdImagem());

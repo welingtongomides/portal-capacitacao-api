@@ -1,15 +1,5 @@
 package br.gov.rj.pcapacitacao.service;
 
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Optional;
-
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Sort;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
-
 import br.com.devsuite.spring.dynamicquery.parameters.DynamicParameters;
 import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
@@ -24,6 +14,14 @@ import br.gov.rj.pcapacitacao.repository.PerguntaFrequenteRepository;
 import br.gov.rj.pcapacitacao.service.utils.PaginacaoUtils;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.Optional;
 
 @Service
 @AllArgsConstructor
@@ -49,11 +47,7 @@ public class PerguntaFrequenteService {
 
         Optional<Long> max = perguntaFrequenteRepository.maxOrdem();
         Long ultimaOrdem = max.isEmpty() ? null : max.get();
-        LocalDateTime dataAtual = LocalDateTime.now();
         PerguntaFrequenteEntity pergunta = mapper.toEntity(perguntaDto);
-
-        pergunta.setDataAtualizacao(dataAtual);
-        pergunta.setDataCriacao(dataAtual);
 
         pergunta = perguntaFrequenteRepository.save(pergunta);
 
@@ -85,12 +79,6 @@ public class PerguntaFrequenteService {
         boolean ordemAlterada = perguntaDto.getOrdem().compareTo(pergunta.getOrdem()) != 0;
 
         mapper.updateEntityFromDto(pergunta, perguntaDto);
-
-//        pergunta.setPergunta(perguntaDto.getPergunta());
-//        pergunta.setResposta(perguntaDto.getResposta());
-//        pergunta.setOrdem(perguntaDto.getOrdem());
-//        pergunta.setPublicado(perguntaDto.getPublicado());
-        pergunta.setDataAtualizacao(LocalDateTime.now());
 
         pergunta = perguntaFrequenteRepository.save(pergunta);
 
