@@ -138,6 +138,13 @@ public enum MessageKeyEnum {
 	 * MSG056 – Usuario não cadastradro no KeyCloak
 	 */
 	MSG056("MSG056"),
+	
+	/**
+	 * MSG060 – Sigla do parâmetro informado é inválido ou inexistente.
+	 */
+	MSG060("MSG060"),
+	
+	
     /**
      * MSG201 - Já existe uma tipologia com esse título. Informe um título diferente.
      */

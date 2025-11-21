@@ -1,6 +1,7 @@
 package br.gov.rj.pcapacitacao.service;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
@@ -11,8 +12,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
+import br.gov.rj.pcapacitacao.exception.ApplicationException;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
-import br.gov.rj.pcapacitacao.model.dto.ParametroDto;
+import br.gov.rj.pcapacitacao.model.dto.ParametroReqDto;
+import br.gov.rj.pcapacitacao.model.dto.ParametroRespDto;
 import br.gov.rj.pcapacitacao.model.entity.ParametroEntity;
 import br.gov.rj.pcapacitacao.model.mapper.ParametroMapper;
 import br.gov.rj.pcapacitacao.repository.ParametroRepository;
@@ -29,11 +32,11 @@ public class ParametroService {
 	
 	private ParametroMapper parametroMapper;
 	
-	public List<ParametroDto> listar() {
+	public List<ParametroRespDto> listar() {
 		return parametroMapper.toDtoList(parametroRepository.findAll());
 	}
 	
-	public ParametroDto obter(String sigla) throws NegocioException {
+	public ParametroRespDto obter(String sigla) throws NegocioException {
 		ParametroEntity parametro = parametroRepository.findById(sigla)
 				.orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
 		
@@ -41,24 +44,31 @@ public class ParametroService {
 	}
 	
 	@Transactional
-	public List<ParametroDto> salvar(List<ParametroDto> dtos){
+	public List<ParametroRespDto> salvar(List<ParametroReqDto> dtos) throws ApplicationException{
 		
 		Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-
-		String usuarioTemp = null;
-
+		
+		String usuario = null;
 		if (auth instanceof JwtAuthenticationToken jwtAuth) {
 		    Jwt token = jwtAuth.getToken();
-		    usuarioTemp = token.getClaimAsString("preferred_username");
+		    usuario = token.getClaimAsString("preferred_username");
 		}
-
-		final String usuario = usuarioTemp;
-
-		dtos.forEach(dto -> dto.setUsuario(usuario));
 		
-		List<ParametroEntity> entities = parametroRepository.saveAll(parametroMapper.toEntityList(dtos));
+		for(ParametroReqDto dto: dtos) {
+			Optional<ParametroEntity> entidade = parametroRepository.findById(dto.getSigla());
+			if(entidade.isEmpty()) {
+				throw new NegocioException(MessageKeyEnum.MSG060, dto.getSigla());
+			}
+			else {
+				ParametroEntity parametro = entidade.get();
+				parametro.setValor(dto.getValor());
+				parametro.setUsuario(usuario);
+	
+				parametroRepository.save(parametro);
+			}
+		}
 		
-		return parametroMapper.toDtoList(entities);
+		return parametroMapper.toDtoList(parametroRepository.findAll());
 		
 	}
 

@@ -14,7 +14,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import br.gov.rj.pcapacitacao.exception.ApplicationException;
-import br.gov.rj.pcapacitacao.model.dto.ParametroDto;
+import br.gov.rj.pcapacitacao.model.dto.ParametroReqDto;
+import br.gov.rj.pcapacitacao.model.dto.ParametroRespDto;
 import br.gov.rj.pcapacitacao.service.ParametroService;
 import jakarta.validation.Valid;
 import lombok.Data;
@@ -28,17 +29,17 @@ public class ParametroController {
 	private final ParametroService parametroService;
 	
 	@GetMapping(path = "/{sigla}")
-    public ResponseEntity<ParametroDto> obter(@PathVariable("sigla") String sigla) throws ApplicationException {
+    public ResponseEntity<ParametroRespDto> obter(@PathVariable("sigla") String sigla) throws ApplicationException {
         return ok(parametroService.obter(sigla));
     }
 	
 	@PutMapping
-    public ResponseEntity<List<ParametroDto>> salvar(@Valid @RequestBody List<ParametroDto> dtos) throws ApplicationException {
+    public ResponseEntity<List<ParametroRespDto>> salvar(@Valid @RequestBody List<ParametroReqDto> dtos) throws ApplicationException {
         return ResponseEntity.ok(parametroService.salvar(dtos));
     }
 	
 	@GetMapping(path = "/listar")
-    public ResponseEntity<List<ParametroDto>> listar() {
+    public ResponseEntity<List<ParametroRespDto>> listar() {
         return ok(parametroService.listar());
     }
 
