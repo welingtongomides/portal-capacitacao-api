@@ -1,16 +1,5 @@
 package br.gov.rj.pcapacitacao.service;
 
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Sort;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
-
 import br.com.devsuite.spring.dynamicquery.parameters.DynamicParameters;
 import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
 import br.gov.rj.pcapacitacao.exception.ApplicationException;
@@ -30,6 +19,15 @@ import br.gov.rj.pcapacitacao.repository.AvisoRepository;
 import br.gov.rj.pcapacitacao.service.utils.PaginacaoUtils;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 
 @Service
 @AllArgsConstructor
@@ -60,11 +58,7 @@ public class AvisoService {
 
         Optional<Long> max = avisoRepository.maxOrdem();
         Long ultimaOrdem = max.isEmpty() ? null : max.get();
-        LocalDateTime dataAtual = LocalDateTime.now();
         AvisoEntity aviso = mapper.toEntity(avisoDto);
-
-        aviso.setDataAtualizacao(dataAtual);
-        aviso.setDataCriacao(dataAtual);
 
         AvisoArquivoEntity avisoArquivo;
 
@@ -109,7 +103,6 @@ public class AvisoService {
         aviso.setDescricao(avisoDto.getDescricao());
         aviso.setPublicado(avisoDto.getPublicado());
         aviso.setOrdem(avisoDto.getOrdem());
-        aviso.setDataAtualizacao(LocalDateTime.now());
 
         if (avisoDto.getArquivos() != null) {
             AvisoArquivoEntity avisoArquivo;

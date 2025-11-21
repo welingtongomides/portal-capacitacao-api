@@ -1,7 +1,5 @@
 package br.gov.rj.pcapacitacao.model.entity;
 
-import java.time.LocalDateTime;
-
 import br.gov.rj.pcapacitacao.model.converter.SimNaoBooleanConverter;
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
@@ -9,18 +7,28 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
 import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-@Getter
-@Setter
+import java.time.LocalDateTime;
+
 @Entity
 @Table(name = "TB_PERGUNTA_FREQUENTE")
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+@Getter
+@Setter
 public class PerguntaFrequenteEntity {
     @Id
-    @SequenceGenerator(name = "PERGUNTA_SEQ_GENERATOR", sequenceName = "SQ_PERGUNTA_FREQUENTE", allocationSize = 1, initialValue = 1, schema = "PORTAL_CAPACITACAO")
+    @SequenceGenerator(name = "PERGUNTA_SEQ_GENERATOR", sequenceName = "SQ_PERGUNTA_FREQUENTE", allocationSize = 1, schema = "PORTAL_CAPACITACAO")
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "PERGUNTA_SEQ_GENERATOR")
     @Column(name = "ID_PERGUNTA_FREQUENTE")
     private Long id;
@@ -45,4 +53,14 @@ public class PerguntaFrequenteEntity {
     @Column(name = "DT_ATUALIZACAO")
     private LocalDateTime dataAtualizacao;
 
+    @PrePersist
+    public void addDataCriacao() {
+        this.dataCriacao = LocalDateTime.now();
+        addDataAtualizacao();
+    }
+
+    @PreUpdate
+    public void addDataAtualizacao() {
+        this.dataAtualizacao = LocalDateTime.now();
+    }
 }

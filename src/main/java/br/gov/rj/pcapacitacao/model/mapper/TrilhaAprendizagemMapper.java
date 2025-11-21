@@ -2,9 +2,13 @@ package br.gov.rj.pcapacitacao.model.mapper;
 
 import java.util.List;
 
+import br.gov.rj.pcapacitacao.model.dto.trilhaaprendizagem.TrilhaAprendizagemReqDto;
+import br.gov.rj.pcapacitacao.model.dto.trilhaaprendizagem.TrilhaAprendizagemRespDto;
+import br.gov.rj.pcapacitacao.model.entity.TrilhaAprendizagemEntity;
 import org.mapstruct.IterableMapping;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
+import org.mapstruct.MappingTarget;
 import org.mapstruct.Named;
 import org.mapstruct.ReportingPolicy;
 
@@ -19,10 +23,6 @@ public interface TrilhaAprendizagemMapper extends BaseGenericObjectMapper {
     @IterableMapping(qualifiedByName = "toMapNativeTrilha")
     List<TrilhaAprendizagemItemRespDto> toMapNativeTrilha(List<Object> list);
 
-//    TrilhaAprendizagemRespDto toDto(TrilhaAprendizagemEntity entity);
-
-    List<TrilhaAprendizadoTipologiaRespDto> toDto(List<TrilhaAprendizadoTipologiaEntity> tipologias);
-    TrilhaAprendizadoArquivoRespDto toDto(TrilhaAprendizadoArquivoEntity entity);
     List<TrilhaAprendizadoArquivoRespDto> toArquivosDto(List<TrilhaAprendizadoArquivoEntity> arquivos);
     @Named("toMapNativeTrilha")
     @Mapping(target = "id", expression = "java(toLong(value, 0))")
@@ -33,7 +33,11 @@ public interface TrilhaAprendizagemMapper extends BaseGenericObjectMapper {
     @Mapping(target = "curso", expression = "java(toString(value, 5))")
     TrilhaAprendizagemItemRespDto toMapNativeTrilha(Object value);
 
-//    TrilhaAprendizagemEntity toEntity(TrilhaAprendizagemReqDto dto);
+    TrilhaAprendizagemRespDto toDto(TrilhaAprendizagemEntity entity);
+    TrilhaAprendizagemEntity toEntity(TrilhaAprendizagemReqDto dto);
 
-//    void updateEntityFromDto(@MappingTarget TrilhaAprendizagemEntity entity, TrilhaAprendizagemReqDto dto);
+    List<TrilhaAprendizadoTipologiaRespDto> toDto(List<TrilhaAprendizadoTipologiaEntity> tipologias);
+    TrilhaAprendizadoArquivoRespDto toDto(TrilhaAprendizadoArquivoEntity entity);
+
+    void updateEntityFromDto(@MappingTarget TrilhaAprendizagemEntity entity, TrilhaAprendizagemReqDto dto);
 }

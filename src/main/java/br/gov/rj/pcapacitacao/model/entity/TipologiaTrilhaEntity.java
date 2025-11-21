@@ -1,7 +1,5 @@
 package br.gov.rj.pcapacitacao.model.entity;
 
-import java.time.LocalDateTime;
-
 import br.gov.rj.pcapacitacao.model.converter.SimNaoBooleanConverter;
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
@@ -9,30 +7,37 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
 import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-@Getter
-@Setter
+import java.time.LocalDateTime;
+
 @Entity
 @Table(name = "TB_TIPOLOGIA_CURSO")
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+@Getter
+@Setter
 public class TipologiaTrilhaEntity {
     @Id
-    @SequenceGenerator(name = "TIPOLOGIA_SEQ_GENERATOR", sequenceName = "SQ_TIPOLOGIA_CURSO", allocationSize = 1, initialValue = 1, schema = "PORTAL_CAPACITACAO")
+    @SequenceGenerator(name = "TIPOLOGIA_SEQ_GENERATOR", sequenceName = "SQ_TIPOLOGIA_CURSO", allocationSize = 1, schema = "PORTAL_CAPACITACAO")
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "TIPOLOGIA_SEQ_GENERATOR")
     @Column(name = "ID_TIPOLOGIA_CURSO")
     private Long id;
 
-    @Size(max = 250)
     @NotNull
     @Column(name = "DS_TITULO")
     private String titulo;
 
-    @Size(max = 1000)
     @Column(name = "DS_DESCRICAO")
     private String descricao;
 
@@ -49,4 +54,14 @@ public class TipologiaTrilhaEntity {
     @Column(name = "DT_ATUALIZACAO")
     private LocalDateTime dataAtualizacao;
 
+    @PrePersist
+    public void addDataCriacao() {
+        this.dataCriacao = LocalDateTime.now();
+        addDataAtualizacao();
+    }
+
+    @PreUpdate
+    public void addDataAtualizacao() {
+        this.dataAtualizacao = LocalDateTime.now();
+    }
 }
