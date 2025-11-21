@@ -51,7 +51,7 @@ public class ArquivoController {
         return ResponseEntity.status(HttpStatus.OK).body(service.obterArquivo(id));
     }
 
-    @GetMapping(path = "/{id}/preview", produces = MediaType.APPLICATION_OCTET_STREAM_VALUE)
+    @GetMapping(path = "/preview/{id}", produces = MediaType.APPLICATION_OCTET_STREAM_VALUE)
     public ResponseEntity<byte[]> preview(@PathVariable("id") Long id) throws ApplicationException {
         ArquivoEntity arquivoEntity = service.obterArquivoEntidade(id);
 
