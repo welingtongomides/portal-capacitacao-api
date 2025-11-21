@@ -11,7 +11,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class ParametroDto {
+public class ParametroRespDto {
 	
 	private String sigla;
 	private String descricao;

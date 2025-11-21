@@ -6,7 +6,7 @@ import org.mapstruct.InjectionStrategy;
 import org.mapstruct.Mapper;
 import org.mapstruct.ReportingPolicy;
 
-import br.gov.rj.pcapacitacao.model.dto.ParametroDto;
+import br.gov.rj.pcapacitacao.model.dto.ParametroRespDto;
 import br.gov.rj.pcapacitacao.model.entity.ParametroEntity;
 
 @Mapper(componentModel = "spring", 
@@ -14,12 +14,12 @@ import br.gov.rj.pcapacitacao.model.entity.ParametroEntity;
 		injectionStrategy = InjectionStrategy.FIELD)
 public abstract class ParametroMapper implements BaseGenericObjectMapper{
 	
-	public abstract ParametroDto toDto(ParametroEntity entity);
+	public abstract ParametroRespDto toDto(ParametroEntity entity);
 	
-	public abstract ParametroEntity toEntity(ParametroDto dto);
+	public abstract ParametroEntity toEntity(ParametroRespDto dto);
 	
-	public abstract List<ParametroDto> toDtoList(List<ParametroEntity> entities);
+	public abstract List<ParametroRespDto> toDtoList(List<ParametroEntity> entities);
 	
-	public abstract List<ParametroEntity> toEntityList(List<ParametroDto> dtos);
+	public abstract List<ParametroEntity> toEntityList(List<ParametroRespDto> dtos);
 	
 }
