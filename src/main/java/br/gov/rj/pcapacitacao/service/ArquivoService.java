@@ -54,12 +54,12 @@ public class ArquivoService {
         List<ArquivoEntity> arquivos = new ArrayList<>();
 
         for (MultipartFile arquivo : arquivosMultipart) {
-
             ArquivoEntity arquivoEntity = new ArquivoEntity();
 
             try {
                 arquivoEntity.setArquivo(arquivo.getBytes());
                 arquivoEntity.setTamanho(arquivo.getSize());
+                arquivoEntity.setContentType(arquivo.getContentType());
             } catch (Exception e) {
                 throw new NegocioException(MessageKeyEnum.MSG039);
             }
@@ -89,6 +89,7 @@ public class ArquivoService {
         arquivoEntity.setNome(arquivo.getOriginalFilename());
         arquivoEntity.setDataCadastro(LocalDateTime.now());
         arquivoEntity.setTipo(resolveTipoArquivo(arquivo.getContentType()));
+        arquivoEntity.setContentType(arquivo.getContentType());
         arquivoEntity.setIsTemporario(TRUE);
 
         return mapper.toMapArquivoRespDto(repository.save(arquivoEntity));
@@ -153,4 +154,5 @@ public class ArquivoService {
         }
         return TipoArquivoEnum.DOCUMENTO;
     }
+
 }
