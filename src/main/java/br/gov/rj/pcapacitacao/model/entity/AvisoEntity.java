@@ -3,6 +3,8 @@ package br.gov.rj.pcapacitacao.model.entity;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import org.springframework.data.annotation.CreatedDate;
+
 import br.gov.rj.pcapacitacao.model.converter.SimNaoBooleanConverter;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -41,6 +43,7 @@ public class AvisoEntity {
     @Column(name = "NR_ORDENACAO")
     private Long ordem;
 
+    @CreatedDate
     @Column(name = "DT_CRIACAO")
     private LocalDateTime dataCriacao;
 

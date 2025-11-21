@@ -21,4 +21,7 @@ public class ArquivoRespDto {
 	private Boolean isTemporario = false;
 	private Long tamanho;
 
+	public ArquivoRespDto(Long id) {
+		this.id = id;
+	}
 }

@@ -1,7 +1,12 @@
 package br.gov.rj.pcapacitacao.model.entity;
 
+import java.time.LocalDateTime;
+import java.util.List;
+
+import br.gov.rj.pcapacitacao.model.converter.SimNaoBooleanConverter;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
@@ -14,9 +19,6 @@ import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
-
-import java.time.LocalDateTime;
-import java.util.List;
 
 @Getter
 @Setter
@@ -36,6 +38,7 @@ public class TrilhaAprendizagemEntity {
     private String descricao;
 
     @Column(name = "FL_PUBLICADO")
+    @Convert(converter = SimNaoBooleanConverter.class)
     private Boolean publicado;
 
     @Column(name = "NR_ORDENACAO")
@@ -49,9 +52,12 @@ public class TrilhaAprendizagemEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "ID_ARQUIVO")
-    private ArquivoEntity arquivo;
+    private ArquivoEntity imagem;
 
     @OneToMany(cascade = CascadeType.ALL, mappedBy = "trilhaAprendizagem")
     private List<TrilhaAprendizadoArquivoEntity> arquivos;
+
+    @OneToMany(cascade = CascadeType.ALL, mappedBy = "trilhaAprendizagem")
+    private List<TrilhaAprendizadoTipologiaEntity> tipologias;
 
 }

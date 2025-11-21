@@ -13,6 +13,7 @@ public class TrilhaAprendizagemItemRespDto {
     private Long id;
     private String titulo;
     private String descricao;
+    private String curso;
     private Boolean publicado;
     private Long ordenacao;
 }

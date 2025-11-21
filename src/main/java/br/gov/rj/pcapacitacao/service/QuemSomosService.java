@@ -1,19 +1,5 @@
 package br.gov.rj.pcapacitacao.service;
 
-import static br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum.MSG042;
-
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.stream.Collectors;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import br.com.devsuite.spring.dynamicquery.parameters.DynamicParameters;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
 import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
@@ -33,6 +19,15 @@ import br.gov.rj.pcapacitacao.service.utils.PaginacaoUtils;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.*;
+import java.util.stream.Collectors;
+
+import static br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum.MSG042;
 
 @Service
 @AllArgsConstructor
@@ -51,7 +46,9 @@ public class QuemSomosService {
         DynamicParameters parameters = DynamicParameters.get();
         parameters.appendLike("titulo", titulo != null ? titulo.toUpperCase() : null);
         parameters.appendLike("descricao", descricao != null ? descricao.toUpperCase() : null);
-        parameters.appendSimNao("publicado", publicado);
+        if (Objects.nonNull(publicado)) {
+            parameters.appendSimNao("publicado", publicado);
+        }
 
         Integer count = mapper
                 .toInteger(repository.findOneNative("quemsomos-paginado-count", parameters));
@@ -76,7 +73,6 @@ public class QuemSomosService {
     }
 
     @Transactional
-
     public QuemSomosRespDto salvar(QuemSomosReqDto dto) throws NegocioException {
         // Converte DTO principal para entidade
         QuemSomosEntity entity = mapper.toEntitySemBlocos(dto); // sem os blocos inicialmente

@@ -1,14 +1,15 @@
 package br.gov.rj.pcapacitacao.repository;
 
-import br.com.devsuite.spring.dynamicquery.repository.DynamicNativeQueryRepository;
-import br.com.devsuite.spring.dynamicquery.repository.DynamicQueryRepository;
-import br.gov.rj.pcapacitacao.model.entity.TrilhaAprendizagemEntity;
+import java.util.List;
+import java.util.Optional;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
-import java.util.List;
-import java.util.Optional;
+import br.com.devsuite.spring.dynamicquery.repository.DynamicNativeQueryRepository;
+import br.com.devsuite.spring.dynamicquery.repository.DynamicQueryRepository;
+import br.gov.rj.pcapacitacao.model.entity.TrilhaAprendizagemEntity;
 
 @Repository
 public interface TrilhaAprendizagemRepository extends JpaRepository<TrilhaAprendizagemEntity, Long>, DynamicQueryRepository, DynamicNativeQueryRepository {
@@ -16,4 +17,7 @@ public interface TrilhaAprendizagemRepository extends JpaRepository<TrilhaAprend
 
     @Query(value = "SELECT max(t.ordenacao) FROM TrilhaAprendizagemEntity t")
     Optional<Long> maxOrdem();
+
+    @Query(value = "select count(*) from rl_trilha_aprendiz_tipologia where id_tipologia_curso = ?1",  nativeQuery = true)
+    long obterQtdTrilhasByTipologia(Long tipologia);
 }

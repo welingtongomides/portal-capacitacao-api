@@ -20,11 +20,10 @@ import lombok.Setter;
 @Setter
 @Entity
 @Table(name = "TB_TIPOLOGIA_CURSO")
-public class TipologiaCursoEntity {
+public class TipologiaTrilhaEntity {
     @Id
     @SequenceGenerator(name = "TIPOLOGIA_SEQ_GENERATOR", sequenceName = "SQ_TIPOLOGIA_CURSO", allocationSize = 1, initialValue = 1, schema = "PORTAL_CAPACITACAO")
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "TIPOLOGIA_SEQ_GENERATOR")
-
     @Column(name = "ID_TIPOLOGIA_CURSO")
     private Long id;
 

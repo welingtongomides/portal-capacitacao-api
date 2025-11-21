@@ -89,7 +89,6 @@ public enum MessageKeyEnum {
      */
     MSG040("MSG040"),
 
-
 	/**
 	 * MSG041 – Não foi possivel excluir esse registro.
 	 */
@@ -129,7 +128,16 @@ public enum MessageKeyEnum {
 	 * MSG040 – CPF obrigatório
 	 */
 	MSG054("MSG054"),
+	
+	/**
+	 * MSG055 – CPF do usuario ja cadastradro no KeyCloak
+	 */
+	MSG055("MSG055"),
     
+		/**
+	 * MSG056 – Usuario não cadastradro no KeyCloak
+	 */
+	MSG056("MSG056"),
     /**
      * MSG201 - Já existe uma tipologia com esse título. Informe um título diferente.
      */
@@ -138,6 +146,15 @@ public enum MessageKeyEnum {
      * MSG202 - Já existe uma trilha com esse título. Informe um título diferente.
      */
     MSG202("MSG202"),
+    /**
+     * MSG203 - N\u00E3o foi poss\u00EDvel excluir essa tipologia: h\u00E1 cursos vinculados.
+     */
+    MSG203("MSG203"),
+    /**
+     * MSG204 - N\u00E3o foi poss\u00EDvel excluir essa tipologia: h\u00E1 trilhas de aprendizagem vinculadas.
+     */
+    MSG204("MSG204"),
+
     /**
 	 * ENTITY_NOTFOUND – Valor para {0} inválido ou inexistente.
 	 */
