@@ -245,7 +245,6 @@ public class TrilhaAprendizagemService {
     }
 
     public TrilhaAprendizagemRespDto obter(Long id) throws ApplicationException {
-        //        return mapper.toDto(trilha);
         TrilhaAprendizagemEntity trilha = trilhaAprendizagemRepository.findById(id).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
         TrilhaAprendizagemRespDto dto = new TrilhaAprendizagemRespDto();
         dto.setId(trilha.getId());
