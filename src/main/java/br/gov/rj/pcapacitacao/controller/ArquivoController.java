@@ -1,5 +1,8 @@
 package br.gov.rj.pcapacitacao.controller;
 
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.net.URLConnection;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -46,6 +49,34 @@ public class ArquivoController {
     @GetMapping(path = "/{id}")
     public ResponseEntity<ArquivoRespDto> obterArquivo(@PathVariable("id") Long id) throws ApplicationException {
         return ResponseEntity.status(HttpStatus.OK).body(service.obterArquivo(id));
+    }
+
+    @GetMapping(path = "/preview/{id}", produces = MediaType.APPLICATION_OCTET_STREAM_VALUE)
+    public ResponseEntity<byte[]> preview(@PathVariable("id") Long id) throws ApplicationException {
+        ArquivoEntity arquivoEntity = service.obterArquivoEntidade(id);
+
+        HttpHeaders headers = new HttpHeaders();
+
+        // Se a entidade não tiver contentType, tentar detectar automaticamente
+        String contentType = arquivoEntity.getContentType();
+        if (contentType == null || contentType.isBlank()) {
+            try {
+                contentType = URLConnection.guessContentTypeFromStream(
+                        new ByteArrayInputStream(arquivoEntity.getArquivo())
+                );
+            } catch (IOException e) {
+                contentType = null;
+            }
+        }
+
+        // Se ainda não conseguir descobrir, usa o padrão
+        if (contentType == null || contentType.isBlank()) {
+            contentType = MediaType.APPLICATION_OCTET_STREAM_VALUE;
+        }
+
+        headers.setContentType(MediaType.parseMediaType(contentType));
+
+        return new ResponseEntity<>(arquivoEntity.getArquivo(), headers, HttpStatus.OK);
     }
 
     @GetMapping(path = "/download/{idArquivo}")

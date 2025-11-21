@@ -41,6 +41,9 @@ public class ArquivoEntity {
 	@Column(name = "VL_TAMANHO_ARQUIVO",length = 255)
 	private Long tamanho;
 
+	@Column(name = "DS_CONTENT_TYPE")
+	private String contentType;
+
 	@Lob
 	@Column(name = "DS_ARQUIVO_BLOB")
 	private byte[] arquivo;
