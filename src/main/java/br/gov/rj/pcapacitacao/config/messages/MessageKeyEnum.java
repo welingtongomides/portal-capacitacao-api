@@ -85,7 +85,7 @@ public enum MessageKeyEnum {
 	MSG039("MSG039"),
 
     /**
-     * MSG040 – Já existe um aviso com esse título
+     * MSG040 – Já existe um aviso com esse título. Informe um título diferente
      */
     MSG040("MSG040"),
 
@@ -125,7 +125,7 @@ public enum MessageKeyEnum {
 	MSG053("MSG053"),
 	
 	/**
-	 * MSG040 – CPF obrigatório
+	 * MSG054 – CPF obrigatório
 	 */
 	MSG054("MSG054"),
 	
