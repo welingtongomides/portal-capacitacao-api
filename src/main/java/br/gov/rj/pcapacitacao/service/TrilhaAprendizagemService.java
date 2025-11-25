@@ -268,7 +268,7 @@ public class TrilhaAprendizagemService {
     @Transactional(propagation = Propagation.REQUIRED, readOnly = false)
     public void realizarOrdenacao(TrilhaAprendizagemEntity entity) {
         Long ordem = 1L;
-        for (TrilhaAprendizagemEntity ordemAtual : trilhaAprendizagemRepository.findAll(Sort.by("ordem"))) {
+        for (TrilhaAprendizagemEntity ordemAtual : trilhaAprendizagemRepository.findAll(Sort.by("ordenacao"))) {
             if (entity.getId().equals(ordemAtual.getId())) {
                 continue;
             }
