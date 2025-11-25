@@ -46,6 +46,11 @@ spring:
           jwk-set-uri: ${keycloak.integracao.host}/realms/${keycloak.integracao.realm}/protocol/openid-connect/certs
           issuer-uri: ${keycloak.integracao.host}/realms/${keycloak.integracao.realm}
 
+  mail:
+    server: ${MAIL_SERVER:mascate.tarea.lan}
+    user: ${MAIL_USER:fenix@tarea.local}
+    port: ${MAIL_PORT:25}
+    passwd: ${MAIL_PASSWD:123456}
 
 management:
   endpoints:
