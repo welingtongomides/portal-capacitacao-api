@@ -48,10 +48,14 @@ public class CursoService {
         return mapper.toDto(cursoRepository.save(entity));
     }
 
-    public CursoRespDto alterar(@Valid CursoReqDto request) throws ApplicationException {
+    public CursoRespDto alterar(Long id, @Valid CursoReqDto request) throws ApplicationException {
 
         if (request.getId() == null) {
             throw new NegocioException(MessageKeyEnum.ID_INVALIDO);
+        }
+
+        if (id.compareTo(request.getId()) != 0) {
+            throw new NegocioException(MessageKeyEnum.ID_INVALIDO_URL);
         }
 
         CursoEntity entity = cursoRepository.findById(request.getId()).orElseThrow(RecursoNaoEncontradoException::new);

@@ -65,9 +65,10 @@ public class QuemSomosController {
         return ResponseEntity.status(HttpStatus.CREATED).body(service.salvar(quemSomosReqDto));
     }
 
-    @PutMapping
-    public ResponseEntity<QuemSomosRespDto> atualizar(@RequestBody @Valid QuemSomosReqDto quemSomosReqDto) throws ApplicationException {
-        return ResponseEntity.status(HttpStatus.OK).body(service.atualizar(quemSomosReqDto));
+    @PutMapping("/{id}")
+    public ResponseEntity<QuemSomosRespDto> atualizar(@PathVariable("id") Long id,
+                                                      @RequestBody @Valid QuemSomosReqDto quemSomosReqDto) throws ApplicationException {
+        return ResponseEntity.status(HttpStatus.OK).body(service.alterar(id, quemSomosReqDto));
     }
 
 }

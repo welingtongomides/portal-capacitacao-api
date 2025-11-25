@@ -1,6 +1,7 @@
 package br.gov.rj.pcapacitacao.service;
 
 import br.com.devsuite.spring.dynamicquery.parameters.DynamicParameters;
+import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
 import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
 import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
@@ -110,7 +111,15 @@ public class QuemSomosService {
     }
 
     @Transactional
-    public QuemSomosRespDto atualizar(@Valid QuemSomosReqDto quemSomosReqDto) throws RecursoNaoEncontradoException, NegocioException {
+    public QuemSomosRespDto alterar(Long id, @Valid QuemSomosReqDto quemSomosReqDto) throws RecursoNaoEncontradoException, NegocioException {
+        if (quemSomosReqDto.getId() == null) {
+            throw new NegocioException(MessageKeyEnum.ID_INVALIDO);
+        }
+
+        if (id.compareTo(quemSomosReqDto.getId()) != 0) {
+            throw new NegocioException(MessageKeyEnum.ID_INVALIDO_URL);
+        }
+
         QuemSomosEntity quemSomosEntity = repository.findById(quemSomosReqDto.getId()).orElseThrow(RecursoNaoEncontradoException::new);
 
         mapper.updateEntitySemBlocosFromDto(quemSomosReqDto, quemSomosEntity);

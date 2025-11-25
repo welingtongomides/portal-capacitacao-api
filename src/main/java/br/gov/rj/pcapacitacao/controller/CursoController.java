@@ -61,9 +61,10 @@ public class CursoController {
         return ResponseEntity.status(HttpStatus.CREATED).body(cursoService.incluir(request));
     }
 
-    @PutMapping
-    public ResponseEntity<CursoRespDto> alterar(@Valid @RequestBody CursoReqDto request) throws ApplicationException {
-        return ResponseEntity.status(HttpStatus.OK).body(cursoService.alterar(request));
+    @PutMapping("/{id}")
+    public ResponseEntity<CursoRespDto> alterar(@PathVariable("id") Long id,
+                                                @Valid @RequestBody CursoReqDto request) throws ApplicationException {
+        return ResponseEntity.status(HttpStatus.OK).body(cursoService.alterar(id, request));
     }
 
     @DeleteMapping("/{id}")
