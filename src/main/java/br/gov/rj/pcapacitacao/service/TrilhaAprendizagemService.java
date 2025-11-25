@@ -118,7 +118,7 @@ public class TrilhaAprendizagemService {
         if (!lista.isEmpty()) {
             for (TrilhaAprendizagemEntity trilha : lista) {
                 if (!trilha.getId().equals(trilhaDto.getId())) {
-                    throw new NegocioException(MessageKeyEnum.MSG040);
+                    throw new NegocioException(MessageKeyEnum.MSG202);
                 }
             }
         }
