@@ -17,6 +17,8 @@ import lombok.Data;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @Service
 @AllArgsConstructor
 @Data
@@ -26,13 +28,9 @@ public class TurmaService {
     private TurmaMapper mapper;
 
     @Transactional(rollbackFor = Exception.class)
-    public TurmaRespDto incluir(Long idCurso, @Valid TurmaReqDto request) throws ApplicationException {
+    public TurmaRespDto incluir(@Valid TurmaReqDto request) throws ApplicationException {
         if (request.getIdCurso() == null) {
             throw new NegocioException(MessageKeyEnum.ID_INVALIDO);
-        }
-
-        if (idCurso.compareTo(request.getIdCurso()) != 0) {
-            throw new NegocioException(MessageKeyEnum.ID_INVALIDO_URL);
         }
 
         CursoEntity cursoEntity = cursoRepository.findById(request.getIdCurso()).orElseThrow(RecursoNaoEncontradoException::new);
@@ -43,23 +41,23 @@ public class TurmaService {
         return mapper.toDto(repository.save(entity));
     }
 
-    public TurmaRespDto obter(Long idCurso, Long idTurma) throws RecursoNaoEncontradoException {
-        cursoRepository.findById(idCurso).orElseThrow(RecursoNaoEncontradoException::new);
+    public TurmaRespDto obter(Long idTurma) throws RecursoNaoEncontradoException {
         TurmaEntity entityTurma = repository.findById(idTurma).orElseThrow(RecursoNaoEncontradoException::new);
 
         return mapper.toDto(entityTurma);
     }
 
-    public void deletar(Long id, Long idTurma) throws RecursoNaoEncontradoException {
-        cursoRepository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
+    public void deletar(Long idTurma) throws RecursoNaoEncontradoException {
         TurmaEntity entityTurma = repository.findById(idTurma).orElseThrow(RecursoNaoEncontradoException::new);
 
         //TODO verificar se podemos excluir uma turma que tenha inscrições...
         repository.delete(entityTurma);
     }
 
-    public TurmaRespDto alterar(Long idCurso, Long idTurma, @Valid TurmaReqDto request) throws ApplicationException {
-        validarIdCursoIdTurmaRequestPath(idCurso, idTurma, request);
+    public TurmaRespDto alterar(Long idTurma, @Valid TurmaReqDto request) throws ApplicationException {
+        validarIdCursoIdTurmaRequestPath(idTurma, request);
+
+        CursoEntity cursoEntity = cursoRepository.findById(request.getIdCurso()).orElseThrow(RecursoNaoEncontradoException::new);
         TurmaEntity entityTurma = repository.findById(idTurma).orElseThrow(RecursoNaoEncontradoException::new);
 
         mapper.updateEntityFromDto(entityTurma, request);
@@ -68,13 +66,9 @@ public class TurmaService {
         return mapper.toDto(entityTurma);
     }
 
-    private void validarIdCursoIdTurmaRequestPath(Long idCurso, Long idTurma, TurmaReqDto request) throws NegocioException, RecursoNaoEncontradoException {
+    private void validarIdCursoIdTurmaRequestPath(Long idTurma, TurmaReqDto request) throws NegocioException {
         if (request.getIdCurso() == null) {
             throw new NegocioException(MessageKeyEnum.ID_INVALIDO);
-        }
-
-        if (idCurso.compareTo(request.getIdCurso()) != 0) {
-            throw new NegocioException(MessageKeyEnum.ID_INVALIDO_URL);
         }
 
         if (request.getIdTurma() == null) {
@@ -83,7 +77,13 @@ public class TurmaService {
         if (idTurma.compareTo(request.getIdTurma()) != 0) {
             throw new NegocioException(MessageKeyEnum.ID_INVALIDO_URL);
         }
+    }
 
-        cursoRepository.findById(idCurso).orElseThrow(RecursoNaoEncontradoException::new);
+    public List<TurmaRespDto> obterTurmasCursos(Long idCurso) throws RecursoNaoEncontradoException {
+        CursoEntity cursoEntity = cursoRepository.findById(idCurso).orElseThrow(RecursoNaoEncontradoException::new);
+
+        List<TurmaEntity> allByCursoId = repository.findAllByCursoId(idCurso);
+
+        return mapper.toDtoList(allByCursoId);
     }
 }

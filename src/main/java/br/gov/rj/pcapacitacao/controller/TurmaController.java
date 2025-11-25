@@ -12,38 +12,45 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 
 @RestController
-@RequestMapping("/cursos/{idCurso}/turmas")
+@RequestMapping("/turmas")
 @Data
 public class TurmaController {
 
     @Autowired
     private TurmaService service;
 
-    @GetMapping("/{idTurma}")
-    public ResponseEntity<TurmaRespDto> obter(@PathVariable("idCurso") Long idCurso,
-                                              @PathVariable("idTurma") Long idTurma) throws RecursoNaoEncontradoException {
-        return ResponseEntity.ok(service.obter(idCurso, idTurma));
+    @GetMapping("/{id}")
+    public ResponseEntity<TurmaRespDto> obter(
+            @PathVariable("id") Long id) throws RecursoNaoEncontradoException {
+        return ResponseEntity.ok(service.obter(id));
+    }
+
+    @GetMapping("/cursos/{idCurso}")
+    public ResponseEntity<List<TurmaRespDto>> obterTurmasCursos(@PathVariable("idCurso") Long idCurso) throws RecursoNaoEncontradoException {
+        return ResponseEntity.ok(service.obterTurmasCursos(idCurso));
     }
 
     @PostMapping
-    public ResponseEntity<TurmaRespDto> incluir(@PathVariable("idCurso") Long idCurso,
-                                                @Valid @RequestBody TurmaReqDto request) throws ApplicationException {
-        return ResponseEntity.status(HttpStatus.CREATED).body(service.incluir(idCurso, request));
+    public ResponseEntity<TurmaRespDto> incluir(
+            @Valid @RequestBody TurmaReqDto request) throws ApplicationException {
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.incluir(request));
     }
 
-    @PutMapping("/{idTurma}")
-    public ResponseEntity<TurmaRespDto> alterar(@PathVariable("idCurso") Long idCurso,
-                                                @PathVariable("idTurma") Long idTurma,
-                                                @Valid @RequestBody TurmaReqDto request) throws ApplicationException {
-        return ResponseEntity.status(HttpStatus.OK).body(service.alterar(idCurso, idTurma, request));
+    @PutMapping("/{id}")
+    public ResponseEntity<TurmaRespDto> alterar(
+            @PathVariable("id") Long id,
+            @Valid @RequestBody TurmaReqDto request) throws ApplicationException {
+        return ResponseEntity.status(HttpStatus.OK).body(service.alterar(id, request));
     }
 
-    @DeleteMapping("/{idTurma}")
-    public ResponseEntity<Void> deletar(@PathVariable("idCurso") Long idCurso,
-                                        @PathVariable("idTurma") Long idTurma) throws RecursoNaoEncontradoException {
-        service.deletar(idCurso, idTurma);
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deletar(
+            @PathVariable("id") Long id) throws RecursoNaoEncontradoException {
+        service.deletar(id);
         return ResponseEntity.ok().build();
     }
 }
