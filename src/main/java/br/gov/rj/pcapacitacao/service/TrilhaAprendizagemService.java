@@ -118,7 +118,7 @@ public class TrilhaAprendizagemService {
         if (!lista.isEmpty()) {
             for (TrilhaAprendizagemEntity trilha : lista) {
                 if (!trilha.getId().equals(trilhaDto.getId())) {
-                    throw new NegocioException(MessageKeyEnum.MSG040);
+                    throw new NegocioException(MessageKeyEnum.MSG202);
                 }
             }
         }
@@ -268,7 +268,7 @@ public class TrilhaAprendizagemService {
     @Transactional(propagation = Propagation.REQUIRED, readOnly = false)
     public void realizarOrdenacao(TrilhaAprendizagemEntity entity) {
         Long ordem = 1L;
-        for (TrilhaAprendizagemEntity ordemAtual : trilhaAprendizagemRepository.findAll(Sort.by("ordem"))) {
+        for (TrilhaAprendizagemEntity ordemAtual : trilhaAprendizagemRepository.findAll(Sort.by("ordenacao"))) {
             if (entity.getId().equals(ordemAtual.getId())) {
                 continue;
             }
