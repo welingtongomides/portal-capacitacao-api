@@ -29,7 +29,7 @@ public class TurmaController {
         return ResponseEntity.ok(service.obter(id));
     }
 
-    @GetMapping("/cursos/{idCurso}")
+    @GetMapping("/curso/{idCurso}")
     public ResponseEntity<List<TurmaRespDto>> obterTurmasCursos(@PathVariable("idCurso") Long idCurso) throws RecursoNaoEncontradoException {
         return ResponseEntity.ok(service.obterTurmasCursos(idCurso));
     }
