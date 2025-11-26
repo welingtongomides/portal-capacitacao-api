@@ -92,7 +92,7 @@ public class CursoEntity {
     @Column(name = "DT_ATUALIZACAO")
     private LocalDateTime dataAtualizacao;
 
-    @OneToMany(cascade = CascadeType.ALL, mappedBy = "curso")
+    @OneToMany(mappedBy = "curso", cascade = CascadeType.ALL,  orphanRemoval = true)
     private List<CursoTipologiaEntity> tipologias;
 
     @PrePersist
