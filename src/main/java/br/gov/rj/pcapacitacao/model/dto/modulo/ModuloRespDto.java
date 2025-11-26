@@ -1,9 +1,11 @@
-package br.gov.rj.pcapacitacao.model.dto;
+package br.gov.rj.pcapacitacao.model.dto.modulo;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
+import java.util.List;
 
 @Data
 @NoArgsConstructor
@@ -11,11 +13,12 @@ import lombok.NoArgsConstructor;
 @Builder
 public class ModuloRespDto {
 	
-	private Long idModulo;
+	private Long id;
     private String titulo;
     private String descricaoModulo;
     private String local;
     private String outrasInformacoes;
     private String publicado;
+    private List<ModuloLinksRespDto> links;
 
 }
