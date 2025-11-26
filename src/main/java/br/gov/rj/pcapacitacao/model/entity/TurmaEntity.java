@@ -22,7 +22,7 @@ import lombok.NoArgsConstructor;
 public class TurmaEntity {
 
 	@Id
-	@SequenceGenerator(name = "TURMA_SEQ_GENERATOR", sequenceName = "SQ_TBCURSO", allocationSize = 1, initialValue = 1, schema = "PORTAL_CAPACITACAO")
+	@SequenceGenerator(name = "TURMA_SEQ_GENERATOR", sequenceName = "SQ_TBTURMA", allocationSize = 1, initialValue = 1, schema = "PORTAL_CAPACITACAO")
 	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "TURMA_SEQ_GENERATOR")
     @Column(name = "ID_TURMA", nullable = false)
     private Long idTurma;
@@ -48,7 +48,7 @@ public class TurmaEntity {
     @Convert(converter = SimNaoBooleanConverter.class)
     private Boolean indeterminado;
 
-    @Column(name = "ST_INCRICAO_TURMA", nullable = false)
+    @Column(name = "ST_INSCRICAO_TURMA", nullable = false)
     @Convert(converter = StatusTurmaEnumConverter.class)
     private StatusTurmaEnum statusInscricaoTurma;
 

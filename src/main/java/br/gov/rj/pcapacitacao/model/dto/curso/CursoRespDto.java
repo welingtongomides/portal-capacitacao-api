@@ -28,5 +28,6 @@ public class CursoRespDto {
     private Integer periodoCancelamento;
     private String descricaoCurso;
     private String conteudo;
+    private Integer quantidadeVagas;
 
 }
