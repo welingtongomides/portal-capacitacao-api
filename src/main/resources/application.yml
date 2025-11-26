@@ -50,7 +50,7 @@ spring:
     server: ${MAIL_SERVER:mascate.tarea.lan}
     user: ${MAIL_USER:fenix@tarea.local}
     port: ${MAIL_PORT:25}
-    passwd: ${MAIL_PASSWD:123456}
+    passwd: ${MAIL_PASSWD:87654321}
 
 management:
   endpoints:

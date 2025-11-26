@@ -6,10 +6,13 @@ import lombok.AllArgsConstructor;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
+
+import java.util.Properties;
 
 @Service
 public class MailService {
@@ -28,22 +31,27 @@ public class MailService {
         JavaMailSenderImpl mailSender = new JavaMailSenderImpl();
 
         mailSender.setHost(mailServer);
-        mailSender.setPort(Integer.valueOf(mailServer));
+        mailSender.setPort(Integer.valueOf(mailPort));
         mailSender.setUsername(mailUser);
         mailSender.setPassword(mailPasswd);
+
+        Properties props = mailSender.getJavaMailProperties();
+        props.put("mail.transport.protocol", "smtp");
+        props.put("mail.smtp.auth", "true");
+        props.put("mail.smtp.starttls.enable", "true");
+        props.put("mail.debug", "true");
 
         return mailSender;
     }
 
     public void enviarEmail(String remetente, String emailDestinatario, String assunto, String texto) throws ApplicationException {
         JavaMailSender mailSender = getJavaMailSender();
-        MimeMessage mensagem = mailSender.createMimeMessage();
+        SimpleMailMessage  mensagem = new SimpleMailMessage();
         try {
-            MimeMessageHelper helper = new MimeMessageHelper(mensagem, true, "UTF-8");
-            helper.setFrom(remetente);
-            helper.setTo(emailDestinatario);
-            helper.setSubject(assunto);
-            helper.setText(texto, true);
+            mensagem.setFrom(remetente);
+            mensagem.setTo(emailDestinatario);
+            mensagem.setSubject(assunto);
+            mensagem.setText(texto);
             mailSender.send(mensagem);
         } catch (Exception e) {
             logger.error(e.getMessage());
