@@ -53,7 +53,7 @@ public enum StatusInscricaoCursoEnum implements  BaseEnum,  Serializable {
 				return enumValue.get();
 			}
 		} catch (Exception e) {
-			throw new DominioException(MessageKeyEnum.ID_DOMINIO_INVALIDO, "TIPO_INSCRICAO_CURSO");
+			throw new DominioException(MessageKeyEnum.ID_DOMINIO_INVALIDO, "STATUS_INSCRICAO_CURSO");
 		}
 		return null;
 	}

@@ -1,5 +1,6 @@
 package br.gov.rj.pcapacitacao.model.entity;
 
+import br.gov.rj.pcapacitacao.model.converter.StatusAndamentoCursoEnumConverter;
 import br.gov.rj.pcapacitacao.model.converter.StatusInscricaoCursoEnumConverter;
 import br.gov.rj.pcapacitacao.model.enums.StatusInscricaoCursoEnum;
 import jakarta.persistence.Column;
@@ -37,7 +38,7 @@ public class InscricaoCursoEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "TB_INSCRICAO_CURSO_id_gen")
     @SequenceGenerator(name = "TB_INSCRICAO_CURSO_id_gen", sequenceName = "SQ_INSCRICAO_CURSO", allocationSize = 1)
-    @Column(name = "INSCRICAO_CURSO")
+    @Column(name = "ID_INSCRICAO_CURSO")
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -63,6 +64,10 @@ public class InscricaoCursoEntity {
     @Convert(converter = StatusInscricaoCursoEnumConverter.class)
     private StatusInscricaoCursoEnum statusInscricao;
 
+    @Column(name = "ST_ANDAMENTO")
+    @Convert(converter = StatusAndamentoCursoEnumConverter.class)
+    private StatusInscricaoCursoEnum statusAndamento;
+
     @Column(name = "DT_INICIO")
     private LocalDateTime dataInicio;
 
@@ -73,6 +78,7 @@ public class InscricaoCursoEntity {
     @PrePersist
     public void addDataCriacao() {
         this.dataInscricao = LocalDateTime.now();
+        this.statusAndamento = StatusInscricaoCursoEnum.PENDENTE;
         addDataAtualizacao();
     }
 
