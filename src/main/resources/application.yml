@@ -26,6 +26,10 @@ spring:
       idle-timeout: 10000
       auto-commit: false
 
+  jpa:
+    show-sql: true
+    format_sql: true
+
   servlet:
     multipart:
       max-file-size: -1
@@ -50,7 +54,7 @@ spring:
     server: ${MAIL_SERVER:mascate.tarea.lan}
     user: ${MAIL_USER:fenix@tarea.local}
     port: ${MAIL_PORT:25}
-    passwd: ${MAIL_PASSWD:87654321}
+    passwd: ${MAIL_PASSWD:123456}
 
 management:
   endpoints:

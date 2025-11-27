@@ -6,6 +6,7 @@ import lombok.AllArgsConstructor;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.mail.MailException;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
@@ -53,6 +54,9 @@ public class MailService {
             mensagem.setSubject(assunto);
             mensagem.setText(texto);
             mailSender.send(mensagem);
+        } catch (MailException ex) {
+            logger.error(ex.getMessage());
+            throw new ApplicationException("Falha ao conectar ao servidor de email");
         } catch (Exception e) {
             logger.error(e.getMessage());
             throw new ApplicationException("Falha ao enviar e-mail");

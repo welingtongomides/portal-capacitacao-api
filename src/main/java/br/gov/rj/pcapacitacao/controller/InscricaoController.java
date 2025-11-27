@@ -1,7 +1,7 @@
 package br.gov.rj.pcapacitacao.controller;
 
 import br.gov.rj.pcapacitacao.exception.ApplicationException;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricaoTurmaRespDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricaoCursoRespDto;
 import br.gov.rj.pcapacitacao.model.dto.inscricao.ItemInscricaoReqDto;
 import br.gov.rj.pcapacitacao.service.InscricaoService;
 import jakarta.validation.Valid;
@@ -21,7 +21,7 @@ public class InscricaoController {
     private InscricaoService inscricaoService;
 
     @PostMapping
-    public ResponseEntity<InscricaoTurmaRespDto> incluir(@Valid @RequestBody ItemInscricaoReqDto dto) throws ApplicationException {
+    public ResponseEntity<InscricaoCursoRespDto> incluir(@Valid @RequestBody ItemInscricaoReqDto dto) throws ApplicationException {
         return ResponseEntity.ok(inscricaoService.incluir(dto.getIdConta(), dto.getIdTurma()));
     }
 }
