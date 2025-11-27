@@ -3,6 +3,8 @@ package br.gov.rj.pcapacitacao.model.mapper;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import br.gov.rj.pcapacitacao.model.dto.curso.TipologiaCursoRespDto;
+import br.gov.rj.pcapacitacao.model.dto.tipologia.TipologiaRespDto;
 import br.gov.rj.pcapacitacao.model.entity.CursoTipologiaEntity;
 import br.gov.rj.pcapacitacao.model.entity.TipologiaTrilhaEntity;
 import org.mapstruct.IterableMapping;
@@ -35,10 +37,17 @@ public interface CursoMapper extends BaseGenericObjectMapper {
     @Mapping(target = "idTipologia", expression = "java(toLong(value, 3))")
     CursoTipologiaRespDto toCursoTipologiaList(Object value);
 
-    @Mapping(target = "tipologias", expression = "java(mapTipologias(dto.getTipologias()))")
+    @Mapping(target = "tipologias", ignore = true)
     void updateEntityFromDto(@MappingTarget CursoEntity entity, CursoReqDto dto);
 
     CursoRespDto toDto(CursoEntity curso);
+
+    TipologiaCursoRespDto toDto(TipologiaTrilhaEntity entity);
+
+    @Mapping(target = "id", source = "tipologia.id")
+    @Mapping(target = "titulo", source = "tipologia.titulo")
+    @Mapping(target = "descricao", source = "tipologia.descricao")
+    TipologiaCursoRespDto toDto(CursoTipologiaEntity entity);
 
     List<CursoRespDto> toDto(List<CursoEntity> cursos);
 
