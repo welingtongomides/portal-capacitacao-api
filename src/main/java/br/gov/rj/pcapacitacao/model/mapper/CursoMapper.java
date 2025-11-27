@@ -1,7 +1,12 @@
 package br.gov.rj.pcapacitacao.model.mapper;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
+import br.gov.rj.pcapacitacao.model.dto.curso.TipologiaCursoRespDto;
+import br.gov.rj.pcapacitacao.model.dto.tipologia.TipologiaRespDto;
+import br.gov.rj.pcapacitacao.model.entity.CursoTipologiaEntity;
+import br.gov.rj.pcapacitacao.model.entity.TipologiaTrilhaEntity;
 import org.mapstruct.IterableMapping;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -32,9 +37,17 @@ public interface CursoMapper extends BaseGenericObjectMapper {
     @Mapping(target = "idTipologia", expression = "java(toLong(value, 3))")
     CursoTipologiaRespDto toCursoTipologiaList(Object value);
 
+    @Mapping(target = "tipologias", ignore = true)
     void updateEntityFromDto(@MappingTarget CursoEntity entity, CursoReqDto dto);
 
     CursoRespDto toDto(CursoEntity curso);
+
+    TipologiaCursoRespDto toDto(TipologiaTrilhaEntity entity);
+
+    @Mapping(target = "id", source = "tipologia.id")
+    @Mapping(target = "titulo", source = "tipologia.titulo")
+    @Mapping(target = "descricao", source = "tipologia.descricao")
+    TipologiaCursoRespDto toDto(CursoTipologiaEntity entity);
 
     List<CursoRespDto> toDto(List<CursoEntity> cursos);
 
@@ -103,5 +116,23 @@ public interface CursoMapper extends BaseGenericObjectMapper {
         return ModalidadeCursoEnum.forValue((Integer) obj);
     }
 
+    // Converte um Long em uma CursoTipologiaEntity
+    default CursoTipologiaEntity map(Long idTipologia) {
+        if (idTipologia == null) return null;
+        CursoTipologiaEntity entity = new CursoTipologiaEntity();
 
+        TipologiaTrilhaEntity tipologia = new TipologiaTrilhaEntity();
+        tipologia.setId(idTipologia);
+
+        entity.setTipologia(tipologia);
+        return entity;
+    }
+
+    // Converte List<Long> → List<CursoTipologiaEntity>
+    default List<CursoTipologiaEntity> mapTipologias(List<Long> ids) {
+        if (ids == null) return null;
+        return ids.stream()
+                .map(this::map) // usa o método acima
+                .collect(Collectors.toList());
+    }
 }

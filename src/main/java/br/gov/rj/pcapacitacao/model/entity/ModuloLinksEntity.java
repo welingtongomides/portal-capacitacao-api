@@ -30,7 +30,7 @@ public class ModuloLinksEntity {
     @Column(name = "ID_MODULO_LINKS", nullable = false)
     private Long idModuloLinks;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(
             name = "ID_MODULO",
             nullable = false,

@@ -11,8 +11,12 @@ import br.gov.rj.pcapacitacao.model.dto.curso.CursoReqDto;
 import br.gov.rj.pcapacitacao.model.dto.curso.CursoRespDto;
 import br.gov.rj.pcapacitacao.model.entity.ArquivoEntity;
 import br.gov.rj.pcapacitacao.model.entity.CursoEntity;
+import br.gov.rj.pcapacitacao.model.entity.CursoTipologiaEntity;
+import br.gov.rj.pcapacitacao.model.entity.TipologiaTrilhaEntity;
 import br.gov.rj.pcapacitacao.model.mapper.CursoMapper;
 import br.gov.rj.pcapacitacao.repository.CursoRepository;
+import br.gov.rj.pcapacitacao.repository.CursoTipologiaRepository;
+import br.gov.rj.pcapacitacao.repository.TipologiaTrilhaRepository;
 import br.gov.rj.pcapacitacao.service.utils.PaginacaoUtils;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -21,12 +25,17 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 @AllArgsConstructor
 @Data
 public class CursoService {
     private CursoRepository cursoRepository;
+    private TipologiaTrilhaRepository tipologiaTrilhaRepository;
+    private CursoTipologiaRepository cursoTipologiaRepository;
     private CursoMapper mapper;
     private ArquivoService arquivoService;
 
@@ -41,9 +50,21 @@ public class CursoService {
     public CursoRespDto incluir(@Valid CursoReqDto request) throws ApplicationException {
 
         ArquivoEntity arquivoEntity = arquivoService.confirmaArquivoUpload(request.getIdArquivoImagemCapa());
-
         CursoEntity entity = mapper.toEntity(request);
         entity.setArquivoImagemCapa(arquivoEntity);
+
+        List<CursoTipologiaEntity> tipologias = request.getTipologias().stream()
+                .map(idTipologia -> tipologiaTrilhaRepository.findById(idTipologia)
+                        .map(tipologia -> {
+                            CursoTipologiaEntity t = new CursoTipologiaEntity();
+                            t.setCurso(entity);
+                            t.setTipologia(tipologia);
+                            return t;
+                        })
+                        .orElse(null))
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+        entity.setTipologias(tipologias);
 
         return mapper.toDto(cursoRepository.save(entity));
     }
@@ -69,10 +90,20 @@ public class CursoService {
         }
 
         mapper.updateEntityFromDto(entity, request);
-        CursoEntity response = cursoRepository.save(entity);
+        entity.getTipologias().clear();
 
+        for (Long idTipologia : request.getTipologias()) {
+            TipologiaTrilhaEntity tipologia = tipologiaTrilhaRepository
+                    .findById(idTipologia)
+                    .orElseThrow(RecursoNaoEncontradoException::new);
 
-        return mapper.toDto(response);
+            CursoTipologiaEntity cursoTipologia = new CursoTipologiaEntity();
+            cursoTipologia.setCurso(entity);
+            cursoTipologia.setTipologia(tipologia);
+            entity.getTipologias().add(cursoTipologia);
+        }
+
+        return mapper.toDto(cursoRepository.save(entity));
     }
 
     public PageableRespDto<CursoRespDto> pesquisar(Integer pageNumber, Integer pageSize, String titulo,
@@ -105,6 +136,7 @@ public class CursoService {
 
     public void deletar(Long id) throws RecursoNaoEncontradoException {
         CursoEntity entity = cursoRepository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
+        cursoRepository.removeRelacaoCursoTipologia(id);
         cursoRepository.delete(entity);
     }
 }

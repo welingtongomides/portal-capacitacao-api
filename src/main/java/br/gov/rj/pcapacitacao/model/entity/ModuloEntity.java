@@ -1,23 +1,15 @@
 package br.gov.rj.pcapacitacao.model.entity;
 
 import br.gov.rj.pcapacitacao.model.converter.SimNaoBooleanConverter;
-import jakarta.persistence.Column;
-import jakarta.persistence.Convert;
-import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
-import jakarta.persistence.ForeignKey;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.Lob;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.SequenceGenerator;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.JdbcTypeCode;
+
+import java.sql.Types;
+import java.util.List;
 
 @Entity
 @Table(name = "TB_MODULO", schema = "PORTAL_CAPACITACAO")
@@ -28,7 +20,7 @@ import lombok.NoArgsConstructor;
 public class ModuloEntity {
 
     @Id
-    @SequenceGenerator(name = "MODULO_SEQ_GENERATOR", sequenceName = "SQ_TBMODULO", allocationSize = 1, initialValue = 1, schema = "PORTAL_CAPACITACAO")
+    @SequenceGenerator(name = "MODULO_SEQ_GENERATOR", sequenceName = "SQ_MODULO", allocationSize = 1, initialValue = 1, schema = "PORTAL_CAPACITACAO")
 	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "MODULO_SEQ_GENERATOR")
     @Column(name = "ID_MODULO", nullable = false)
     private Long id;
@@ -45,18 +37,23 @@ public class ModuloEntity {
     private String titulo;
 
     @Lob
+    @JdbcTypeCode(Types.CLOB)
     @Column(name = "DS_MODULO", nullable = false)
-    private byte[] descricaoModulo;
+    private String descricaoModulo;
 
     @Column(name = "DS_LOCAL", length = 2000)
     private String local;
 
     @Lob
+    @JdbcTypeCode(Types.CLOB)
     @Column(name = "DS_OUTRAS_INFORMACOES")
-    private byte[] outrasInformacoes;
+    private String outrasInformacoes;
 
     @Column(name = "FL_PUBLICADO", nullable = false, length = 1)
     @Convert(converter = SimNaoBooleanConverter.class)
     private Boolean publicado;
+
+    @OneToMany(mappedBy = "modulo", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<ModuloLinksEntity> links;
     
 }
