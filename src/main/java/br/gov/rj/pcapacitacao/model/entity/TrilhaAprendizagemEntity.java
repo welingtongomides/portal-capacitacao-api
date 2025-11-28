@@ -42,6 +42,9 @@ public class TrilhaAprendizagemEntity {
     @Column(name = "DS_TITULO")
     private String titulo;
 
+    @Column(name = "DS_TITULO_CARD")
+    private String tituloCard;
+
     @Column(name = "DS_DESCRICAO")
     private String descricao;
 

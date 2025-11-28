@@ -26,6 +26,10 @@ spring:
       idle-timeout: 10000
       auto-commit: false
 
+  jpa:
+    show-sql: true
+    format_sql: true
+
   servlet:
     multipart:
       max-file-size: -1

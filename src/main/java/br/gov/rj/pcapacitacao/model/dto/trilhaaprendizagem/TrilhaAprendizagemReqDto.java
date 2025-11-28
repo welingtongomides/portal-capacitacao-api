@@ -17,6 +17,8 @@ public class TrilhaAprendizagemReqDto {
     @NotNull
     private String titulo;
     @NotNull
+    private String tituloCard;
+    @NotNull
     private String descricao;
     @NotNull
     private Boolean publicado;
