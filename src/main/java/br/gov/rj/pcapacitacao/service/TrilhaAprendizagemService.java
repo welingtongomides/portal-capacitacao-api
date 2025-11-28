@@ -70,6 +70,7 @@ public class TrilhaAprendizagemService {
         // TrilhaAprendizagemEntity trilhaEntity = mapper.toEntity(trilhaDto);
         TrilhaAprendizagemEntity trilhaEntity = new TrilhaAprendizagemEntity();
         trilhaEntity.setTitulo(trilhaDto.getTitulo());
+        trilhaEntity.setTituloCard(trilhaDto.getTituloCard());
         trilhaEntity.setDescricao(trilhaDto.getDescricao());
         trilhaEntity.setPublicado(trilhaDto.getPublicado());
         trilhaEntity.setOrdenacao(trilhaDto.getOrdenacao());
@@ -128,6 +129,7 @@ public class TrilhaAprendizagemService {
         boolean ordemAlterada = trilhaDto.getOrdenacao().compareTo(trilhaEntity.getOrdenacao()) != 0;
 
         trilhaEntity.setTitulo(trilhaDto.getTitulo());
+        trilhaEntity.setTituloCard(trilhaDto.getTituloCard());
         trilhaEntity.setDescricao(trilhaDto.getDescricao());
         trilhaEntity.setPublicado(trilhaDto.getPublicado());
         trilhaEntity.setOrdenacao(trilhaDto.getOrdenacao());
@@ -239,32 +241,6 @@ public class TrilhaAprendizagemService {
         return max.isEmpty() ? 0 : max.get();
     }
 
-    public TrilhaAprendizagemRespDto obter1(Long id) throws ApplicationException {
-        TrilhaAprendizagemEntity trilha = trilhaAprendizagemRepository.findById(id).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
-        return mapper.toDto(trilha);
-    }
-
-    public TrilhaAprendizagemRespDto obter(Long id) throws ApplicationException {
-        TrilhaAprendizagemEntity trilha = trilhaAprendizagemRepository.findById(id).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
-        TrilhaAprendizagemRespDto dto = new TrilhaAprendizagemRespDto();
-        dto.setId(trilha.getId());
-        dto.setTitulo(trilha.getTitulo());
-        dto.setDescricao(trilha.getDescricao());
-        dto.setOrdenacao(trilha.getOrdenacao());
-        dto.setPublicado(trilha.getPublicado());
-        dto.setImagem(arquivoService.obterArquivo(trilha.getImagem().getId()));
-        List<TrilhaAprendizadoArquivoEntity> arquivos = trilha.getArquivos();
-        dto.setArquivos(mapper.toArquivosDto(arquivos));
-        List<TrilhaAprendizadoTipologiaEntity> tipologias = trilha.getTipologias();
-        dto.setTipologias(mapper.toDto(tipologias));
-
-        for (TrilhaAprendizadoTipologiaRespDto tipo: dto.getTipologias()) {
-            tipo.setCursos(cursoService.obterCursoPorTipologia(tipo.getTipologia().getId()));
-        }
-
-        return dto;
-    }
-
     @Transactional(propagation = Propagation.REQUIRED, readOnly = false)
     public void realizarOrdenacao(TrilhaAprendizagemEntity entity) {
         Long ordem = 1L;
@@ -281,5 +257,32 @@ public class TrilhaAprendizagemService {
             }
             ordem++;
         }
+    }
+
+    public TrilhaAprendizagemRespDto obter1(Long id) throws ApplicationException {
+        TrilhaAprendizagemEntity trilha = trilhaAprendizagemRepository.findById(id).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
+        return mapper.toDto(trilha);
+    }
+
+    public TrilhaAprendizagemRespDto obter(Long id) throws ApplicationException {
+        TrilhaAprendizagemEntity trilha = trilhaAprendizagemRepository.findById(id).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
+        TrilhaAprendizagemRespDto dto = new TrilhaAprendizagemRespDto();
+        dto.setId(trilha.getId());
+        dto.setTitulo(trilha.getTitulo());
+        dto.setTituloCard(trilha.getTituloCard());
+        dto.setDescricao(trilha.getDescricao());
+        dto.setOrdenacao(trilha.getOrdenacao());
+        dto.setPublicado(trilha.getPublicado());
+        dto.setImagem(arquivoService.obterArquivo(trilha.getImagem().getId()));
+        List<TrilhaAprendizadoArquivoEntity> arquivos = trilha.getArquivos();
+        dto.setArquivos(mapper.toArquivosDto(arquivos));
+        List<TrilhaAprendizadoTipologiaEntity> tipologias = trilha.getTipologias();
+        dto.setTipologias(mapper.toDto(tipologias));
+
+        for (TrilhaAprendizadoTipologiaRespDto tipo: dto.getTipologias()) {
+            tipo.setCursos(cursoService.obterCursoPorTipologia(tipo.getTipologia().getId()));
+        }
+
+        return dto;
     }
 }
