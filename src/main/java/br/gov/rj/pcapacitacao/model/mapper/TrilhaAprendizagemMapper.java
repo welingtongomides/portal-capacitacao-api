@@ -23,7 +23,6 @@ public interface TrilhaAprendizagemMapper extends BaseGenericObjectMapper {
     @IterableMapping(qualifiedByName = "toMapNativeTrilha")
     List<TrilhaAprendizagemItemRespDto> toMapNativeTrilha(List<Object> list);
 
-    List<TrilhaAprendizadoArquivoRespDto> toArquivosDto(List<TrilhaAprendizadoArquivoEntity> arquivos);
     @Named("toMapNativeTrilha")
     @Mapping(target = "id", expression = "java(toLong(value, 0))")
     @Mapping(target = "titulo", expression = "java(toString(value, 1))")
@@ -32,6 +31,8 @@ public interface TrilhaAprendizagemMapper extends BaseGenericObjectMapper {
     @Mapping(target = "publicado", expression = "java(toBooleanFromSimNao(value, 4))")
     @Mapping(target = "curso", expression = "java(toString(value, 5))")
     TrilhaAprendizagemItemRespDto toMapNativeTrilha(Object value);
+
+    List<TrilhaAprendizadoArquivoRespDto> toArquivosDto(List<TrilhaAprendizadoArquivoEntity> arquivos);
 
     TrilhaAprendizagemRespDto toDto(TrilhaAprendizagemEntity entity);
     TrilhaAprendizagemEntity toEntity(TrilhaAprendizagemReqDto dto);
