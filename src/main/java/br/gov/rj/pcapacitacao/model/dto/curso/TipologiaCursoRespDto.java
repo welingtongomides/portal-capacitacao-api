@@ -12,5 +12,4 @@ import lombok.Setter;
 public class TipologiaCursoRespDto {
     private Long id;
     private String titulo;
-    private String descricao;
 }

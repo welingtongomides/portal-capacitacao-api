@@ -16,7 +16,7 @@ import lombok.NoArgsConstructor;
 @Builder
 public class TurmaReqDto {
 
-    private Long idTurma;
+    private Long id;
     @NotNull
     private Long idCurso;
     @NotNull
