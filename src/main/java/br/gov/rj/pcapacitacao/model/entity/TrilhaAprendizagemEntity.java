@@ -43,7 +43,7 @@ public class TrilhaAprendizagemEntity {
     private String titulo;
 
     @Column(name = "DS_TITULO_CARD")
-    private String titulo_card;
+    private String tituloCard;
 
     @Column(name = "DS_DESCRICAO")
     private String descricao;

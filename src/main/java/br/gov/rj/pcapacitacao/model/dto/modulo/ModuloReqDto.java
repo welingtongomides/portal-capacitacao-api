@@ -15,7 +15,7 @@ import java.util.List;
 @Builder
 public class ModuloReqDto {
 	
-	private Long idModulo;
+	private Long id;
     @NotNull
     private Long idCurso;
     @NotBlank

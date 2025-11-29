@@ -134,6 +134,10 @@ public class CursoService {
         return mapper.toDto(entity);
     }
 
+    //TODO  CA 02: O sistema deve impedir a exclusão se o curso possui alunos matriculados, se está publicado ou possua certificados emitidos.
+    //      CA 04: O sistema deve registrar quem excluiu o curso e quando
+    //      Atualmente não está conseguindo excluir pois existem cursos com turmas vinculadas e por isso não será possível realizar a exclusão
+    @Transactional(rollbackFor = Exception.class)
     public void deletar(Long id) throws RecursoNaoEncontradoException {
         CursoEntity entity = cursoRepository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
         cursoRepository.removeRelacaoCursoTipologia(id);

@@ -4,7 +4,6 @@ import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
 import br.gov.rj.pcapacitacao.exception.ApplicationException;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
 import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
-import br.gov.rj.pcapacitacao.model.dto.modulo.ModuloLinksRespDto;
 import br.gov.rj.pcapacitacao.model.dto.modulo.ModuloReqDto;
 import br.gov.rj.pcapacitacao.model.dto.modulo.ModuloRespDto;
 import br.gov.rj.pcapacitacao.model.entity.CursoEntity;
@@ -59,15 +58,15 @@ public class ModuloService {
     @Transactional(rollbackFor = Exception.class)
     public ModuloRespDto alterar(Long id, @Valid ModuloReqDto request) throws ApplicationException {
 
-        if (request.getIdModulo() == null) {
+        if (request.getId() == null) {
             throw new NegocioException(MessageKeyEnum.ID_INVALIDO);
         }
 
-        if (!id.equals(request.getIdModulo())) {
+        if (!id.equals(request.getId())) {
             throw new NegocioException(MessageKeyEnum.ID_INVALIDO_URL);
         }
 
-        ModuloEntity entity = repository.findById(request.getIdModulo())
+        ModuloEntity entity = repository.findById(request.getId())
                 .orElseThrow(RecursoNaoEncontradoException::new);
 
         mapper.updateEntityFromDto(entity, request);
