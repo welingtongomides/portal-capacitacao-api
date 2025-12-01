@@ -1,6 +1,5 @@
 package br.gov.rj.pcapacitacao.model.dto.inscricao;
 
-import br.gov.rj.pcapacitacao.model.enums.StatusInscricaoCursoEnum;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
