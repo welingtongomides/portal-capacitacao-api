@@ -2,8 +2,7 @@ package br.gov.rj.pcapacitacao.controller;
 
 import br.gov.rj.pcapacitacao.exception.ApplicationException;
 import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
-import br.gov.rj.pcapacitacao.model.dto.curso.CursoReqDto;
-import br.gov.rj.pcapacitacao.model.dto.curso.CursoRespDto;
+import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
 import br.gov.rj.pcapacitacao.model.dto.modulo.ModuloReqDto;
 import br.gov.rj.pcapacitacao.model.dto.modulo.ModuloRespDto;
 import br.gov.rj.pcapacitacao.service.ModuloService;
@@ -13,8 +12,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 
 @RestController
@@ -26,8 +23,11 @@ public class ModuloController {
     private ModuloService service;
 
     @GetMapping("/curso/{idCurso}")
-    public ResponseEntity<List<ModuloRespDto>> obterModulosCursos(@PathVariable("idCurso") Long idCurso) throws RecursoNaoEncontradoException {
-        return ResponseEntity.ok(service.obterModulosCursos(idCurso));
+    public ResponseEntity<PageableRespDto<ModuloRespDto>> obterModulosCursos(
+            @PathVariable("idCurso") Long idCurso,
+            @RequestParam(name = "pageNumber", defaultValue = "1") Integer pageNumber,
+            @RequestParam(name = "pageSize", defaultValue = "10") Integer pageSize) throws RecursoNaoEncontradoException {
+        return ResponseEntity.ok(service.obterModulosCursos(idCurso, pageNumber, pageSize));
     }
 
     @GetMapping("/{id}")
@@ -42,7 +42,7 @@ public class ModuloController {
 
     @PutMapping("/{id}")
     public ResponseEntity<ModuloRespDto> alterar(@PathVariable("id") Long id,
-                                                @Valid @RequestBody ModuloReqDto request) throws ApplicationException {
+                                                 @Valid @RequestBody ModuloReqDto request) throws ApplicationException {
         return ResponseEntity.status(HttpStatus.OK).body(service.alterar(id, request));
     }
 
