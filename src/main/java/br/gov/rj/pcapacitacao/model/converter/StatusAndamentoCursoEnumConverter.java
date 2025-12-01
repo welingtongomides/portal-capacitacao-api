@@ -9,6 +9,7 @@ import java.util.Optional;
 @Converter
 public class StatusAndamentoCursoEnumConverter implements AttributeConverter<StatusAndamentoCursoEnum, Integer> {
 
+
     @Override
     public Integer convertToDatabaseColumn(StatusAndamentoCursoEnum attribute) {
         if (attribute == null) {

@@ -1,11 +1,26 @@
 package br.gov.rj.pcapacitacao.model.mapper;
 
 import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricaoCursoRespDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricaoItemListRespDto;
 import br.gov.rj.pcapacitacao.model.entity.InscricaoCursoEntity;
-import org.mapstruct.Mapper;
-import org.mapstruct.ReportingPolicy;
+import org.mapstruct.*;
+
+import java.util.List;
 
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface InscricaoCursoMapper extends BaseGenericObjectMapper {
+
+    @IterableMapping(qualifiedByName = "toMapItemList")
+    List<InscricaoItemListRespDto> toMapItemList(List<Object> list);
+
+    @Named("toMapItemList")
+    @Mapping(target = "id", expression = "java(toLong(value, 0))")
+    @Mapping(target = "statusInscricao", expression = "java(toInteger(value, 3))")
+    @Mapping(target = "tituloCurso", expression = "java(toString(value, 5))")
+    @Mapping(target = "cargaHoraria", expression = "java(toLong(value, 6))")
+    InscricaoItemListRespDto toMapItemList(Object value);
+
+
+
     InscricaoCursoRespDto toDto(InscricaoCursoEntity entity);
 }

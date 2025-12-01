@@ -20,7 +20,8 @@ public enum StatusInscricaoCursoEnum implements  BaseEnum,  Serializable {
 
 	PENDENTE(0, "Pendente"),
 	APROVADA(1, "Aprovada"),
-	REJEITADA(2, "Rejeitada");
+	REJEITADA(2, "Rejeitada"),
+	CANCELADA(3, "Cancelada");
 
 	private Integer codigo;
 

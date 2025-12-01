@@ -1,27 +1,13 @@
 package br.gov.rj.pcapacitacao.model.entity;
 
+import br.gov.rj.pcapacitacao.model.converter.MotivoCancelamentoEnumConverter;
 import br.gov.rj.pcapacitacao.model.converter.StatusAndamentoCursoEnumConverter;
 import br.gov.rj.pcapacitacao.model.converter.StatusInscricaoCursoEnumConverter;
+import br.gov.rj.pcapacitacao.model.enums.MotivoCancelamentoEnum;
+import br.gov.rj.pcapacitacao.model.enums.StatusAndamentoCursoEnum;
 import br.gov.rj.pcapacitacao.model.enums.StatusInscricaoCursoEnum;
-import jakarta.persistence.Column;
-import jakarta.persistence.Convert;
-import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.PrePersist;
-import jakarta.persistence.PreUpdate;
-import jakarta.persistence.SequenceGenerator;
-import jakarta.persistence.Table;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
-import org.hibernate.annotations.ColumnDefault;
+import jakarta.persistence.*;
+import lombok.*;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
@@ -66,19 +52,25 @@ public class InscricaoCursoEntity {
 
     @Column(name = "ST_ANDAMENTO")
     @Convert(converter = StatusAndamentoCursoEnumConverter.class)
-    private StatusInscricaoCursoEnum statusAndamento;
+    private StatusAndamentoCursoEnum statusAndamento;
 
     @Column(name = "DT_INICIO")
     private LocalDateTime dataInicio;
 
-    @ColumnDefault("sysdate")
     @Column(name = "DT_ULTIMO_ANDAMENTO")
     private LocalDateTime dataUltimoAndamento;
+
+    @Column(name = "ST_MOTIVO_CANCELAMENTO")
+    @Convert(converter = MotivoCancelamentoEnumConverter.class)
+    private MotivoCancelamentoEnum motivoCancelamento;
+
+    @Column(name = "NU_INSCRICAO")
+    private String numeroInscricao;
 
     @PrePersist
     public void addDataCriacao() {
         this.dataInscricao = LocalDateTime.now();
-        this.statusAndamento = StatusInscricaoCursoEnum.PENDENTE;
+        this.statusAndamento = StatusAndamentoCursoEnum.PENDENTE;
         addDataAtualizacao();
     }
 

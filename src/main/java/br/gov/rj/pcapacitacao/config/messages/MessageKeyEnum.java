@@ -166,6 +166,10 @@ public enum MessageKeyEnum {
      */
     MSG205("MSG205"),
     /**
+     * MSG206 - N\u00E3o h\u00E1 vagas dispon\u00EDveis para esse curso.
+     */
+    MSG206("MSG206"),
+    /**
 	 * ENTITY_NOTFOUND – Valor para {0} inválido ou inexistente.
 	 */
 	ENTITY_NOTFOUND("ENTITY_NOTFOUND"),
