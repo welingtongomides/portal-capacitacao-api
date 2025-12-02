@@ -91,6 +91,7 @@ public class CursoService {
 
         mapper.updateEntityFromDto(entity, request);
         entity.getTipologias().clear();
+        cursoRepository.flush();
 
         for (Long idTipologia : request.getTipologias()) {
             TipologiaTrilhaEntity tipologia = tipologiaTrilhaRepository
