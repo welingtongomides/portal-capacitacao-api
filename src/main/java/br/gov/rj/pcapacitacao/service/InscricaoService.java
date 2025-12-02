@@ -1,0 +1,167 @@
+package br.gov.rj.pcapacitacao.service;
+
+import br.com.devsuite.spring.dynamicquery.parameters.DynamicParameters;
+import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
+import br.gov.rj.pcapacitacao.exception.ApplicationException;
+import br.gov.rj.pcapacitacao.exception.NegocioException;
+import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.CancelamentoInscricaoReqDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricaoCursoRespDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricaoFiltroDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricaoItemListRespDto;
+import br.gov.rj.pcapacitacao.model.entity.*;
+import br.gov.rj.pcapacitacao.model.enums.StatusInscricaoCursoEnum;
+import br.gov.rj.pcapacitacao.model.enums.TipoInscricaoCursoEnum;
+import br.gov.rj.pcapacitacao.model.mapper.InscricaoCursoMapper;
+import br.gov.rj.pcapacitacao.repository.*;
+import br.gov.rj.pcapacitacao.service.utils.PaginacaoUtils;
+import jakarta.transaction.Transactional;
+import jakarta.validation.Valid;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+
+@Service
+@AllArgsConstructor
+@Data
+public class InscricaoService {
+    private MailService mailService;
+    private InscricaoCursoRepository inscricaoCursoRepository;
+    private ContaRepository contaRepository;
+    private TurmaRepository turmaRepository;
+    private InscricaoCursoMapper mapper;
+    private NumeroInscricaoRepository numeroInscricaoRepository;
+    private CursoRepository cursoRepository;
+
+    private String obterTextoConfirmacaoInscricao(String curso, String link) {
+        StringBuilder sb = new StringBuilder();
+
+        sb.append("Prezado(a) aluno(a),\n\n");
+        sb.append("Sua inscrição no curso %s(nome do curso) da EGesperj foi concluída com sucesso. \n\n");
+        sb.append("Acesse o conteúdo através do link %s e fique atento ao prazo para conclusão das atividades.\n\n");
+        sb.append("Bons estudos!\n\n");
+        sb.append("Atenciosamente,\n\n");
+        sb.append("Escola de Gestão de Pessoas do Estado do Rio de Janeiro");
+        String result = String.format(sb.toString(), curso, link);
+
+        return result;
+    }
+
+    @Transactional
+    public InscricaoCursoRespDto incluir(Long idConta, Long idTurma) throws ApplicationException, NegocioException {
+        InscricaoCursoEntity inscricao = new InscricaoCursoEntity();
+        ContaEntity conta = contaRepository.findById(idConta).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
+        TurmaEntity turma = turmaRepository.findById(idTurma).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
+
+        // não permite inscrição se já está inscrito no curso
+        List<InscricaoCursoEntity> lista = inscricaoCursoRepository.obterInscricoesByContaCurso(idConta, turma.getCurso().getId());
+
+        if (lista != null && !lista.isEmpty()) {
+            throw new NegocioException(MessageKeyEnum.MSG205);
+        }
+
+        // verifica número de vagas
+        Integer vagas = turma.getCurso().getQuantidadeVagas();
+        if (vagas == null || vagas == 0) {
+            throw new NegocioException(MessageKeyEnum.MSG206);
+        }
+
+        // diminui o número de vagas disponíveis
+        vagas--;
+        CursoEntity curso = turma.getCurso();
+        curso.setQuantidadeVagas(vagas);
+        cursoRepository.save(curso);
+
+        inscricao.setConta(conta);
+        inscricao.setTurma(turma);
+        inscricao.setNumeroInscricao(obterNumeroInscricao(LocalDateTime.now().getYear()));
+
+        if (turma.getCurso().getTipoInscricao().equals(TipoInscricaoCursoEnum.APROVACAO_INDIVIDUAL)) {
+            inscricao.setStatusInscricao(StatusInscricaoCursoEnum.PENDENTE);
+        } else {
+            inscricao.setStatusInscricao(StatusInscricaoCursoEnum.APROVADA);
+        }
+
+        inscricao = inscricaoCursoRepository.save(inscricao);
+
+//        mailService.enviarEmail("fenix@tarea.local",
+//                "jaime.oliveira@tarea.com.br",
+//                "Confirmação de Inscrição",
+//                obterTextoConfirmacaoInscricao(turma.getCurso().getTituloCurso(), "link de acesso")
+//        );
+
+        return mapper.toDto(inscricao);
+    }
+
+    @Transactional
+    public InscricaoCursoRespDto cancelar(Long id, @Valid CancelamentoInscricaoReqDto cancelamento) throws NegocioException {
+        if (!id.equals(cancelamento.getId())) {
+            throw new NegocioException(MessageKeyEnum.ID_INVALIDO_URL);
+        }
+
+        InscricaoCursoEntity inscricao = inscricaoCursoRepository.findById(id).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
+
+        inscricao.setDtCancelamento(LocalDateTime.now());
+        inscricao.setStatusInscricao(StatusInscricaoCursoEnum.CANCELADA);
+
+        inscricaoCursoRepository.save(inscricao);
+
+        // disponibiliza a vaga
+        CursoEntity curso = inscricao.getTurma().getCurso();
+        Integer vagas = curso.getQuantidadeVagas();
+        vagas++;
+        curso.setQuantidadeVagas(vagas);
+        cursoRepository.save(curso);
+
+        return mapper.toDto(inscricao);
+    }
+
+    @Transactional
+    public String obterNumeroInscricao(Integer nuAno) {
+        Optional op = numeroInscricaoRepository.findById(nuAno.toString());
+        Long numero;
+
+        NumeroInscricaoEntity inscricao;
+        if (op.isPresent()) {
+            inscricao = (NumeroInscricaoEntity) op.get();
+            numero = inscricao.getNuInscricao() + 1;
+            inscricao.setNuInscricao(numero);
+        } else {
+            inscricao = new NumeroInscricaoEntity();
+            inscricao.setNuAno(nuAno.toString());
+            numero = 1L;
+            inscricao.setNuInscricao(numero);
+        }
+
+        numeroInscricaoRepository.save(inscricao);
+
+        String formatado = String.format("%08d", numero);
+        return nuAno + formatado;
+    }
+
+    public PageableRespDto<InscricaoItemListRespDto> pesquisar(@Valid InscricaoFiltroDto filtro) {
+        DynamicParameters parameters = DynamicParameters.get();
+        String titulo = filtro.getNomeCurso() == null ? null : filtro.getNomeCurso().toUpperCase();
+
+        parameters.appendLike("nomeCurso", titulo);
+
+        if (filtro.getIdConta() != null) {
+            parameters.append("conta", filtro.getIdConta());
+        }
+
+        // TODO categorias, progresso, andamentos
+        Integer count = mapper.toInteger(inscricaoCursoRepository.findOneNative("inscricao-paginado-count", parameters));
+
+        PageableRespDto<InscricaoItemListRespDto> pageMap = PaginacaoUtils.toPageMap(parameters, count, filtro.getPageNumber(), filtro.getPageSize());
+
+        List<InscricaoItemListRespDto> itens = mapper.toMapItemList(inscricaoCursoRepository.findNative("inscricao-paginado", parameters));
+
+        pageMap.setContent(itens);
+
+        return pageMap;
+    }
+}
