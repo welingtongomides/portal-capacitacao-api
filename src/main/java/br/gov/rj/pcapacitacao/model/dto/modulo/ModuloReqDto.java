@@ -27,5 +27,6 @@ public class ModuloReqDto {
     @NotNull
     private Boolean publicado;
     private List<ModuloLinksReqDto> links;
+    private List<ModuloConteudoReqDto> conteudos;
 
 }

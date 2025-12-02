@@ -124,6 +124,9 @@ public class ArquivoService {
         ArquivoEntity entity = repository.findById(idArquivo).orElseThrow(() -> new RecursoNaoEncontradoException());
         return entity;
     }
+    public List<ArquivoEntity> obterArquivosEntidade(List<Long> idArquivos) throws ApplicationException {
+        return repository.findAllById(idArquivos);
+    }
 
     public void excluirArquivo(Long idArquivo) throws RecursoNaoEncontradoException {
         Optional<ArquivoEntity> arquivoEntityOptional = repository.findById(idArquivo);
@@ -140,6 +143,11 @@ public class ArquivoService {
             throw new RecursoNaoEncontradoException();
         }
         repository.deleteById(id);
+    }
+
+    @Transactional(propagation = Propagation.REQUIRED, readOnly = false)
+    public void remover(List<Long> ids) throws ApplicationException {
+        repository.deleteAllById(ids);
     }
 
     public TipoArquivoEnum resolveTipoArquivo(String contentType) {

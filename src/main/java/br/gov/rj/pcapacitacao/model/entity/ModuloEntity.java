@@ -55,5 +55,8 @@ public class ModuloEntity {
 
     @OneToMany(mappedBy = "modulo", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ModuloLinksEntity> links;
+
+    @OneToMany(mappedBy = "modulo", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<ModuloConteudoEntity> conteudos;
     
 }

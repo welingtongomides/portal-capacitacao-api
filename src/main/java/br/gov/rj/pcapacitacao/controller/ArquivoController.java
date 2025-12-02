@@ -79,9 +79,9 @@ public class ArquivoController {
         return new ResponseEntity<>(arquivoEntity.getArquivo(), headers, HttpStatus.OK);
     }
 
-    @GetMapping(path = "/download/{idArquivo}")
-    public ResponseEntity<Resource> dowloadArquivo(@PathVariable("idArquivo") Long idArquivo) throws ApplicationException {
-        ArquivoEntity arquivoEntity = service.obterArquivoEntidade(idArquivo);
+    @GetMapping(path = "/download/{id}")
+    public ResponseEntity<Resource> dowloadArquivo(@PathVariable("id") Long id) throws ApplicationException {
+        ArquivoEntity arquivoEntity = service.obterArquivoEntidade(id);
         ByteArrayResource byteArrayResource = new ByteArrayResource(arquivoEntity.getArquivo());
 
         return ResponseEntity

@@ -72,7 +72,6 @@ public interface CursoMapper extends BaseGenericObjectMapper {
     @Mapping(target = "descricaoCurso", expression = "java(fromClobToString(value, 10))")
     @Mapping(target = "conteudo", expression = "java(fromClobToString(value, 11))")
     @Mapping(target = "arquivoImagemCapa", expression = "java(mapArquivoCompletoNative(value))")
-        // <-- AQUI
     CursoRespDto toMapNativeCursos(Object value);
 
     @Named("mapArquivoCompletoNative")
