@@ -1,6 +1,7 @@
 package br.gov.rj.pcapacitacao.model.entity;
 
 import java.time.LocalDate;
+import java.util.List;
 
 import br.gov.rj.pcapacitacao.model.converter.SimNaoBooleanConverter;
 import br.gov.rj.pcapacitacao.model.converter.TipoEscolaridadeEnumConverter;
@@ -15,12 +16,14 @@ import br.gov.rj.pcapacitacao.model.enums.TipoGeneroEnum;
 import br.gov.rj.pcapacitacao.model.enums.TipoPoderEnum;
 import br.gov.rj.pcapacitacao.model.enums.TipoVinculoEnum;
 import br.gov.rj.pcapacitacao.model.enums.UnidadeFederativaEnum;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
@@ -103,5 +106,8 @@ public class ContaEntity {
 
 	@Column(name = "DS_FUNCAO_COMISSIONADA")
 	private String funcaoComissionada;
+	
+    @OneToMany(mappedBy = "conta", cascade = CascadeType.ALL,  orphanRemoval = true)
+    private List<ContaPerfilEntity> perfis;
 
 }
