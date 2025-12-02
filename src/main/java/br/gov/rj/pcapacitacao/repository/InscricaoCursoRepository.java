@@ -1,0 +1,19 @@
+package br.gov.rj.pcapacitacao.repository;
+
+import br.com.devsuite.spring.dynamicquery.repository.DynamicNativeQueryRepository;
+import br.com.devsuite.spring.dynamicquery.repository.DynamicQueryRepository;
+import br.gov.rj.pcapacitacao.model.entity.InscricaoCursoEntity;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+
+@Repository
+public interface InscricaoCursoRepository extends JpaRepository<InscricaoCursoEntity, Long>, DynamicQueryRepository, DynamicNativeQueryRepository {
+
+    @Query("select ic from InscricaoCursoEntity ic\n" +
+            " inner join TurmaEntity t on t.idTurma = ic.turma.idTurma\n" +
+            " where ic.conta.id = ?1 and t.curso.id = ?2 and ic.statusInscricao in (1,2) and ic.statusAndamento <> 3")
+    List<InscricaoCursoEntity> obterInscricoesByContaCurso(Long idConta, Long idCurso);
+}
