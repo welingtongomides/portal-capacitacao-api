@@ -99,7 +99,7 @@ public class InscricaoService {
 
     @Transactional
     public InscricaoCursoRespDto cancelar(Long id, @Valid CancelamentoInscricaoReqDto cancelamento) throws NegocioException {
-        if (id.equals(cancelamento.getId())) {
+        if (!id.equals(cancelamento.getId())) {
             throw new NegocioException(MessageKeyEnum.ID_INVALIDO_URL);
         }
 
@@ -146,9 +146,14 @@ public class InscricaoService {
     public PageableRespDto<InscricaoItemListRespDto> pesquisar(@Valid InscricaoFiltroDto filtro) {
         DynamicParameters parameters = DynamicParameters.get();
         String titulo = filtro.getNomeCurso() == null ? null : filtro.getNomeCurso().toUpperCase();
-        parameters.appendLike("nomeCurso", titulo);
-        // TODO classificacao, categoria, progresso,
 
+        parameters.appendLike("nomeCurso", titulo);
+
+        if (filtro.getIdConta() != null) {
+            parameters.append("conta", filtro.getIdConta());
+        }
+
+        // TODO categorias, progresso, andamentos
         Integer count = mapper.toInteger(inscricaoCursoRepository.findOneNative("inscricao-paginado-count", parameters));
 
         PageableRespDto<InscricaoItemListRespDto> pageMap = PaginacaoUtils.toPageMap(parameters, count, filtro.getPageNumber(), filtro.getPageSize());

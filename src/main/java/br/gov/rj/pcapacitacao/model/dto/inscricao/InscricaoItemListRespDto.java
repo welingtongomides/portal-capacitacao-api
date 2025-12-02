@@ -15,6 +15,7 @@ public class InscricaoItemListRespDto {
     private Long idCurso;
     private Long andamento;
     private Integer statusInscricao;
+    private Integer tipoInscricao;
     private String tituloCurso;
     private Long cargaHoraria;
 
