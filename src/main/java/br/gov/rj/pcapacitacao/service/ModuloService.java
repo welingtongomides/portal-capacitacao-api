@@ -49,6 +49,9 @@ public class ModuloService {
 
     @Transactional(rollbackFor = Exception.class)
     public ModuloRespDto incluir(@Valid ModuloReqDto request) throws ApplicationException {
+        //precaução para envio deste campo ao salvar
+        request.setId(null);
+
         CursoEntity cursoEntity = cursoRepository.findById(request.getIdCurso())
                 .orElseThrow(RecursoNaoEncontradoException::new);
 

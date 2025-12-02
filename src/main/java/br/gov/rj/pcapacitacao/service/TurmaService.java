@@ -29,6 +29,9 @@ public class TurmaService {
 
     @Transactional(rollbackFor = Exception.class)
     public TurmaRespDto incluir(@Valid TurmaReqDto request) throws ApplicationException {
+        //precaução para envio deste campo ao salvar
+        request.setId(null);
+
         if (request.getIdCurso() == null) {
             throw new NegocioException(MessageKeyEnum.ID_INVALIDO);
         }

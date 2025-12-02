@@ -48,6 +48,8 @@ public class CursoService {
 
     @Transactional(rollbackFor = Exception.class)
     public CursoRespDto incluir(@Valid CursoReqDto request) throws ApplicationException {
+        //precaução para envio deste campo ao salvar
+        request.setId(null);
 
         ArquivoEntity arquivoEntity = arquivoService.confirmaArquivoUpload(request.getIdArquivoImagemCapa());
         CursoEntity entity = mapper.toEntity(request);
