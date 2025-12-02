@@ -1,10 +1,12 @@
 package br.gov.rj.pcapacitacao.service;
 
+import br.com.devsuite.spring.dynamicquery.parameters.DynamicParameters;
 import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
 import br.gov.rj.pcapacitacao.exception.ApplicationException;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
 import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
-import br.gov.rj.pcapacitacao.model.dto.modulo.ModuloLinksRespDto;
+import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
+import br.gov.rj.pcapacitacao.model.dto.aviso.AvisoItemRespDto;
 import br.gov.rj.pcapacitacao.model.dto.modulo.ModuloReqDto;
 import br.gov.rj.pcapacitacao.model.dto.modulo.ModuloRespDto;
 import br.gov.rj.pcapacitacao.model.entity.CursoEntity;
@@ -15,9 +17,13 @@ import br.gov.rj.pcapacitacao.model.mapper.ModuloMapper;
 import br.gov.rj.pcapacitacao.repository.CursoRepository;
 import br.gov.rj.pcapacitacao.repository.ModuloLinksRepository;
 import br.gov.rj.pcapacitacao.repository.ModuloRepository;
+import br.gov.rj.pcapacitacao.service.utils.PaginacaoUtils;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -59,15 +65,15 @@ public class ModuloService {
     @Transactional(rollbackFor = Exception.class)
     public ModuloRespDto alterar(Long id, @Valid ModuloReqDto request) throws ApplicationException {
 
-        if (request.getIdModulo() == null) {
+        if (request.getId() == null) {
             throw new NegocioException(MessageKeyEnum.ID_INVALIDO);
         }
 
-        if (!id.equals(request.getIdModulo())) {
+        if (!id.equals(request.getId())) {
             throw new NegocioException(MessageKeyEnum.ID_INVALIDO_URL);
         }
 
-        ModuloEntity entity = repository.findById(request.getIdModulo())
+        ModuloEntity entity = repository.findById(request.getId())
                 .orElseThrow(RecursoNaoEncontradoException::new);
 
         mapper.updateEntityFromDto(entity, request);
@@ -100,9 +106,16 @@ public class ModuloService {
         repository.delete(entity);
     }
 
-    public List<ModuloRespDto> obterModulosCursos(Long idCurso) throws RecursoNaoEncontradoException {
+    public PageableRespDto<ModuloRespDto> obterModulosCursos(Long idCurso, Integer pageNumber, Integer pageSize) throws RecursoNaoEncontradoException {
         cursoRepository.findById(idCurso).orElseThrow(RecursoNaoEncontradoException::new);
-        List<ModuloEntity> modulos = repository.findAllByCursoId(idCurso);
-        return mapper.toDto(modulos);
+        Page<ModuloEntity> modulos = repository.findAllByCursoId(idCurso, PageRequest.of(pageNumber, pageSize));
+        List<ModuloRespDto> moduloResp = mapper.toDto(modulos.getContent());
+
+        PageableRespDto<ModuloRespDto> response = PaginacaoUtils.toPageMap(DynamicParameters.get(), moduloResp.size(),
+                pageNumber, pageSize);
+
+        response.setContent(moduloResp);
+
+        return response;
     }
 }

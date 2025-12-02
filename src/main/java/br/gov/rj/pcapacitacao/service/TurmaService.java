@@ -71,10 +71,10 @@ public class TurmaService {
             throw new NegocioException(MessageKeyEnum.ID_INVALIDO);
         }
 
-        if (request.getIdTurma() == null) {
+        if (request.getId() == null) {
             throw new NegocioException(MessageKeyEnum.ID_INVALIDO);
         }
-        if (idTurma.compareTo(request.getIdTurma()) != 0) {
+        if (idTurma.compareTo(request.getId()) != 0) {
             throw new NegocioException(MessageKeyEnum.ID_INVALIDO_URL);
         }
     }

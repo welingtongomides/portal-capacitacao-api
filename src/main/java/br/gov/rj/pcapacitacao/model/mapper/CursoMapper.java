@@ -46,7 +46,6 @@ public interface CursoMapper extends BaseGenericObjectMapper {
 
     @Mapping(target = "id", source = "tipologia.id")
     @Mapping(target = "titulo", source = "tipologia.titulo")
-    @Mapping(target = "descricao", source = "tipologia.descricao")
     TipologiaCursoRespDto toDto(CursoTipologiaEntity entity);
 
     List<CursoRespDto> toDto(List<CursoEntity> cursos);
