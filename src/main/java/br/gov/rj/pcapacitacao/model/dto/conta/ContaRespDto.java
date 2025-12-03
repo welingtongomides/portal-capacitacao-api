@@ -1,6 +1,7 @@
 package br.gov.rj.pcapacitacao.model.dto.conta;
 
 import java.time.LocalDate;
+import java.util.List;
 
 import br.gov.rj.pcapacitacao.model.enums.TipoEscolaridadeEnum;
 import br.gov.rj.pcapacitacao.model.enums.TipoEsferaEnum;
@@ -59,5 +60,6 @@ public class ContaRespDto {
 
 	private String funcaoComissionada;
 
+    private List<ContaPerfilRespDto> perfis;
 	
 }

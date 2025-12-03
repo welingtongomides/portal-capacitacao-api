@@ -1,6 +1,7 @@
 package br.gov.rj.pcapacitacao.service;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -51,6 +52,7 @@ public class ContaService {
 		if (requestDto.getSenha() == null) {
 			throw new NegocioException(MessageKeyEnum.MSG052);
 		}
+		
 		validarSenha(requestDto.getSenha());
 
 		verificaVinculoComoServidor(requestDto.getCpf());
@@ -110,6 +112,7 @@ public class ContaService {
 
 		ContaEntity entity = contaRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
 		String idKeyCloak = entity.getIdKeyCloak();
+		List<ContaPerfilEntity> perfis = entity.getPerfis();
 		
 		if (requestDto.getId() == null) {
 			throw new NegocioException(MessageKeyEnum.ID_INVALIDO); 
@@ -125,18 +128,15 @@ public class ContaService {
 			} 
 		} 
 
-		if (requestDto.getSenha() != null) {
-			validarSenha(requestDto.getSenha());
-		}
-		
 		requestDto.setCpf(entity.getCpf()); 
 		requestDto.setNomeUsuario(requestDto.getNomeUsuario().toUpperCase());
 		
 		entity = contaMapper.toEntity(requestDto);
 		entity.setIdKeyCloak(idKeyCloak);
+		entity.setPerfis(perfis);
 		contaRepository.save(entity);
 		
-		alterarUsuarioKeyCloak(requestDto, idKeyCloak);
+		//alterarUsuarioKeyCloak(requestDto, idKeyCloak);
 
 		
 		return toDto(entity);
