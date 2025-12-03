@@ -105,6 +105,11 @@ public enum MessageKeyEnum {
     MSG043("MSG043"),
 
 	/**
+	 * MSG043 – Já existe um registro com esse título. Informe um título diferente.
+	 */
+	MSG044("MSG044"),
+
+	/**
 	 * MSG050 – CPF ja cadastrado na nossa base
 	 */
 	MSG050("MSG050"),
