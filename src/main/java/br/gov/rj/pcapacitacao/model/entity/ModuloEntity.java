@@ -54,7 +54,10 @@ public class ModuloEntity {
     private Boolean publicado;
 
     @OneToMany(mappedBy = "modulo", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<ModuloLinksEntity> links;
+    private List<ModuloLinksConteudoEntity> linksConteudo;
+
+    @OneToMany(mappedBy = "modulo", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<ModuloLinksMaterialApoioEntity> linksMaterialApoio;
 
     @OneToMany(mappedBy = "modulo", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ModuloConteudoEntity> conteudos;
