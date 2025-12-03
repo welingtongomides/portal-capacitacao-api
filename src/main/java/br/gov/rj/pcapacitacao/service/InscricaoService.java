@@ -53,7 +53,6 @@ public class InscricaoService {
 
     @Transactional
     public InscricaoCursoRespDto incluir(Long idConta, Long idTurma) throws ApplicationException, NegocioException {
-        InscricaoCursoEntity inscricao = new InscricaoCursoEntity();
         ContaEntity conta = contaRepository.findById(idConta).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
         TurmaEntity turma = turmaRepository.findById(idTurma).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
 
@@ -75,6 +74,8 @@ public class InscricaoService {
         CursoEntity curso = turma.getCurso();
         curso.setQuantidadeVagas(vagas);
         cursoRepository.save(curso);
+
+        InscricaoCursoEntity inscricao = new InscricaoCursoEntity();
 
         inscricao.setConta(conta);
         inscricao.setTurma(turma);
