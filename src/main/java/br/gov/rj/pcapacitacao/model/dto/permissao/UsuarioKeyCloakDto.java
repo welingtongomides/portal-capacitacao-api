@@ -1,4 +1,4 @@
-package br.gov.rj.pcapacitacao.model.dto;
+package br.gov.rj.pcapacitacao.model.dto.permissao;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;

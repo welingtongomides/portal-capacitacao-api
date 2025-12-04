@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import br.gov.rj.pcapacitacao.exception.ApplicationException;
 import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
-import br.gov.rj.pcapacitacao.model.dto.UsuarioKeyCloakDto;
+import br.gov.rj.pcapacitacao.model.dto.permissao.UsuarioKeyCloakDto;
 import br.gov.rj.pcapacitacao.service.UsuarioKeyCloakService;
 import jakarta.validation.Valid;
 import lombok.Data;
