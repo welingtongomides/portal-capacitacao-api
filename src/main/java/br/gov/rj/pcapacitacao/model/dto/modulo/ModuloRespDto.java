@@ -20,7 +20,8 @@ public class ModuloRespDto {
     private String local;
     private String outrasInformacoes;
     private String publicado;
-    private List<ModuloLinksRespDto> links;
+    private List<ModuloLinksRespDto> linksConteudo;
+    private List<ModuloLinksRespDto> linksMaterialApoio;
     private List<ModuloConteudoRespDto> conteudos;
 
 }
