@@ -8,9 +8,6 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
-import javax.ws.rs.NotFoundException;
-import javax.ws.rs.core.Response;
-
 import org.keycloak.admin.client.CreatedResponseUtil;
 import org.keycloak.admin.client.Keycloak;
 import org.keycloak.admin.client.resource.RealmResource;
@@ -31,7 +28,8 @@ import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
 import br.gov.rj.pcapacitacao.config.props.KeycloakProperties;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
 import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
-import br.gov.rj.pcapacitacao.model.dto.UsuarioKeyCloakDto;
+import br.gov.rj.pcapacitacao.model.dto.permissao.UsuarioKeyCloakDto;
+import jakarta.ws.rs.core.Response;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
@@ -136,7 +134,7 @@ public class UsuarioKeyCloakService {
 	}
 	
 	public void habilitar(String id, Boolean habilitado) throws NegocioException {
-		try {
+//		try {
 			UserResource userResource = keycloak.realm(props.getRealm()).users().get(id);
 			
 			UserRepresentation user = userResource.toRepresentation();
@@ -145,10 +143,10 @@ public class UsuarioKeyCloakService {
 
 			userResource.update(user);
 
-		} catch (NotFoundException e) {
-			log.error("Erro na habilitar/desabilitar do UsuarioKeyCloak", e);
-			throw new NegocioException(MessageKeyEnum.MSG056);
-		}
+//		} catch (NotFoundException e) {
+//			log.error("Erro na habilitar/desabilitar do UsuarioKeyCloak", e);
+//			throw new NegocioException(MessageKeyEnum.MSG056);
+//		}
 	}
 
 	
@@ -222,13 +220,13 @@ public class UsuarioKeyCloakService {
 	}
 
 	public UsuarioKeyCloakDto obterUsuario(String id) throws NegocioException {
-		try {
+//		try {
 			UserResource userResource = keycloak.realm(props.getRealm()).users().get(id);
 			return convertUsusario(userResource.toRepresentation(), userResource.roles().getAll().getRealmMappings());
-		} catch (NotFoundException e) {
-			log.error("Erro no obterUsuario do UsuarioKeyCloak", e);
-			throw new NegocioException(MessageKeyEnum.MSG056);
-		}
+//		} catch (NotFoundException e) {
+//			log.error("Erro no obterUsuario do UsuarioKeyCloak", e);
+//			throw new NegocioException(MessageKeyEnum.MSG056);
+//		}
 	
 	}
 
