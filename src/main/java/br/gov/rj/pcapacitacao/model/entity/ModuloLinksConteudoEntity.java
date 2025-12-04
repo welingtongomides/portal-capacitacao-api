@@ -17,30 +17,30 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Entity
-@Table(name = "TB_MODULO_LINKS", schema = "PORTAL_CAPACITACAO")
+@Table(name = "TB_MODULO_LINKS_CONTEUDO", schema = "PORTAL_CAPACITACAO")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class ModuloLinksEntity {
+public class ModuloLinksConteudoEntity {
 
     @Id
     @SequenceGenerator(name = "MODULOLINKS_SEQ_GENERATOR", sequenceName = "SQ_TBMODULOLINKS", allocationSize = 1, initialValue = 1, schema = "PORTAL_CAPACITACAO")
 	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "MODULOLINKS_SEQ_GENERATOR")
-    @Column(name = "ID_MODULO_LINKS", nullable = false)
-    private Long idModuloLinks;
+    @Column(name = "ID_MODULO_LINKS_CONTEUDO", nullable = false)
+    private Long idModuloConteudoLinks;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(
             name = "ID_MODULO",
             nullable = false,
-            foreignKey = @ForeignKey(name = "FK_TBMODULO_TBMODULOLINKS")
+            foreignKey = @ForeignKey(name = "FK_TBMODULO_TBMODULOLINKSCONTEUDO")
     )
     private ModuloEntity modulo;
 
-    @Column(name = "NM_MODULO_LINK", length = 500)
+    @Column(name = "NM_LINK", length = 500)
     private String nomeLink;
 
-    @Column(name = "UR_MODULO_LINK", nullable = false, length = 4000)
+    @Column(name = "UR_LINK", nullable = false, length = 4000)
     private String urlLink;
 }

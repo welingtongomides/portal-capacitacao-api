@@ -22,11 +22,11 @@ public class ModuloReqDto {
     private String titulo;
     @NotBlank
     private String descricaoModulo;
-    private String local;
     private String outrasInformacoes;
     @NotNull
     private Boolean publicado;
-    private List<ModuloLinksReqDto> links;
+    private List<ModuloLinksReqDto> linksConteudo;
+    private List<ModuloLinksReqDto> linksMaterialApoio;
     private List<ModuloConteudoReqDto> conteudos;
 
 }
