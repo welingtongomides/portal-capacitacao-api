@@ -101,6 +101,20 @@ public class PerfilKeycloakService {
 			throw new NegocioException(MessageKeyEnum.MSG035);
 		}
 	}
+	
+	public void removerPerfilDoUsuario(String userId, String perfilId) throws NegocioException {
+	    try {
+	        RealmResource realm = keycloak.realm(props.getRealm());
+
+	        UserResource user = realm.users().get(userId);
+
+	        user.leaveGroup(perfilId);
+
+	    } catch (Exception e) {
+	        log.error("Erro ao remover perfil do usuário", e);
+	        throw new NegocioException(MessageKeyEnum.MSG036);
+	    }
+	}
 
 	public List<PermissaoKeycloakDto> listarPermissoesPerfil(String perfilId) throws NegocioException {
 		try {
@@ -161,6 +175,30 @@ public class PerfilKeycloakService {
 			throw new NegocioException(MessageKeyEnum.MSG035);
 		}
 	}
+	
+
+	public List<PerfilKeycloakDto> listarPerfisDoUsuario(String userId) throws NegocioException {
+	    try {
+	        RealmResource realm = keycloak.realm(props.getRealm());
+
+	        UserResource user = realm.users().get(userId);
+
+	        List<GroupRepresentation> grupos = user.groups();
+
+	        List<PerfilKeycloakDto> perfis = new ArrayList<>();
+
+	        for (GroupRepresentation grupo : grupos) {
+	            perfis.add(convertPerfil(grupo));
+	        }
+
+	        return perfis;
+
+	    } catch (Exception e) {
+	        log.error("Erro ao listar perfis do usuário", e);
+	        throw new NegocioException(MessageKeyEnum.MSG035);
+	    }
+	}
+
 
 	private PerfilKeycloakDto convertPerfil(GroupRepresentation grupo) {
 		return new PerfilKeycloakDto(grupo.getId(), grupo.getName(), new ArrayList<>());
