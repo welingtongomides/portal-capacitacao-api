@@ -105,6 +105,11 @@ public enum MessageKeyEnum {
     MSG043("MSG043"),
 
 	/**
+	 * MSG043 – Já existe um registro com esse título. Informe um título diferente.
+	 */
+	MSG044("MSG044"),
+
+	/**
 	 * MSG050 – CPF ja cadastrado na nossa base
 	 */
 	MSG050("MSG050"),
@@ -146,11 +151,11 @@ public enum MessageKeyEnum {
 	
 	
     /**
-     * MSG201 - Já existe uma tipologia com esse título. Informe um título diferente.
+     * MSG201 - J\u00E1 existe uma tipologia com esse título. Informe um título diferente.
      */
     MSG201("MSG201"),
     /**
-     * MSG202 - Já existe uma trilha com esse título. Informe um título diferente.
+     * MSG202 - J\u00E1 existe uma trilha com esse título. Informe um título diferente.
      */
     MSG202("MSG202"),
     /**
@@ -161,7 +166,14 @@ public enum MessageKeyEnum {
      * MSG204 - N\u00E3o foi poss\u00EDvel excluir essa tipologia: h\u00E1 trilhas de aprendizagem vinculadas.
      */
     MSG204("MSG204"),
-
+    /**
+     * MSG205 - N\u00E3o é poss\u00EDvel a inscri\u00E7\u00E3o pois j\u00E1 existe uma matr\u00EDcula nesse curso.
+     */
+    MSG205("MSG205"),
+    /**
+     * MSG206 - N\u00E3o h\u00E1 vagas dispon\u00EDveis para esse curso.
+     */
+    MSG206("MSG206"),
     /**
 	 * ENTITY_NOTFOUND – Valor para {0} inválido ou inexistente.
 	 */

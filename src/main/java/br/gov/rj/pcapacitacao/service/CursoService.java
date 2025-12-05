@@ -5,10 +5,10 @@ import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
 import br.gov.rj.pcapacitacao.exception.ApplicationException;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
 import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
-import br.gov.rj.pcapacitacao.model.dto.CursoTipologiaRespDto;
 import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
 import br.gov.rj.pcapacitacao.model.dto.curso.CursoReqDto;
 import br.gov.rj.pcapacitacao.model.dto.curso.CursoRespDto;
+import br.gov.rj.pcapacitacao.model.dto.curso.CursoTipologiaRespDto;
 import br.gov.rj.pcapacitacao.model.entity.ArquivoEntity;
 import br.gov.rj.pcapacitacao.model.entity.CursoEntity;
 import br.gov.rj.pcapacitacao.model.entity.CursoTipologiaEntity;
@@ -48,6 +48,8 @@ public class CursoService {
 
     @Transactional(rollbackFor = Exception.class)
     public CursoRespDto incluir(@Valid CursoReqDto request) throws ApplicationException {
+        //precaução para envio deste campo ao salvar
+        request.setId(null);
 
         ArquivoEntity arquivoEntity = arquivoService.confirmaArquivoUpload(request.getIdArquivoImagemCapa());
         CursoEntity entity = mapper.toEntity(request);
@@ -91,6 +93,7 @@ public class CursoService {
 
         mapper.updateEntityFromDto(entity, request);
         entity.getTipologias().clear();
+        cursoRepository.flush();
 
         for (Long idTipologia : request.getTipologias()) {
             TipologiaTrilhaEntity tipologia = tipologiaTrilhaRepository

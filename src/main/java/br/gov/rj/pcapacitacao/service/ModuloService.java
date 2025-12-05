@@ -6,29 +6,33 @@ import br.gov.rj.pcapacitacao.exception.ApplicationException;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
 import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
 import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
-import br.gov.rj.pcapacitacao.model.dto.aviso.AvisoItemRespDto;
+import br.gov.rj.pcapacitacao.model.dto.modulo.ModuloConteudoReqDto;
 import br.gov.rj.pcapacitacao.model.dto.modulo.ModuloReqDto;
 import br.gov.rj.pcapacitacao.model.dto.modulo.ModuloRespDto;
-import br.gov.rj.pcapacitacao.model.entity.CursoEntity;
-import br.gov.rj.pcapacitacao.model.entity.ModuloEntity;
-import br.gov.rj.pcapacitacao.model.entity.ModuloLinksEntity;
-import br.gov.rj.pcapacitacao.model.mapper.ModuloLinksMapper;
+import br.gov.rj.pcapacitacao.model.entity.*;
+import br.gov.rj.pcapacitacao.model.mapper.ModuloConteudoMapper;
+import br.gov.rj.pcapacitacao.model.mapper.ModuloLinksConteudoMapper;
+import br.gov.rj.pcapacitacao.model.mapper.ModuloLinksMaterialApoioMapper;
 import br.gov.rj.pcapacitacao.model.mapper.ModuloMapper;
 import br.gov.rj.pcapacitacao.repository.CursoRepository;
-import br.gov.rj.pcapacitacao.repository.ModuloLinksRepository;
+import br.gov.rj.pcapacitacao.repository.ModuloLinksConteudoRepository;
+import br.gov.rj.pcapacitacao.repository.ModuloLinksMaterialApoioRepository;
 import br.gov.rj.pcapacitacao.repository.ModuloRepository;
 import br.gov.rj.pcapacitacao.service.utils.PaginacaoUtils;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
+import java.util.*;
 import java.util.stream.Collectors;
+
+import static br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum.MSG042;
 
 @Service
 @AllArgsConstructor
@@ -37,29 +41,82 @@ public class ModuloService {
 
     private ModuloRepository repository;
     private CursoRepository cursoRepository;
+
     private ModuloMapper mapper;
-    private ModuloLinksMapper moduloLinksMapper;
-    private ModuloLinksRepository moduloLinksRepository;
+    private ModuloLinksConteudoMapper moduloLinksConteudoMapper;
+    private ModuloLinksMaterialApoioMapper moduloLinksMaterialApoioMapper;
+    private ModuloConteudoMapper moduloConteudoMapper;
+
+    private ModuloLinksConteudoRepository moduloLinksConteudoRepository;
+    private ModuloLinksMaterialApoioRepository moduloLinksMaterialApoioRepository;
+
+    private ArquivoService arquivoService;
+
+    private static final Logger logger = LoggerFactory.getLogger(ModuloService.class);
 
     @Transactional(rollbackFor = Exception.class)
     public ModuloRespDto incluir(@Valid ModuloReqDto request) throws ApplicationException {
+        //precaução para envio deste campo ao salvar
+        request.setId(null);
+
         CursoEntity cursoEntity = cursoRepository.findById(request.getIdCurso())
                 .orElseThrow(RecursoNaoEncontradoException::new);
 
         ModuloEntity modulo = mapper.toEntity(request);
         modulo.setCurso(cursoEntity);
 
-        List<ModuloLinksEntity> links = request.getLinks().stream()
+        associarLinksModulo(request, modulo);
+        associarConteudosModulo(request, modulo);
+
+        ModuloEntity saved = repository.save(modulo);
+        return mapper.toDto(saved);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    protected void associarConteudosModulo(@Valid ModuloReqDto request, ModuloEntity modulo) throws ApplicationException {
+        List<Long> arquivosConfirmar = new ArrayList<>();
+
+        HashMap<Long, ArquivoEntity> arquivos = new HashMap<>();
+        arquivoService.obterArquivosEntidade(
+                request.getConteudos().stream()
+                        .map(item -> item.getArquivo().getId())
+                        .collect(Collectors.toList()
+                        )).forEach(item -> arquivos.put(item.getId(), item));
+
+
+        List<ModuloConteudoEntity> conteudos = request.getConteudos().stream()
+                .map(conteudoDto -> {
+                            ModuloConteudoEntity conteudo = moduloConteudoMapper.toEntity(conteudoDto);
+                            conteudo.setArquivo(arquivos.get(conteudoDto.getArquivo().getId()));
+                            conteudo.setModulo(modulo);
+                            return conteudo;
+                        }
+                ).collect(Collectors.toList());
+
+
+        arquivoService.confirmaArquivoUpload(arquivosConfirmar);
+        modulo.setConteudos(conteudos);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    protected void associarLinksModulo(ModuloReqDto request, ModuloEntity modulo) {
+        List<ModuloLinksConteudoEntity> linksConteudo = request.getLinksConteudo().stream()
                 .map(linkDto -> {
-                    ModuloLinksEntity link = moduloLinksMapper.toEntity(linkDto);
+                    ModuloLinksConteudoEntity link = moduloLinksConteudoMapper.toEntity(linkDto);
                     link.setModulo(modulo); // Associa
                     return link;
                 })
                 .collect(Collectors.toList());
-        modulo.setLinks(links);
+        modulo.setLinksConteudo(linksConteudo);
 
-        ModuloEntity saved = repository.save(modulo);
-        return mapper.toDto(saved);
+        List<ModuloLinksMaterialApoioEntity> linksMaterialApoio = request.getLinksMaterialApoio().stream()
+                .map(linkDto -> {
+                    ModuloLinksMaterialApoioEntity link = moduloLinksMaterialApoioMapper.toEntity(linkDto);
+                    link.setModulo(modulo); // Associa
+                    return link;
+                })
+                .collect(Collectors.toList());
+        modulo.setLinksMaterialApoio(linksMaterialApoio);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -78,22 +135,112 @@ public class ModuloService {
 
         mapper.updateEntityFromDto(entity, request);
 
-        entity.getLinks().clear();
-
-        if (request.getLinks() != null) {
-            List<ModuloLinksEntity> novosLinks = request.getLinks().stream()
-                    .map(linkDto -> {
-                        ModuloLinksEntity link = moduloLinksMapper.toEntity(linkDto);
-                        link.setModulo(entity); // 🔥 ESSENCIAL
-                        return link;
-                    })
-                    .collect(Collectors.toList());
-
-            entity.getLinks().addAll(novosLinks);
-        }
+        atualizaRelacaoLinksModulo(request, entity);
+        atualizaRelacaoConteudosModulo(entity, request.getConteudos());
 
         ModuloEntity response = repository.save(entity);
         return mapper.toDto(response);
+    }
+
+    private void atualizaRelacaoConteudosModulo(ModuloEntity entity,
+                                                List<ModuloConteudoReqDto> conteudosAtualizar)
+            throws ApplicationException {
+
+        // Mapa dos conteúdos existentes
+        Map<Long, ModuloConteudoEntity> conteudosExistentes = entity.getConteudos().stream()
+                .filter(c -> c.getId() != null)
+                .collect(Collectors.toMap(ModuloConteudoEntity::getId, c -> c));
+
+        List<ModuloConteudoEntity> conteudosAtualizados = new ArrayList<>();
+
+        for (ModuloConteudoReqDto dto : conteudosAtualizar) {
+
+            ModuloConteudoEntity conteudo =
+                    dto.getId() != null && conteudosExistentes.containsKey(dto.getId())
+                            ? conteudosExistentes.get(dto.getId())
+                            : moduloConteudoMapper.toEntity(dto);
+
+            // Capture o arquivo ANTES de atualizar o conteúdo
+            Long idArquivoAntigo = conteudo.getArquivo() != null
+                    ? conteudo.getArquivo().getId()
+                    : null;
+
+            // Atualiza entidade com os novos valores
+            moduloConteudoMapper.updateEntityFromDto(conteudo, dto);
+            conteudo.setModulo(entity);
+
+            Long idArquivoNovo = dto.getArquivo().getId();
+
+            // Verifica troca de arquivo
+            if (!Objects.equals(idArquivoAntigo, idArquivoNovo)) {
+
+                // confirma upload do novo arquivo
+                try {
+                    arquivoService.confirmaArquivoUpload(idArquivoNovo);
+                } catch (Exception e) {
+                    throw new NegocioException(MSG042);
+                }
+
+                // exclui o antigo se existir
+                if (idArquivoAntigo != null) {
+                    arquivoService.excluirArquivo(idArquivoAntigo);
+                }
+            }
+
+            conteudosAtualizados.add(conteudo);
+        }
+
+        // --- Remover arquivos que não são mais usados ---
+        List<Long> idsNovos = conteudosAtualizados.stream()
+                .map(c -> c.getArquivo().getId())
+                .collect(Collectors.toSet())
+                .stream().toList();
+
+        List<Long> idsAntigos = entity.getConteudos().stream()
+                .map(c -> c.getArquivo().getId())
+                .toList();
+
+        List<Long> idsRemovidos = idsAntigos.stream()
+                .filter(id -> !idsNovos.contains(id))
+                .toList();
+
+        if (!idsRemovidos.isEmpty()) {
+            arquivoService.remover(idsRemovidos);
+        }
+
+        // --- Atualiza relação final ---
+        entity.getConteudos().clear();
+        entity.getConteudos().addAll(conteudosAtualizados);
+    }
+
+
+    private void atualizaRelacaoLinksModulo(ModuloReqDto request, ModuloEntity entity) {
+        entity.getLinksConteudo().clear();
+        entity.getLinksMaterialApoio().clear();
+
+        if (request.getLinksConteudo() != null) {
+            List<ModuloLinksConteudoEntity> novosLinks = request.getLinksConteudo().stream()
+                    .map(linkDto -> {
+                        ModuloLinksConteudoEntity link = moduloLinksConteudoMapper.toEntity(linkDto);
+                        link.setModulo(entity);
+                        return link;
+                    })
+                    .toList();
+
+            entity.getLinksConteudo().addAll(novosLinks);
+        }
+
+        if (request.getLinksMaterialApoio() != null) {
+            List<ModuloLinksMaterialApoioEntity> novosLinks = request.getLinksMaterialApoio().stream()
+                    .map(linkDto -> {
+                        ModuloLinksMaterialApoioEntity link = moduloLinksMaterialApoioMapper.toEntity(linkDto);
+                        link.setModulo(entity);
+                        return link;
+                    })
+                    .toList();
+
+            entity.getLinksMaterialApoio().addAll(novosLinks);
+        }
     }
 
     public ModuloRespDto obter(Long id) throws RecursoNaoEncontradoException {

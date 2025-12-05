@@ -14,10 +14,10 @@ import org.mapstruct.MappingTarget;
 import org.mapstruct.Named;
 import org.mapstruct.ReportingPolicy;
 
-import br.gov.rj.pcapacitacao.model.dto.CursoTipologiaRespDto;
 import br.gov.rj.pcapacitacao.model.dto.arquivo.ArquivoRespDto;
 import br.gov.rj.pcapacitacao.model.dto.curso.CursoReqDto;
 import br.gov.rj.pcapacitacao.model.dto.curso.CursoRespDto;
+import br.gov.rj.pcapacitacao.model.dto.curso.CursoTipologiaRespDto;
 import br.gov.rj.pcapacitacao.model.entity.CursoEntity;
 import br.gov.rj.pcapacitacao.model.enums.ModalidadeCursoEnum;
 import br.gov.rj.pcapacitacao.model.enums.StatusCursoEnum;
@@ -72,7 +72,6 @@ public interface CursoMapper extends BaseGenericObjectMapper {
     @Mapping(target = "descricaoCurso", expression = "java(fromClobToString(value, 10))")
     @Mapping(target = "conteudo", expression = "java(fromClobToString(value, 11))")
     @Mapping(target = "arquivoImagemCapa", expression = "java(mapArquivoCompletoNative(value))")
-        // <-- AQUI
     CursoRespDto toMapNativeCursos(Object value);
 
     @Named("mapArquivoCompletoNative")

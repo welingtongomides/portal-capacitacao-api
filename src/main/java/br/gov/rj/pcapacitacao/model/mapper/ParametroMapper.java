@@ -6,7 +6,7 @@ import org.mapstruct.InjectionStrategy;
 import org.mapstruct.Mapper;
 import org.mapstruct.ReportingPolicy;
 
-import br.gov.rj.pcapacitacao.model.dto.ParametroRespDto;
+import br.gov.rj.pcapacitacao.model.dto.parametros.ParametroRespDto;
 import br.gov.rj.pcapacitacao.model.entity.ParametroEntity;
 
 @Mapper(componentModel = "spring", 

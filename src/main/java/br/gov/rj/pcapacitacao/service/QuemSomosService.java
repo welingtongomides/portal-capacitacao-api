@@ -75,6 +75,11 @@ public class QuemSomosService {
 
     @Transactional
     public QuemSomosRespDto salvar(QuemSomosReqDto dto) throws NegocioException {
+        //precaução para envio deste campo ao salvar
+        dto.setId(null);
+
+        validarTituloExistente(dto);
+
         // Converte DTO principal para entidade
         QuemSomosEntity entity = mapper.toEntitySemBlocos(dto); // sem os blocos inicialmente
         List<BlocoQuemSomosEntity> blocos = new ArrayList<>();
@@ -105,6 +110,13 @@ public class QuemSomosService {
         return mapper.toQuemSomosRespDto(repository.save(entity));
     }
 
+    private void validarTituloExistente(QuemSomosReqDto dto) throws NegocioException {
+        Optional<QuemSomosEntity> firstByTituloEqualsIgnoreCase = repository.findFirstByTituloEqualsIgnoreCase(dto.getTitulo());
+        if(firstByTituloEqualsIgnoreCase.isPresent()) {
+            throw new NegocioException(MessageKeyEnum.MSG044);
+        }
+    }
+
     public List<QuemSomosRespDto> listar() {
         List<QuemSomosEntity> quemSomosPublicados = repository.findAllByPublicado(Boolean.TRUE);
         return mapper.toQuemSomosRespDto(quemSomosPublicados);
@@ -122,11 +134,24 @@ public class QuemSomosService {
 
         QuemSomosEntity quemSomosEntity = repository.findById(quemSomosReqDto.getId()).orElseThrow(RecursoNaoEncontradoException::new);
 
+        validarTituloExistenteAlterarQuemSomos(quemSomosReqDto, quemSomosEntity);
+
         mapper.updateEntitySemBlocosFromDto(quemSomosReqDto, quemSomosEntity);
 
         sincronizarBlocos(quemSomosEntity, quemSomosReqDto.getBlocos());
 
         return mapper.toQuemSomosRespDto(repository.save(quemSomosEntity));
+    }
+
+    private void validarTituloExistenteAlterarQuemSomos(@Valid QuemSomosReqDto quemSomosReqDto, QuemSomosEntity quemSomosEntity) throws NegocioException {
+        if(!quemSomosReqDto.getTitulo().equalsIgnoreCase(quemSomosEntity.getTitulo())) {
+            Optional<QuemSomosEntity> firstByTituloEqualsIgnoreCaseAndIdNotIn = repository.findFirstByTituloEqualsIgnoreCaseAndIdNotIn(quemSomosReqDto.getTitulo(),
+                    Collections.singletonList(quemSomosEntity.getId()));
+
+            if(firstByTituloEqualsIgnoreCaseAndIdNotIn.isPresent()) {
+                throw new NegocioException(MessageKeyEnum.MSG044);
+            }
+        }
     }
 
     private void sincronizarBlocos(QuemSomosEntity quemSomosEntity, List<BlocoQuemSomosReqDto> blocosAtualizar) throws NegocioException {

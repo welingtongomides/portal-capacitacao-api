@@ -1,0 +1,15 @@
+select * from (
+    select t.*, rownum rw
+    from (
+         select ic.id_inscricao_curso, ic.ID_TURMA, ic.st_andamento, ic.st_inscricao,
+                c.id_curso, c.NM_TITULO_CURSO, c.qt_carga_horaria, c.in_tipo_inscricao
+         from TB_INSCRICAO_CURSO ic
+                  inner join tb_turma t on t.ID_TURMA = ic.ID_TURMA
+                  inner join tb_curso c on c.ID_CURSO = t.ID_CURSO
+         where 1 = 1
+           and ((:nomeCurso is null or :nomeCurso = '' or upper(c.NM_TITULO_CURSO) like :nomeCurso))
+           and ((:conta is null or ic.id_conta = :conta))
+           and (ic.st_inscricao in (0,1))
+    ) t
+)
+where rw >= :rowStart and rw <= :rowEnd
