@@ -18,8 +18,8 @@ import org.springframework.stereotype.Service;
 import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
 import br.gov.rj.pcapacitacao.config.props.KeycloakProperties;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
-import br.gov.rj.pcapacitacao.model.dto.permissao.PerfilKeycloakDto;
-import br.gov.rj.pcapacitacao.model.dto.permissao.PermissaoKeycloakDto;
+import br.gov.rj.pcapacitacao.model.dto.usuario.PerfilDto;
+import br.gov.rj.pcapacitacao.model.dto.usuario.PermissaoDto;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
@@ -36,8 +36,8 @@ public class PerfilKeycloakService {
 	@Autowired
 	private final KeycloakProperties props;
 
-	public List<PerfilKeycloakDto> listarPerfis() {
-		List<PerfilKeycloakDto> perfis = new ArrayList<>();
+	public List<PerfilDto> listarPerfis() {
+		List<PerfilDto> perfis = new ArrayList<>();
 
 		keycloak.realm(props.getRealm()).groups().groups().forEach(g -> perfis.add(convertPerfil(g)));
 
@@ -116,11 +116,11 @@ public class PerfilKeycloakService {
 	    }
 	}
 
-	public List<PermissaoKeycloakDto> listarPermissoesPerfil(String perfilId) throws NegocioException {
+	public List<PermissaoDto> listarPermissoesPerfil(String perfilId) throws NegocioException {
 		try {
 			GroupResource group = keycloak.realm(props.getRealm()).groups().group(perfilId);
 
-			List<PermissaoKeycloakDto> permissoes = new ArrayList<>();
+			List<PermissaoDto> permissoes = new ArrayList<>();
 
 			group.roles().realmLevel().listAll().forEach(r -> permissoes.add(convertPermissao(r)));
 
@@ -132,8 +132,8 @@ public class PerfilKeycloakService {
 		}
 	}
 
-	public List<PermissaoKeycloakDto> listarTodasPermissoes() {
-		List<PermissaoKeycloakDto> permissoes = new ArrayList<>();
+	public List<PermissaoDto> listarTodasPermissoes() {
+		List<PermissaoDto> permissoes = new ArrayList<>();
 
 		keycloak.realm(props.getRealm()).roles().list().forEach(r -> permissoes.add(convertPermissao(r)));
 
@@ -177,7 +177,7 @@ public class PerfilKeycloakService {
 	}
 	
 
-	public List<PerfilKeycloakDto> listarPerfisDoUsuario(String userId) throws NegocioException {
+	public List<PerfilDto> listarPerfisDoUsuario(String userId) throws NegocioException {
 	    try {
 	        RealmResource realm = keycloak.realm(props.getRealm());
 
@@ -185,7 +185,7 @@ public class PerfilKeycloakService {
 
 	        List<GroupRepresentation> grupos = user.groups();
 
-	        List<PerfilKeycloakDto> perfis = new ArrayList<>();
+	        List<PerfilDto> perfis = new ArrayList<>();
 
 	        for (GroupRepresentation grupo : grupos) {
 	            perfis.add(convertPerfil(grupo));
@@ -200,11 +200,11 @@ public class PerfilKeycloakService {
 	}
 
 
-	private PerfilKeycloakDto convertPerfil(GroupRepresentation grupo) {
-		return new PerfilKeycloakDto(grupo.getId(), grupo.getName(), new ArrayList<>());
+	private PerfilDto convertPerfil(GroupRepresentation grupo) {
+		return new PerfilDto(grupo.getId(), grupo.getName());
 	}
 
-	private PermissaoKeycloakDto convertPermissao(RoleRepresentation role) {
-		return new PermissaoKeycloakDto(role.getId(), role.getName(), role.getDescription());
+	private PermissaoDto convertPermissao(RoleRepresentation role) {
+		return new PermissaoDto(role.getId(), role.getName(), role.getDescription());
 	}
 }
