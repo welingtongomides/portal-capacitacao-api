@@ -14,8 +14,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import br.gov.rj.pcapacitacao.exception.ApplicationException;
-import br.gov.rj.pcapacitacao.model.dto.ParametroReqDto;
-import br.gov.rj.pcapacitacao.model.dto.ParametroRespDto;
+import br.gov.rj.pcapacitacao.model.dto.parametros.ParametroReqDto;
+import br.gov.rj.pcapacitacao.model.dto.parametros.ParametroRespDto;
 import br.gov.rj.pcapacitacao.service.ParametroService;
 import jakarta.validation.Valid;
 import lombok.Data;

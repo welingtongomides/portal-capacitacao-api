@@ -45,15 +45,9 @@ public class KeycloakJwtAuthenticationConverter implements Converter<Jwt, Abstra
 		Set<String> rolesWithPrefix = new HashSet<>();
 		JsonNode json = objectMapper.convertValue(jwt.getClaim("realm_access"), JsonNode.class);
 		json.elements()
-				.forEachRemaining(e -> e.elements().forEachRemaining(r -> rolesWithPrefix.add(createRole(r.asText()))));
+				.forEachRemaining(e -> e.elements().forEachRemaining(r -> rolesWithPrefix.add(r.asText())));
 		return rolesWithPrefix;
 	}
 
-	private String createRole(String... values) {
-		StringBuilder role = new StringBuilder("ROLE");
-		for (String value : values) {
-			role.append("_").append(value.toUpperCase());
-		}
-		return role.toString();
-	}
+
 }
