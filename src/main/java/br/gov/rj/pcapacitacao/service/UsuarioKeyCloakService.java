@@ -28,7 +28,7 @@ import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
 import br.gov.rj.pcapacitacao.config.props.KeycloakProperties;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
 import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
-import br.gov.rj.pcapacitacao.model.dto.permissao.UsuarioKeyCloakDto;
+import br.gov.rj.pcapacitacao.model.dto.usuario.UsuarioKeyCloakDto;
 import jakarta.ws.rs.core.Response;
 import lombok.AllArgsConstructor;
 import lombok.Data;

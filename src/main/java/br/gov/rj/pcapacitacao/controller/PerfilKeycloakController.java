@@ -16,8 +16,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import br.gov.rj.pcapacitacao.exception.ApplicationException;
-import br.gov.rj.pcapacitacao.model.dto.permissao.PerfilKeycloakDto;
-import br.gov.rj.pcapacitacao.model.dto.permissao.PermissaoKeycloakDto;
+import br.gov.rj.pcapacitacao.model.dto.usuario.PerfilDto;
+import br.gov.rj.pcapacitacao.model.dto.usuario.PermissaoDto;
 import br.gov.rj.pcapacitacao.service.PerfilKeycloakService;
 import lombok.Data;
 
@@ -30,7 +30,7 @@ public class PerfilKeycloakController {
 	private PerfilKeycloakService perfilService;
 
 	@GetMapping
-	public ResponseEntity<List<PerfilKeycloakDto>> listarPerfis() {
+	public ResponseEntity<List<PerfilDto>> listarPerfis() {
 		return ResponseEntity.ok(perfilService.listarPerfis());
 	}
 
@@ -69,21 +69,21 @@ public class PerfilKeycloakController {
 	}
 
 	@GetMapping("/usuario/{userId}")
-	public ResponseEntity<List<PerfilKeycloakDto>> listarPerfisDoUsuario(@PathVariable String userId)
+	public ResponseEntity<List<PerfilDto>> listarPerfisDoUsuario(@PathVariable String userId)
 			throws ApplicationException {
 
 		return ResponseEntity.ok(perfilService.listarPerfisDoUsuario(userId));
 	}
 
 	@GetMapping("/{perfilId}/permissoes")
-	public ResponseEntity<List<PermissaoKeycloakDto>> listarPermissoesPerfil(@PathVariable String perfilId)
+	public ResponseEntity<List<PermissaoDto>> listarPermissoesPerfil(@PathVariable String perfilId)
 			throws ApplicationException {
 
 		return ResponseEntity.ok(perfilService.listarPermissoesPerfil(perfilId));
 	}
 
 	@GetMapping("/permissoes")
-	public ResponseEntity<List<PermissaoKeycloakDto>> listarTodasPermissoes() {
+	public ResponseEntity<List<PermissaoDto>> listarTodasPermissoes() {
 		return ResponseEntity.ok(perfilService.listarTodasPermissoes());
 	}
 
