@@ -25,7 +25,7 @@ public class UsuarioSessaoService {
 	@Autowired
 	private PerfilKeycloakService perfilKeycloakService;
 
-	public UsuarioSessaoDto obterUsuarioLogado() throws ApplicationException {
+	public UsuarioSessaoDto obterUsuario() throws ApplicationException {
 		UsuarioSessaoDto usuario = obterDadosToken();
 		if (Objects.nonNull(usuario.getCpf())) {
 			Optional<ContaEntity> conta = contaRepository.findByCpf(usuario.getCpf());

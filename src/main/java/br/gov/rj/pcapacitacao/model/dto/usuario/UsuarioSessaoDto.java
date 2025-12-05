@@ -9,8 +9,14 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 public class UsuarioSessaoDto {
-	
 
+	private String idKeycloak;
+	private String cpf;
+	private String nome;
+	private String email;
+	private Long idConta;
+	private List<String> permissoes;
+	private List<PerfilDto> perfis;
 
 	public UsuarioSessaoDto(String idKeycloak, String cpf, String nome, String email, List<String> permissoes) {
 		this.idKeycloak = idKeycloak;
@@ -20,33 +26,30 @@ public class UsuarioSessaoDto {
 		this.permissoes = permissoes;
 	}
 
-	private String idKeycloak;
-	private String cpf;
-	private String nome;
-	private String email;
-	private Long idConta;
-	private List<String> permissoes;
-	
-	private List<PerfilDto> perfis;
-	
-	
+	public Boolean isServidorGesperg() {
+		// Implementar a regra
+		return true;
+	}
+
 	public Boolean isAdministrador() {
-		if(Objects.nonNull(perfis)) {
-			return perfis.stream().filter((p-> p.getNome().toUpperCase().equals(PerfilDto.PERFIL_ADMINISTRADOR))).count()>0;
+		if (Objects.nonNull(perfis)) {
+			return perfis.stream().filter((p -> p.getNome().toUpperCase().equals(PerfilDto.PERFIL_ADMINISTRADOR)))
+					.count() > 0;
 		}
 		return false;
 	}
-	
+
 	public Boolean isAluno() {
-		if(Objects.nonNull(perfis)) {
-			return perfis.stream().filter((p-> p.getNome().toUpperCase().equals(PerfilDto.PERFIL_ALUNO))).count()>0;
+		if (Objects.nonNull(perfis)) {
+			return perfis.stream().filter((p -> p.getNome().toUpperCase().equals(PerfilDto.PERFIL_ALUNO))).count() > 0;
 		}
 		return false;
 	}
-	
+
 	public Boolean isInstrutor() {
-		if(Objects.nonNull(perfis)) {
-			return perfis.stream().filter((p-> p.getNome().toUpperCase().equals(PerfilDto.PERFIL_INSTRUTOR))).count()>0;
+		if (Objects.nonNull(perfis)) {
+			return perfis.stream().filter((p -> p.getNome().toUpperCase().equals(PerfilDto.PERFIL_INSTRUTOR)))
+					.count() > 0;
 		}
 		return false;
 	}

@@ -13,10 +13,10 @@ import org.springframework.web.bind.annotation.*;
 public class UsuarioSessaoController {
 
     @Autowired
-    private UsuarioSessaoService usuarioContextoService;
+    private UsuarioSessaoService usuarioSessaoService;
 
     @GetMapping("/me")
     public ResponseEntity<UsuarioSessaoDto> obterUsuarioLogado() throws Exception {
-        return ResponseEntity.ok(usuarioContextoService.obterUsuarioLogado());
+        return ResponseEntity.ok(usuarioSessaoService.obterUsuario());
     }
 }
