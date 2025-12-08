@@ -1,6 +1,7 @@
 package br.gov.rj.pcapacitacao.model.dto.conta;
 
 import java.time.LocalDate;
+import java.util.UUID;
 
 import br.gov.rj.pcapacitacao.model.enums.TipoEscolaridadeEnum;
 import br.gov.rj.pcapacitacao.model.enums.TipoEsferaEnum;
@@ -26,6 +27,8 @@ public class ContaReqDto {
 
 	private Long id;
 	
+	private String idPerfil;
+	
 	@CPF
 	private String cpf;
 
@@ -48,8 +51,6 @@ public class ContaReqDto {
 
 	@NotBlank
 	private String orgao;
-	
-	private String perfil;
 
 	@NotNull
 	private LocalDate dataNascimento;

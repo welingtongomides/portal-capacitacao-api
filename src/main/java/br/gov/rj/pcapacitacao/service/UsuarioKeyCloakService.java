@@ -86,10 +86,6 @@ public class UsuarioKeyCloakService {
 
 				userId = CreatedResponseUtil.getCreatedId(response);
 
-				UserResource userResource = keycloak.realm(props.getRealm()).users().get(userId);
-
-				userResource.roles().realmLevel().add(Arrays.asList(obterRole(body.getPerfil()).get()));
-
 			} else {
 				throw new NegocioException(MessageKeyEnum.MSG035);
 			}
