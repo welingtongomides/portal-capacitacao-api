@@ -255,14 +255,30 @@ public class ModuloService {
 
     public PageableRespDto<ModuloRespDto> obterModulosCursos(Long idCurso, Integer pageNumber, Integer pageSize) throws RecursoNaoEncontradoException {
         cursoRepository.findById(idCurso).orElseThrow(RecursoNaoEncontradoException::new);
-        Page<ModuloEntity> modulos = repository.findAllByCursoId(idCurso, PageRequest.of(pageNumber, pageSize));
+        Page<ModuloEntity> modulos = repository.findAllByCursoId(idCurso, getPageable(pageNumber, pageSize));
         List<ModuloRespDto> moduloResp = mapper.toDto(modulos.getContent());
 
-        PageableRespDto<ModuloRespDto> response = PaginacaoUtils.toPageMap(DynamicParameters.get(), moduloResp.size(),
-                pageNumber, pageSize);
+        PageableRespDto<ModuloRespDto> response = PaginacaoUtils.toPageMap(DynamicParameters.get(), (int) modulos.getTotalElements(),
+                pageNumber, modulos.getSize());
 
         response.setContent(moduloResp);
 
         return response;
+    }
+
+    private static PageRequest getPageable(Integer pageNumber, Integer pageSize) {
+        if(pageNumber == null){
+            pageNumber = 0;
+        }
+
+        if(pageSize == null){
+            pageSize = 0;
+        }
+
+        if(pageNumber >= 1){
+            pageNumber = pageNumber - 1;
+        }
+
+        return PageRequest.of(pageNumber, pageSize);
     }
 }
