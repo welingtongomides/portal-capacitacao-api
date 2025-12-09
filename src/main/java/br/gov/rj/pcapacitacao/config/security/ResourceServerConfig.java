@@ -27,6 +27,7 @@ public class ResourceServerConfig {
 		http.csrf(AbstractHttpConfigurer::disable).cors((c) -> corsMappingConfigurer())
 
 				.authorizeHttpRequests((authz) -> authz.requestMatchers(
+						"/pub/**",
 						"/actuator/**",
 						"/conta/**",
 						"/usuario/**",

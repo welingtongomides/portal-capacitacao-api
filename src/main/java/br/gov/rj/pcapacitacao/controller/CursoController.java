@@ -73,10 +73,4 @@ public class CursoController {
         cursoService.deletar(id);
         return ResponseEntity.ok().build();
     }
-
-    @GetMapping(path = "/externo")
-    public ResponseEntity<PageableRespDto<CursoRespDto>> pesquisarExterno(@Valid CursoFiltroDto filtro) {
-        return ResponseEntity.ok(cursoService.pesquisar(filtro.getPageNumber(), filtro.getPageSize(),
-                filtro.getTitulo(), filtro.getStatus(), filtro.getModalidade(), filtro.getPublicado()));
-    }
 }

@@ -40,8 +40,8 @@ import java.util.Optional;
 @AllArgsConstructor
 @Data
 public class TrilhaAprendizagemService {
-    private final TrilhaAprendizagemArquivoRepository trilhaAprendizagemArquivoRepository;
-    private final CursoService cursoService;
+    private TrilhaAprendizagemArquivoRepository trilhaAprendizagemArquivoRepository;
+    private CursoService cursoService;
     private CursoRepository cursoRepository;
     private TrilhaAprendizagemRepository trilhaAprendizagemRepository;
     private ArquivoService arquivoService;

@@ -167,7 +167,7 @@ public enum MessageKeyEnum {
      */
     MSG204("MSG204"),
     /**
-     * MSG205 - N\u00E3o é poss\u00EDvel a inscri\u00E7\u00E3o pois j\u00E1 existe uma matr\u00EDcula nesse curso.
+     * MSG205 - N\u00E3o \u00E9 poss\u00EDvel a inscri\u00E7\u00E3o pois j\u00E1 existe uma matr\u00EDcula nesse curso.
      */
     MSG205("MSG205"),
     /**

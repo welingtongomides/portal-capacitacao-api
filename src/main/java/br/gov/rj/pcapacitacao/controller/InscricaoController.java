@@ -32,7 +32,7 @@ public class InscricaoController {
     }
 
     @GetMapping(path = "/pesquisar")
-    public ResponseEntity<PageableRespDto<InscricaoItemListRespDto>> pesquisar(@Valid InscricaoFiltroDto filtro) {
+    public ResponseEntity<PageableRespDto<InscricaoItemListRespDto>> pesquisar(@Valid InscricaoFiltroDto filtro) throws ApplicationException {
         return ok(inscricaoService.pesquisar(filtro));
     }
 }

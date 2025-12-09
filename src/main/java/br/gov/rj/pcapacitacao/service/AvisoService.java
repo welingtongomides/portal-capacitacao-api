@@ -33,14 +33,9 @@ import java.util.Optional;
 @AllArgsConstructor
 @Data
 public class AvisoService {
-
-    @Autowired
     private AvisoRepository avisoRepository;
-    @Autowired
     private AvisoArquivoRepository avisoArquivoRepository;
-    @Autowired
     private ArquivoService arquivoService;
-
     private AvisoMapper mapper;
 
     @Transactional
