@@ -32,7 +32,7 @@ public enum TipoConteudoModuloEnum implements BaseEnum, Serializable {
 
     public static Optional<TipoConteudoModuloEnum> of(String valor) {
         for (TipoConteudoModuloEnum tipo : values()) {
-            if (tipo.descricao.equalsIgnoreCase(valor)) {
+            if (tipo.name().equalsIgnoreCase(valor)) {
                 return Optional.of(tipo);
             }
         }
