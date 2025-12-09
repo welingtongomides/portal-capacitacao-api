@@ -45,6 +45,11 @@ public class ContaService {
 		if (requestDto.getCpf() == null) {
 			throw new NegocioException(MessageKeyEnum.MSG054);
 		}
+		
+		if (requestDto.getIdPerfil() == null) {
+			throw new NegocioException(MessageKeyEnum.MSG057);
+		}
+		
 		if (contaRepository.cpfJaCadastradado(requestDto.getCpf())) {
 			throw new NegocioException(MessageKeyEnum.MSG050);
 		}

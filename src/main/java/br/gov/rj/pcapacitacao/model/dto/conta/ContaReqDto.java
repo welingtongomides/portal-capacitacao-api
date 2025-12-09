@@ -1,7 +1,6 @@
 package br.gov.rj.pcapacitacao.model.dto.conta;
 
 import java.time.LocalDate;
-import java.util.UUID;
 
 import br.gov.rj.pcapacitacao.model.enums.TipoEscolaridadeEnum;
 import br.gov.rj.pcapacitacao.model.enums.TipoEsferaEnum;
