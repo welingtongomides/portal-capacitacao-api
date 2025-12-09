@@ -9,6 +9,7 @@ import br.gov.rj.pcapacitacao.model.dto.inscricao.CancelamentoInscricaoReqDto;
 import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricaoCursoRespDto;
 import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricaoFiltroDto;
 import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricaoItemListRespDto;
+import br.gov.rj.pcapacitacao.model.dto.usuario.UsuarioSessaoDto;
 import br.gov.rj.pcapacitacao.model.entity.*;
 import br.gov.rj.pcapacitacao.model.enums.StatusInscricaoCursoEnum;
 import br.gov.rj.pcapacitacao.model.enums.TipoInscricaoCursoEnum;
@@ -36,6 +37,7 @@ public class InscricaoService {
     private InscricaoCursoMapper mapper;
     private NumeroInscricaoRepository numeroInscricaoRepository;
     private CursoRepository cursoRepository;
+    private UsuarioSessaoService usuarioSessaoService;
 
     private String obterTextoConfirmacaoInscricao(String curso, String link) {
         StringBuilder sb = new StringBuilder();
@@ -53,11 +55,11 @@ public class InscricaoService {
 
     @Transactional
     public InscricaoCursoRespDto incluir(Long idConta, Long idTurma) throws ApplicationException, NegocioException {
-        ContaEntity conta = contaRepository.findById(idConta).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
+        UsuarioSessaoDto usuario = usuarioSessaoService.obterUsuario();
         TurmaEntity turma = turmaRepository.findById(idTurma).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
 
         // não permite inscrição se já está inscrito no curso
-        List<InscricaoCursoEntity> lista = inscricaoCursoRepository.obterInscricoesByContaCurso(idConta, turma.getCurso().getId());
+        List<InscricaoCursoEntity> lista = inscricaoCursoRepository.obterInscricoesByContaCurso(usuario.getIdConta(), turma.getCurso().getId());
 
         if (lista != null && !lista.isEmpty()) {
             throw new NegocioException(MessageKeyEnum.MSG205);
@@ -76,6 +78,7 @@ public class InscricaoService {
         cursoRepository.save(curso);
 
         InscricaoCursoEntity inscricao = new InscricaoCursoEntity();
+        ContaEntity conta = contaRepository.findById(usuario.getIdConta()).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
 
         inscricao.setConta(conta);
         inscricao.setTurma(turma);
@@ -144,14 +147,16 @@ public class InscricaoService {
         return nuAno + formatado;
     }
 
-    public PageableRespDto<InscricaoItemListRespDto> pesquisar(@Valid InscricaoFiltroDto filtro) {
+    public PageableRespDto<InscricaoItemListRespDto> pesquisar(@Valid InscricaoFiltroDto filtro) throws ApplicationException {
+        UsuarioSessaoDto usuario = usuarioSessaoService.obterUsuario();
+
         DynamicParameters parameters = DynamicParameters.get();
         String titulo = filtro.getNomeCurso() == null ? null : filtro.getNomeCurso().toUpperCase();
 
         parameters.appendLike("nomeCurso", titulo);
 
-        if (filtro.getIdConta() != null) {
-            parameters.append("conta", filtro.getIdConta());
+        if (usuario != null && usuario.isAluno()) {
+            parameters.append("conta", usuario.getIdConta());
         }
 
         // TODO categorias, progresso, andamentos

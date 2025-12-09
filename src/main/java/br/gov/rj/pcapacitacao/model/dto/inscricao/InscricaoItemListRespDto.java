@@ -12,11 +12,15 @@ import lombok.Setter;
 public class InscricaoItemListRespDto {
     private Long id;
     private Long idTurma;
-    private Long idCurso;
     private Long andamento;
     private Integer statusInscricao;
-    private Integer tipoInscricao;
+    private Long idCurso;
     private String tituloCurso;
     private Long cargaHoraria;
-
+    private Integer tipoInscricao;
+    private Integer modalidade;
+    private Integer statusCurso;
+    private String descricao;
+    private Integer prazoConclusao;
+    private byte[] imagem;
 }
