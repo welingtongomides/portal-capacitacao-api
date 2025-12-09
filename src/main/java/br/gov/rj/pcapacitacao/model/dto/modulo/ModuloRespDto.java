@@ -15,6 +15,7 @@ import java.util.List;
 public class ModuloRespDto {
 	
 	private Long id;
+	private Long idCurso;
     private String titulo;
     private String descricaoModulo;
     private String local;
