@@ -5,11 +5,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import br.gov.rj.pcapacitacao.exception.ApplicationException;
 import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
-import br.gov.rj.pcapacitacao.model.entity.ContaEntity;
 import br.gov.rj.pcapacitacao.model.entity.ContaPerfilEntity;
 import br.gov.rj.pcapacitacao.model.enums.TipoStatusPerfilEnum;
 import br.gov.rj.pcapacitacao.repository.ContaPerfilRepository;
-import br.gov.rj.pcapacitacao.repository.ContaRepository;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
@@ -17,8 +15,6 @@ import lombok.Data;
 @AllArgsConstructor
 @Data
 public class ContaPerfilService {
-
-	private final ContaRepository contaRepository;
 	
 	private final ContaPerfilRepository contaPerfilRepository;
 
@@ -33,9 +29,8 @@ public class ContaPerfilService {
 		contaPerfilEntity.setStatus(TipoStatusPerfilEnum.APROVADO);
 		contaPerfilEntity.setHabilitado(true);
 				
-		ContaEntity contaEntity = contaRepository.findById(contaPerfilEntity.getConta().getId()).orElseThrow(() -> new RecursoNaoEncontradoException());
-		usuarioKeyCloakService.habilitar(contaEntity.getIdKeyCloak(), true);
-		perfilKeycloakService.vincularUsuarioPerfil(contaEntity.getIdKeyCloak(), contaPerfilEntity.getIdKeyCloak());
+		usuarioKeyCloakService.habilitar(contaPerfilEntity.getConta().getIdKeyCloak(), true);
+		perfilKeycloakService.vincularUsuarioPerfil(contaPerfilEntity.getConta().getIdKeyCloak(), contaPerfilEntity.getIdKeyCloak());
 		
 		contaPerfilRepository.save(contaPerfilEntity);
 	}
@@ -46,9 +41,8 @@ public class ContaPerfilService {
 		contaPerfilEntity.setStatus(TipoStatusPerfilEnum.REPROVADO);
 		contaPerfilEntity.setHabilitado(false);
 		contaPerfilEntity.setMotivoRejeicao(motivoRejeicao);
-				
-		ContaEntity contaEntity = contaRepository.findById(contaPerfilEntity.getConta().getId()).orElseThrow(() -> new RecursoNaoEncontradoException());
-		perfilKeycloakService.removerPerfilDoUsuario(contaEntity.getIdKeyCloak(), contaPerfilEntity.getIdKeyCloak());
+			
+		perfilKeycloakService.removerPerfilDoUsuario(contaPerfilEntity.getConta().getIdKeyCloak(), contaPerfilEntity.getIdKeyCloak());
 		
 		contaPerfilRepository.save(contaPerfilEntity);
 	}
@@ -58,8 +52,7 @@ public class ContaPerfilService {
 		ContaPerfilEntity contaPerfilEntity  = contaPerfilRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
 		contaPerfilEntity.setHabilitado(true);
 				
-		ContaEntity contaEntity = contaRepository.findById(contaPerfilEntity.getConta().getId()).orElseThrow(() -> new RecursoNaoEncontradoException());
-		perfilKeycloakService.vincularUsuarioPerfil(contaEntity.getIdKeyCloak(), contaPerfilEntity.getIdKeyCloak());
+		perfilKeycloakService.vincularUsuarioPerfil(contaPerfilEntity.getConta().getIdKeyCloak(), contaPerfilEntity.getIdKeyCloak());
 		
 		contaPerfilRepository.save(contaPerfilEntity);
 	}
@@ -69,8 +62,7 @@ public class ContaPerfilService {
 		ContaPerfilEntity contaPerfilEntity  = contaPerfilRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
 		contaPerfilEntity.setHabilitado(false);
 				
-		ContaEntity contaEntity = contaRepository.findById(contaPerfilEntity.getConta().getId()).orElseThrow(() -> new RecursoNaoEncontradoException());
-		perfilKeycloakService.removerPerfilDoUsuario(contaEntity.getIdKeyCloak(), contaPerfilEntity.getIdKeyCloak());
+		perfilKeycloakService.removerPerfilDoUsuario(contaPerfilEntity.getConta().getIdKeyCloak(), contaPerfilEntity.getIdKeyCloak());
 		
 		contaPerfilRepository.save(contaPerfilEntity);
 	}

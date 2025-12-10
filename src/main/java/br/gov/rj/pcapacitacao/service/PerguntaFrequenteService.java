@@ -27,10 +27,8 @@ import java.util.Optional;
 @AllArgsConstructor
 @Data
 public class PerguntaFrequenteService {
-    @Autowired
-    PerguntaFrequenteRepository perguntaFrequenteRepository;
-    @Autowired
-    PerguntaFrequenteMapper mapper;
+    private PerguntaFrequenteRepository perguntaFrequenteRepository;
+    private PerguntaFrequenteMapper mapper;
 
     @Transactional
     public PerguntaFrequenteRespDto incluir(PerguntaFrequenteReqDto perguntaDto) throws NegocioException {

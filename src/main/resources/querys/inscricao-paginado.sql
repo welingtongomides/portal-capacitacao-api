@@ -2,10 +2,12 @@ select * from (
     select t.*, rownum rw
     from (
          select ic.id_inscricao_curso, ic.ID_TURMA, ic.st_andamento, ic.st_inscricao,
-                c.id_curso, c.NM_TITULO_CURSO, c.qt_carga_horaria, c.in_tipo_inscricao
+                c.id_curso, c.NM_TITULO_CURSO, c.qt_carga_horaria, c.in_tipo_inscricao,
+                c.in_modalidade, c.st_curso, c.ds_curso, qt_prazo_conclusao, a.ds_arquivo_blob
          from TB_INSCRICAO_CURSO ic
                   inner join tb_turma t on t.ID_TURMA = ic.ID_TURMA
                   inner join tb_curso c on c.ID_CURSO = t.ID_CURSO
+                left outer join tb_arquivo a on a.id_arquivo = c.id_arquivo_imagem_capa
          where 1 = 1
            and ((:nomeCurso is null or :nomeCurso = '' or upper(c.NM_TITULO_CURSO) like :nomeCurso))
            and ((:conta is null or ic.id_conta = :conta))
