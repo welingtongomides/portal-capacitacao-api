@@ -37,12 +37,12 @@ public class AvisoController {
 
     @PostMapping
     public ResponseEntity<AvisoRespDto> incluir(@Valid @RequestBody AvisoReqDto dto) throws ApplicationException {
-        return ResponseEntity.ok(avisoService.incluir(dto));
+        return ResponseEntity.status(HttpStatus.OK).body(avisoService.incluir(dto));
     }
 
     @PutMapping("{id}")
     public ResponseEntity<AvisoRespDto> alterar(@PathVariable("id") Long id, @Valid @RequestBody AvisoReqDto dto) throws ApplicationException {
-        return ResponseEntity.ok(avisoService.alterar(id, dto));
+        return ResponseEntity.status(HttpStatus.OK).body(avisoService.alterar(id, dto));
     }
 
     @GetMapping(path = "/{id}")
@@ -68,6 +68,6 @@ public class AvisoController {
     @DeleteMapping(path = "/{id}")
     public ResponseEntity<Void> remover(@PathVariable("id") Long id) throws ApplicationException {
         avisoService.excluir(id);
-        return new ResponseEntity<>(HttpStatus.OK);
+        return ResponseEntity.ok().build();
     }
 }

@@ -4,6 +4,7 @@ import br.com.devsuite.spring.dynamicquery.parameters.DynamicParameters;
 import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
 import br.gov.rj.pcapacitacao.exception.ApplicationException;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
+import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
 import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
 import br.gov.rj.pcapacitacao.model.dto.inscricao.CancelamentoInscricaoReqDto;
 import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricaoCursoRespDto;
@@ -54,12 +55,12 @@ public class InscricaoService {
     }
 
     @Transactional
-    public InscricaoCursoRespDto incluir(Long idConta, Long idTurma) throws ApplicationException, NegocioException {
-        UsuarioSessaoDto usuario = usuarioSessaoService.obterUsuario();
-        TurmaEntity turma = turmaRepository.findById(idTurma).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
+    public InscricaoCursoRespDto incluir(Long idConta, Long idTurma) throws RecursoNaoEncontradoException, NegocioException {
+        TurmaEntity turma = turmaRepository.findById(idTurma).orElseThrow(() -> new RecursoNaoEncontradoException());
+        ContaEntity conta = contaRepository.findById(idConta).orElseThrow(() -> new RecursoNaoEncontradoException());
 
         // não permite inscrição se já está inscrito no curso
-        List<InscricaoCursoEntity> lista = inscricaoCursoRepository.obterInscricoesByContaCurso(usuario.getIdConta(), turma.getCurso().getId());
+        List<InscricaoCursoEntity> lista = inscricaoCursoRepository.obterInscricoesByContaCurso(idConta, turma.getCurso().getId());
 
         if (lista != null && !lista.isEmpty()) {
             throw new NegocioException(MessageKeyEnum.MSG205);
@@ -78,7 +79,6 @@ public class InscricaoService {
         cursoRepository.save(curso);
 
         InscricaoCursoEntity inscricao = new InscricaoCursoEntity();
-        ContaEntity conta = contaRepository.findById(usuario.getIdConta()).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
 
         inscricao.setConta(conta);
         inscricao.setTurma(turma);
@@ -102,12 +102,12 @@ public class InscricaoService {
     }
 
     @Transactional
-    public InscricaoCursoRespDto cancelar(Long id, @Valid CancelamentoInscricaoReqDto cancelamento) throws NegocioException {
+    public InscricaoCursoRespDto cancelar(Long id, @Valid CancelamentoInscricaoReqDto cancelamento) throws NegocioException, RecursoNaoEncontradoException {
         if (!id.equals(cancelamento.getId())) {
             throw new NegocioException(MessageKeyEnum.ID_INVALIDO_URL);
         }
 
-        InscricaoCursoEntity inscricao = inscricaoCursoRepository.findById(id).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
+        InscricaoCursoEntity inscricao = inscricaoCursoRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
 
         inscricao.setDtCancelamento(LocalDateTime.now());
         inscricao.setStatusInscricao(StatusInscricaoCursoEnum.CANCELADA);

@@ -4,6 +4,7 @@ import static org.springframework.http.ResponseEntity.ok;
 
 import java.util.List;
 
+import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -51,22 +52,22 @@ public class TipologiaCursoController {
 
     @PostMapping
     public ResponseEntity<TipologiaRespDto> incluir( @Valid @RequestBody TipologiaReqDto dto) throws NegocioException {
-        return ResponseEntity.ok(tipologiaCursoService.incluir(dto));
+        return ResponseEntity.status(HttpStatus.OK).body(tipologiaCursoService.incluir(dto));
     }
 
     @PutMapping(value = "/{id}")
-    public ResponseEntity<TipologiaRespDto> alterar(@PathVariable("id") Long id, @Valid @RequestBody TipologiaReqDto dto) throws NegocioException {
-        return ResponseEntity.ok(tipologiaCursoService.alterar(id, dto));
+    public ResponseEntity<TipologiaRespDto> alterar(@PathVariable("id") Long id, @Valid @RequestBody TipologiaReqDto dto) throws RecursoNaoEncontradoException, NegocioException {
+        return ResponseEntity.status(HttpStatus.OK).body(tipologiaCursoService.alterar(id, dto));
     }
 
     @DeleteMapping(path = "/{id}")
-    public ResponseEntity<Void> remover(@PathVariable("id") Long id) throws NegocioException {
+    public ResponseEntity<Void> remover(@PathVariable("id") Long id) throws RecursoNaoEncontradoException, NegocioException {
         tipologiaCursoService.excluir(id);
-        return new ResponseEntity<Void>(HttpStatus.OK);
+        return ResponseEntity.ok().build();
     }
 
     @GetMapping(path = "/{id}")
-    public ResponseEntity<TipologiaRespDto> obter(@PathVariable("id") Long id) throws NegocioException {
+    public ResponseEntity<TipologiaRespDto> obter(@PathVariable("id") Long id) throws RecursoNaoEncontradoException, NegocioException {
         return ResponseEntity.ok(tipologiaCursoService.obter(id));
     }
 }

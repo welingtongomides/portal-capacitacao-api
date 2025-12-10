@@ -3,6 +3,7 @@ package br.gov.rj.pcapacitacao.service;
 import br.com.devsuite.spring.dynamicquery.parameters.DynamicParameters;
 import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
+import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
 import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
 import br.gov.rj.pcapacitacao.model.dto.perguntafrequente.PerguntaFiltroDto;
 import br.gov.rj.pcapacitacao.model.dto.perguntafrequente.PerguntaFrequenteItemRespDto;
@@ -57,7 +58,7 @@ public class PerguntaFrequenteService {
     }
 
     @Transactional
-    public PerguntaFrequenteRespDto alterar(Long id, PerguntaFrequenteReqDto perguntaDto) throws NegocioException {
+    public PerguntaFrequenteRespDto alterar(Long id, PerguntaFrequenteReqDto perguntaDto) throws NegocioException, RecursoNaoEncontradoException {
         if (id.compareTo(perguntaDto.getId()) != 0) {
             throw new NegocioException(MessageKeyEnum.ID_INVALIDO_URL);
         }
@@ -73,7 +74,7 @@ public class PerguntaFrequenteService {
             }
         }
 
-        PerguntaFrequenteEntity pergunta = perguntaFrequenteRepository.findById(perguntaDto.getId()).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
+        PerguntaFrequenteEntity pergunta = perguntaFrequenteRepository.findById(perguntaDto.getId()).orElseThrow(() -> new RecursoNaoEncontradoException());
         boolean ordemAlterada = perguntaDto.getOrdem().compareTo(pergunta.getOrdem()) != 0;
 
         mapper.updateEntityFromDto(pergunta, perguntaDto);
@@ -88,8 +89,8 @@ public class PerguntaFrequenteService {
     }
 
     @Transactional
-    public Boolean excluir(Long id) throws NegocioException {
-        PerguntaFrequenteEntity pergunta = perguntaFrequenteRepository.findById(id).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
+    public Boolean excluir(Long id) throws RecursoNaoEncontradoException, NegocioException {
+        PerguntaFrequenteEntity pergunta = perguntaFrequenteRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
         try {
             perguntaFrequenteRepository.delete(pergunta);
         } catch (Exception e) {
@@ -129,8 +130,8 @@ public class PerguntaFrequenteService {
         return ultimaOrdem;
     }
 
-    public PerguntaFrequenteRespDto obter(Long id) throws NegocioException {
-        PerguntaFrequenteEntity pergunta = perguntaFrequenteRepository.findById(id).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
+    public PerguntaFrequenteRespDto obter(Long id) throws RecursoNaoEncontradoException, NegocioException {
+        PerguntaFrequenteEntity pergunta = perguntaFrequenteRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
         return mapper.toDto(pergunta);
     }
 
