@@ -30,6 +30,7 @@ public class ResourceServerConfig {
 						"/pub/**",
 						"/actuator/**",
 						"/conta/**",
+						"/contaperfil/**",
 						"/usuario/**",
 						"/dominio/**",
 						"/perfis-keycloak/**",

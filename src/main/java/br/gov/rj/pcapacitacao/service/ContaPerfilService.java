@@ -5,6 +5,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import br.gov.rj.pcapacitacao.exception.ApplicationException;
 import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
+import br.gov.rj.pcapacitacao.model.dto.conta.ContaPerfilRejeicaoReqDto;
 import br.gov.rj.pcapacitacao.model.entity.ContaPerfilEntity;
 import br.gov.rj.pcapacitacao.model.enums.TipoStatusPerfilEnum;
 import br.gov.rj.pcapacitacao.repository.ContaPerfilRepository;
@@ -22,7 +23,6 @@ public class ContaPerfilService {
 	
 	private final PerfilKeycloakService perfilKeycloakService;
 
-
 	@Transactional(rollbackFor = Exception.class)
 	public void aprovar(Long id) throws ApplicationException {
 		ContaPerfilEntity contaPerfilEntity  = contaPerfilRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
@@ -36,11 +36,11 @@ public class ContaPerfilService {
 	}
 	
 	@Transactional(rollbackFor = Exception.class)
-	public void reprovar(Long id, String motivoRejeicao) throws ApplicationException {
+	public void reprovar(Long id, ContaPerfilRejeicaoReqDto dto) throws ApplicationException {
 		ContaPerfilEntity contaPerfilEntity  = contaPerfilRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
 		contaPerfilEntity.setStatus(TipoStatusPerfilEnum.REPROVADO);
 		contaPerfilEntity.setHabilitado(false);
-		contaPerfilEntity.setMotivoRejeicao(motivoRejeicao);
+		contaPerfilEntity.setMotivoRejeicao(dto.getMotivoRejeicao());
 			
 		perfilKeycloakService.removerPerfilDoUsuario(contaPerfilEntity.getConta().getIdKeyCloak(), contaPerfilEntity.getIdKeyCloak());
 		
