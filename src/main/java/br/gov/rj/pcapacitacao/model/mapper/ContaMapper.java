@@ -1,18 +1,45 @@
 package br.gov.rj.pcapacitacao.model.mapper;
 
+import java.util.List;
+
 import org.mapstruct.InjectionStrategy;
+import org.mapstruct.IterableMapping;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.Named;
 import org.mapstruct.ReportingPolicy;
 
+import br.gov.rj.pcapacitacao.model.dto.conta.ContaPerfilListDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.ContaReqDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.ContaRespDto;
 import br.gov.rj.pcapacitacao.model.entity.ContaEntity;
+import br.gov.rj.pcapacitacao.model.enums.TipoStatusPerfilEnum;
 
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE, injectionStrategy = InjectionStrategy.FIELD)
-public abstract class ContaMapper implements BaseGenericObjectMapper {
+public interface ContaMapper extends BaseGenericObjectMapper {
 
     public abstract ContaEntity toEntity(ContaReqDto dto);
     
     public abstract ContaRespDto toDto(ContaEntity entity);
-	
+
+    @IterableMapping(qualifiedByName = "toMapNativeContaPerfil")
+    List<ContaPerfilListDto> toMapNativeContaPerfil(List<Object> list); 
+    
+    @Named("toMapNativeContaPerfil")
+    @Mapping(target = "nomeUsuario", expression = "java(toString(value, 0))")
+    @Mapping(target = "emailUsuario", expression = "java(toString(value, 1))")  
+    @Mapping(target = "cpf", expression = "java(toString(value, 2))")  
+    @Mapping(target = "idConta", expression = "java(toLong(value, 3))")
+    @Mapping(target = "idContaPerfil", expression = "java(toLong(value, 4))")
+    @Mapping(target = "idKeyCloak", expression = "java(toString(value, 5))")  
+    @Mapping(target = "status", expression = "java(mapTipoStatusPerfilEnum(value, 6))")
+    @Mapping(target = "habilitado", expression = "java(toBooleanFromSimNao(value, 7))")
+    ContaPerfilListDto toMapNativeContaPerfil(Object value);
+    
+    @Named("mapTipoStatusPerfilEnum")
+    default TipoStatusPerfilEnum mapTipoStatusPerfilEnum(Object codigo, Integer pos) {
+        final Object obj = toObject(codigo, pos);
+        return TipoStatusPerfilEnum.forValue((Integer) obj);
+    }
+
 }
