@@ -1,8 +1,11 @@
 package br.gov.rj.pcapacitacao.controller;
 
+import static org.springframework.http.ResponseEntity.ok;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -10,6 +13,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import br.gov.rj.pcapacitacao.exception.ApplicationException;
+import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
+import br.gov.rj.pcapacitacao.model.dto.conta.ContaPerfilFiltroDto;
+import br.gov.rj.pcapacitacao.model.dto.conta.ContaPerfilListDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.ContaPerfilRejeicaoReqDto;
 import br.gov.rj.pcapacitacao.service.ContaPerfilService;
 import jakarta.validation.Valid;
@@ -47,5 +53,11 @@ public class ContaPerfilController {
 		service.desabilitar(id);
 		return new ResponseEntity<Void>(HttpStatus.OK);
 	}
+
+    @GetMapping(path = "/pesquisar")
+    public ResponseEntity<PageableRespDto<ContaPerfilListDto>> pesquisar(@Valid ContaPerfilFiltroDto filtro) throws ApplicationException {
+        return ok(service.pesquisar(filtro));
+    }
+
 
 }

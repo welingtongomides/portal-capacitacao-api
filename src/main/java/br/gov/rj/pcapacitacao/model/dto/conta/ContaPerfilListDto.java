@@ -12,26 +12,25 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class ContaPerfilListDto implements Serializable{
+public class ContaPerfilListDto implements Serializable {
 	private static final long serialVersionUID = 1L;
 
 	private Long idConta;
+
+	private Long idContaPerfil;
 	
 	private String nomeUsuario;
 
 	private String emailUsuario;
 
 	private String cpf;
-	
-	private String idContaPerfil;
-	
+
 	private String idKeyCloak;
-	
+
 	private String perfil;
-	
+
 	private Boolean habilitado;
-	
+
 	private TipoStatusPerfilEnum status;
 
-	
 }

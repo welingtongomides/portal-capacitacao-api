@@ -81,7 +81,7 @@ public class ContaPerfilService {
 		parameters.appendLike("nome", filtro.getNomeUsuario() == null ? null : "%" + filtro.getNomeUsuario().toUpperCase() + "%");
 		parameters.append("email", filtro.getEmailUsuario() == null ? null : filtro.getEmailUsuario().toUpperCase());
 		parameters.append("cpf", filtro.getCpf());
-		parameters.append("status", filtro.getStatus().getId());
+		parameters.append("status",  filtro.getEmailUsuario() == null ? null : filtro.getStatus().getId());
 		parameters.append("perfil", filtro.getIdPerfil());
 
 		Integer count = contaMapper.toInteger(contaPerfilRepository.findOneNative("contasperfis-paginado-count", parameters));
