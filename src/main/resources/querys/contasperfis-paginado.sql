@@ -1,34 +1,26 @@
 select * from (
                   select t.*, rownum rw
                   from (
-                           select
-                               c.ID_CURSO,
-                               c.NM_TITULO_CURSO,
-                               c.ST_CURSO,
-                               c.QT_CARGA_HORARIA,
-                               c.FL_PUBLICADO,
-                               c.IN_MODALIDADE,
-                               c.QT_PRAZO_CONCLUSAO,
-                               c.IN_TIPO_INSCRICAO,
-                               c.FL_SUSPENCAO_ABANDONO,
-                               c.QT_PERIODO_CANCELAMENTO,
-                               c.DS_CURSO,
-                               c.DS_CONTEUDO,
-
-                               a.ID_ARQUIVO,
-                               a.NM_ARQUIVO,
-                               a.DT_CADASTRO,
-                               a.TP_ARQUIVO,
-                               a.FL_TEMPORARIO,
-                               a.VL_TAMANHO_ARQUIVO
-                           from portal_capacitacao.tb_curso c
-                           LEFT JOIN TB_ARQUIVO a ON a.ID_ARQUIVO = c.ID_ARQUIVO_IMAGEM_CAPA
-                           where 1 = 1
-                             and ((:titulo is null or :titulo = '' or upper(NM_TITULO_CURSO) like :titulo))
-                             and ((:status is null or ST_CURSO = :status))
-                             and ((:modalidade is null or IN_MODALIDADE = :modalidade))
-                             and ((:publicado is null or FL_PUBLICADO = :publicado))
-                           order by ID_CURSO desc
+							SELECT 
+							  c.NM_USUARIO,
+							  c.EM_USUARIO,
+							  c.NR_CPF,
+							  c.ID_CONTA,
+							  cp.ID_CONTA_PERFIL,
+							  cp.ID_KEYCLOAK,
+							  cp.TP_STATUS_PERFIL,
+							  cp.DT_STATUS,
+							  cp.FL_HABILITADO,
+							  cp.DT_HABILITADO
+							FROM portal_capacitacao.TB_CONTA_PERFIL cp,
+							  portal_capacitacao.TB_CONTA c
+							WHERE c.ID_CONTA = cp.ID_CONTA
+							AND ((:nome is null OR :nome = '') OR c.NM_USUARIO LIKE :nome)
+							AND ((:email is null OR :email = '') OR c.EM_USUARIO LIKE :email)
+							AND ((:cpf is null OR :cpf = '') OR c.NR_CPF LIKE :cpf)
+							AND ((:status is null) OR cp.TP_STATUS_PERFIL = :status)
+							AND ((:perfil is null) OR cp.ID_KEYCLOAK = :perfil)
+							ORDER by c.NM_USUARIO
                        ) t
               )
 where rw >= :rowStart and rw <= :rowEnd
