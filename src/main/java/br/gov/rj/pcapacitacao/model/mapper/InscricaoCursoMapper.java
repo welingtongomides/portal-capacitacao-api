@@ -29,8 +29,7 @@ public interface InscricaoCursoMapper extends BaseGenericObjectMapper {
     @Mapping(target = "imagem", expression = "java(toByteArray(value, 12))")
     @Mapping(target = "nomeConta", expression = "java(toString(value, 13))")
     @Mapping(target = "email", expression = "java(toString(value, 14))")
-    @Mapping(target = "cargo", expression = "java(toString(value, 15))")
-    @Mapping(target = "cpf", expression = "java(toString(value, 16))")
+    @Mapping(target = "cpf", expression = "java(toString(value, 15))")
     InscricaoItemListRespDto toMapItemList(Object value);
 
     InscricaoCursoRespDto toDto(InscricaoCursoEntity entity);

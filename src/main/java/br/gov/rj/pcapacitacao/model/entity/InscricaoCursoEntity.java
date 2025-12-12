@@ -1,6 +1,7 @@
 package br.gov.rj.pcapacitacao.model.entity;
 
 import br.gov.rj.pcapacitacao.model.converter.MotivoCancelamentoEnumConverter;
+import br.gov.rj.pcapacitacao.model.converter.SimNaoBooleanConverter;
 import br.gov.rj.pcapacitacao.model.converter.StatusAndamentoCursoEnumConverter;
 import br.gov.rj.pcapacitacao.model.converter.StatusInscricaoCursoEnumConverter;
 import br.gov.rj.pcapacitacao.model.enums.MotivoCancelamentoEnum;
@@ -66,6 +67,10 @@ public class InscricaoCursoEntity {
 
     @Column(name = "NU_INSCRICAO")
     private String numeroInscricao;
+
+    @Column(name = "ST_CANCELAMENTO_ADM")
+    @Convert(converter = SimNaoBooleanConverter.class)
+    private Boolean cancelamentoAdm;
 
     @PrePersist
     public void addDataCriacao() {

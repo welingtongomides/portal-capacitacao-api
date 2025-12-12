@@ -6,12 +6,10 @@ import br.gov.rj.pcapacitacao.exception.ApplicationException;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
 import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
 import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.CancelamentoInscricaoReqDto;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricaoCursoRespDto;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricaoFiltroDto;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricaoItemListRespDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.*;
 import br.gov.rj.pcapacitacao.model.dto.usuario.UsuarioSessaoDto;
 import br.gov.rj.pcapacitacao.model.entity.*;
+import br.gov.rj.pcapacitacao.model.enums.MotivoCancelamentoEnum;
 import br.gov.rj.pcapacitacao.model.enums.StatusInscricaoCursoEnum;
 import br.gov.rj.pcapacitacao.model.enums.TipoInscricaoCursoEnum;
 import br.gov.rj.pcapacitacao.model.mapper.InscricaoCursoMapper;
@@ -82,6 +80,7 @@ public class InscricaoService {
 
         inscricao.setConta(conta);
         inscricao.setTurma(turma);
+        inscricao.setCancelamentoAdm(Boolean.FALSE);
         inscricao.setNumeroInscricao(obterNumeroInscricao(LocalDateTime.now().getYear()));
 
         if (turma.getCurso().getTipoInscricao().equals(TipoInscricaoCursoEnum.APROVACAO_INDIVIDUAL)) {
@@ -102,7 +101,34 @@ public class InscricaoService {
     }
 
     @Transactional
-    public InscricaoCursoRespDto cancelar(Long id, @Valid CancelamentoInscricaoReqDto cancelamento) throws NegocioException, RecursoNaoEncontradoException {
+    public InscricaoCursoRespDto cancelarPeloAdm(Long id) throws RecursoNaoEncontradoException, NegocioException {
+        if (id == null) {
+            throw new NegocioException(MessageKeyEnum.ID_INVALIDO_URL);
+        }
+
+        InscricaoCursoEntity inscricao = inscricaoCursoRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
+
+        inscricao.setDtCancelamento(LocalDateTime.now());
+        inscricao.setStatusInscricao(StatusInscricaoCursoEnum.CANCELADA);
+        inscricao.setMotivoCancelamento(MotivoCancelamentoEnum.OUTRO);
+        inscricao.setCancelamentoAdm(Boolean.TRUE);
+
+        inscricaoCursoRepository.save(inscricao);
+
+        disponibilizarVaga(inscricao.getTurma().getCurso());
+
+        return mapper.toDto(inscricao);
+    }
+
+    private void disponibilizarVaga(CursoEntity curso) {
+        Integer vagas = curso.getQuantidadeVagas();
+        vagas++;
+        curso.setQuantidadeVagas(vagas);
+        cursoRepository.save(curso);
+    }
+
+    @Transactional
+    public InscricaoCursoRespDto cancelar(Long id, CancelamentoInscricaoReqDto cancelamento) throws NegocioException, RecursoNaoEncontradoException {
         if (!id.equals(cancelamento.getId())) {
             throw new NegocioException(MessageKeyEnum.ID_INVALIDO_URL);
         }
@@ -111,15 +137,12 @@ public class InscricaoService {
 
         inscricao.setDtCancelamento(LocalDateTime.now());
         inscricao.setStatusInscricao(StatusInscricaoCursoEnum.CANCELADA);
+        inscricao.setMotivoCancelamento(cancelamento.getMotivoCancelamento());
+        inscricao.setCancelamentoAdm(Boolean.FALSE);
 
         inscricaoCursoRepository.save(inscricao);
 
-        // disponibiliza a vaga
-        CursoEntity curso = inscricao.getTurma().getCurso();
-        Integer vagas = curso.getQuantidadeVagas();
-        vagas++;
-        curso.setQuantidadeVagas(vagas);
-        cursoRepository.save(curso);
+        disponibilizarVaga(inscricao.getTurma().getCurso());
 
         return mapper.toDto(inscricao);
     }
@@ -152,8 +175,12 @@ public class InscricaoService {
 
         DynamicParameters parameters = DynamicParameters.get();
         String titulo = filtro.getNomeCurso() == null ? null : filtro.getNomeCurso().toUpperCase();
+        String nome = filtro.getNomeConta() == null ? null : filtro.getNomeConta().toUpperCase();
 
         parameters.appendLike("nomeCurso", titulo);
+        parameters.appendLike("nomeConta", nome);
+        parameters.append("status", filtro.getStatus());
+        parameters.append("cpf", filtro.getCpf());
 
         if (usuario != null && usuario.isAluno()) {
             parameters.append("conta", usuario.getIdConta());
@@ -169,5 +196,24 @@ public class InscricaoService {
         pageMap.setContent(itens);
 
         return pageMap;
+    }
+
+    @Transactional
+    public void aprovarInscricao(AnaliseInscricaoReqDto dto) throws RecursoNaoEncontradoException {
+        for(ItemAnaliseInscricaoReqDto item : dto.getItens()) {
+            InscricaoCursoEntity inscricao = inscricaoCursoRepository.findById(item.getId()).orElseThrow(() -> new RecursoNaoEncontradoException());
+            inscricao.setStatusInscricao(StatusInscricaoCursoEnum.APROVADA);
+            inscricaoCursoRepository.save(inscricao);
+        }
+    }
+
+    @Transactional
+    public void reprovarInscricao(AnaliseInscricaoReqDto dto) throws RecursoNaoEncontradoException {
+        for(ItemAnaliseInscricaoReqDto id : dto.getItens()) {
+            InscricaoCursoEntity inscricao = inscricaoCursoRepository.findById(id.getId()).orElseThrow(() -> new RecursoNaoEncontradoException());
+            inscricao.setStatusInscricao(StatusInscricaoCursoEnum.REJEITADA);
+            inscricao.setCancelamentoAdm(Boolean.TRUE);
+            inscricaoCursoRepository.save(inscricao);
+        }
     }
 }
