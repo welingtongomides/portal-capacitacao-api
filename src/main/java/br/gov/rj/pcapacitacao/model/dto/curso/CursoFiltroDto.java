@@ -1,16 +1,18 @@
 package br.gov.rj.pcapacitacao.model.dto.curso;
 
+
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
-@Data
-@NoArgsConstructor
 @AllArgsConstructor
-@Builder
+@NoArgsConstructor
+@Getter
+@Setter
 public class CursoFiltroDto {
+
     @NotNull
     private Integer pageNumber;
     @NotNull
