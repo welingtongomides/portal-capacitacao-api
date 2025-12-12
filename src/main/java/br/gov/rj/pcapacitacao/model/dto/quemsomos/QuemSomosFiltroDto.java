@@ -1,0 +1,19 @@
+package br.gov.rj.pcapacitacao.model.dto.quemsomos;
+
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@AllArgsConstructor
+@NoArgsConstructor
+@Getter
+@Setter
+public class QuemSomosFiltroDto {
+
+    private Integer pageNumber;
+    private Integer pageSize;
+    private String titulo;
+    private String descricao;
+    private Boolean publicado;
+}
