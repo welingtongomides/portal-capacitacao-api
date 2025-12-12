@@ -32,5 +32,27 @@ public class ContaPerfilListDto implements Serializable {
 	private Boolean habilitado;
 
 	private TipoStatusPerfilEnum status;
+	
+	public Boolean getPodeAprovar() {
+		if (status.getCodigo().equals(TipoStatusPerfilEnum.PENDENTE.getCodigo())
+				|| status.getCodigo().equals(TipoStatusPerfilEnum.REPROVADO.getCodigo())) {
+			return true;
+		}
+		return false;
+	}
 
+	public Boolean getPodeReprovar() {
+		if (status.getCodigo().equals(TipoStatusPerfilEnum.PENDENTE.getCodigo())
+				|| status.getCodigo().equals(TipoStatusPerfilEnum.APROVADO.getCodigo())) {
+			return true;
+		}
+		return false;
+	}
+	
+	public Boolean getPodeHabilitar() {
+		if (status.getCodigo().equals(TipoStatusPerfilEnum.APROVADO.getCodigo())) {
+			return true;
+		}
+		return false;
+	}
 }
