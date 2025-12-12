@@ -7,6 +7,7 @@ import br.gov.rj.pcapacitacao.exception.NegocioException;
 import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
 import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
 import br.gov.rj.pcapacitacao.model.dto.modulo.ModuloConteudoReqDto;
+import br.gov.rj.pcapacitacao.model.dto.modulo.ModuloFiltro;
 import br.gov.rj.pcapacitacao.model.dto.modulo.ModuloReqDto;
 import br.gov.rj.pcapacitacao.model.dto.modulo.ModuloRespDto;
 import br.gov.rj.pcapacitacao.model.entity.*;
@@ -153,41 +154,43 @@ public class ModuloService {
 
         List<ModuloConteudoEntity> conteudosAtualizados = new ArrayList<>();
 
-        for (ModuloConteudoReqDto dto : conteudosAtualizar) {
+        if(conteudosAtualizar != null) {
+            for (ModuloConteudoReqDto dto : conteudosAtualizar) {
 
-            ModuloConteudoEntity conteudo =
-                    dto.getId() != null && conteudosExistentes.containsKey(dto.getId())
-                            ? conteudosExistentes.get(dto.getId())
-                            : moduloConteudoMapper.toEntity(dto);
+                ModuloConteudoEntity conteudo =
+                        dto.getId() != null && conteudosExistentes.containsKey(dto.getId())
+                                ? conteudosExistentes.get(dto.getId())
+                                : moduloConteudoMapper.toEntity(dto);
 
-            // Capture o arquivo ANTES de atualizar o conteúdo
-            Long idArquivoAntigo = conteudo.getArquivo() != null
-                    ? conteudo.getArquivo().getId()
-                    : null;
+                // Capture o arquivo ANTES de atualizar o conteúdo
+                Long idArquivoAntigo = conteudo.getArquivo() != null
+                        ? conteudo.getArquivo().getId()
+                        : null;
 
-            // Atualiza entidade com os novos valores
-            moduloConteudoMapper.updateEntityFromDto(conteudo, dto);
-            conteudo.setModulo(entity);
+                // Atualiza entidade com os novos valores
+                moduloConteudoMapper.updateEntityFromDto(conteudo, dto);
+                conteudo.setModulo(entity);
 
-            Long idArquivoNovo = dto.getArquivo().getId();
+                Long idArquivoNovo = dto.getArquivo().getId();
 
-            // Verifica troca de arquivo
-            if (!Objects.equals(idArquivoAntigo, idArquivoNovo)) {
+                // Verifica troca de arquivo
+                if (!Objects.equals(idArquivoAntigo, idArquivoNovo)) {
 
-                // confirma upload do novo arquivo
-                try {
-                    arquivoService.confirmaArquivoUpload(idArquivoNovo);
-                } catch (Exception e) {
-                    throw new NegocioException(MSG042);
+                    // confirma upload do novo arquivo
+                    try {
+                        arquivoService.confirmaArquivoUpload(idArquivoNovo);
+                    } catch (Exception e) {
+                        throw new NegocioException(MSG042);
+                    }
+
+                    // exclui o antigo se existir
+                    if (idArquivoAntigo != null) {
+                        arquivoService.excluirArquivo(idArquivoAntigo);
+                    }
                 }
 
-                // exclui o antigo se existir
-                if (idArquivoAntigo != null) {
-                    arquivoService.excluirArquivo(idArquivoAntigo);
-                }
+                conteudosAtualizados.add(conteudo);
             }
-
-            conteudosAtualizados.add(conteudo);
         }
 
         // --- Remover arquivos que não são mais usados ---
@@ -253,13 +256,13 @@ public class ModuloService {
         repository.delete(entity);
     }
 
-    public PageableRespDto<ModuloRespDto> obterModulosCursos(Long idCurso, Integer pageNumber, Integer pageSize) throws RecursoNaoEncontradoException {
+    public PageableRespDto<ModuloRespDto> obterModulosCursos(Long idCurso, ModuloFiltro filtro) throws RecursoNaoEncontradoException {
         cursoRepository.findById(idCurso).orElseThrow(RecursoNaoEncontradoException::new);
-        Page<ModuloEntity> modulos = repository.findAllByCursoId(idCurso, getPageable(pageNumber, pageSize));
+        Page<ModuloEntity> modulos = repository.findAllByCursoId(idCurso, getPageable(filtro.getPageNumber(), filtro.getPageSize()));
         List<ModuloRespDto> moduloResp = mapper.toDto(modulos.getContent());
 
         PageableRespDto<ModuloRespDto> response = PaginacaoUtils.toPageMap(DynamicParameters.get(), (int) modulos.getTotalElements(),
-                pageNumber, modulos.getSize());
+                filtro.getPageNumber(), modulos.getSize());
 
         response.setContent(moduloResp);
 

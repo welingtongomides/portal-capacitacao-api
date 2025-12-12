@@ -3,6 +3,7 @@ package br.gov.rj.pcapacitacao.controller;
 import br.gov.rj.pcapacitacao.exception.ApplicationException;
 import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
 import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
+import br.gov.rj.pcapacitacao.model.dto.modulo.ModuloFiltro;
 import br.gov.rj.pcapacitacao.model.dto.modulo.ModuloReqDto;
 import br.gov.rj.pcapacitacao.model.dto.modulo.ModuloRespDto;
 import br.gov.rj.pcapacitacao.service.ModuloService;
@@ -23,11 +24,9 @@ public class ModuloController {
     private ModuloService service;
 
     @GetMapping("/curso/{idCurso}")
-    public ResponseEntity<PageableRespDto<ModuloRespDto>> obterModulosCursos(
-            @PathVariable("idCurso") Long idCurso,
-            @RequestParam(name = "pageNumber", defaultValue = "1") Integer pageNumber,
-            @RequestParam(name = "pageSize", defaultValue = "10") Integer pageSize) throws RecursoNaoEncontradoException {
-        return ResponseEntity.ok(service.obterModulosCursos(idCurso, pageNumber, pageSize));
+    public ResponseEntity<PageableRespDto<ModuloRespDto>> obterModulosCursos(@PathVariable("idCurso") Long idCurso,
+                                                                             ModuloFiltro filtro) throws RecursoNaoEncontradoException {
+        return ResponseEntity.ok(service.obterModulosCursos(idCurso, filtro));
     }
 
     @GetMapping("/{id}")

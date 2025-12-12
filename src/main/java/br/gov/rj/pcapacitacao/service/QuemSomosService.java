@@ -6,10 +6,7 @@ import br.gov.rj.pcapacitacao.exception.NegocioException;
 import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
 import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
 import br.gov.rj.pcapacitacao.model.dto.arquivo.ArquivoReqDto;
-import br.gov.rj.pcapacitacao.model.dto.quemsomos.BlocoQuemSomosReqDto;
-import br.gov.rj.pcapacitacao.model.dto.quemsomos.QuemSomosDto;
-import br.gov.rj.pcapacitacao.model.dto.quemsomos.QuemSomosReqDto;
-import br.gov.rj.pcapacitacao.model.dto.quemsomos.QuemSomosRespDto;
+import br.gov.rj.pcapacitacao.model.dto.quemsomos.*;
 import br.gov.rj.pcapacitacao.model.entity.ArquivoEntity;
 import br.gov.rj.pcapacitacao.model.entity.BlocoQuemSomosEntity;
 import br.gov.rj.pcapacitacao.model.entity.QuemSomosEntity;
@@ -42,19 +39,19 @@ public class QuemSomosService {
 
     private static final Logger logger = LoggerFactory.getLogger(QuemSomosService.class);
 
-    public PageableRespDto<QuemSomosDto> pesquisar(Integer pageNumber, Integer pageSize, String titulo, String descricao, Boolean publicado) {
+    public PageableRespDto<QuemSomosDto> pesquisar(QuemSomosFiltro filtro) {
 
         DynamicParameters parameters = DynamicParameters.get();
-        parameters.appendLike("titulo", titulo != null ? titulo.toUpperCase() : null);
-        parameters.appendLike("descricao", descricao != null ? descricao.toUpperCase() : null);
-        if (Objects.nonNull(publicado)) {
-            parameters.appendSimNao("publicado", publicado);
+        parameters.appendLike("titulo", filtro.getTitulo() != null ? filtro.getTitulo().toUpperCase() : null);
+        parameters.appendLike("descricao", filtro.getDescricao() != null ? filtro.getDescricao().toUpperCase() : null);
+        if (Objects.nonNull(filtro.getPublicado())) {
+            parameters.appendSimNao("publicado", filtro.getPublicado());
         }
 
         Integer count = mapper
                 .toInteger(repository.findOneNative("quemsomos-paginado-count", parameters));
 
-        PageableRespDto<QuemSomosDto> pageMap = PaginacaoUtils.toPageMap(parameters, count, pageNumber, pageSize);
+        PageableRespDto<QuemSomosDto> pageMap = PaginacaoUtils.toPageMap(parameters, count, filtro.getPageNumber(), filtro.getPageSize());
 
         List<QuemSomosDto> itens = mapper
                 .toMapNativeQuemSomos(repository.findNative("quemsomos-paginado", parameters));

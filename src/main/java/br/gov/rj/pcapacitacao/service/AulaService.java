@@ -1,0 +1,227 @@
+package br.gov.rj.pcapacitacao.service;
+
+import br.com.devsuite.spring.dynamicquery.parameters.DynamicParameters;
+import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
+import br.gov.rj.pcapacitacao.exception.ApplicationException;
+import br.gov.rj.pcapacitacao.exception.NegocioException;
+import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
+import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
+import br.gov.rj.pcapacitacao.model.dto.aula.AulaConteudoReqDto;
+import br.gov.rj.pcapacitacao.model.dto.aula.AulaFiltro;
+import br.gov.rj.pcapacitacao.model.dto.aula.AulaReqDto;
+import br.gov.rj.pcapacitacao.model.dto.aula.AulaRespDto;
+import br.gov.rj.pcapacitacao.model.entity.ArquivoEntity;
+import br.gov.rj.pcapacitacao.model.entity.AulaConteudoEntity;
+import br.gov.rj.pcapacitacao.model.entity.AulaEntity;
+import br.gov.rj.pcapacitacao.model.entity.ModuloEntity;
+import br.gov.rj.pcapacitacao.model.mapper.AulaConteudoMapper;
+import br.gov.rj.pcapacitacao.model.mapper.AulaMapper;
+import br.gov.rj.pcapacitacao.repository.AulaRepository;
+import br.gov.rj.pcapacitacao.repository.ModuloRepository;
+import br.gov.rj.pcapacitacao.service.utils.PaginacaoUtils;
+import jakarta.validation.Valid;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.*;
+import java.util.stream.Collectors;
+
+import static br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum.MSG042;
+
+@Service
+@AllArgsConstructor
+@Data
+public class AulaService {
+
+    private AulaMapper mapper;
+    private AulaConteudoMapper aulaConteudoMapper;
+    private AulaRepository repository;
+    private ArquivoService arquivoService;
+    private ModuloRepository moduloRepository;
+
+    private static final Logger logger = LoggerFactory.getLogger(AulaService.class);
+
+    @Transactional(rollbackFor = Exception.class)
+    public AulaRespDto incluir(@Valid AulaReqDto request) throws ApplicationException {
+        //precaução para envio deste campo ao salvar
+        request.setId(null);
+
+        ModuloEntity moduloEntity = moduloRepository.findById(request.getIdModulo())
+                .orElseThrow(RecursoNaoEncontradoException::new);
+
+        AulaEntity aula = mapper.toEntity(request);
+        aula.setModulo(moduloEntity);
+
+        associarConteudosAula(request, aula);
+
+        AulaEntity saved = repository.save(aula);
+        return mapper.toDto(saved);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    protected void associarConteudosAula(@Valid AulaReqDto request, AulaEntity aula) throws ApplicationException {
+        List<Long> arquivosConfirmar = new ArrayList<>();
+
+        HashMap<Long, ArquivoEntity> arquivos = new HashMap<>();
+        arquivoService.obterArquivosEntidade(
+                request.getConteudos().stream()
+                        .map(item -> item.getArquivo().getId())
+                        .collect(Collectors.toList()
+                        )).forEach(item -> arquivos.put(item.getId(), item));
+
+
+        List<AulaConteudoEntity> conteudos = request.getConteudos().stream()
+                .map(conteudoDto -> {
+                            AulaConteudoEntity conteudo = aulaConteudoMapper.toEntity(conteudoDto);
+                            conteudo.setArquivo(arquivos.get(conteudoDto.getArquivo().getId()));
+                            conteudo.setAula(aula);
+                            return conteudo;
+                        }
+                ).collect(Collectors.toList());
+
+
+        arquivoService.confirmaArquivoUpload(arquivosConfirmar);
+        aula.setConteudos(conteudos);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public AulaRespDto alterar(Long id, @Valid AulaReqDto request) throws ApplicationException {
+
+        if (request.getId() == null) {
+            throw new NegocioException(MessageKeyEnum.ID_INVALIDO);
+        }
+
+        if (!id.equals(request.getId())) {
+            throw new NegocioException(MessageKeyEnum.ID_INVALIDO_URL);
+        }
+
+        AulaEntity entity = repository.findById(request.getId())
+                .orElseThrow(RecursoNaoEncontradoException::new);
+
+        mapper.updateEntityFromDto(entity, request);
+
+        atualizaRelacaoConteudosModulo(entity, request.getConteudos());
+
+        AulaEntity response = repository.save(entity);
+        return mapper.toDto(response);
+    }
+
+    private void atualizaRelacaoConteudosModulo(AulaEntity entity,
+                                                List<AulaConteudoReqDto> conteudosAtualizar)
+            throws ApplicationException {
+
+        // Mapa dos conteúdos existentes
+        Map<Long, AulaConteudoEntity> conteudosExistentes = entity.getConteudos().stream()
+                .filter(c -> c.getId() != null)
+                .collect(Collectors.toMap(AulaConteudoEntity::getId, c -> c));
+
+        List<AulaConteudoEntity> conteudosAtualizados = new ArrayList<>();
+
+        if (conteudosAtualizar != null) {
+
+            for (AulaConteudoReqDto dto : conteudosAtualizar) {
+
+                AulaConteudoEntity conteudo =
+                        dto.getId() != null && conteudosExistentes.containsKey(dto.getId())
+                                ? conteudosExistentes.get(dto.getId())
+                                : aulaConteudoMapper.toEntity(dto);
+
+                // Capture o arquivo ANTES de atualizar o conteúdo
+                Long idArquivoAntigo = conteudo.getArquivo() != null
+                        ? conteudo.getArquivo().getId()
+                        : null;
+
+                // Atualiza entidade com os novos valores
+                aulaConteudoMapper.updateEntityFromDto(conteudo, dto);
+                conteudo.setAula(entity);
+
+                Long idArquivoNovo = dto.getArquivo().getId();
+
+                // Verifica troca de arquivo
+                if (!Objects.equals(idArquivoAntigo, idArquivoNovo)) {
+
+                    // confirma upload do novo arquivo
+                    try {
+                        arquivoService.confirmaArquivoUpload(idArquivoNovo);
+                    } catch (Exception e) {
+                        throw new NegocioException(MSG042);
+                    }
+
+                    // exclui o antigo se existir
+                    if (idArquivoAntigo != null) {
+                        arquivoService.excluirArquivo(idArquivoAntigo);
+                    }
+                }
+
+                conteudosAtualizados.add(conteudo);
+            }
+        }
+
+        // --- Remover arquivos que não são mais usados ---
+        List<Long> idsNovos = conteudosAtualizados.stream()
+                .map(c -> c.getArquivo().getId())
+                .collect(Collectors.toSet())
+                .stream().toList();
+
+        List<Long> idsAntigos = entity.getConteudos().stream()
+                .map(c -> c.getArquivo().getId())
+                .toList();
+
+        List<Long> idsRemovidos = idsAntigos.stream()
+                .filter(id -> !idsNovos.contains(id))
+                .toList();
+
+        if (!idsRemovidos.isEmpty()) {
+            arquivoService.remover(idsRemovidos);
+        }
+
+        // --- Atualiza relação final ---
+        entity.getConteudos().clear();
+        entity.getConteudos().addAll(conteudosAtualizados);
+    }
+
+    public AulaRespDto obter(Long id) throws RecursoNaoEncontradoException {
+        AulaEntity entity = repository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
+        return mapper.toDto(entity);
+    }
+
+    public void deletar(Long id) throws RecursoNaoEncontradoException {
+        AulaEntity entity = repository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
+        repository.delete(entity);
+    }
+
+    public PageableRespDto<AulaRespDto> obterAulasModulo(Long idModulo, AulaFiltro filtro) throws RecursoNaoEncontradoException {
+        moduloRepository.findById(idModulo).orElseThrow(RecursoNaoEncontradoException::new);
+        Page<AulaEntity> modulos = repository.findAllByModuloId(idModulo, getPageable(filtro.getPageNumber(), filtro.getPageSize()));
+        List<AulaRespDto> moduloResp = mapper.toDto(modulos.getContent());
+
+        PageableRespDto<AulaRespDto> response = PaginacaoUtils.toPageMap(DynamicParameters.get(), (int) modulos.getTotalElements(),
+                filtro.getPageNumber(), modulos.getSize());
+
+        response.setContent(moduloResp);
+
+        return response;
+    }
+
+    private static PageRequest getPageable(Integer pageNumber, Integer pageSize) {
+        if (pageNumber == null) {
+            pageNumber = 0;
+        }
+
+        if (pageSize == null) {
+            pageSize = 0;
+        }
+
+        if (pageNumber >= 1) {
+            pageNumber = pageNumber - 1;
+        }
+
+        return PageRequest.of(pageNumber, pageSize);
+    }
+}

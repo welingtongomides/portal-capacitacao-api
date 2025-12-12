@@ -2,6 +2,7 @@ package br.gov.rj.pcapacitacao.controller;
 
 import java.util.List;
 
+import br.gov.rj.pcapacitacao.model.dto.quemsomos.QuemSomosFiltro;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -34,14 +35,8 @@ public class QuemSomosController {
     private final QuemSomosService service;
 
     @GetMapping(path = "/paginado")
-    public ResponseEntity<PageableRespDto<QuemSomosDto>> pesquisar(
-            @RequestParam(name = "pageNumber", defaultValue = "1") Integer pageNumber,
-            @RequestParam(name = "pageSize", defaultValue = "10") Integer pageSize,
-            @RequestParam(name = "titulo", required = false) String titulo,
-            @RequestParam(name = "descricao", required = false) String descricao,
-            @RequestParam(name = "publicado", required = false) Boolean publicado
-    ) {
-        return ResponseEntity.ok(service.pesquisar(pageNumber, pageSize, titulo, descricao, publicado));
+    public ResponseEntity<PageableRespDto<QuemSomosDto>> pesquisar(QuemSomosFiltro filtro) {
+        return ResponseEntity.ok(service.pesquisar(filtro));
     }
 
     @GetMapping("/{id}")
