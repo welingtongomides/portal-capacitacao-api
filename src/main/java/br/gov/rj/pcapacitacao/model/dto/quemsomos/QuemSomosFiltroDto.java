@@ -1,4 +1,4 @@
-package br.gov.rj.pcapacitacao.model.dto.modulo;
+package br.gov.rj.pcapacitacao.model.dto.quemsomos;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -9,7 +9,11 @@ import lombok.Setter;
 @NoArgsConstructor
 @Getter
 @Setter
-public class ModuloFiltro {
+public class QuemSomosFiltroDto {
+
     private Integer pageNumber;
     private Integer pageSize;
+    private String titulo;
+    private String descricao;
+    private Boolean publicado;
 }

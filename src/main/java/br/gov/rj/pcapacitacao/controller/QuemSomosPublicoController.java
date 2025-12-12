@@ -3,6 +3,7 @@ package br.gov.rj.pcapacitacao.controller;
 import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
 import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
 import br.gov.rj.pcapacitacao.model.dto.quemsomos.QuemSomosDto;
+import br.gov.rj.pcapacitacao.model.dto.quemsomos.QuemSomosFiltroDto;
 import br.gov.rj.pcapacitacao.model.dto.quemsomos.QuemSomosRespDto;
 import br.gov.rj.pcapacitacao.service.QuemSomosService;
 import lombok.Data;
@@ -21,7 +22,11 @@ public class QuemSomosPublicoController {@Autowired
 
     @GetMapping(path = "/listar")
     public ResponseEntity<PageableRespDto<QuemSomosDto>> pesquisarPublico() {
-        return ResponseEntity.ok(service.pesquisar(1, 10, null, null, Boolean.TRUE));
+        QuemSomosFiltroDto quemSomosFiltroDto = new QuemSomosFiltroDto();
+        quemSomosFiltroDto.setPageSize(10);
+        quemSomosFiltroDto.setPageNumber(1);
+        quemSomosFiltroDto.setPublicado(true);
+        return ResponseEntity.ok(service.pesquisar(quemSomosFiltroDto));
     }
 
     @GetMapping("/{id}")

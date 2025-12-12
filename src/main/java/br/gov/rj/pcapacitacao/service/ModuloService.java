@@ -7,7 +7,7 @@ import br.gov.rj.pcapacitacao.exception.NegocioException;
 import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
 import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
 import br.gov.rj.pcapacitacao.model.dto.modulo.ModuloConteudoReqDto;
-import br.gov.rj.pcapacitacao.model.dto.modulo.ModuloFiltro;
+import br.gov.rj.pcapacitacao.model.dto.modulo.ModuloFiltroDto;
 import br.gov.rj.pcapacitacao.model.dto.modulo.ModuloReqDto;
 import br.gov.rj.pcapacitacao.model.dto.modulo.ModuloRespDto;
 import br.gov.rj.pcapacitacao.model.entity.*;
@@ -256,7 +256,7 @@ public class ModuloService {
         repository.delete(entity);
     }
 
-    public PageableRespDto<ModuloRespDto> obterModulosCursos(Long idCurso, ModuloFiltro filtro) throws RecursoNaoEncontradoException {
+    public PageableRespDto<ModuloRespDto> obterModulosCursos(Long idCurso, ModuloFiltroDto filtro) throws RecursoNaoEncontradoException {
         cursoRepository.findById(idCurso).orElseThrow(RecursoNaoEncontradoException::new);
         Page<ModuloEntity> modulos = repository.findAllByCursoId(idCurso, getPageable(filtro.getPageNumber(), filtro.getPageSize()));
         List<ModuloRespDto> moduloResp = mapper.toDto(modulos.getContent());

@@ -21,7 +21,6 @@ public class CursoPublicoController {
 
     @GetMapping(path = "/pesquisar")
     public ResponseEntity<PageableRespDto<CursoRespDto>> pesquisar(@Valid CursoFiltroDto filtro) {
-        return ResponseEntity.ok(cursoService.pesquisar(filtro.getPageNumber(), filtro.getPageSize(),
-                filtro.getTitulo(), filtro.getStatus(), filtro.getModalidade(), filtro.getPublicado()));
+        return ResponseEntity.ok(cursoService.pesquisar(filtro));
     }
 }

@@ -6,7 +6,7 @@ import br.gov.rj.pcapacitacao.exception.ApplicationException;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
 import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
 import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
-import br.gov.rj.pcapacitacao.model.dto.curso.CursoFiltro;
+import br.gov.rj.pcapacitacao.model.dto.curso.CursoFiltroDto;
 import br.gov.rj.pcapacitacao.model.dto.curso.CursoReqDto;
 import br.gov.rj.pcapacitacao.model.dto.curso.CursoRespDto;
 import br.gov.rj.pcapacitacao.model.dto.curso.CursoTipologiaRespDto;
@@ -27,7 +27,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -110,7 +109,7 @@ public class CursoService {
         return mapper.toDto(cursoRepository.save(entity));
     }
 
-    public PageableRespDto<CursoRespDto> pesquisar(CursoFiltro filtro) {
+    public PageableRespDto<CursoRespDto> pesquisar(CursoFiltroDto filtro) {
 
         DynamicParameters parameters = DynamicParameters.get();
         parameters.appendLike("titulo", filtro.getTitulo() == null ? null : filtro.getTitulo().toUpperCase());

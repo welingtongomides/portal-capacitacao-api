@@ -39,7 +39,7 @@ public class QuemSomosService {
 
     private static final Logger logger = LoggerFactory.getLogger(QuemSomosService.class);
 
-    public PageableRespDto<QuemSomosDto> pesquisar(QuemSomosFiltro filtro) {
+    public PageableRespDto<QuemSomosDto> pesquisar(QuemSomosFiltroDto filtro) {
 
         DynamicParameters parameters = DynamicParameters.get();
         parameters.appendLike("titulo", filtro.getTitulo() != null ? filtro.getTitulo().toUpperCase() : null);

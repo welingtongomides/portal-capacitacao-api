@@ -3,7 +3,7 @@ package br.gov.rj.pcapacitacao.controller;
 import br.gov.rj.pcapacitacao.exception.ApplicationException;
 import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
 import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
-import br.gov.rj.pcapacitacao.model.dto.aula.AulaFiltro;
+import br.gov.rj.pcapacitacao.model.dto.aula.AulaFiltroDto;
 import br.gov.rj.pcapacitacao.model.dto.aula.AulaReqDto;
 import br.gov.rj.pcapacitacao.model.dto.aula.AulaRespDto;
 import br.gov.rj.pcapacitacao.service.AulaService;
@@ -25,7 +25,7 @@ public class AulaController {
 
     @GetMapping("/modulo/{idModulo}")
     public ResponseEntity<PageableRespDto<AulaRespDto>> obterAulasModulo(
-            @PathVariable("idModulo") Long idModulo, AulaFiltro filtro) throws RecursoNaoEncontradoException {
+            @PathVariable("idModulo") Long idModulo, AulaFiltroDto filtro) throws RecursoNaoEncontradoException {
         return ResponseEntity.ok(service.obterAulasModulo(idModulo, filtro));
     }
 

@@ -1,5 +1,4 @@
-package br.gov.rj.pcapacitacao.model.dto.curso;
-
+package br.gov.rj.pcapacitacao.model.dto.aula;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -10,12 +9,8 @@ import lombok.Setter;
 @NoArgsConstructor
 @Getter
 @Setter
-public class CursoFiltro {
+public class AulaFiltroDto {
 
     private Integer pageNumber;
     private Integer pageSize;
-    private String titulo;
-    private Integer status;
-    private Integer modalidade;
-    private Boolean publicado;
 }
