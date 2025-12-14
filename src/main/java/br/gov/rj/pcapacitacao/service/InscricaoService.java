@@ -22,6 +22,8 @@ import lombok.Data;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.Calendar;
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
@@ -156,7 +158,22 @@ public class InscricaoService {
 
         InscricaoCursoEntity inscricao = inscricaoCursoRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
 
-        inscricao.setDtCancelamento(LocalDateTime.now());
+        LocalDateTime dtInicioCancelamento = inscricao.getDataInscricao().plusDays(5);
+        LocalDateTime dtAtual = LocalDateTime.now();
+
+        if (dtInicioCancelamento.isBefore(dtAtual)) {
+            throw new NegocioException(MessageKeyEnum.MSG209);
+        }
+
+        if (!(
+                inscricao.getStatusInscricao().equals(StatusInscricaoCursoEnum.PENDENTE)
+                || inscricao.getStatusInscricao().equals(StatusInscricaoCursoEnum.APROVADA)
+            )
+        ) {
+
+        }
+
+        inscricao.setDtCancelamento(dtAtual);
         inscricao.setStatusInscricao(StatusInscricaoCursoEnum.CANCELADA);
         inscricao.setMotivoCancelamento(cancelamento.getMotivoCancelamento());
         inscricao.setCancelamentoAdm(Boolean.FALSE);

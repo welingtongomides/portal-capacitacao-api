@@ -63,9 +63,6 @@ public class InscricaoCursoEntity {
     @Column(name = "DT_INICIO")
     private LocalDateTime dataInicio;
 
-    @Column(name = "DT_ULTIMO_ANDAMENTO")
-    private LocalDateTime dataUltimoAndamento;
-
     @Column(name = "ST_MOTIVO_CANCELAMENTO")
     @Convert(converter = MotivoCancelamentoEnumConverter.class)
     private MotivoCancelamentoEnum motivoCancelamento;

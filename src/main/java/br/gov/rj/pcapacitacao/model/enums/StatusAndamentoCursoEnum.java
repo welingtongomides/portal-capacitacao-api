@@ -22,7 +22,8 @@ public enum StatusAndamentoCursoEnum implements  BaseEnum,  Serializable {
 	INICIADO(1, "Iniciado"),
 	EMANDAMENTO(2, "Em andamento"),
 	CONCLUIDO(3, "Concluído"),
-	CANCELADO(4, "Cancelado");
+	CANCELADO(4, "Cancelado"),
+	ABANDONO(5, "Abandono");
 
 	private Integer codigo;
 
