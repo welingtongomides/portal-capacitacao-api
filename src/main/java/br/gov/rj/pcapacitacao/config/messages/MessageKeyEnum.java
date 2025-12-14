@@ -174,6 +174,14 @@ public enum MessageKeyEnum {
      * MSG206 - N\u00E3o h\u00E1 vagas dispon\u00EDveis para esse curso.
      */
     MSG206("MSG206"),
+	/**
+	 * MSG207 - Inscri\u00E7\u00E3o com situação incompat\u00EDvel para aprova\u00E7\u00E3
+	 */
+	MSG207("MSG207"),
+	/**
+	 * MSG207 - Inscri\u00E7\u00E3o com situação incompat\u00EDvel para aprova\u00E7\u00E3
+	 */
+	MSG208("MSG208"),
     /**
 	 * ENTITY_NOTFOUND – Valor para {0} inválido ou inexistente.
 	 */

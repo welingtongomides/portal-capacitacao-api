@@ -5,10 +5,12 @@ import br.gov.rj.pcapacitacao.exception.NegocioException;
 import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
 import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
 import br.gov.rj.pcapacitacao.model.dto.inscricao.*;
+import br.gov.rj.pcapacitacao.model.dto.usuario.UsuarioSessaoDto;
 import br.gov.rj.pcapacitacao.service.InscricaoService;
 import jakarta.validation.Valid;
 import lombok.Data;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.repository.query.Param;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -22,7 +24,13 @@ public class InscricaoController {
 
     @PostMapping
     public ResponseEntity<InscricaoCursoRespDto> incluir(@Valid @RequestBody ContaTurmaReqDto dto) throws ApplicationException {
-        return ResponseEntity.status(HttpStatus.OK).body(inscricaoService.incluir(dto.getIdConta(), dto.getIdTurma()));
+        return ResponseEntity.status(HttpStatus.OK).body(inscricaoService.incluir(dto.getIdConta(), dto.getIdTurma(), null));
+    }
+
+    @PostMapping("/lote")
+    public ResponseEntity<Void> incluirLote(@Valid @RequestBody TurmaContasReqDto dto) throws RecursoNaoEncontradoException, NegocioException, ApplicationException {
+        inscricaoService.incluirLote(dto);
+        return ResponseEntity.ok().build();
     }
 
     @PostMapping("/{id}/cancelar")
@@ -38,13 +46,13 @@ public class InscricaoController {
     }
 
     @PostMapping("/aprovar")
-    public ResponseEntity<Void> aprovar(@Valid AnaliseInscricaoReqDto dto) throws RecursoNaoEncontradoException {
+    public ResponseEntity<Void> aprovar(@Valid @RequestBody AnaliseInscricaoReqDto dto) throws NegocioException, RecursoNaoEncontradoException {
         inscricaoService.aprovarInscricao(dto);
         return ResponseEntity.ok().build();
     }
 
     @PostMapping("/reprovar")
-    public ResponseEntity<Void> reprovar(@Valid AnaliseInscricaoReqDto dto) throws RecursoNaoEncontradoException {
+    public ResponseEntity<Void> reprovar(@Valid @RequestBody AnaliseInscricaoReqDto dto) throws NegocioException, RecursoNaoEncontradoException, ApplicationException {
         inscricaoService.reprovarInscricao(dto);
         return ResponseEntity.ok().build();
     }
@@ -52,5 +60,10 @@ public class InscricaoController {
     @GetMapping(path = "/pesquisar")
     public ResponseEntity<PageableRespDto<InscricaoItemListRespDto>> pesquisar(@Valid InscricaoFiltroDto filtro) throws ApplicationException {
         return ResponseEntity.ok(inscricaoService.pesquisar(filtro));
+    }
+
+    @GetMapping("{id}")
+    public ResponseEntity<InscricaoCursoRespDto> obter(@PathVariable("id") Long id) throws RecursoNaoEncontradoException {
+        return ResponseEntity.ok(inscricaoService.obter(id));
     }
 }

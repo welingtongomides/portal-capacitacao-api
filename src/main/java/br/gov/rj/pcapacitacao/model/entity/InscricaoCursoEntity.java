@@ -33,6 +33,11 @@ public class InscricaoCursoEntity {
     @JoinColumn(name = "ID_CONTA")
     private ContaEntity conta;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @OnDelete(action = OnDeleteAction.RESTRICT)
+    @JoinColumn(name = "ID_CONTA_ADM")
+    private ContaEntity contaAdm;
+
     @Column(name = "DT_INSCRICAO")
     private LocalDateTime dataInscricao;
 

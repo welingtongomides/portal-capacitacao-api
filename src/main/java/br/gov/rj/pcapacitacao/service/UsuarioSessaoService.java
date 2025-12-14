@@ -4,6 +4,13 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
+import br.com.devsuite.spring.dynamicquery.parameters.DynamicParameters;
+import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
+import br.gov.rj.pcapacitacao.model.dto.tipologia.TipologiaRespDto;
+import br.gov.rj.pcapacitacao.model.dto.usuario.UsuarioFilterDto;
+import br.gov.rj.pcapacitacao.model.dto.usuario.UsuarioRespDto;
+import br.gov.rj.pcapacitacao.model.mapper.ContaMapper;
+import br.gov.rj.pcapacitacao.service.utils.PaginacaoUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
@@ -21,9 +28,10 @@ public class UsuarioSessaoService {
 
 	@Autowired
 	private ContaRepository contaRepository;
-
 	@Autowired
 	private PerfilKeycloakService perfilKeycloakService;
+	@Autowired
+	ContaMapper mapper;
 
 	public UsuarioSessaoDto obterUsuario() throws ApplicationException {
 		UsuarioSessaoDto usuario = obterDadosToken();
@@ -54,5 +62,17 @@ public class UsuarioSessaoService {
 		}
 		return new UsuarioSessaoDto(null, null, authentication.getName(), null,
 				authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList());
+	}
+
+    public List<UsuarioRespDto> pesquisar(UsuarioFilterDto filtro) throws ApplicationException {
+		DynamicParameters parameters = DynamicParameters.get();
+		String nome = filtro.getNome() == null ? null : filtro.getNome().toUpperCase();
+
+		parameters.appendLike("nome", nome);
+		parameters.append("cpf", filtro.getCpf());
+
+		List<UsuarioRespDto> itens = mapper.toMapContaItemList(contaRepository.findNative("usuario-list", parameters));
+
+		return itens;
 	}
 }
