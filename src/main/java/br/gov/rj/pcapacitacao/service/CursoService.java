@@ -6,10 +6,7 @@ import br.gov.rj.pcapacitacao.exception.ApplicationException;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
 import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
 import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
-import br.gov.rj.pcapacitacao.model.dto.curso.CursoFiltroDto;
-import br.gov.rj.pcapacitacao.model.dto.curso.CursoReqDto;
-import br.gov.rj.pcapacitacao.model.dto.curso.CursoRespDto;
-import br.gov.rj.pcapacitacao.model.dto.curso.CursoTipologiaRespDto;
+import br.gov.rj.pcapacitacao.model.dto.curso.*;
 import br.gov.rj.pcapacitacao.model.entity.ArquivoEntity;
 import br.gov.rj.pcapacitacao.model.entity.CursoEntity;
 import br.gov.rj.pcapacitacao.model.entity.CursoTipologiaEntity;
@@ -144,5 +141,9 @@ public class CursoService {
         CursoEntity entity = cursoRepository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
         cursoRepository.removeRelacaoCursoTipologia(id);
         cursoRepository.delete(entity);
+    }
+
+    public List<CursoItemRespDto> listar() {
+        return mapper.toMapCursoItemList(cursoRepository.findNative("cursos-lista", DynamicParameters.get()));
     }
 }

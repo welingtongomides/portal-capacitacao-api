@@ -23,4 +23,6 @@ public interface ContaRepository extends JpaRepository<ContaEntity, Long>, Dynam
 	
 	Optional<ContaEntity> findByCpf(@Param(value = "cpf") String cpf);
 
+	Optional<ContaEntity> findAllByCpf(@Param(value = "cpf") String cpf);
+
 }

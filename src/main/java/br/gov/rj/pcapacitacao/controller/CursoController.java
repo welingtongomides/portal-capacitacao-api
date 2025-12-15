@@ -62,4 +62,9 @@ public class CursoController {
         cursoService.deletar(id);
         return ResponseEntity.ok().build();
     }
+
+    @GetMapping(path = "/listar")
+    public ResponseEntity<List<CursoItemRespDto>> listar() {
+        return ResponseEntity.ok(cursoService.listar());
+    }
 }

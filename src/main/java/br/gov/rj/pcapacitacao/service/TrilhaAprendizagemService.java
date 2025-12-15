@@ -4,6 +4,7 @@ import br.com.devsuite.spring.dynamicquery.parameters.DynamicParameters;
 import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
 import br.gov.rj.pcapacitacao.exception.ApplicationException;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
+import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
 import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
 import br.gov.rj.pcapacitacao.model.dto.trilhaaprendizagem.TrilhaAprendizadoArquivoReqDto;
 import br.gov.rj.pcapacitacao.model.dto.trilhaaprendizagem.TrilhaAprendizadoTipologiaReqDto;
@@ -108,7 +109,7 @@ public class TrilhaAprendizagemService {
     }
 
     @Transactional
-    public TrilhaAprendizagemRespDto alterar(Long id, TrilhaAprendizagemReqDto trilhaDto) throws ApplicationException {
+    public TrilhaAprendizagemRespDto alterar(Long id, TrilhaAprendizagemReqDto trilhaDto) throws RecursoNaoEncontradoException, NegocioException, ApplicationException {
         if (id.compareTo(trilhaDto.getId()) != 0) {
             throw new NegocioException(MessageKeyEnum.ID_INVALIDO_URL);
         }
@@ -124,7 +125,7 @@ public class TrilhaAprendizagemService {
             }
         }
 
-        TrilhaAprendizagemEntity trilhaEntity = trilhaAprendizagemRepository.findById(trilhaDto.getId()).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
+        TrilhaAprendizagemEntity trilhaEntity = trilhaAprendizagemRepository.findById(trilhaDto.getId()).orElseThrow(() -> new RecursoNaoEncontradoException());
 
         boolean ordemAlterada = trilhaDto.getOrdenacao().compareTo(trilhaEntity.getOrdenacao()) != 0;
 
@@ -200,8 +201,8 @@ public class TrilhaAprendizagemService {
     }
 
     @Transactional
-    public Boolean excluir(Long id) throws NegocioException {
-        TrilhaAprendizagemEntity trilha = trilhaAprendizagemRepository.findById(id).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
+    public Boolean excluir(Long id) throws RecursoNaoEncontradoException, NegocioException {
+        TrilhaAprendizagemEntity trilha = trilhaAprendizagemRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
 
         try {
             trilhaAprendizagemArquivoRepository.removerArquivos(id);
@@ -259,13 +260,13 @@ public class TrilhaAprendizagemService {
         }
     }
 
-    public TrilhaAprendizagemRespDto obter1(Long id) throws ApplicationException {
-        TrilhaAprendizagemEntity trilha = trilhaAprendizagemRepository.findById(id).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
+    public TrilhaAprendizagemRespDto obter1(Long id) throws RecursoNaoEncontradoException, NegocioException {
+        TrilhaAprendizagemEntity trilha = trilhaAprendizagemRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
         return mapper.toDto(trilha);
     }
 
-    public TrilhaAprendizagemRespDto obter(Long id) throws ApplicationException {
-        TrilhaAprendizagemEntity trilha = trilhaAprendizagemRepository.findById(id).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
+    public TrilhaAprendizagemRespDto obter(Long id) throws RecursoNaoEncontradoException, ApplicationException {
+        TrilhaAprendizagemEntity trilha = trilhaAprendizagemRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
         TrilhaAprendizagemRespDto dto = new TrilhaAprendizagemRespDto();
         dto.setId(trilha.getId());
         dto.setTitulo(trilha.getTitulo());

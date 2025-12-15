@@ -4,6 +4,7 @@ import static org.springframework.http.ResponseEntity.ok;
 
 import java.util.List;
 
+import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -51,22 +52,22 @@ public class PerguntaFrequenteController {
 
     @PostMapping
     public ResponseEntity<PerguntaFrequenteRespDto> incluir( @Valid @RequestBody PerguntaFrequenteReqDto dto) throws NegocioException {
-        return ResponseEntity.ok(perguntaFrequenteService.incluir(dto));
+        return ResponseEntity.status(HttpStatus.OK).body(perguntaFrequenteService.incluir(dto));
     }
 
     @PutMapping(value = "/{id}")
-    public ResponseEntity<PerguntaFrequenteRespDto> alterar(@PathVariable("id") Long id, @Valid @RequestBody PerguntaFrequenteReqDto dto) throws NegocioException {
-        return ResponseEntity.ok(perguntaFrequenteService.alterar(id, dto));
+    public ResponseEntity<PerguntaFrequenteRespDto> alterar(@PathVariable("id") Long id, @Valid @RequestBody PerguntaFrequenteReqDto dto) throws RecursoNaoEncontradoException, NegocioException {
+        return ResponseEntity.status(HttpStatus.OK).body(perguntaFrequenteService.alterar(id, dto));
     }
 
     @DeleteMapping(path = "/{id}")
-    public ResponseEntity<Void> remover(@PathVariable("id") Long id) throws NegocioException {
+    public ResponseEntity<Void> remover(@PathVariable("id") Long id) throws RecursoNaoEncontradoException, NegocioException {
         perguntaFrequenteService.excluir(id);
-        return new ResponseEntity<Void>(HttpStatus.OK);
+        return ResponseEntity.ok().build();
     }
 
     @GetMapping(path = "/{id}")
-    public ResponseEntity<PerguntaFrequenteRespDto> obterPergunta(@PathVariable("id") Long id) throws NegocioException {
+    public ResponseEntity<PerguntaFrequenteRespDto> obterPergunta(@PathVariable("id") Long id) throws RecursoNaoEncontradoException, NegocioException {
         return ResponseEntity.ok(perguntaFrequenteService.obter(id));
     }
 }

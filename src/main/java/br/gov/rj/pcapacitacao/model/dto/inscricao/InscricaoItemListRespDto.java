@@ -23,4 +23,8 @@ public class InscricaoItemListRespDto {
     private String descricao;
     private Integer prazoConclusao;
     private byte[] imagem;
+    private String nomeConta;
+    private String email;
+    private String cargo;
+    private String cpf;
 }

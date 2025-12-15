@@ -12,11 +12,15 @@ import lombok.Setter;
 @Setter
 public class InscricaoFiltroDto {
     private String nomeCurso;
+    private String nomeConta;
     private Long idConta;
+    private Integer status;
+    private Integer andamento;
+    private String cpf;
+    private String sortColumn;
+    private String sortDirection;
     @NotNull
     private Integer pageSize;
     @NotNull
     private Integer pageNumber;
-    private String sortColumn;
-    private String sortDirection;
 }

@@ -14,6 +14,6 @@ public interface InscricaoCursoRepository extends JpaRepository<InscricaoCursoEn
 
     @Query("select ic from InscricaoCursoEntity ic\n" +
             " inner join TurmaEntity t on t.idTurma = ic.turma.idTurma\n" +
-            " where ic.conta.id = ?1 and t.curso.id = ?2 and ic.statusInscricao in (1,2) and ic.statusAndamento <> 3")
-    List<InscricaoCursoEntity> obterInscricoesByContaCurso(Long idConta, Long idCurso);
+            " where ic.conta.id = ?1 and t.idTurma = ?2 and ic.statusInscricao in (0, 1) and ic.statusAndamento not in (3, 4)")
+    List<InscricaoCursoEntity> obterInscricoesByContaCurso(Long idConta, Long idTurma);
 }
