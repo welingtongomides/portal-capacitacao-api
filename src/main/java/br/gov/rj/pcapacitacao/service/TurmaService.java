@@ -8,6 +8,7 @@ import br.gov.rj.pcapacitacao.model.dto.turma.TurmaReqDto;
 import br.gov.rj.pcapacitacao.model.dto.turma.TurmaRespDto;
 import br.gov.rj.pcapacitacao.model.entity.CursoEntity;
 import br.gov.rj.pcapacitacao.model.entity.TurmaEntity;
+import br.gov.rj.pcapacitacao.model.enums.StatusTurmaEnum;
 import br.gov.rj.pcapacitacao.model.mapper.TurmaMapper;
 import br.gov.rj.pcapacitacao.repository.CursoRepository;
 import br.gov.rj.pcapacitacao.repository.TurmaRepository;
@@ -82,10 +83,14 @@ public class TurmaService {
         }
     }
 
-    public List<TurmaRespDto> obterTurmasCursos(Long idCurso) throws RecursoNaoEncontradoException {
-        CursoEntity cursoEntity = cursoRepository.findById(idCurso).orElseThrow(RecursoNaoEncontradoException::new);
+    public List<TurmaRespDto> obterTurmasAbertas(Long idCurso) throws RecursoNaoEncontradoException {
+        if (idCurso == null) {
+            throw new RecursoNaoEncontradoException();
+        }
 
-        List<TurmaEntity> allByCursoId = repository.findAllByCursoId(idCurso);
+        cursoRepository.findById(idCurso).orElseThrow(RecursoNaoEncontradoException::new);
+
+        List<TurmaEntity> allByCursoId = repository.findAllByCursoId(idCurso, StatusTurmaEnum.ABERTO);
 
         return mapper.toDtoList(allByCursoId);
     }
