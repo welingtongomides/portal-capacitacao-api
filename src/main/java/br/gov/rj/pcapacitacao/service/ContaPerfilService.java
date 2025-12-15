@@ -44,10 +44,11 @@ public class ContaPerfilService {
 		
 		contaPerfilEntity.setStatus(TipoStatusPerfilEnum.APROVADO);
 		contaPerfilEntity.setHabilitado(true);
+		contaPerfilRepository.save(contaPerfilEntity);
 				
 		usuarioKeyCloakService.habilitar(contaPerfilEntity.getConta().getIdKeyCloak(), true);
 		perfilKeycloakService.vincularUsuarioPerfil(contaPerfilEntity.getConta().getIdKeyCloak(), contaPerfilEntity.getIdKeyCloak());
-		contaPerfilRepository.save(contaPerfilEntity);
+		
 	}
 	
 	@Transactional(rollbackFor = Exception.class)
@@ -63,18 +64,18 @@ public class ContaPerfilService {
 		contaPerfilEntity.setStatus(TipoStatusPerfilEnum.REPROVADO);
 		contaPerfilEntity.setHabilitado(false);
 		contaPerfilEntity.setMotivoRejeicao(dto.getMotivoRejeicao());
+		contaPerfilRepository.save(contaPerfilEntity);
 			
 		perfilKeycloakService.removerPerfilDoUsuario(contaPerfilEntity.getConta().getIdKeyCloak(), contaPerfilEntity.getIdKeyCloak());
-		contaPerfilRepository.save(contaPerfilEntity);
+		
 	}
 	
 	@Transactional(rollbackFor = Exception.class)
-	public void excluir(Long id) throws ApplicationException {
+	public void remover(Long id) throws ApplicationException {
 		
 		ContaPerfilEntity contaPerfilEntity  = contaPerfilRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
-		
-		perfilKeycloakService.removerPerfilDoUsuario(contaPerfilEntity.getConta().getIdKeyCloak(), contaPerfilEntity.getIdKeyCloak());
 		contaPerfilRepository.delete(contaPerfilEntity);
+		perfilKeycloakService.removerPerfilDoUsuario(contaPerfilEntity.getConta().getIdKeyCloak(), contaPerfilEntity.getIdKeyCloak());
 
 	}
 	
@@ -88,9 +89,9 @@ public class ContaPerfilService {
 		}
 		
 		contaPerfilEntity.setHabilitado(true);
-				
+		contaPerfilRepository.save(contaPerfilEntity);		
 		perfilKeycloakService.vincularUsuarioPerfil(contaPerfilEntity.getConta().getIdKeyCloak(), contaPerfilEntity.getIdKeyCloak());
-		contaPerfilRepository.save(contaPerfilEntity);
+
 	}
 	
 	@Transactional(rollbackFor = Exception.class)
@@ -103,9 +104,10 @@ public class ContaPerfilService {
 		}
 		
 		contaPerfilEntity.setHabilitado(false);
+		contaPerfilRepository.save(contaPerfilEntity);
 				
 		perfilKeycloakService.removerPerfilDoUsuario(contaPerfilEntity.getConta().getIdKeyCloak(), contaPerfilEntity.getIdKeyCloak());
-		contaPerfilRepository.save(contaPerfilEntity);
+		
 	}
 	
 	
