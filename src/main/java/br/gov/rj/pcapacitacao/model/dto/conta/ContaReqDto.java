@@ -1,5 +1,6 @@
 package br.gov.rj.pcapacitacao.model.dto.conta;
 
+import java.io.Serializable;
 import java.time.LocalDate;
 
 import br.gov.rj.pcapacitacao.model.enums.TipoEscolaridadeEnum;
@@ -22,9 +23,13 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class ContaReqDto {
+public class ContaReqDto implements Serializable{
+
+	private static final long serialVersionUID = 1L;
 
 	private Long id;
+	
+	private String idPerfil;
 	
 	@CPF
 	private String cpf;
@@ -48,9 +53,6 @@ public class ContaReqDto {
 
 	@NotBlank
 	private String orgao;
-	
-	@NotBlank
-	private String perfil;
 
 	@NotNull
 	private LocalDate dataNascimento;

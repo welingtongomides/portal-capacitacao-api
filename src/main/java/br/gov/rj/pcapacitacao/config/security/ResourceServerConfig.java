@@ -30,8 +30,10 @@ public class ResourceServerConfig {
 						"/pub/**",
 						"/actuator/**",
 						"/conta/**",
+						"/contaperfil/**",
 						"/usuario/**",
 						"/dominio/**",
+						"/perfis-keycloak/**",
 						"/swagger-ui/**",
 						"/v3/api-docs/**"
 						)

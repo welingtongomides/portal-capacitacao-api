@@ -145,6 +145,16 @@ public enum MessageKeyEnum {
 	MSG056("MSG056"),
 	
 	/**
+	 * MSG057 – ID perfil obrigatorio
+	 */
+	MSG057("MSG057"),
+	
+	/**
+	 * MSG057 – Status do perfil não permite essa operação.
+	 */
+	MSG058("MSG058"),
+	
+	/**
 	 * MSG060 – Sigla do parâmetro informado é inválido ou inexistente.
 	 */
 	MSG060("MSG060"),

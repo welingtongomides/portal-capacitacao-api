@@ -18,9 +18,9 @@ import java.util.stream.Stream;
 @Dominio
 public enum StatusTurmaEnum implements  BaseEnum,  Serializable {
 
-	EMBREVE(1, "Em breve"),
-	ABERTO(2, "Aberto"),
-	ENCERRADO(3, "Encerrado");
+	EM_BREVE(0, "Em Breve"),
+	ABERTO(1, "Aberto"),
+	ENCERRADO(2, "Encerrado");
 
 	private Integer codigo;
 
