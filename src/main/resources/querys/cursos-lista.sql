@@ -1,0 +1,3 @@
+select id_curso, nm_titulo_curso
+from PORTAL_CAPACITACAO.TB_CURSO
+order by NM_TITULO_CURSO

@@ -2,7 +2,7 @@ package br.gov.rj.pcapacitacao.controller;
 
 import java.util.List;
 
-import br.gov.rj.pcapacitacao.model.dto.curso.CursoFiltroDto;
+import br.gov.rj.pcapacitacao.model.dto.curso.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -13,15 +13,11 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import br.gov.rj.pcapacitacao.exception.ApplicationException;
 import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
 import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
-import br.gov.rj.pcapacitacao.model.dto.curso.CursoReqDto;
-import br.gov.rj.pcapacitacao.model.dto.curso.CursoRespDto;
-import br.gov.rj.pcapacitacao.model.dto.curso.CursoTipologiaRespDto;
 import br.gov.rj.pcapacitacao.service.CursoService;
 import jakarta.validation.Valid;
 import lombok.Data;
@@ -41,15 +37,8 @@ public class CursoController {
     }
 
     @GetMapping(path = "/paginado")
-    public ResponseEntity<PageableRespDto<CursoRespDto>> pesquisar(
-            @RequestParam(name = "pageNumber", defaultValue = "1") Integer pageNumber,
-            @RequestParam(name = "pageSize", defaultValue = "10") Integer pageSize,
-            @RequestParam(name = "titulo", required = false) String titulo,
-            @RequestParam(name = "status", required = false) Integer status,
-            @RequestParam(name = "modalidade", required = false) Integer modalidade,
-            @RequestParam(name = "publicado", required = false) Boolean publicado
-    ) {
-        return ResponseEntity.ok(cursoService.pesquisar(pageNumber, pageSize, titulo, status, modalidade, publicado));
+    public ResponseEntity<PageableRespDto<CursoRespDto>> pesquisar(CursoFiltroDto filtro) {
+        return ResponseEntity.ok(cursoService.pesquisar(filtro));
     }
 
     @GetMapping("/{id}")
@@ -72,5 +61,10 @@ public class CursoController {
     public ResponseEntity<Void> deletar(@PathVariable("id") Long id) throws RecursoNaoEncontradoException {
         cursoService.deletar(id);
         return ResponseEntity.ok().build();
+    }
+
+    @GetMapping(path = "/listar")
+    public ResponseEntity<List<CursoItemRespDto>> listar() {
+        return ResponseEntity.ok(cursoService.listar());
     }
 }

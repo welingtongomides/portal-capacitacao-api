@@ -34,12 +34,12 @@ public class TrilhaAprendizagemController {
 
     @PostMapping
     public ResponseEntity<TrilhaAprendizagemRespDto> incluir(@Valid @RequestBody TrilhaAprendizagemReqDto dto) throws ApplicationException {
-        return ResponseEntity.ok(trilhaService.incluir(dto));
+        return ResponseEntity.status(HttpStatus.OK).body(trilhaService.incluir(dto));
     }
 
     @PutMapping("{id}")
     public ResponseEntity<TrilhaAprendizagemRespDto> alterar(@PathVariable("id") Long id, @Valid @RequestBody TrilhaAprendizagemReqDto dto) throws ApplicationException {
-        return ResponseEntity.ok(trilhaService.alterar(id, dto));
+        return ResponseEntity.status(HttpStatus.OK).body(trilhaService.alterar(id, dto));
     }
 
     @GetMapping(path = "/{id}")
@@ -60,6 +60,6 @@ public class TrilhaAprendizagemController {
     @DeleteMapping(path = "/{id}")
     public ResponseEntity<Void> remover(@PathVariable("id") Long id) throws ApplicationException {
         trilhaService.excluir(id);
-        return new ResponseEntity<>(HttpStatus.OK);
+        return ResponseEntity.ok().build();
     }
 }

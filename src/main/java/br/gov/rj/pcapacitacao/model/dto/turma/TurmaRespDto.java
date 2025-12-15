@@ -2,6 +2,7 @@ package br.gov.rj.pcapacitacao.model.dto.turma;
 
 import java.time.LocalDate;
 
+import br.gov.rj.pcapacitacao.model.dto.curso.CursoRespDto;
 import br.gov.rj.pcapacitacao.model.enums.StatusTurmaEnum;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -20,5 +21,5 @@ public class TurmaRespDto {
     private String local;
     private Boolean indeterminado;
     private StatusTurmaEnum statusInscricaoTurma;
-
+    private String nomeCurso;
 }
