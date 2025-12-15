@@ -1,4 +1,4 @@
-package br.gov.rj.pcapacitacao.model.dto;
+package br.gov.rj.pcapacitacao.model.dto.usuario;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -10,6 +10,7 @@ import lombok.Setter;
 @Getter
 @Setter
 public class UsuarioKeyCloakDto {
+
 	private String id;
 	private String username;
 	private String nome;

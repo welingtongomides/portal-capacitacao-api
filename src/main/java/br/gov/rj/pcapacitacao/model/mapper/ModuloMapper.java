@@ -16,8 +16,10 @@ public interface ModuloMapper extends BaseGenericObjectMapper {
     @Mapping(target = "conteudos", ignore = true)
     void updateEntityFromDto(@MappingTarget ModuloEntity entity, ModuloReqDto dto);
 
-    @Mapping(target = "links", source = "links")
+    @Mapping(target = "linksConteudo", source = "linksConteudo")
+    @Mapping(target = "linksMaterialApoio", source = "linksMaterialApoio")
     @Mapping(target = "conteudos", source = "conteudos")
+    @Mapping(target = "idCurso", source = "curso.id")
     ModuloRespDto toDto(ModuloEntity modulo);
 
     List<ModuloRespDto> toDto(List<ModuloEntity> modulos);

@@ -1,6 +1,7 @@
 package br.gov.rj.pcapacitacao.model.mapper;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.sql.Clob;
@@ -152,4 +153,22 @@ public interface BaseGenericObjectMapper {
 		
 		return valor;
 	}
+
+    default byte[] toByteArray(Object valor, int pos) {
+        if (valor == null) {
+            return null;
+        }
+
+        final Object obj = toObject(valor, pos);
+
+        java.sql.Blob blob = (java.sql.Blob) toObject(valor, pos);
+
+        try {
+            InputStream is = blob.getBinaryStream();
+            return is.readAllBytes();
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
 }

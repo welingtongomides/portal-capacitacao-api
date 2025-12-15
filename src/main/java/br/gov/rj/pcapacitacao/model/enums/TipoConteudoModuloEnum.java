@@ -1,11 +1,14 @@
 package br.gov.rj.pcapacitacao.model.enums;
 
+import br.gov.rj.pcapacitacao.config.annotations.Dominio;
 import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
 import br.gov.rj.pcapacitacao.exception.DominioException;
 import br.gov.rj.pcapacitacao.model.dto.dominio.DominioDto;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonValue;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
@@ -15,9 +18,12 @@ import java.util.stream.Stream;
 
 @Getter
 @RequiredArgsConstructor
+@JsonSerialize
+@JsonDeserialize
+@Dominio
 public enum TipoConteudoModuloEnum implements BaseEnum, Serializable {
 
-    CONTEUDO(1, "conteudo"),
+    CONTEUDO(1, "Conteudo"),
     IMAGEM(2, "Imagem"),
     MATERIAL_APOIO(3, "Material Apoio");
 
@@ -26,7 +32,7 @@ public enum TipoConteudoModuloEnum implements BaseEnum, Serializable {
 
     public static Optional<TipoConteudoModuloEnum> of(String valor) {
         for (TipoConteudoModuloEnum tipo : values()) {
-            if (tipo.descricao.equalsIgnoreCase(valor)) {
+            if (tipo.name().equalsIgnoreCase(valor)) {
                 return Optional.of(tipo);
             }
         }

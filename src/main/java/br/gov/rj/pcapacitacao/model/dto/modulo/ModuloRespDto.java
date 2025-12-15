@@ -15,12 +15,14 @@ import java.util.List;
 public class ModuloRespDto {
 	
 	private Long id;
+	private Long idCurso;
     private String titulo;
     private String descricaoModulo;
     private String local;
     private String outrasInformacoes;
-    private String publicado;
-    private List<ModuloLinksRespDto> links;
+    private Boolean publicado;
+    private List<ModuloLinksRespDto> linksConteudo;
+    private List<ModuloLinksRespDto> linksMaterialApoio;
     private List<ModuloConteudoRespDto> conteudos;
 
 }

@@ -6,10 +6,7 @@ import br.gov.rj.pcapacitacao.exception.NegocioException;
 import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
 import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
 import br.gov.rj.pcapacitacao.model.dto.arquivo.ArquivoReqDto;
-import br.gov.rj.pcapacitacao.model.dto.quemsomos.BlocoQuemSomosReqDto;
-import br.gov.rj.pcapacitacao.model.dto.quemsomos.QuemSomosDto;
-import br.gov.rj.pcapacitacao.model.dto.quemsomos.QuemSomosReqDto;
-import br.gov.rj.pcapacitacao.model.dto.quemsomos.QuemSomosRespDto;
+import br.gov.rj.pcapacitacao.model.dto.quemsomos.*;
 import br.gov.rj.pcapacitacao.model.entity.ArquivoEntity;
 import br.gov.rj.pcapacitacao.model.entity.BlocoQuemSomosEntity;
 import br.gov.rj.pcapacitacao.model.entity.QuemSomosEntity;
@@ -42,19 +39,19 @@ public class QuemSomosService {
 
     private static final Logger logger = LoggerFactory.getLogger(QuemSomosService.class);
 
-    public PageableRespDto<QuemSomosDto> pesquisar(Integer pageNumber, Integer pageSize, String titulo, String descricao, Boolean publicado) {
+    public PageableRespDto<QuemSomosDto> pesquisar(QuemSomosFiltroDto filtro) {
 
         DynamicParameters parameters = DynamicParameters.get();
-        parameters.appendLike("titulo", titulo != null ? titulo.toUpperCase() : null);
-        parameters.appendLike("descricao", descricao != null ? descricao.toUpperCase() : null);
-        if (Objects.nonNull(publicado)) {
-            parameters.appendSimNao("publicado", publicado);
+        parameters.appendLike("titulo", filtro.getTitulo() != null ? filtro.getTitulo().toUpperCase() : null);
+        parameters.appendLike("descricao", filtro.getDescricao() != null ? filtro.getDescricao().toUpperCase() : null);
+        if (Objects.nonNull(filtro.getPublicado())) {
+            parameters.appendSimNao("publicado", filtro.getPublicado());
         }
 
         Integer count = mapper
                 .toInteger(repository.findOneNative("quemsomos-paginado-count", parameters));
 
-        PageableRespDto<QuemSomosDto> pageMap = PaginacaoUtils.toPageMap(parameters, count, pageNumber, pageSize);
+        PageableRespDto<QuemSomosDto> pageMap = PaginacaoUtils.toPageMap(parameters, count, filtro.getPageNumber(), filtro.getPageSize());
 
         List<QuemSomosDto> itens = mapper
                 .toMapNativeQuemSomos(repository.findNative("quemsomos-paginado", parameters));
@@ -77,6 +74,8 @@ public class QuemSomosService {
     public QuemSomosRespDto salvar(QuemSomosReqDto dto) throws NegocioException {
         //precaução para envio deste campo ao salvar
         dto.setId(null);
+
+        validarTituloExistente(dto);
 
         // Converte DTO principal para entidade
         QuemSomosEntity entity = mapper.toEntitySemBlocos(dto); // sem os blocos inicialmente
@@ -108,6 +107,13 @@ public class QuemSomosService {
         return mapper.toQuemSomosRespDto(repository.save(entity));
     }
 
+    private void validarTituloExistente(QuemSomosReqDto dto) throws NegocioException {
+        Optional<QuemSomosEntity> firstByTituloEqualsIgnoreCase = repository.findFirstByTituloEqualsIgnoreCase(dto.getTitulo());
+        if(firstByTituloEqualsIgnoreCase.isPresent()) {
+            throw new NegocioException(MessageKeyEnum.MSG044);
+        }
+    }
+
     public List<QuemSomosRespDto> listar() {
         List<QuemSomosEntity> quemSomosPublicados = repository.findAllByPublicado(Boolean.TRUE);
         return mapper.toQuemSomosRespDto(quemSomosPublicados);
@@ -125,11 +131,24 @@ public class QuemSomosService {
 
         QuemSomosEntity quemSomosEntity = repository.findById(quemSomosReqDto.getId()).orElseThrow(RecursoNaoEncontradoException::new);
 
+        validarTituloExistenteAlterarQuemSomos(quemSomosReqDto, quemSomosEntity);
+
         mapper.updateEntitySemBlocosFromDto(quemSomosReqDto, quemSomosEntity);
 
         sincronizarBlocos(quemSomosEntity, quemSomosReqDto.getBlocos());
 
         return mapper.toQuemSomosRespDto(repository.save(quemSomosEntity));
+    }
+
+    private void validarTituloExistenteAlterarQuemSomos(@Valid QuemSomosReqDto quemSomosReqDto, QuemSomosEntity quemSomosEntity) throws NegocioException {
+        if(!quemSomosReqDto.getTitulo().equalsIgnoreCase(quemSomosEntity.getTitulo())) {
+            Optional<QuemSomosEntity> firstByTituloEqualsIgnoreCaseAndIdNotIn = repository.findFirstByTituloEqualsIgnoreCaseAndIdNotIn(quemSomosReqDto.getTitulo(),
+                    Collections.singletonList(quemSomosEntity.getId()));
+
+            if(firstByTituloEqualsIgnoreCaseAndIdNotIn.isPresent()) {
+                throw new NegocioException(MessageKeyEnum.MSG044);
+            }
+        }
     }
 
     private void sincronizarBlocos(QuemSomosEntity quemSomosEntity, List<BlocoQuemSomosReqDto> blocosAtualizar) throws NegocioException {

@@ -4,13 +4,9 @@ import br.com.devsuite.spring.dynamicquery.parameters.DynamicParameters;
 import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
 import br.gov.rj.pcapacitacao.exception.ApplicationException;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
+import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
 import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
-import br.gov.rj.pcapacitacao.model.dto.aviso.AvisoArquivoReqDto;
-import br.gov.rj.pcapacitacao.model.dto.aviso.AvisoFiltroDto;
-import br.gov.rj.pcapacitacao.model.dto.aviso.AvisoItemListRespDto;
-import br.gov.rj.pcapacitacao.model.dto.aviso.AvisoItemRespDto;
-import br.gov.rj.pcapacitacao.model.dto.aviso.AvisoReqDto;
-import br.gov.rj.pcapacitacao.model.dto.aviso.AvisoRespDto;
+import br.gov.rj.pcapacitacao.model.dto.aviso.*;
 import br.gov.rj.pcapacitacao.model.entity.AvisoArquivoEntity;
 import br.gov.rj.pcapacitacao.model.entity.AvisoEntity;
 import br.gov.rj.pcapacitacao.model.mapper.AvisoMapper;
@@ -19,7 +15,6 @@ import br.gov.rj.pcapacitacao.repository.AvisoRepository;
 import br.gov.rj.pcapacitacao.service.utils.PaginacaoUtils;
 import lombok.AllArgsConstructor;
 import lombok.Data;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -33,14 +28,9 @@ import java.util.Optional;
 @AllArgsConstructor
 @Data
 public class AvisoService {
-
-    @Autowired
     private AvisoRepository avisoRepository;
-    @Autowired
     private AvisoArquivoRepository avisoArquivoRepository;
-    @Autowired
     private ArquivoService arquivoService;
-
     private AvisoMapper mapper;
 
     @Transactional
@@ -96,7 +86,7 @@ public class AvisoService {
             }
         }
 
-        AvisoEntity aviso = avisoRepository.findById(avisoDto.getId()).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
+        AvisoEntity aviso = avisoRepository.findById(avisoDto.getId()).orElseThrow(() -> new RecursoNaoEncontradoException());
         boolean ordemAlterada = avisoDto.getOrdem().compareTo(aviso.getOrdem()) != 0;
 
         aviso.setTitulo(avisoDto.getTitulo());
@@ -138,8 +128,8 @@ public class AvisoService {
     }
 
     @Transactional
-    public Boolean excluir(Long id) throws NegocioException {
-        AvisoEntity aviso = avisoRepository.findById(id).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
+    public Boolean excluir(Long id) throws RecursoNaoEncontradoException, NegocioException {
+        AvisoEntity aviso = avisoRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
 
         try {
             avisoArquivoRepository.removerArquivos(id);
@@ -182,8 +172,8 @@ public class AvisoService {
         return max.isEmpty() ? 0 : max.get();
     }
 
-    public AvisoRespDto obter(Long id) throws NegocioException {
-        AvisoEntity aviso = avisoRepository.findById(id).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
+    public AvisoRespDto obter(Long id) throws RecursoNaoEncontradoException {
+        AvisoEntity aviso = avisoRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
         return mapper.toDto(aviso);
     }
 

@@ -1,6 +1,7 @@
 package br.gov.rj.pcapacitacao.model.entity;
 
 import br.gov.rj.pcapacitacao.model.converter.MotivoCancelamentoEnumConverter;
+import br.gov.rj.pcapacitacao.model.converter.SimNaoBooleanConverter;
 import br.gov.rj.pcapacitacao.model.converter.StatusAndamentoCursoEnumConverter;
 import br.gov.rj.pcapacitacao.model.converter.StatusInscricaoCursoEnumConverter;
 import br.gov.rj.pcapacitacao.model.enums.MotivoCancelamentoEnum;
@@ -32,6 +33,11 @@ public class InscricaoCursoEntity {
     @JoinColumn(name = "ID_CONTA")
     private ContaEntity conta;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @OnDelete(action = OnDeleteAction.RESTRICT)
+    @JoinColumn(name = "ID_CONTA_ADM")
+    private ContaEntity contaAdm;
+
     @Column(name = "DT_INSCRICAO")
     private LocalDateTime dataInscricao;
 
@@ -57,15 +63,16 @@ public class InscricaoCursoEntity {
     @Column(name = "DT_INICIO")
     private LocalDateTime dataInicio;
 
-    @Column(name = "DT_ULTIMO_ANDAMENTO")
-    private LocalDateTime dataUltimoAndamento;
-
     @Column(name = "ST_MOTIVO_CANCELAMENTO")
     @Convert(converter = MotivoCancelamentoEnumConverter.class)
     private MotivoCancelamentoEnum motivoCancelamento;
 
     @Column(name = "NU_INSCRICAO")
     private String numeroInscricao;
+
+    @Column(name = "ST_CANCELAMENTO_ADM")
+    @Convert(converter = SimNaoBooleanConverter.class)
+    private Boolean cancelamentoAdm;
 
     @PrePersist
     public void addDataCriacao() {

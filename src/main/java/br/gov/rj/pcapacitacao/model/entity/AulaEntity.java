@@ -1,0 +1,82 @@
+package br.gov.rj.pcapacitacao.model.entity;
+
+import br.gov.rj.pcapacitacao.model.converter.SimNaoBooleanConverter;
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import org.hibernate.annotations.JdbcTypeCode;
+
+import java.sql.Types;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Entity
+@Table(name = "TB_AULA", schema = "PORTAL_CAPACITACAO")
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class AulaEntity {
+
+    @Id
+    @SequenceGenerator(name = "AULA_SEQ_GENERATOR", sequenceName = "SQ_TBAULA", allocationSize = 1, initialValue = 1, schema = "PORTAL_CAPACITACAO")
+	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "AULA_SEQ_GENERATOR")
+    @Column(name = "ID_AULA", nullable = false)
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(
+            name = "ID_MODULO",
+            nullable = false,
+            foreignKey = @ForeignKey(name = "FK_TBMODULO_TBAULA")
+    )
+    private ModuloEntity modulo;
+
+    @Column(name = "NM_TITULO")
+    private String titulo;
+
+    @Column(name = "DS_HORARIO_INICIO")
+    private String horarioInicio;
+
+    @Column(name = "DS_HORARIO_FIM")
+    private String horarioFim;
+
+    @Column(name = "DT_INICIO_AULA")
+    private LocalDate dataInicio;
+
+    @Lob
+    @JdbcTypeCode(Types.CLOB)
+    @Column(name = "DS_AULA")
+    private String descricao;
+
+    @Column(name = "FL_PUBLICADO")
+    @Convert(converter = SimNaoBooleanConverter.class)
+    private Boolean publicado;
+
+    @OneToMany(mappedBy = "aula", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<AulaConteudoEntity> conteudos;
+
+    @Column(name = "DT_CADASTRO", insertable = false, updatable = false)
+    private LocalDateTime dataCriacao;
+
+    @Column(name = "DT_ATUALIZACAO")
+    private LocalDateTime dataAtualizacao;
+
+    @PrePersist
+    public void addDataCriacao() {
+        if (this.dataCriacao == null) {
+            this.dataCriacao = LocalDateTime.now();
+        }
+    }
+
+    @PreUpdate
+    public void addDataAtualizacao() {
+        if (this.dataAtualizacao == null) {
+            this.dataAtualizacao = LocalDateTime.now();
+        }
+    }
+    
+}

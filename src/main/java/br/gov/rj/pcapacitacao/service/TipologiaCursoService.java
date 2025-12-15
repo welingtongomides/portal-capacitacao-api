@@ -3,6 +3,7 @@ package br.gov.rj.pcapacitacao.service;
 import br.com.devsuite.spring.dynamicquery.parameters.DynamicParameters;
 import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
+import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
 import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
 import br.gov.rj.pcapacitacao.model.dto.tipologia.TipologiaFiltroDto;
 import br.gov.rj.pcapacitacao.model.dto.tipologia.TipologiaItemListRespDto;
@@ -62,7 +63,7 @@ public class TipologiaCursoService {
     }
 
     @Transactional
-    public TipologiaRespDto alterar(Long id, TipologiaReqDto tipologiaDto) throws NegocioException {
+    public TipologiaRespDto alterar(Long id, TipologiaReqDto tipologiaDto) throws RecursoNaoEncontradoException, NegocioException {
         if (id.compareTo(tipologiaDto.getId()) != 0) {
             throw new NegocioException(MessageKeyEnum.ID_INVALIDO_URL);
         }
@@ -78,7 +79,7 @@ public class TipologiaCursoService {
             }
         }
 
-        TipologiaTrilhaEntity tipologia = tipologiaRepository.findById(tipologiaDto.getId()).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
+        TipologiaTrilhaEntity tipologia = tipologiaRepository.findById(tipologiaDto.getId()).orElseThrow(() -> new RecursoNaoEncontradoException());
         boolean ordemAlterada = tipologiaDto.getOrdenacao().compareTo(tipologia.getOrdenacao()) != 0;
 
         mapper.updateEntityFromDto(tipologia, tipologiaDto);
@@ -93,8 +94,8 @@ public class TipologiaCursoService {
     }
 
     @Transactional
-    public Boolean excluir(Long id) throws NegocioException {
-        TipologiaTrilhaEntity tipologiaTrilha = tipologiaRepository.findById(id).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
+    public Boolean excluir(Long id) throws RecursoNaoEncontradoException, NegocioException {
+        TipologiaTrilhaEntity tipologiaTrilha = tipologiaRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
 
         long qtCurso = cursoRepository.obterQtdCursoByTipologia(tipologiaTrilha.getId());
         if (qtCurso > 0) {
@@ -144,8 +145,8 @@ public class TipologiaCursoService {
         return ultimaOrdem;
     }
 
-    public TipologiaRespDto obter(Long id) throws NegocioException {
-        TipologiaTrilhaEntity tipologiaTrilha = tipologiaRepository.findById(id).orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
+    public TipologiaRespDto obter(Long id) throws RecursoNaoEncontradoException {
+        TipologiaTrilhaEntity tipologiaTrilha = tipologiaRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
         return mapper.toDto(tipologiaTrilha);
     }
 

@@ -1,0 +1,78 @@
+package br.gov.rj.pcapacitacao.service;
+
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+
+import br.com.devsuite.spring.dynamicquery.parameters.DynamicParameters;
+import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
+import br.gov.rj.pcapacitacao.model.dto.tipologia.TipologiaRespDto;
+import br.gov.rj.pcapacitacao.model.dto.usuario.UsuarioFilterDto;
+import br.gov.rj.pcapacitacao.model.dto.usuario.UsuarioRespDto;
+import br.gov.rj.pcapacitacao.model.mapper.ContaMapper;
+import br.gov.rj.pcapacitacao.service.utils.PaginacaoUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.stereotype.Service;
+
+import br.gov.rj.pcapacitacao.exception.ApplicationException;
+import br.gov.rj.pcapacitacao.model.dto.usuario.UsuarioSessaoDto;
+import br.gov.rj.pcapacitacao.model.entity.ContaEntity;
+import br.gov.rj.pcapacitacao.repository.ContaRepository;
+
+@Service
+public class UsuarioSessaoService {
+
+	@Autowired
+	private ContaRepository contaRepository;
+	@Autowired
+	private PerfilKeycloakService perfilKeycloakService;
+	@Autowired
+	ContaMapper mapper;
+
+	public UsuarioSessaoDto obterUsuario() throws ApplicationException {
+		UsuarioSessaoDto usuario = obterDadosToken();
+		if (Objects.nonNull(usuario.getCpf())) {
+			Optional<ContaEntity> conta = contaRepository.findAllByCpf(usuario.getCpf());
+			if (conta.isPresent()) {
+				usuario.setIdConta(conta.get().getId());
+			}
+		}
+		usuario.setPerfis(perfilKeycloakService.listarPerfisDoUsuario(usuario.getIdKeycloak()));
+		return usuario;
+	}
+
+	private UsuarioSessaoDto obterDadosToken() throws ApplicationException {
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+		if (authentication == null || !authentication.isAuthenticated()) {
+			// Lançar exception
+		}
+
+		if (authentication.getPrincipal() instanceof Jwt jwt) {
+			String id = jwt.getSubject();
+			String nome = jwt.getClaimAsString("name");
+			String email = jwt.getClaimAsString("email");
+			String cpf = jwt.getClaimAsString("preferred_username");
+			List<String> permissoes = authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority)
+					.toList();
+			return new UsuarioSessaoDto(id, cpf, nome, email, permissoes);
+		}
+		return new UsuarioSessaoDto(null, null, authentication.getName(), null,
+				authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList());
+	}
+
+    public List<UsuarioRespDto> pesquisar(UsuarioFilterDto filtro) throws ApplicationException {
+		DynamicParameters parameters = DynamicParameters.get();
+		String nome = filtro.getNome() == null ? null : filtro.getNome().toUpperCase();
+
+		parameters.appendLike("nome", nome);
+		parameters.append("cpf", filtro.getCpf());
+
+		List<UsuarioRespDto> itens = mapper.toMapContaItemList(contaRepository.findNative("usuario-list", parameters));
+
+		return itens;
+	}
+}

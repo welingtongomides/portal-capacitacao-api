@@ -25,11 +25,7 @@ public class TipoInscricaoCursoEnumConverter implements AttributeConverter<TipoI
 
         Optional<TipoInscricaoCursoEnum> byCodigo = TipoInscricaoCursoEnum.findByCodigo(dbData);
 
-        if (byCodigo.isPresent()) {
-            return byCodigo.get();
-        }
-
-        return null;
+        return byCodigo.orElse(null);
 
     }
 

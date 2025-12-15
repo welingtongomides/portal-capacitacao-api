@@ -3,7 +3,7 @@ package br.gov.rj.pcapacitacao.model.mapper;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import br.gov.rj.pcapacitacao.model.dto.curso.TipologiaCursoRespDto;
+import br.gov.rj.pcapacitacao.model.dto.curso.*;
 import br.gov.rj.pcapacitacao.model.dto.tipologia.TipologiaRespDto;
 import br.gov.rj.pcapacitacao.model.entity.CursoTipologiaEntity;
 import br.gov.rj.pcapacitacao.model.entity.TipologiaTrilhaEntity;
@@ -14,10 +14,7 @@ import org.mapstruct.MappingTarget;
 import org.mapstruct.Named;
 import org.mapstruct.ReportingPolicy;
 
-import br.gov.rj.pcapacitacao.model.dto.CursoTipologiaRespDto;
 import br.gov.rj.pcapacitacao.model.dto.arquivo.ArquivoRespDto;
-import br.gov.rj.pcapacitacao.model.dto.curso.CursoReqDto;
-import br.gov.rj.pcapacitacao.model.dto.curso.CursoRespDto;
 import br.gov.rj.pcapacitacao.model.entity.CursoEntity;
 import br.gov.rj.pcapacitacao.model.enums.ModalidadeCursoEnum;
 import br.gov.rj.pcapacitacao.model.enums.StatusCursoEnum;
@@ -73,6 +70,14 @@ public interface CursoMapper extends BaseGenericObjectMapper {
     @Mapping(target = "conteudo", expression = "java(fromClobToString(value, 11))")
     @Mapping(target = "arquivoImagemCapa", expression = "java(mapArquivoCompletoNative(value))")
     CursoRespDto toMapNativeCursos(Object value);
+
+    @IterableMapping(qualifiedByName = "toMapCursoItemList")
+    List<CursoItemRespDto> toMapCursoItemList(List<Object> list);
+
+    @Named("toMapCursoItemList")
+    @Mapping(target = "id", expression = "java(toLong(value, 0))")
+    @Mapping(target = "tituloCurso", expression = "java(toString(value, 1))")
+    CursoItemRespDto toMapCursoItemList(Object value);
 
     @Named("mapArquivoCompletoNative")
     default ArquivoRespDto mapArquivoCompletoNative(Object value) {
