@@ -102,9 +102,16 @@ public class UsuarioKeyCloakService {
 			throw new NegocioException(MessageKeyEnum.ID_INVALIDO); // Id não informado
 		}
 		try {
+			
+			CredentialRepresentation credential = new CredentialRepresentation();
+			credential.setType(CredentialRepresentation.PASSWORD);
+			credential.setValue(body.getSenha());
+			credential.setTemporary(true);
+			
 			UserResource userResource = keycloak.realm(props.getRealm()).users().get(body.getId());
-
+			
 			UserRepresentation user = userResource.toRepresentation();
+			user.setCredentials(Arrays.asList(credential));
 
 			if (!user.getUsername().equals(body.getUsername())) {
 				throw new NegocioException(MessageKeyEnum.MSG035);
@@ -116,10 +123,10 @@ public class UsuarioKeyCloakService {
 
 			userResource.update(user);
 
-			userResource.roles().realmLevel().remove(Arrays.asList(obterRole(PERFIL_ADMINISTRADOR).get(),
+			/*userResource.roles().realmLevel().remove(Arrays.asList(obterRole(PERFIL_ADMINISTRADOR).get(),
 					obterRole(PERFIL_ALUNO).get(), obterRole(PERFIL_INSTRUTOR).get()));
 
-			userResource.roles().realmLevel().add(Arrays.asList(obterRole(body.getPerfil()).get()));
+			userResource.roles().realmLevel().add(Arrays.asList(obterRole(body.getPerfil()).get()));*/
 
 		} catch (Exception e) {
 			log.error("Erro na atualização do UsuarioKeyCloak", e);

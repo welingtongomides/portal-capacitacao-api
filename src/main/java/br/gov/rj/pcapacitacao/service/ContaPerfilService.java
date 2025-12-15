@@ -6,7 +6,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import br.com.devsuite.spring.dynamicquery.parameters.DynamicParameters;
+import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
 import br.gov.rj.pcapacitacao.exception.ApplicationException;
+import br.gov.rj.pcapacitacao.exception.NegocioException;
 import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
 import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.ContaPerfilFiltroDto;
@@ -32,45 +34,77 @@ public class ContaPerfilService {
 
 	@Transactional(rollbackFor = Exception.class)
 	public void aprovar(Long id) throws ApplicationException {
+		
 		ContaPerfilEntity contaPerfilEntity  = contaPerfilRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
+		
+		if (!(contaPerfilEntity.getStatus().getCodigo().equals(TipoStatusPerfilEnum.PENDENTE.getCodigo())
+				|| contaPerfilEntity.getStatus().getCodigo().equals(TipoStatusPerfilEnum.REPROVADO.getCodigo()))) {
+			throw new NegocioException(MessageKeyEnum.MSG058, contaPerfilEntity.getStatus().getDescricao());
+		}
+		
 		contaPerfilEntity.setStatus(TipoStatusPerfilEnum.APROVADO);
 		contaPerfilEntity.setHabilitado(true);
 				
 		usuarioKeyCloakService.habilitar(contaPerfilEntity.getConta().getIdKeyCloak(), true);
 		perfilKeycloakService.vincularUsuarioPerfil(contaPerfilEntity.getConta().getIdKeyCloak(), contaPerfilEntity.getIdKeyCloak());
-		
 		contaPerfilRepository.save(contaPerfilEntity);
 	}
 	
 	@Transactional(rollbackFor = Exception.class)
 	public void reprovar(Long id, ContaPerfilRejeicaoReqDto dto) throws ApplicationException {
+		
 		ContaPerfilEntity contaPerfilEntity  = contaPerfilRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
+
+		if (!(contaPerfilEntity.getStatus().getCodigo().equals(TipoStatusPerfilEnum.PENDENTE.getCodigo())
+				|| contaPerfilEntity.getStatus().getCodigo().equals(TipoStatusPerfilEnum.APROVADO.getCodigo()))) {
+			throw new NegocioException(MessageKeyEnum.MSG058, contaPerfilEntity.getStatus().getDescricao());
+		}
+		
 		contaPerfilEntity.setStatus(TipoStatusPerfilEnum.REPROVADO);
 		contaPerfilEntity.setHabilitado(false);
 		contaPerfilEntity.setMotivoRejeicao(dto.getMotivoRejeicao());
 			
 		perfilKeycloakService.removerPerfilDoUsuario(contaPerfilEntity.getConta().getIdKeyCloak(), contaPerfilEntity.getIdKeyCloak());
-		
 		contaPerfilRepository.save(contaPerfilEntity);
+	}
+	
+	@Transactional(rollbackFor = Exception.class)
+	public void excluir(Long id) throws ApplicationException {
+		
+		ContaPerfilEntity contaPerfilEntity  = contaPerfilRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
+		
+		perfilKeycloakService.removerPerfilDoUsuario(contaPerfilEntity.getConta().getIdKeyCloak(), contaPerfilEntity.getIdKeyCloak());
+		contaPerfilRepository.delete(contaPerfilEntity);
+
 	}
 	
 	@Transactional(rollbackFor = Exception.class)
 	public void habilitar(Long id) throws ApplicationException {
 		ContaPerfilEntity contaPerfilEntity  = contaPerfilRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
+		
+		if (!(contaPerfilEntity.getStatus().getCodigo().equals(TipoStatusPerfilEnum.APROVADO.getCodigo())
+				&& contaPerfilEntity.getHabilitado() == false)) {
+			throw new NegocioException(MessageKeyEnum.MSG058, contaPerfilEntity.getStatus().getDescricao());
+		}
+		
 		contaPerfilEntity.setHabilitado(true);
 				
 		perfilKeycloakService.vincularUsuarioPerfil(contaPerfilEntity.getConta().getIdKeyCloak(), contaPerfilEntity.getIdKeyCloak());
-		
 		contaPerfilRepository.save(contaPerfilEntity);
 	}
 	
 	@Transactional(rollbackFor = Exception.class)
 	public void desabilitar(Long id) throws ApplicationException {
-		ContaPerfilEntity contaPerfilEntity  = contaPerfilRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
+		ContaPerfilEntity contaPerfilEntity = contaPerfilRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
+		
+		if (!(contaPerfilEntity.getStatus().getCodigo().equals(TipoStatusPerfilEnum.APROVADO.getCodigo())
+				&& contaPerfilEntity.getHabilitado() == true)) {
+			throw new NegocioException(MessageKeyEnum.MSG058, contaPerfilEntity.getStatus().getDescricao());
+		}
+		
 		contaPerfilEntity.setHabilitado(false);
 				
 		perfilKeycloakService.removerPerfilDoUsuario(contaPerfilEntity.getConta().getIdKeyCloak(), contaPerfilEntity.getIdKeyCloak());
-		
 		contaPerfilRepository.save(contaPerfilEntity);
 	}
 	

@@ -12,6 +12,7 @@ import org.mapstruct.ReportingPolicy;
 import br.gov.rj.pcapacitacao.model.dto.conta.ContaPerfilListDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.ContaReqDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.ContaRespDto;
+import br.gov.rj.pcapacitacao.model.dto.usuario.UsuarioRespDto;
 import br.gov.rj.pcapacitacao.model.entity.ContaEntity;
 import br.gov.rj.pcapacitacao.model.enums.TipoStatusPerfilEnum;
 
@@ -24,6 +25,15 @@ public interface ContaMapper extends BaseGenericObjectMapper {
 
     @IterableMapping(qualifiedByName = "toMapNativeContaPerfil")
     List<ContaPerfilListDto> toMapNativeContaPerfil(List<Object> list); 
+    
+    @Named("toMapContaItemList")
+    @Mapping(target = "id", expression = "java(toLong(value, 0))")
+    @Mapping(target = "cpf", expression = "java(toString(value, 1))")
+    @Mapping(target = "nome", expression = "java(toString(value, 2))")
+    public UsuarioRespDto toMapContaItemList(Object value);
+    
+    @IterableMapping(qualifiedByName = "toMapContaItemList")
+    public List<UsuarioRespDto> toMapContaItemList(List<Object> list);
     
     @Named("toMapNativeContaPerfil")
     @Mapping(target = "nomeUsuario", expression = "java(toString(value, 0))")
@@ -42,4 +52,5 @@ public interface ContaMapper extends BaseGenericObjectMapper {
         return TipoStatusPerfilEnum.forValue((Integer) obj);
     }
 
+    
 }

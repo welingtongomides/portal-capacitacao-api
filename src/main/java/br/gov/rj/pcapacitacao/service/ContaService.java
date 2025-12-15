@@ -141,7 +141,6 @@ public class ContaService {
 		contaRepository.save(entity);
 		
 		alterarUsuarioKeyCloak(requestDto, idKeyCloak);
-
 		
 		return toDto(entity);
 
