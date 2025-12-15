@@ -221,7 +221,7 @@ public class ContaService {
     	
     }
 	
-	//TODO - Colocar na tabela de paramentros
+	//TODO: - Colocar na tabela de paramentros
 	private Boolean verificaAprovacaoAutomatica(String idPerfil) {
 		if("27d157dd-99fe-4290-a2dd-f60aa21c9c61".equals(idPerfil)) {
 			return true;
