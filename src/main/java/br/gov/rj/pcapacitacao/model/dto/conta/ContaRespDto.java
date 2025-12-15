@@ -1,6 +1,8 @@
 package br.gov.rj.pcapacitacao.model.dto.conta;
 
+import java.io.Serializable;
 import java.time.LocalDate;
+import java.util.List;
 
 import br.gov.rj.pcapacitacao.model.enums.TipoEscolaridadeEnum;
 import br.gov.rj.pcapacitacao.model.enums.TipoEsferaEnum;
@@ -17,7 +19,9 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class ContaRespDto {
+public class ContaRespDto implements Serializable{
+
+	private static final long serialVersionUID = 1L;
 
 	private Long id;
 	
@@ -59,5 +63,6 @@ public class ContaRespDto {
 
 	private String funcaoComissionada;
 
+    private List<ContaPerfilRespDto> perfis;
 	
 }

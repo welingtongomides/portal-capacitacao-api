@@ -1,0 +1,70 @@
+package br.gov.rj.pcapacitacao.controller;
+
+import static org.springframework.http.ResponseEntity.ok;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import br.gov.rj.pcapacitacao.exception.ApplicationException;
+import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
+import br.gov.rj.pcapacitacao.model.dto.conta.ContaPerfilFiltroDto;
+import br.gov.rj.pcapacitacao.model.dto.conta.ContaPerfilListDto;
+import br.gov.rj.pcapacitacao.model.dto.conta.ContaPerfilRejeicaoReqDto;
+import br.gov.rj.pcapacitacao.service.ContaPerfilService;
+import jakarta.validation.Valid;
+import lombok.Data;
+
+@RestController
+@RequestMapping("/contaperfil")
+@Data
+public class ContaPerfilController {
+
+	@Autowired
+	private final ContaPerfilService service;
+
+	@PutMapping(path = "/aprovar/{id}")
+	public ResponseEntity<Void> alterar(@PathVariable Long id) throws ApplicationException {
+		service.aprovar(id);
+		return new ResponseEntity<Void>(HttpStatus.OK);
+	}
+
+	@PutMapping(path = "/reprovar/{id}")
+	public ResponseEntity<Void> reprovar(@PathVariable Long id, @Valid @RequestBody ContaPerfilRejeicaoReqDto body)
+			throws ApplicationException {
+		service.reprovar(id, body);
+		return new ResponseEntity<Void>(HttpStatus.OK);
+	}
+
+	@PutMapping(path = "/habilitar/{id}")
+	public ResponseEntity<Void> habilitar(@PathVariable Long id) throws ApplicationException {
+		service.aprovar(id);
+		return new ResponseEntity<Void>(HttpStatus.OK);
+	}
+
+	@PutMapping(path = "/desabilitar/{id}")
+	public ResponseEntity<Void> desabilitar(@PathVariable Long id) throws ApplicationException {
+		service.desabilitar(id);
+		return new ResponseEntity<Void>(HttpStatus.OK);
+	}
+
+	@DeleteMapping(path = "/{id}")
+	public ResponseEntity<Void> remover(@PathVariable Long id) throws ApplicationException {
+		service.remover(id);
+		return new ResponseEntity<Void>(HttpStatus.OK);
+	}
+
+	@GetMapping(path = "/pesquisar")
+	public ResponseEntity<PageableRespDto<ContaPerfilListDto>> pesquisar(@Valid ContaPerfilFiltroDto filtro)
+			throws ApplicationException {
+		return ok(service.pesquisar(filtro));
+	}
+
+}
