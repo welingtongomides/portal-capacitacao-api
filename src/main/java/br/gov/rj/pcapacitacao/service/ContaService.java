@@ -1,5 +1,7 @@
 package br.gov.rj.pcapacitacao.service;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -14,6 +16,8 @@ import br.gov.rj.pcapacitacao.model.dto.conta.ContaReqDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.ContaRespDto;
 import br.gov.rj.pcapacitacao.model.dto.usuario.UsuarioKeyCloakDto;
 import br.gov.rj.pcapacitacao.model.entity.ContaEntity;
+import br.gov.rj.pcapacitacao.model.entity.ContaPerfilEntity;
+import br.gov.rj.pcapacitacao.model.enums.TipoStatusPerfilEnum;
 import br.gov.rj.pcapacitacao.model.mapper.ContaMapper;
 import br.gov.rj.pcapacitacao.repository.ContaRepository;
 import lombok.AllArgsConstructor;
@@ -28,17 +32,24 @@ public class ContaService {
 
 	private final ContaMapper contaMapper;
 	
-	private final UsuarioKeyCloakService usuarioService;
+	private final UsuarioKeyCloakService usuarioKeyCloakService;
+	
+	private final PerfilKeycloakService perfilKeycloakService;
 
 	@Transactional(rollbackFor = Exception.class)
 	public ContaRespDto incluir(ContaReqDto requestDto) throws ApplicationException {
+		Boolean aprovacaoAutomaticaPerfil = verificaAprovacaoAutomatica(requestDto.getIdPerfil());
 		ContaEntity entity = null;
-
 		String idKeyCloak = null;
 
 		if (requestDto.getCpf() == null) {
 			throw new NegocioException(MessageKeyEnum.MSG054);
 		}
+		
+		if (requestDto.getIdPerfil() == null) {
+			throw new NegocioException(MessageKeyEnum.MSG057);
+		}
+		
 		if (contaRepository.cpfJaCadastradado(requestDto.getCpf())) {
 			throw new NegocioException(MessageKeyEnum.MSG050);
 		}
@@ -48,6 +59,7 @@ public class ContaService {
 		if (requestDto.getSenha() == null) {
 			throw new NegocioException(MessageKeyEnum.MSG052);
 		}
+		
 		validarSenha(requestDto.getSenha());
 
 		verificaVinculoComoServidor(requestDto.getCpf());
@@ -55,23 +67,48 @@ public class ContaService {
 		requestDto.setNomeUsuario(requestDto.getNomeUsuario().toUpperCase());
 
 		entity = contaMapper.toEntity(requestDto);
-		entity.setIdKeyCloak(idKeyCloak);		
-		
+		criaPerfil(entity,requestDto,aprovacaoAutomaticaPerfil); 
 		contaRepository.save(entity);
 		requestDto.setId(entity.getId());
 
 		idKeyCloak = incluirUsuarioKeyCloak(requestDto);
 		entity.setIdKeyCloak(idKeyCloak);
 		contaRepository.save(entity);
-
+		
+		if(aprovacaoAutomaticaPerfil) {
+			perfilKeycloakService.vincularUsuarioPerfil(idKeyCloak,requestDto.getIdPerfil());
+			usuarioKeyCloakService.habilitar(entity.getIdKeyCloak(), true);
+		}
+		
 		return toDto(entity);
 
 	}
 
+	private void criaPerfil(ContaEntity entity, ContaReqDto requestDto, Boolean aprovacaoAutomaticaPerfil) {
+		ContaPerfilEntity contaPerfilEntity = new ContaPerfilEntity();
+
+		if (aprovacaoAutomaticaPerfil) {
+			contaPerfilEntity.setHabilitado(true);
+			contaPerfilEntity.setStatus(TipoStatusPerfilEnum.APROVADO);
+		} else {
+			contaPerfilEntity.setHabilitado(false);
+			contaPerfilEntity.setStatus(TipoStatusPerfilEnum.PENDENTE);
+		}
+
+		contaPerfilEntity.setConta(entity);
+		contaPerfilEntity.setIdKeyCloak(requestDto.getIdPerfil());
+		
+		if (entity.getPerfis() == null) {
+			entity.setPerfis(new ArrayList<ContaPerfilEntity>());
+		}
+		
+		entity.getPerfis().add(contaPerfilEntity);
+	}
+	
 	@Transactional(rollbackFor = Exception.class)
 	public void habilitar(Long id, Boolean habilitado) throws ApplicationException {
 		ContaEntity entity = contaRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
-		usuarioService.habilitar(entity.getIdKeyCloak(), habilitado);
+		usuarioKeyCloakService.habilitar(entity.getIdKeyCloak(), habilitado);
 	}
 	
 	@Transactional(rollbackFor = Exception.class)
@@ -79,6 +116,7 @@ public class ContaService {
 
 		ContaEntity entity = contaRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
 		String idKeyCloak = entity.getIdKeyCloak();
+		List<ContaPerfilEntity> perfis = entity.getPerfis();
 		
 		if (requestDto.getId() == null) {
 			throw new NegocioException(MessageKeyEnum.ID_INVALIDO); 
@@ -94,19 +132,15 @@ public class ContaService {
 			} 
 		} 
 
-		if (requestDto.getSenha() != null) {
-			validarSenha(requestDto.getSenha());
-		}
-		
 		requestDto.setCpf(entity.getCpf()); 
 		requestDto.setNomeUsuario(requestDto.getNomeUsuario().toUpperCase());
 		
 		entity = contaMapper.toEntity(requestDto);
 		entity.setIdKeyCloak(idKeyCloak);
+		entity.setPerfis(perfis);
 		contaRepository.save(entity);
 		
 		alterarUsuarioKeyCloak(requestDto, idKeyCloak);
-
 		
 		return toDto(entity);
 
@@ -133,28 +167,26 @@ public class ContaService {
 	
 	private String incluirUsuarioKeyCloak(ContaReqDto conta) throws ApplicationException {
 		UsuarioKeyCloakDto usuarioDto = new UsuarioKeyCloakDto(); 
-		usuarioDto.setPerfil(conta.getPerfil());
 		usuarioDto.setUsername(conta.getCpf());
 		usuarioDto.setNome(conta.getNomeUsuario());
 		usuarioDto.setEmail(conta.getEmailUsuario());
 		usuarioDto.setSenha(conta.getSenha());
-		return usuarioService.incluir(usuarioDto);
+		return usuarioKeyCloakService.incluir(usuarioDto);
 	}
 	
 	private Boolean alterarUsuarioKeyCloak(ContaReqDto conta, String idKeyCloak) throws ApplicationException {
 		UsuarioKeyCloakDto usuarioDto = new UsuarioKeyCloakDto(); 
 		usuarioDto.setId(idKeyCloak);
-		usuarioDto.setPerfil(conta.getPerfil());
 		usuarioDto.setUsername(conta.getCpf());
 		usuarioDto.setNome(conta.getNomeUsuario());
 		usuarioDto.setEmail(conta.getEmailUsuario());
 		usuarioDto.setSenha(conta.getSenha());
-		return usuarioService.atualizar(usuarioDto);
+		return usuarioKeyCloakService.atualizar(usuarioDto);
 	}
 	
 	private ContaRespDto toDto(ContaEntity entity) throws NegocioException {
 		ContaRespDto response = contaMapper.toDto(entity);
-		UsuarioKeyCloakDto usuarioKeyCloakDto = usuarioService.obterUsuario(entity.getIdKeyCloak());
+		UsuarioKeyCloakDto usuarioKeyCloakDto = usuarioKeyCloakService.obterUsuario(entity.getIdKeyCloak());
 		response.setHabilitado(usuarioKeyCloakDto.getHabilitado());
 		response.setPerfil(usuarioKeyCloakDto.getPerfil());
 		
@@ -162,7 +194,7 @@ public class ContaService {
 	}
 	
 	private void removerUsuarioKeyCloak(String idKeyCloak) throws ApplicationException {
-		usuarioService.remover(idKeyCloak);
+		usuarioKeyCloakService.remover(idKeyCloak);
 	}
 
 	private void validarSenha(String senha) throws ApplicationException {
@@ -188,5 +220,14 @@ public class ContaService {
 	private void verificaVinculoComoServidor(String numeroCPF) {
     	
     }
+	
+	//TODO: - Colocar na tabela de paramentros
+	private Boolean verificaAprovacaoAutomatica(String idPerfil) {
+		if("27d157dd-99fe-4290-a2dd-f60aa21c9c61".equals(idPerfil)) {
+			return true;
+		}
+		return false;
+		
+	} 
 	
 }
