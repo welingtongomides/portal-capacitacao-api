@@ -1,6 +1,8 @@
 package br.gov.rj.pcapacitacao.model.entity;
 
 import br.gov.rj.pcapacitacao.model.converter.SimNaoBooleanConverter;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.*;
 

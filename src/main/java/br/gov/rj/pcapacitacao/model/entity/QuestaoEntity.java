@@ -24,8 +24,15 @@ public class QuestaoEntity {
     @Column(name = "DS_QUESTAO")
     private String questao;
 
+    @Column(name = "NM_TITULO")
+    private String titulo;
+
     @Column(name = "VL_NOTA")
     private Long valorNota;
+
+    @Column(name = "FL_RESPOSTA")
+    @Convert(converter = SimNaoBooleanConverter.class)
+    private Boolean resposta = false;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(
@@ -34,9 +41,6 @@ public class QuestaoEntity {
             foreignKey = @ForeignKey(name = "FK_TBAVALIACAO_TBQUESTAO")
     )
     private AvaliacaoEntity avaliacao;
-
-    @OneToMany(mappedBy = "questao", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<AlternativaEntity> alternativas;
 
     @Column(name = "DT_CRIACAO")
     private LocalDateTime dataCriacao;
