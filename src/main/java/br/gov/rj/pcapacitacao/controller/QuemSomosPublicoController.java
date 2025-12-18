@@ -20,7 +20,8 @@ import java.util.List;
 @RestController
 @RequestMapping("/pub/quemsomos")
 @Data
-public class QuemSomosPublicoController {@Autowired
+public class QuemSomosPublicoController {
+    @Autowired
     private QuemSomosService service;
 
     @GetMapping(path = "/listar")

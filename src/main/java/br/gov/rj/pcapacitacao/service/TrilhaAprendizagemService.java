@@ -18,6 +18,7 @@ import br.gov.rj.pcapacitacao.model.entity.TipologiaTrilhaEntity;
 import br.gov.rj.pcapacitacao.model.entity.TrilhaAprendizadoArquivoEntity;
 import br.gov.rj.pcapacitacao.model.entity.TrilhaAprendizadoTipologiaEntity;
 import br.gov.rj.pcapacitacao.model.entity.TrilhaAprendizagemEntity;
+import br.gov.rj.pcapacitacao.model.mapper.CursoTrilhaMapper;
 import br.gov.rj.pcapacitacao.model.mapper.TipologiaCursoMapper;
 import br.gov.rj.pcapacitacao.model.mapper.TrilhaAprendizagemMapper;
 import br.gov.rj.pcapacitacao.repository.CursoRepository;
@@ -47,6 +48,7 @@ public class TrilhaAprendizagemService {
     private TrilhaAprendizagemRepository trilhaAprendizagemRepository;
     private ArquivoService arquivoService;
     private TrilhaAprendizagemMapper mapper;
+    private CursoTrilhaMapper mapperCursoTrilha;
     private TipologiaCursoMapper tipologiaMapper;
     private TipologiaTrilhaRepository tipologiaRepository;
     private TrilhaAprendizagemTipologiaRepository trilhaAprendizagemTipologiaRepository;
@@ -231,6 +233,28 @@ public class TrilhaAprendizagemService {
         PageableRespDto<TrilhaAprendizagemItemRespDto> pageMap = PaginacaoUtils.toPageMap(parameters, count, filtro.getPageNumber(), filtro.getPageSize());
 
         List<TrilhaAprendizagemItemRespDto> itens = mapper.toMapNativeTrilha(trilhaAprendizagemRepository.findNative("trilha-paginado", parameters));
+
+        pageMap.setContent(itens);
+
+        return pageMap;
+    }
+
+    public PageableRespDto<TrilhaAprendizagemItemRespDto> pesquisarExterno(TrilhaAprendizagemFiltroDto filtro) {
+        DynamicParameters parameters = DynamicParameters.get();
+        String curso = filtro.getCurso() == null ? null : filtro.getCurso().toUpperCase();
+        parameters.appendLike("curso", curso);
+        if (filtro.getCargaHoraria() != null) {
+            parameters.append("carga", filtro.getCargaHoraria());
+            parameters.append("maximo", filtro.getCargaHoraria().compareTo(-1) == 0 ? "S" : null);
+
+        }
+        parameters.appendSimNao("publicado", Boolean.TRUE);
+
+        Integer count = mapper.toInteger(trilhaAprendizagemRepository.findOneNative("trilha-list-count", parameters));
+
+        PageableRespDto<TrilhaAprendizagemItemRespDto> pageMap = PaginacaoUtils.toPageMap(parameters, count, filtro.getPageNumber(), filtro.getPageSize());
+
+        List<TrilhaAprendizagemItemRespDto> itens = mapper.toTrilhaList(trilhaAprendizagemRepository.findNative("trilha-list-paginado", parameters));
 
         pageMap.setContent(itens);
 
