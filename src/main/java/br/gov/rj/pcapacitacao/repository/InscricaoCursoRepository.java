@@ -1,13 +1,15 @@
 package br.gov.rj.pcapacitacao.repository;
 
-import br.com.devsuite.spring.dynamicquery.repository.DynamicNativeQueryRepository;
-import br.com.devsuite.spring.dynamicquery.repository.DynamicQueryRepository;
-import br.gov.rj.pcapacitacao.model.entity.InscricaoCursoEntity;
+import java.util.List;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
-import java.util.List;
+import br.com.devsuite.spring.dynamicquery.repository.DynamicNativeQueryRepository;
+import br.com.devsuite.spring.dynamicquery.repository.DynamicQueryRepository;
+import br.gov.rj.pcapacitacao.model.entity.InscricaoCursoEntity;
+import br.gov.rj.pcapacitacao.model.enums.StatusAndamentoCursoEnum;
 
 @Repository
 public interface InscricaoCursoRepository extends JpaRepository<InscricaoCursoEntity, Long>, DynamicQueryRepository, DynamicNativeQueryRepository {
@@ -16,4 +18,12 @@ public interface InscricaoCursoRepository extends JpaRepository<InscricaoCursoEn
             " inner join TurmaEntity t on t.idTurma = ic.turma.idTurma\n" +
             " where ic.conta.id = ?1 and t.idTurma = ?2 and ic.statusInscricao in (0, 1) and ic.statusAndamento not in (3, 4)")
     List<InscricaoCursoEntity> obterInscricoesByContaCurso(Long idConta, Long idTurma);
+    
+    long countByStatusAndamento(StatusAndamentoCursoEnum statusAndamento);
+    
+    @Query("select count(ic) from InscricaoCursoEntity ic\n"
+    		+ " where ic.dtCancelamento is null\n")
+    long totalInscricoes();
+    
+    
 }

@@ -35,7 +35,9 @@ public class ResourceServerConfig {
 						"/dominio/**",
 						"/perfis-keycloak/**",
 						"/swagger-ui/**",
-						"/v3/api-docs/**"
+						"/v3/api-docs/**",
+						"/catalogo-curso/**",
+						"/tipologias/listar/**"
 						)
 						.permitAll().anyRequest().authenticated())
 
