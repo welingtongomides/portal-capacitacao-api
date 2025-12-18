@@ -115,6 +115,11 @@ public enum MessageKeyEnum {
 	MSG045("MSG045"),
 
 	/**
+	 * MSG043 – A turma selecionada possui inscrições e não é possível realizar a exclusão.
+	 */
+	MSG046("MSG046"),
+
+	/**
 	 * MSG050 – CPF ja cadastrado na nossa base
 	 */
 	MSG050("MSG050"),
