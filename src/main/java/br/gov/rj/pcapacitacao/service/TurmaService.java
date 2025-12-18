@@ -7,10 +7,12 @@ import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
 import br.gov.rj.pcapacitacao.model.dto.turma.TurmaReqDto;
 import br.gov.rj.pcapacitacao.model.dto.turma.TurmaRespDto;
 import br.gov.rj.pcapacitacao.model.entity.CursoEntity;
+import br.gov.rj.pcapacitacao.model.entity.InscricaoCursoEntity;
 import br.gov.rj.pcapacitacao.model.entity.TurmaEntity;
 import br.gov.rj.pcapacitacao.model.enums.StatusTurmaEnum;
 import br.gov.rj.pcapacitacao.model.mapper.TurmaMapper;
 import br.gov.rj.pcapacitacao.repository.CursoRepository;
+import br.gov.rj.pcapacitacao.repository.InscricaoCursoRepository;
 import br.gov.rj.pcapacitacao.repository.TurmaRepository;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -19,11 +21,14 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @AllArgsConstructor
 @Data
 public class TurmaService {
+
+    private InscricaoCursoRepository inscricaoCursoRepository;
     private TurmaRepository repository;
     private CursoRepository cursoRepository;
     private TurmaMapper mapper;
@@ -51,17 +56,21 @@ public class TurmaService {
         return mapper.toDto(entityTurma);
     }
 
-    public void deletar(Long idTurma) throws RecursoNaoEncontradoException {
+    public void deletar(Long idTurma) throws RecursoNaoEncontradoException, NegocioException {
         TurmaEntity entityTurma = repository.findById(idTurma).orElseThrow(RecursoNaoEncontradoException::new);
 
-        //TODO verificar se podemos excluir uma turma que tenha inscrições...
+        Optional<InscricaoCursoEntity> firstByTurmaIdTurma = inscricaoCursoRepository.findFirstByTurma_IdTurma(idTurma);
+        if(firstByTurmaIdTurma.isPresent()) {
+            throw new NegocioException(MessageKeyEnum.MSG046);
+        }
+
         repository.delete(entityTurma);
     }
 
     public TurmaRespDto alterar(Long idTurma, @Valid TurmaReqDto request) throws ApplicationException {
         validarIdCursoIdTurmaRequestPath(idTurma, request);
 
-        CursoEntity cursoEntity = cursoRepository.findById(request.getIdCurso()).orElseThrow(RecursoNaoEncontradoException::new);
+        cursoRepository.findById(request.getIdCurso()).orElseThrow(RecursoNaoEncontradoException::new);
         TurmaEntity entityTurma = repository.findById(idTurma).orElseThrow(RecursoNaoEncontradoException::new);
 
         mapper.updateEntityFromDto(entityTurma, request);
