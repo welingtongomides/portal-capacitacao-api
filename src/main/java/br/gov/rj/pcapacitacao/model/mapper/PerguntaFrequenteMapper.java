@@ -22,6 +22,7 @@ public interface PerguntaFrequenteMapper extends BaseGenericObjectMapper {
     @Named("toMapNativePesquisaItemList")
     @Mapping(target = "id", expression = "java(toLong(value, 0))")
     @Mapping(target = "pergunta", expression = "java(toString(value, 1))")
+    @Mapping(target = "resposta", expression = "java(toString(value, 2))")
     PerguntaFrequenteItemRespDto toMapNativePesquisaItemList(Object value);
 
     @IterableMapping(qualifiedByName = "toMapNativePerguntaFrequente")
