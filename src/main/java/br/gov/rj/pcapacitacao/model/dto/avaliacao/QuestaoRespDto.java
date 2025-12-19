@@ -15,7 +15,6 @@ public class QuestaoRespDto {
 
     private Long id;
     private Long idAvaliacao;
-    private String titulo;
     private String questao;
     private Boolean resposta;
     private Long valorNota;

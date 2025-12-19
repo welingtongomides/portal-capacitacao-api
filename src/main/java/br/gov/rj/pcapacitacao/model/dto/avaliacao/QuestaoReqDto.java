@@ -14,7 +14,6 @@ import java.util.List;
 public class QuestaoReqDto {
 
     private Long id;
-    private String titulo;
     private String questao;
     private Boolean resposta;
     private Long valorNota;

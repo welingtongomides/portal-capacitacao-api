@@ -24,9 +24,6 @@ public class QuestaoEntity {
     @Column(name = "DS_QUESTAO")
     private String questao;
 
-    @Column(name = "NM_TITULO")
-    private String titulo;
-
     @Column(name = "VL_NOTA")
     private Long valorNota;
 
