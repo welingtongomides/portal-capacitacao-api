@@ -21,6 +21,7 @@ public class ArquivoRespDto {
 	private TipoArquivoEnum tipo;
 	private Boolean isTemporario = false;
 	private Long tamanho;
+	private byte[] imagem;
 
 	public ArquivoRespDto(Long id) {
 		this.id = id;

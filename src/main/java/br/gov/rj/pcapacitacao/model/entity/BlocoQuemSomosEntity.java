@@ -3,6 +3,7 @@ package br.gov.rj.pcapacitacao.model.entity;
 import java.util.ArrayList;
 import java.util.List;
 
+import br.gov.rj.pcapacitacao.model.converter.SimNaoBooleanConverter;
 import br.gov.rj.pcapacitacao.model.converter.TipoConteudoEnumConverter;
 import br.gov.rj.pcapacitacao.model.enums.TipoConteudoEnum;
 import jakarta.persistence.CascadeType;

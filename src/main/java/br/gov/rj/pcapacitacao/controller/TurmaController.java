@@ -1,6 +1,7 @@
 package br.gov.rj.pcapacitacao.controller;
 
 import br.gov.rj.pcapacitacao.exception.ApplicationException;
+import br.gov.rj.pcapacitacao.exception.NegocioException;
 import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
 import br.gov.rj.pcapacitacao.model.dto.turma.TurmaReqDto;
 import br.gov.rj.pcapacitacao.model.dto.turma.TurmaRespDto;
@@ -31,7 +32,7 @@ public class TurmaController {
 
     @GetMapping("/curso/{idCurso}")
     public ResponseEntity<List<TurmaRespDto>> obterTurmasCursos(@PathVariable("idCurso") Long idCurso) throws RecursoNaoEncontradoException {
-        return ResponseEntity.ok(service.obterTurmasCursos(idCurso));
+        return ResponseEntity.ok(service.obterTurmasAbertas(idCurso));
     }
 
     @PostMapping
@@ -49,7 +50,7 @@ public class TurmaController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deletar(
-            @PathVariable("id") Long id) throws RecursoNaoEncontradoException {
+            @PathVariable("id") Long id) throws RecursoNaoEncontradoException, NegocioException {
         service.deletar(id);
         return ResponseEntity.ok().build();
     }

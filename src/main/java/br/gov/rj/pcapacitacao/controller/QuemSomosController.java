@@ -34,7 +34,7 @@ public class QuemSomosController {
     private final QuemSomosService service;
 
     @GetMapping(path = "/paginado")
-    public ResponseEntity<PageableRespDto<QuemSomosDto>> pesquisar(QuemSomosFiltroDto filtro) {
+    public ResponseEntity<PageableRespDto<QuemSomosDto>> pesquisar(@Valid QuemSomosFiltroDto filtro) {
         return ResponseEntity.ok(service.pesquisar(filtro));
     }
 
