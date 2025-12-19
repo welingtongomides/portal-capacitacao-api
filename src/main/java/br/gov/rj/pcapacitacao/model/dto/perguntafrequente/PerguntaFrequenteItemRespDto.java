@@ -12,4 +12,5 @@ import lombok.Setter;
 public class PerguntaFrequenteItemRespDto {
     private Long id;
     private String pergunta;
+    private String resposta;
 }

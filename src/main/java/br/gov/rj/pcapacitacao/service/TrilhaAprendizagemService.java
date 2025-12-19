@@ -241,11 +241,13 @@ public class TrilhaAprendizagemService {
     public PageableRespDto<TrilhaAprendizagemItemRespDto> pesquisarExterno(TrilhaAprendizagemFiltroDto filtro) {
         DynamicParameters parameters = DynamicParameters.get();
         String curso = filtro.getCurso() == null ? null : filtro.getCurso().toUpperCase();
-        parameters.appendLike("curso", curso);
+            parameters.appendLike("curso", curso);
         if (filtro.getCargaHoraria() != null) {
-            parameters.append("carga", filtro.getCargaHoraria());
-            parameters.append("maximo", filtro.getCargaHoraria().compareTo(-1) == 0 ? "S" : null);
-
+            if (filtro.getCargaHoraria().equals(-1)) {
+                parameters.append("maximo", filtro.getCargaHoraria().equals(-1) ? "S" : null);
+            } else {
+                parameters.append("carga", filtro.getCargaHoraria());
+            }
         }
         parameters.appendSimNao("publicado", Boolean.TRUE);
 
