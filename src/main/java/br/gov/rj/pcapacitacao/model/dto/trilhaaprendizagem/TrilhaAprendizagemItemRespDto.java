@@ -14,6 +14,8 @@ public class TrilhaAprendizagemItemRespDto {
     private String titulo;
     private String descricao;
     private String curso;
+    private Integer cargaHoraria;
     private Boolean publicado;
     private Long ordenacao;
+    private byte[] arquivo;
 }

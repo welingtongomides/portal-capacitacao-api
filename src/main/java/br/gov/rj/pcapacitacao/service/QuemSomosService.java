@@ -2,10 +2,12 @@ package br.gov.rj.pcapacitacao.service;
 
 import br.com.devsuite.spring.dynamicquery.parameters.DynamicParameters;
 import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
+import br.gov.rj.pcapacitacao.exception.ApplicationException;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
 import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
 import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
 import br.gov.rj.pcapacitacao.model.dto.arquivo.ArquivoReqDto;
+import br.gov.rj.pcapacitacao.model.dto.arquivo.ArquivoRespDto;
 import br.gov.rj.pcapacitacao.model.dto.quemsomos.*;
 import br.gov.rj.pcapacitacao.model.entity.ArquivoEntity;
 import br.gov.rj.pcapacitacao.model.entity.BlocoQuemSomosEntity;
@@ -38,6 +40,30 @@ public class QuemSomosService {
     private final ArquivoService arquivoService;
 
     private static final Logger logger = LoggerFactory.getLogger(QuemSomosService.class);
+
+    public List<QuemSomosRespDto> listarPublico() throws ApplicationException {
+        List<QuemSomosRespDto> itens = mapper.toQuemSomosList(repository.findNative("quemsomos-publicado-list", DynamicParameters.get()));;
+        DynamicParameters parameters;
+        List<BlocoQuemSomosRespDto> blocos;
+        List<ArquivoRespDto> arquivos;
+
+        for (QuemSomosRespDto quemsomos : itens) {
+            parameters = DynamicParameters.get();
+            parameters.append ("quemsomos", quemsomos.getId());
+            blocos = mapper.toQuemSomosBlocoList(repository.findNative("quemsomos-bloco-list", parameters));
+
+            for (BlocoQuemSomosRespDto bloco : blocos) {
+                parameters = DynamicParameters.get();
+                parameters.append ("bloco", bloco.getId());
+                arquivos = mapper.toQuemSomosArquivoList(repository.findNative("quemsomos-arquivo-list", parameters));
+                bloco.setArquivos(arquivos);
+            }
+
+            quemsomos.setBlocos(blocos);
+        }
+
+        return itens;
+    }
 
     public PageableRespDto<QuemSomosDto> pesquisar(QuemSomosFiltroDto filtro) {
 

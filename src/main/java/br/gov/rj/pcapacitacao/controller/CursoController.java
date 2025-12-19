@@ -36,6 +36,11 @@ public class CursoController {
         return ResponseEntity.ok(cursoService.obterCursoPorTipologia(id));
     }
 
+    @GetMapping(path = "/trilha/{id}")
+    public ResponseEntity<List<CursoItemTrilhaRespDto>> obterCursoPorTrilha(@PathVariable("id") Long id) throws ApplicationException {
+        return ResponseEntity.ok(cursoService.obterCursoPorTrilha(id));
+    }
+
     @GetMapping(path = "/paginado")
     public ResponseEntity<PageableRespDto<CursoRespDto>> pesquisar(CursoFiltroDto filtro) {
         return ResponseEntity.ok(cursoService.pesquisar(filtro));
