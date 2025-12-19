@@ -1,4 +1,4 @@
-package br.gov.rj.pcapacitacao.controller;
+package br.gov.rj.pcapacitacao.controller.pub;
 
 import br.gov.rj.pcapacitacao.exception.ApplicationException;
 import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
@@ -20,13 +20,13 @@ import static org.springframework.http.ResponseEntity.ok;
 @RestController
 @RequestMapping("/pub/trilhas")
 @Data
-public class TrilhaExternoController {
+public class TrilhaPublicoController {
     @Autowired
     private final TrilhaAprendizagemService trilhaService;
 
     @GetMapping(path = "/{id}")
-    public ResponseEntity<TrilhaAprendizagemRespDto> obter(@PathVariable("id") Long id) throws ApplicationException {
-        return ok(trilhaService.obter(id));
+    public ResponseEntity<TrilhaAprendizagemItemRespDto> obter(@PathVariable("id") Long id) throws ApplicationException {
+        return ok(trilhaService.obterTrilhaSimples(id));
     }
 
     @GetMapping(path = "/pesquisar")

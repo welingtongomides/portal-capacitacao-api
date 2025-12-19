@@ -13,6 +13,7 @@ select * from (
         ) tt on tt.ID_TRILHA_APRENDIZAGEM = t.id_trilha_aprendizagem
         inner join tb_arquivo a on a.ID_ARQUIVO = t.ID_ARQUIVO
         where 1 = 1
+            and ((:id is null or t.id_trilha_aprendizagem = :id))
             and ((:publicado is null or t.fl_publicado = :publicado))
             and ((:carga is null or tt.qt_carga_horaria <= :carga))
             and ((:maximo is null or tt.qt_carga_horaria > :carga))

@@ -47,6 +47,11 @@ public class TrilhaAprendizagemController {
         return ok(trilhaService.pesquisar(filtro));
     }
 
+    @GetMapping(path = "/{id}")
+    public ResponseEntity<TrilhaAprendizagemRespDto> obter(@PathVariable("id") Long id) throws ApplicationException {
+        return ok(trilhaService.obter(id));
+    }
+
     @GetMapping("/ultima-ordem")
     public ResponseEntity<Long> ultimaOrdem() {
         return ok(trilhaService.ultimaOrdem());

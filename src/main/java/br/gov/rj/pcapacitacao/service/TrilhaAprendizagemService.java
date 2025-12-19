@@ -48,7 +48,6 @@ public class TrilhaAprendizagemService {
     private TrilhaAprendizagemRepository trilhaAprendizagemRepository;
     private ArquivoService arquivoService;
     private TrilhaAprendizagemMapper mapper;
-    private CursoTrilhaMapper mapperCursoTrilha;
     private TipologiaCursoMapper tipologiaMapper;
     private TipologiaTrilhaRepository tipologiaRepository;
     private TrilhaAprendizagemTipologiaRepository trilhaAprendizagemTipologiaRepository;
@@ -282,6 +281,16 @@ public class TrilhaAprendizagemService {
             }
             ordem++;
         }
+    }
+
+    public TrilhaAprendizagemItemRespDto obterTrilhaSimples(Long id) {
+        DynamicParameters parameters = DynamicParameters.get();
+        parameters.append("id", id);
+        PageableRespDto<TrilhaAprendizagemItemRespDto> pageMap = PaginacaoUtils.toPageMap(parameters, 1, 1, 1);
+
+        List<TrilhaAprendizagemItemRespDto> itens = mapper.toTrilhaList(trilhaAprendizagemRepository.findNative("trilha-list-paginado", parameters));
+
+        return itens.get(0);
     }
 
     public TrilhaAprendizagemRespDto obter1(Long id) throws RecursoNaoEncontradoException, NegocioException {

@@ -1,10 +1,7 @@
-package br.gov.rj.pcapacitacao.controller;
+package br.gov.rj.pcapacitacao.controller.pub;
 
 import br.gov.rj.pcapacitacao.exception.ApplicationException;
 import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
-import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
-import br.gov.rj.pcapacitacao.model.dto.quemsomos.QuemSomosDto;
-import br.gov.rj.pcapacitacao.model.dto.quemsomos.QuemSomosFiltroDto;
 import br.gov.rj.pcapacitacao.model.dto.quemsomos.QuemSomosRespDto;
 import br.gov.rj.pcapacitacao.service.QuemSomosService;
 import lombok.Data;

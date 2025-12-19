@@ -12,6 +12,7 @@ import br.gov.rj.pcapacitacao.model.entity.CursoEntity;
 import br.gov.rj.pcapacitacao.model.entity.CursoTipologiaEntity;
 import br.gov.rj.pcapacitacao.model.entity.TipologiaTrilhaEntity;
 import br.gov.rj.pcapacitacao.model.mapper.CursoMapper;
+import br.gov.rj.pcapacitacao.model.mapper.CursoTrilhaMapper;
 import br.gov.rj.pcapacitacao.repository.CursoRepository;
 import br.gov.rj.pcapacitacao.repository.CursoTipologiaRepository;
 import br.gov.rj.pcapacitacao.repository.TipologiaTrilhaRepository;
@@ -35,12 +36,19 @@ public class CursoService {
     private CursoTipologiaRepository cursoTipologiaRepository;
     private CursoMapper mapper;
     private ArquivoService arquivoService;
+    private CursoTrilhaMapper mapperCursoTrilha;
+
 
     public List<CursoTipologiaRespDto> obterCursoPorTipologia(Long id) {
         DynamicParameters parameters = DynamicParameters.get();
         parameters.append("id", id);
         return mapper.toCursoTipologiaList(cursoRepository.findNative("cursos-tipologia-list", parameters));
+    }
 
+    public List<CursoItemTrilhaRespDto> obterCursoPorTrilha(Long id) {
+        DynamicParameters parameters = DynamicParameters.get();
+        parameters.append("trilha", id);
+        return mapperCursoTrilha.toMapItemList(cursoRepository.findNative("cursos-trilha-list", parameters));
     }
 
     @Transactional(rollbackFor = Exception.class)
