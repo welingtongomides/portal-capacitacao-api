@@ -5,10 +5,14 @@ import org.springframework.stereotype.Repository;
 
 import br.com.devsuite.spring.dynamicquery.repository.DynamicNativeQueryRepository;
 import br.com.devsuite.spring.dynamicquery.repository.DynamicQueryRepository;
+import br.gov.rj.pcapacitacao.model.entity.ContaEntity;
 import br.gov.rj.pcapacitacao.model.entity.ContaPerfilEntity;
+import java.util.List;
+
+
 
 
 @Repository
 public interface ContaPerfilRepository extends JpaRepository<ContaPerfilEntity, Long>, DynamicQueryRepository, DynamicNativeQueryRepository {
-	
+	List<ContaPerfilEntity> findByConta(ContaEntity conta);
 }
