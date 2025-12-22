@@ -210,6 +210,10 @@ public enum MessageKeyEnum {
 	 * MSG210 - Cancelamento permitido ap\u00F3s 5 dias da data de inscri\u00E7\u00E3o
 	 */
 	MSG210("MSG210"),
+	/**
+	 * MSG211 - Não é possível excluir o curso pois existem já esxistem alunos inscritos em turmas vinculadas ao curso.
+	 */
+	MSG211("MSG211"),
     /**
 	 * ENTITY_NOTFOUND – Valor para {0} inválido ou inexistente.
 	 */

@@ -14,7 +14,8 @@ import java.util.List;
 @Repository
 public interface ModuloRepository extends JpaRepository<ModuloEntity, Long>, DynamicQueryRepository, DynamicNativeQueryRepository {
     Page<ModuloEntity> findAllByCursoId(Long cursoId, Pageable pageable);
+    List<ModuloEntity> findAllByCursoId(Long cursoId);
 
-
+    void deleteAllByCursoId(Long cursoId);
 
 }
