@@ -76,6 +76,7 @@ public class CursoService {
         return mapper.toDto(cursoRepository.save(entity));
     }
 
+    @Transactional(rollbackFor = Exception.class)
     public CursoRespDto alterar(Long id, @Valid CursoReqDto request) throws ApplicationException {
 
         if (request.getId() == null) {

@@ -16,8 +16,11 @@ import br.gov.rj.pcapacitacao.model.entity.QuemSomosEntity;
 public interface QuemSomosRepository extends JpaRepository<QuemSomosEntity, Long>, DynamicQueryRepository, DynamicNativeQueryRepository {
 
     @Query("select o from QuemSomosEntity o where o.publicado = ?1 order by o.ordenacao")
-    List<QuemSomosEntity> findAllByPublicado(Boolean publicado);
+    List<QuemSomosEntity> findAllByPublicadoOrderByOrdenacaoAsc(Boolean publicado);
     Optional<QuemSomosEntity> findFirstByTituloEqualsIgnoreCase(String titulo);
     Optional<QuemSomosEntity> findFirstByTituloEqualsIgnoreCaseAndIdNotIn(String titulo, List<Long> ids);
+
+    @Query(value = "SELECT max(t.ordenacao) FROM QuemSomosEntity t")
+    Optional<Integer> maxOrdem();
 
 }
