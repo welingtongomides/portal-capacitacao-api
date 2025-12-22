@@ -211,7 +211,7 @@ public enum MessageKeyEnum {
 	 */
 	MSG210("MSG210"),
 	/**
-	 * MSG211 - Não é possível excluir o curso pois existem já esxistem alunos inscritos em turmas vinculadas ao curso.
+	 * MSG211 - Não é possível excluir este curso pois existem alunos matriculados.
 	 */
 	MSG211("MSG211"),
     /**
