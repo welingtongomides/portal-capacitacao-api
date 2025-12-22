@@ -15,11 +15,13 @@ import br.gov.rj.pcapacitacao.model.enums.TipoInscricaoCursoEnum;
 import br.gov.rj.pcapacitacao.model.mapper.InscricaoCursoMapper;
 import br.gov.rj.pcapacitacao.repository.*;
 import br.gov.rj.pcapacitacao.service.utils.PaginacaoUtils;
-import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+
 
 import java.time.LocalDateTime;
 import java.util.Calendar;
@@ -274,11 +276,15 @@ public class InscricaoService {
         }
     }
 
-    @Transactional
+    @Transactional( propagation = Propagation.REQUIRED )
     public void incluirLote(TurmaContasReqDto dto) throws RecursoNaoEncontradoException, NegocioException, ApplicationException {
         UsuarioSessaoDto usuario = usuarioSessaoService.obterUsuario();
 
         ContaEntity conta = contaRepository.findById(usuario.getIdConta()).orElseThrow(() -> new RecursoNaoEncontradoException());
+
+        if (dto.getContas() == null || dto.getContas().isEmpty()) {
+            throw new NegocioException(MessageKeyEnum.PARAM_INVALIDO);
+        }
 
         for (Long id : dto.getContas()) {
             incluir(id, dto.getIdTurma(), conta);
