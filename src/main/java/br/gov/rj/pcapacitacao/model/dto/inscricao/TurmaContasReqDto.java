@@ -1,5 +1,6 @@
 package br.gov.rj.pcapacitacao.model.dto.inscricao;
 
+import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -15,6 +16,6 @@ import java.util.List;
 public class TurmaContasReqDto {
     @NotNull
     private Long idTurma;
-    @NotNull
+    @NotEmpty(message = "Lista de contas não informada.")
     private List<Long> contas;
 }

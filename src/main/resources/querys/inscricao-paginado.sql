@@ -4,7 +4,7 @@ select * from (
          select ic.id_inscricao_curso, ic.ID_TURMA, ic.st_andamento, ic.st_inscricao,
                 c.id_curso, c.NM_TITULO_CURSO, c.qt_carga_horaria, c.in_tipo_inscricao,
                 c.in_modalidade, c.st_curso, c.ds_curso, qt_prazo_conclusao, a.ds_arquivo_blob,
-                co.nm_usuario, co.em_usuario, co.nr_cpf
+                co.nm_usuario, co.em_usuario, co.nr_cpf, t.dt_inicio_turma, t.dt_fim_turma
          from TB_INSCRICAO_CURSO ic
          inner join tb_turma t on t.ID_TURMA = ic.ID_TURMA
          inner join tb_curso c on c.ID_CURSO = t.ID_CURSO
