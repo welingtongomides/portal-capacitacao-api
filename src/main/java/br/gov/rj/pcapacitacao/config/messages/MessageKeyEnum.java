@@ -214,6 +214,10 @@ public enum MessageKeyEnum {
 	 * MSG211 - Não é possível excluir este curso pois existem alunos matriculados.
 	 */
 	MSG211("MSG211"),
+	/**
+	 * MSG211 - Não é possível remover módulos ou avaliações de um curso com matrículas ativas.
+	 */
+	MSG212("MSG212"),
     /**
 	 * ENTITY_NOTFOUND – Valor para {0} inválido ou inexistente.
 	 */

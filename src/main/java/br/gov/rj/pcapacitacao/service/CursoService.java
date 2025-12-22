@@ -149,11 +149,7 @@ public class CursoService {
         CursoEntity entity = cursoRepository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
 
         //verifica se o curso possui inscricoes, caso tenha, não permite a exclusao
-        List<TurmaEntity> turmasAbertas = turmaRepository.findAllByCursoId(entity.getId(), StatusTurmaEnum.ABERTO);
-        long quantidadeInscricoesCurso = inscricaoCursoRepository.obterQuantidadeInscricoesCurso(turmasAbertas.stream().map(TurmaEntity::getIdTurma).collect(Collectors.toList()));
-        if (quantidadeInscricoesCurso > 0) {
-            throw new NegocioException(MessageKeyEnum.MSG211);
-        }
+        validaCursoContemAlunosInscritos(entity.getId(), MessageKeyEnum.MSG211);
 
         aulaRepository.deleteAllByModuloIn(moduloRepository.findAllByCursoId(entity.getId()));
         avaliacaoRepository.deleteAllByModuloIn(moduloRepository.findAllByCursoId(entity.getId()));
@@ -166,5 +162,13 @@ public class CursoService {
 
     public List<CursoItemRespDto> listar() {
         return mapper.toMapCursoItemList(cursoRepository.findNative("cursos-lista", DynamicParameters.get()));
+    }
+
+    public void validaCursoContemAlunosInscritos(Long cursoId, MessageKeyEnum errorMessage) throws NegocioException {
+        List<TurmaEntity> turmasAbertas = turmaRepository.findAllByCursoId(cursoId, StatusTurmaEnum.ABERTO);
+        long quantidadeInscricoesCurso = inscricaoCursoRepository.obterQuantidadeInscricoesCurso(turmasAbertas.stream().map(TurmaEntity::getIdTurma).collect(Collectors.toList()));
+        if (quantidadeInscricoesCurso > 0) {
+            throw new NegocioException(errorMessage);
+        }
     }
 }

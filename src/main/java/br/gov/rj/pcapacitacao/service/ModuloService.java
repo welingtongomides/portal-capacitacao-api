@@ -11,14 +11,12 @@ import br.gov.rj.pcapacitacao.model.dto.modulo.ModuloFiltroDto;
 import br.gov.rj.pcapacitacao.model.dto.modulo.ModuloReqDto;
 import br.gov.rj.pcapacitacao.model.dto.modulo.ModuloRespDto;
 import br.gov.rj.pcapacitacao.model.entity.*;
+import br.gov.rj.pcapacitacao.model.enums.StatusTurmaEnum;
 import br.gov.rj.pcapacitacao.model.mapper.ModuloConteudoMapper;
 import br.gov.rj.pcapacitacao.model.mapper.ModuloLinksConteudoMapper;
 import br.gov.rj.pcapacitacao.model.mapper.ModuloLinksMaterialApoioMapper;
 import br.gov.rj.pcapacitacao.model.mapper.ModuloMapper;
-import br.gov.rj.pcapacitacao.repository.CursoRepository;
-import br.gov.rj.pcapacitacao.repository.ModuloLinksConteudoRepository;
-import br.gov.rj.pcapacitacao.repository.ModuloLinksMaterialApoioRepository;
-import br.gov.rj.pcapacitacao.repository.ModuloRepository;
+import br.gov.rj.pcapacitacao.repository.*;
 import br.gov.rj.pcapacitacao.service.utils.PaginacaoUtils;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -42,6 +40,9 @@ public class ModuloService {
 
     private ModuloRepository repository;
     private CursoRepository cursoRepository;
+    private CursoService cursoService;
+    private final TurmaRepository turmaRepository;
+    private final InscricaoCursoRepository inscricaoCursoRepository;
 
     private ModuloMapper mapper;
     private ModuloLinksConteudoMapper moduloLinksConteudoMapper;
@@ -251,8 +252,9 @@ public class ModuloService {
         return mapper.toDto(entity);
     }
 
-    public void deletar(Long id) throws RecursoNaoEncontradoException {
+    public void deletar(Long id) throws RecursoNaoEncontradoException, NegocioException {
         ModuloEntity entity = repository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
+        cursoService.validaCursoContemAlunosInscritos(entity.getCurso().getId(), MessageKeyEnum.MSG212);
         repository.delete(entity);
     }
 
