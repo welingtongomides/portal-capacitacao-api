@@ -45,7 +45,7 @@ public class ContaPerfilController {
 
 	@PutMapping(path = "/habilitar/{id}")
 	public ResponseEntity<Void> habilitar(@PathVariable Long id) throws ApplicationException {
-		service.aprovar(id);
+		service.habilitar(id);
 		return new ResponseEntity<Void>(HttpStatus.OK);
 	}
 

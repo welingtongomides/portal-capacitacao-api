@@ -17,9 +17,12 @@ import br.gov.rj.pcapacitacao.model.dto.conta.ContaRespDto;
 import br.gov.rj.pcapacitacao.model.dto.usuario.UsuarioKeyCloakDto;
 import br.gov.rj.pcapacitacao.model.entity.ContaEntity;
 import br.gov.rj.pcapacitacao.model.entity.ContaPerfilEntity;
+import br.gov.rj.pcapacitacao.model.entity.InscricaoCursoEntity;
 import br.gov.rj.pcapacitacao.model.enums.TipoStatusPerfilEnum;
 import br.gov.rj.pcapacitacao.model.mapper.ContaMapper;
+import br.gov.rj.pcapacitacao.repository.ContaPerfilRepository;
 import br.gov.rj.pcapacitacao.repository.ContaRepository;
+import br.gov.rj.pcapacitacao.repository.InscricaoCursoRepository;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
@@ -30,6 +33,10 @@ public class ContaService {
 
 	private final ContaRepository contaRepository;
 
+	private final ContaPerfilRepository contaPerfilRepository;
+
+	private final InscricaoCursoRepository inscricaoCursoRepository;
+	
 	private final ContaMapper contaMapper;
 	
 	private final UsuarioKeyCloakService usuarioKeyCloakService;
@@ -147,10 +154,21 @@ public class ContaService {
 	}
 	
 	public void remover(Long id) throws ApplicationException {
-		ContaEntity entity = contaRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
-		removerUsuarioKeyCloak(entity.getIdKeyCloak());
+		ContaEntity contaEntity = contaRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
+		List<ContaPerfilEntity> listaContaPerfilEntity = contaPerfilRepository.findByConta(contaEntity);
+		List<InscricaoCursoEntity> listaInscricaoCursoEntity = inscricaoCursoRepository.obterInscricoesByConta(contaEntity.getId());
+		
+		if(listaContaPerfilEntity != null) {
+			listaContaPerfilEntity.stream().forEach(contaPerfil -> {contaPerfilRepository.delete(contaPerfil);});
+		}
+		
+		if(listaInscricaoCursoEntity != null) {
+			listaInscricaoCursoEntity.stream().forEach(inscricaoCursoEntity -> {inscricaoCursoRepository.delete(inscricaoCursoEntity);});
+		}
 		
 		contaRepository.deleteById(id);
+		
+		removerUsuarioKeyCloak(contaEntity.getIdKeyCloak());
 	}
 
 	public ContaRespDto obterConta(Long id) throws ApplicationException {
