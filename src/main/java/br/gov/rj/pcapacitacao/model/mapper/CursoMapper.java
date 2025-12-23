@@ -3,10 +3,6 @@ package br.gov.rj.pcapacitacao.model.mapper;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import br.gov.rj.pcapacitacao.model.dto.curso.*;
-import br.gov.rj.pcapacitacao.model.dto.tipologia.TipologiaRespDto;
-import br.gov.rj.pcapacitacao.model.entity.CursoTipologiaEntity;
-import br.gov.rj.pcapacitacao.model.entity.TipologiaTrilhaEntity;
 import org.mapstruct.IterableMapping;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -15,7 +11,15 @@ import org.mapstruct.Named;
 import org.mapstruct.ReportingPolicy;
 
 import br.gov.rj.pcapacitacao.model.dto.arquivo.ArquivoRespDto;
+import br.gov.rj.pcapacitacao.model.dto.curso.CursoCatalogoDto;
+import br.gov.rj.pcapacitacao.model.dto.curso.CursoItemRespDto;
+import br.gov.rj.pcapacitacao.model.dto.curso.CursoReqDto;
+import br.gov.rj.pcapacitacao.model.dto.curso.CursoRespDto;
+import br.gov.rj.pcapacitacao.model.dto.curso.CursoTipologiaRespDto;
+import br.gov.rj.pcapacitacao.model.dto.curso.TipologiaCursoRespDto;
 import br.gov.rj.pcapacitacao.model.entity.CursoEntity;
+import br.gov.rj.pcapacitacao.model.entity.CursoTipologiaEntity;
+import br.gov.rj.pcapacitacao.model.entity.TipologiaTrilhaEntity;
 import br.gov.rj.pcapacitacao.model.enums.ModalidadeCursoEnum;
 import br.gov.rj.pcapacitacao.model.enums.StatusCursoEnum;
 import br.gov.rj.pcapacitacao.model.enums.TipoArquivoEnum;
@@ -138,4 +142,20 @@ public interface CursoMapper extends BaseGenericObjectMapper {
                 .map(this::map) // usa o método acima
                 .collect(Collectors.toList());
     }
+    
+    @IterableMapping(qualifiedByName = "toMapNativeCursoCatalogo")
+    List<CursoCatalogoDto> toMapNativeCursoCatalogo(List<Object> list);
+    
+    @Named("toMapNativeCursoCatalogo")
+    @Mapping(target = "id", expression = "java(toLong(value, 0))")
+    @Mapping(target = "tituloCurso", expression = "java(toString(value, 1))")
+    @Mapping(target = "descricaoCurso", expression = "java(toString(value, 2))")
+    @Mapping(target = "prazoConclusao", expression = "java(toInteger(value, 3))")
+    @Mapping(target = "cargaHoraria", expression = "java(toInteger(value, 4))")
+    @Mapping(target = "tipoInscricao", expression = "java(mapTipoInscricao(value, 5))")
+    @Mapping(target = "modalidade", expression = "java(mapModalidadeCursoEnum(value, 6))")
+    @Mapping(target = "statusCurso", expression = "java(mapStatusCurso(value, 7))")
+    @Mapping(target = "idArquivoImagemCapa", expression = "java(toLong(value, 8))")
+    @Mapping(target = "nota", expression = "java(toBigDecimal(value, 9))")
+    CursoCatalogoDto toMapNativeCursoCatalogo(Object value);
 }

@@ -9,7 +9,10 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
 import br.gov.rj.pcapacitacao.model.dto.catalogocurso.ContadoresDto;
+import br.gov.rj.pcapacitacao.model.dto.curso.CursoCatalogoDto;
+import br.gov.rj.pcapacitacao.model.dto.curso.CursoCatalogoFiltroDto;
 import br.gov.rj.pcapacitacao.model.dto.trilhaaprendizagem.TrilhaAprendizagemDto;
 import br.gov.rj.pcapacitacao.service.CatalogoCursoService;
 import lombok.Data;
@@ -34,6 +37,11 @@ public class CatalogoCursoController {
 	@GetMapping(path = "/lista-trilha-aprendizagem")
     public ResponseEntity<List<TrilhaAprendizagemDto>> listarTrilhaAprendizagem() {
         return ok(catalogoCursoService.listaTrilhaAprendizagem());
+    }
+	
+	@GetMapping(path = "/paginado")
+    public ResponseEntity<PageableRespDto<CursoCatalogoDto>> pesquisar(CursoCatalogoFiltroDto filtro) {
+        return ResponseEntity.ok(catalogoCursoService.pesquisar(filtro));
     }
 
 }
