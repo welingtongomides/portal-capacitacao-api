@@ -102,5 +102,4 @@ public class InscricaoCursoEntity {
     public void addDataAtualizacao() {
         this.dataAtualizacao = LocalDateTime.now();
     }
-
 }
