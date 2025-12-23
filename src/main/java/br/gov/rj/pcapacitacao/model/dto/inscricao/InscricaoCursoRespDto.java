@@ -1,5 +1,7 @@
 package br.gov.rj.pcapacitacao.model.dto.inscricao;
 
+import java.time.LocalDateTime;
+
 import br.gov.rj.pcapacitacao.model.dto.conta.ContaRespDto;
 import br.gov.rj.pcapacitacao.model.dto.turma.TurmaRespDto;
 import br.gov.rj.pcapacitacao.model.enums.MotivoCancelamentoEnum;
@@ -9,8 +11,6 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
-import java.time.LocalDateTime;
 
 @AllArgsConstructor
 @NoArgsConstructor

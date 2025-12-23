@@ -2,10 +2,6 @@ package br.gov.rj.pcapacitacao.model.mapper;
 
 import java.util.List;
 
-import br.gov.rj.pcapacitacao.model.dto.arquivo.ArquivoRespDto;
-import br.gov.rj.pcapacitacao.model.dto.quemsomos.*;
-import br.gov.rj.pcapacitacao.model.enums.TipoArquivoEnum;
-import br.gov.rj.pcapacitacao.model.enums.TipoConteudoEnum;
 import org.mapstruct.InjectionStrategy;
 import org.mapstruct.IterableMapping;
 import org.mapstruct.Mapper;
@@ -14,9 +10,17 @@ import org.mapstruct.Named;
 import org.mapstruct.ReportingPolicy;
 
 import br.gov.rj.pcapacitacao.model.dto.arquivo.ArquivoReqDto;
+import br.gov.rj.pcapacitacao.model.dto.arquivo.ArquivoRespDto;
+import br.gov.rj.pcapacitacao.model.dto.quemsomos.BlocoQuemSomosReqDto;
+import br.gov.rj.pcapacitacao.model.dto.quemsomos.BlocoQuemSomosRespDto;
+import br.gov.rj.pcapacitacao.model.dto.quemsomos.QuemSomosDto;
+import br.gov.rj.pcapacitacao.model.dto.quemsomos.QuemSomosReqDto;
+import br.gov.rj.pcapacitacao.model.dto.quemsomos.QuemSomosRespDto;
 import br.gov.rj.pcapacitacao.model.entity.ArquivoEntity;
 import br.gov.rj.pcapacitacao.model.entity.BlocoQuemSomosEntity;
 import br.gov.rj.pcapacitacao.model.entity.QuemSomosEntity;
+import br.gov.rj.pcapacitacao.model.enums.TipoArquivoEnum;
+import br.gov.rj.pcapacitacao.model.enums.TipoConteudoEnum;
 
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE, injectionStrategy = InjectionStrategy.FIELD)
 public abstract class QuemSomosMapper implements BaseGenericObjectMapper {

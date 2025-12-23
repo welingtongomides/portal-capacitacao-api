@@ -87,11 +87,11 @@ public class UsuarioKeyCloakService {
 				userId = CreatedResponseUtil.getCreatedId(response);
 
 			} else {
-				throw new NegocioException(MessageKeyEnum.MSG035);
+				throw new NegocioException(MessageKeyEnum.MSG030);
 			}
 		} catch (Exception e) {
 			log.error("Erro na inclusão do UsuarioKeyCloak", e);
-			throw new NegocioException(MessageKeyEnum.MSG035);
+			throw new NegocioException(MessageKeyEnum.MSG030);
 		}
 
 		return userId;
@@ -114,7 +114,7 @@ public class UsuarioKeyCloakService {
 			user.setCredentials(Arrays.asList(credential));
 
 			if (!user.getUsername().equals(body.getUsername())) {
-				throw new NegocioException(MessageKeyEnum.MSG035);
+				throw new NegocioException(MessageKeyEnum.MSG055);
 			}
 
 			convertCampoNome(body, user);
@@ -130,7 +130,7 @@ public class UsuarioKeyCloakService {
 
 		} catch (Exception e) {
 			log.error("Erro na atualização do UsuarioKeyCloak", e);
-			throw new NegocioException(MessageKeyEnum.MSG035);
+			throw new NegocioException(MessageKeyEnum.MSG031);
 		}
 		return true;
 

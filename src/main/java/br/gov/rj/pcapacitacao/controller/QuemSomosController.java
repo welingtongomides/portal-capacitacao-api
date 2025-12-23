@@ -2,7 +2,6 @@ package br.gov.rj.pcapacitacao.controller;
 
 import java.util.List;
 
-import br.gov.rj.pcapacitacao.model.dto.quemsomos.QuemSomosFiltroDto;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -18,6 +17,7 @@ import br.gov.rj.pcapacitacao.exception.ApplicationException;
 import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
 import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
 import br.gov.rj.pcapacitacao.model.dto.quemsomos.QuemSomosDto;
+import br.gov.rj.pcapacitacao.model.dto.quemsomos.QuemSomosFiltroDto;
 import br.gov.rj.pcapacitacao.model.dto.quemsomos.QuemSomosReqDto;
 import br.gov.rj.pcapacitacao.model.dto.quemsomos.QuemSomosRespDto;
 import br.gov.rj.pcapacitacao.service.QuemSomosService;

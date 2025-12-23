@@ -1,5 +1,10 @@
 package br.gov.rj.pcapacitacao.model.entity;
 
+import java.time.LocalDateTime;
+import java.util.List;
+
+import org.springframework.data.annotation.CreatedDate;
+
 import br.gov.rj.pcapacitacao.model.converter.SimNaoBooleanConverter;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -18,10 +23,6 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.springframework.data.annotation.CreatedDate;
-
-import java.time.LocalDateTime;
-import java.util.List;
 
 @Entity
 @Table(name = "TB_AVISO")

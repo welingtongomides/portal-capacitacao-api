@@ -1,16 +1,13 @@
 package br.gov.rj.pcapacitacao.model.dto.aula;
 
-import br.gov.rj.pcapacitacao.model.dto.modulo.ModuloConteudoReqDto;
-import br.gov.rj.pcapacitacao.model.dto.modulo.ModuloLinksReqDto;
-import jakarta.validation.constraints.NotBlank;
+import java.time.LocalDate;
+import java.util.List;
+
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-
-import java.time.LocalDate;
-import java.util.List;
 
 @Data
 @NoArgsConstructor

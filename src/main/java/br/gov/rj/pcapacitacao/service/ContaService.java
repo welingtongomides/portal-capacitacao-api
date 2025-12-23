@@ -157,17 +157,21 @@ public class ContaService {
 		ContaEntity contaEntity = contaRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
 		List<ContaPerfilEntity> listaContaPerfilEntity = contaPerfilRepository.findByConta(contaEntity);
 		List<InscricaoCursoEntity> listaInscricaoCursoEntity = inscricaoCursoRepository.obterInscricoesByConta(contaEntity.getId());
-		
-		if(listaContaPerfilEntity != null) {
-			listaContaPerfilEntity.stream().forEach(contaPerfil -> {contaPerfilRepository.delete(contaPerfil);});
+
+		if (listaContaPerfilEntity != null) {
+			listaContaPerfilEntity.stream().forEach(contaPerfil -> {
+				contaPerfilRepository.delete(contaPerfil);
+			});
 		}
-		
-		if(listaInscricaoCursoEntity != null) {
-			listaInscricaoCursoEntity.stream().forEach(inscricaoCursoEntity -> {inscricaoCursoRepository.delete(inscricaoCursoEntity);});
+
+		if (listaInscricaoCursoEntity != null) {
+			listaInscricaoCursoEntity.stream().forEach(inscricaoCursoEntity -> {
+				inscricaoCursoRepository.delete(inscricaoCursoEntity);
+			});
 		}
-		
+
 		contaRepository.deleteById(id);
-		
+
 		removerUsuarioKeyCloak(contaEntity.getIdKeyCloak());
 	}
 

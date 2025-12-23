@@ -4,16 +4,16 @@ import java.io.Serializable;
 import java.util.Optional;
 import java.util.stream.Stream;
 
-import br.gov.rj.pcapacitacao.config.annotations.Dominio;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonValue;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 
+import br.gov.rj.pcapacitacao.config.annotations.Dominio;
 import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
 import br.gov.rj.pcapacitacao.exception.DominioException;
 import br.gov.rj.pcapacitacao.model.dto.dominio.DominioDto;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 

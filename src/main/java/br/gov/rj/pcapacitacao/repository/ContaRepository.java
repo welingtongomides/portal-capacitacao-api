@@ -22,7 +22,7 @@ public interface ContaRepository extends JpaRepository<ContaEntity, Long>, Dynam
 	Boolean emailJaCadastradado(@Param(value = "emailUsuario") String emailUsuario);
 	
 	Optional<ContaEntity> findByCpf(@Param(value = "cpf") String cpf);
-
-	Optional<ContaEntity> findAllByCpf(@Param(value = "cpf") String cpf);
+	
+	//List<ContaEntity> consultaPorNomeUsuario(@Param(value = "nome") String nome);
 
 }
