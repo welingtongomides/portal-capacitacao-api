@@ -1,8 +1,7 @@
 package br.gov.rj.pcapacitacao.service;
 
 import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 import br.gov.rj.pcapacitacao.model.dto.inscricao.*;
 import br.gov.rj.pcapacitacao.model.entity.*;
@@ -72,6 +71,25 @@ public class InscricaoService {
         sb.append("Atenciosamente,\n\n");
         sb.append("Escola de Gestão de Pessoas do Estado do Rio de Janeiro");
         String result = String.format(sb.toString(), curso, link);
+
+        return result;
+    }
+
+    public List<ContaTurmaReqDto> obterInscricaoExistente(InscricoesReqDto contas) {
+        InscricaoCursoEntity entity;
+        List<InscricaoCursoEntity> itens;
+        List<ContaTurmaReqDto> result = new ArrayList<>();
+        ContaTurmaReqDto dto;
+
+        for (ContaTurmaReqDto item : contas.getContaTurmaList()) {
+            itens = inscricaoCursoRepository.obterInscricoesByContaCurso(item.getIdConta(), item.getIdTurma());
+            if (itens != null && !itens.isEmpty()) {
+                dto = new ContaTurmaReqDto();
+                dto.setIdConta(item.getIdConta());
+                dto.setIdTurma(item.getIdTurma());
+                result.add(dto);
+            }
+        }
 
         return result;
     }
