@@ -2,6 +2,7 @@ package br.gov.rj.pcapacitacao.controller;
 
 import java.util.List;
 
+import br.gov.rj.pcapacitacao.exception.NegocioException;
 import br.gov.rj.pcapacitacao.model.dto.curso.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -36,6 +37,11 @@ public class CursoController {
         return ResponseEntity.ok(cursoService.obterCursoPorTipologia(id));
     }
 
+    @GetMapping(path = "/trilha/{id}")
+    public ResponseEntity<List<CursoItemTrilhaRespDto>> obterCursoPorTrilha(@PathVariable("id") Long id) throws ApplicationException {
+        return ResponseEntity.ok(cursoService.obterCursoPorTrilha(id));
+    }
+
     @GetMapping(path = "/paginado")
     public ResponseEntity<PageableRespDto<CursoRespDto>> pesquisar(CursoFiltroDto filtro) {
         return ResponseEntity.ok(cursoService.pesquisar(filtro));
@@ -58,7 +64,7 @@ public class CursoController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deletar(@PathVariable("id") Long id) throws RecursoNaoEncontradoException {
+    public ResponseEntity<Void> deletar(@PathVariable("id") Long id) throws RecursoNaoEncontradoException, NegocioException {
         cursoService.deletar(id);
         return ResponseEntity.ok().build();
     }

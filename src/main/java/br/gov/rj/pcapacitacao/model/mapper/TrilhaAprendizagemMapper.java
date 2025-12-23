@@ -41,4 +41,16 @@ public interface TrilhaAprendizagemMapper extends BaseGenericObjectMapper {
     TrilhaAprendizadoArquivoRespDto toDto(TrilhaAprendizadoArquivoEntity entity);
 
     void updateEntityFromDto(@MappingTarget TrilhaAprendizagemEntity entity, TrilhaAprendizagemReqDto dto);
+
+    //trilha externo
+    @IterableMapping(qualifiedByName = "toTrilhaList")
+    List<TrilhaAprendizagemItemRespDto> toTrilhaList(List<Object> list);
+
+    @Named("toTrilhaList")
+    @Mapping(target = "id", expression = "java(toLong(value, 0))")
+    @Mapping(target = "titulo", expression = "java(toString(value, 1))")
+    @Mapping(target = "descricao", expression = "java(toString(value, 2))")
+    @Mapping(target = "cargaHoraria", expression = "java(toInteger(value, 3))")
+    @Mapping(target = "arquivo", expression = "java(toByteArray(value, 4))")
+    TrilhaAprendizagemItemRespDto toTrilhaList(Object value);
 }

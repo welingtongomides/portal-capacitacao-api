@@ -2,10 +2,12 @@ package br.gov.rj.pcapacitacao.service;
 
 import br.com.devsuite.spring.dynamicquery.parameters.DynamicParameters;
 import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
+import br.gov.rj.pcapacitacao.exception.ApplicationException;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
 import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
 import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
 import br.gov.rj.pcapacitacao.model.dto.arquivo.ArquivoReqDto;
+import br.gov.rj.pcapacitacao.model.dto.arquivo.ArquivoRespDto;
 import br.gov.rj.pcapacitacao.model.dto.quemsomos.*;
 import br.gov.rj.pcapacitacao.model.entity.ArquivoEntity;
 import br.gov.rj.pcapacitacao.model.entity.BlocoQuemSomosEntity;
@@ -19,6 +21,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -38,6 +41,31 @@ public class QuemSomosService {
     private final ArquivoService arquivoService;
 
     private static final Logger logger = LoggerFactory.getLogger(QuemSomosService.class);
+
+    public List<QuemSomosRespDto> listarPublico() throws ApplicationException {
+        List<QuemSomosRespDto> itens = mapper.toQuemSomosList(repository.findNative("quemsomos-publicado-list", DynamicParameters.get()));
+        ;
+        DynamicParameters parameters;
+        List<BlocoQuemSomosRespDto> blocos;
+        List<ArquivoRespDto> arquivos;
+
+        for (QuemSomosRespDto quemsomos : itens) {
+            parameters = DynamicParameters.get();
+            parameters.append("quemsomos", quemsomos.getId());
+            blocos = mapper.toQuemSomosBlocoList(repository.findNative("quemsomos-bloco-list", parameters));
+
+            for (BlocoQuemSomosRespDto bloco : blocos) {
+                parameters = DynamicParameters.get();
+                parameters.append("bloco", bloco.getId());
+                arquivos = mapper.toQuemSomosArquivoList(repository.findNative("quemsomos-arquivo-list", parameters));
+                bloco.setArquivos(arquivos);
+            }
+
+            quemsomos.setBlocos(blocos);
+        }
+
+        return itens;
+    }
 
     public PageableRespDto<QuemSomosDto> pesquisar(QuemSomosFiltroDto filtro) {
 
@@ -70,12 +98,15 @@ public class QuemSomosService {
         repository.delete(quemSomosEntity);
     }
 
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public QuemSomosRespDto salvar(QuemSomosReqDto dto) throws NegocioException {
         //precaução para envio deste campo ao salvar
         dto.setId(null);
 
         validarTituloExistente(dto);
+
+        Optional<Integer> max = repository.maxOrdem();
+        Integer ultimaOrdem = max.orElse(null);
 
         // Converte DTO principal para entidade
         QuemSomosEntity entity = mapper.toEntitySemBlocos(dto); // sem os blocos inicialmente
@@ -104,22 +135,28 @@ public class QuemSomosService {
         entity.setBlocos(blocos);
 
         // Salva a entidade principal com os blocos e arquivos (via tabela intermediária)
-        return mapper.toQuemSomosRespDto(repository.save(entity));
+        QuemSomosEntity saved = repository.save(entity);
+
+        if (ultimaOrdem != null && ultimaOrdem != entity.getOrdenacao().longValue()) {
+            realizarOrdenacao(entity);
+        }
+
+        return mapper.toQuemSomosRespDto(saved);
     }
 
     private void validarTituloExistente(QuemSomosReqDto dto) throws NegocioException {
         Optional<QuemSomosEntity> firstByTituloEqualsIgnoreCase = repository.findFirstByTituloEqualsIgnoreCase(dto.getTitulo());
-        if(firstByTituloEqualsIgnoreCase.isPresent()) {
+        if (firstByTituloEqualsIgnoreCase.isPresent()) {
             throw new NegocioException(MessageKeyEnum.MSG044);
         }
     }
 
     public List<QuemSomosRespDto> listar() {
-        List<QuemSomosEntity> quemSomosPublicados = repository.findAllByPublicado(Boolean.TRUE);
+        List<QuemSomosEntity> quemSomosPublicados = repository.findAllByPublicadoOrderByOrdenacaoAsc(Boolean.TRUE);
         return mapper.toQuemSomosRespDto(quemSomosPublicados);
     }
 
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public QuemSomosRespDto alterar(Long id, @Valid QuemSomosReqDto quemSomosReqDto) throws RecursoNaoEncontradoException, NegocioException {
         if (quemSomosReqDto.getId() == null) {
             throw new NegocioException(MessageKeyEnum.ID_INVALIDO);
@@ -130,6 +167,7 @@ public class QuemSomosService {
         }
 
         QuemSomosEntity quemSomosEntity = repository.findById(quemSomosReqDto.getId()).orElseThrow(RecursoNaoEncontradoException::new);
+        boolean ordemAlterada = quemSomosReqDto.getOrdenacao().compareTo(quemSomosEntity.getOrdenacao()) != 0;
 
         validarTituloExistenteAlterarQuemSomos(quemSomosReqDto, quemSomosEntity);
 
@@ -137,15 +175,20 @@ public class QuemSomosService {
 
         sincronizarBlocos(quemSomosEntity, quemSomosReqDto.getBlocos());
 
-        return mapper.toQuemSomosRespDto(repository.save(quemSomosEntity));
+        QuemSomosEntity saved = repository.save(quemSomosEntity);
+        if (ordemAlterada) {
+            realizarOrdenacao(quemSomosEntity);
+        }
+
+        return mapper.toQuemSomosRespDto(saved);
     }
 
     private void validarTituloExistenteAlterarQuemSomos(@Valid QuemSomosReqDto quemSomosReqDto, QuemSomosEntity quemSomosEntity) throws NegocioException {
-        if(!quemSomosReqDto.getTitulo().equalsIgnoreCase(quemSomosEntity.getTitulo())) {
+        if (!quemSomosReqDto.getTitulo().equalsIgnoreCase(quemSomosEntity.getTitulo())) {
             Optional<QuemSomosEntity> firstByTituloEqualsIgnoreCaseAndIdNotIn = repository.findFirstByTituloEqualsIgnoreCaseAndIdNotIn(quemSomosReqDto.getTitulo(),
                     Collections.singletonList(quemSomosEntity.getId()));
 
-            if(firstByTituloEqualsIgnoreCaseAndIdNotIn.isPresent()) {
+            if (firstByTituloEqualsIgnoreCaseAndIdNotIn.isPresent()) {
                 throw new NegocioException(MessageKeyEnum.MSG044);
             }
         }
@@ -233,5 +276,23 @@ public class QuemSomosService {
         List<ArquivoEntity> arquivosConfirmados = arquivoService.confirmaArquivoUpload(idsArquivos);
         bloco.getArquivos().clear();
         bloco.setArquivos(arquivosConfirmados);
+    }
+
+    @Transactional()
+    public void realizarOrdenacao(QuemSomosEntity entity) {
+        Integer ordem = 1;
+        for (QuemSomosEntity ordemAtual : repository.findAll(Sort.by("ordenacao"))) {
+            if (entity.getId().equals(ordemAtual.getId())) {
+                continue;
+            }
+            if (entity.getOrdenacao().equals(ordem)) {
+                ordem++;
+            }
+            if (!ordemAtual.getOrdenacao().equals(ordem)) {
+                ordemAtual.setOrdenacao(ordem);
+                repository.save(ordemAtual);
+            }
+            ordem++;
+        }
     }
 }

@@ -1,9 +1,7 @@
-package br.gov.rj.pcapacitacao.controller;
+package br.gov.rj.pcapacitacao.controller.pub;
 
+import br.gov.rj.pcapacitacao.exception.ApplicationException;
 import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
-import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
-import br.gov.rj.pcapacitacao.model.dto.quemsomos.QuemSomosDto;
-import br.gov.rj.pcapacitacao.model.dto.quemsomos.QuemSomosFiltroDto;
 import br.gov.rj.pcapacitacao.model.dto.quemsomos.QuemSomosRespDto;
 import br.gov.rj.pcapacitacao.service.QuemSomosService;
 import lombok.Data;
@@ -14,19 +12,18 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/pub/quemsomos")
 @Data
-public class QuemSomosPublicoController {@Autowired
+public class QuemSomosPublicoController {
+    @Autowired
     private QuemSomosService service;
 
     @GetMapping(path = "/listar")
-    public ResponseEntity<PageableRespDto<QuemSomosDto>> pesquisarPublico() {
-        QuemSomosFiltroDto quemSomosFiltroDto = new QuemSomosFiltroDto();
-        quemSomosFiltroDto.setPageSize(10);
-        quemSomosFiltroDto.setPageNumber(1);
-        quemSomosFiltroDto.setPublicado(true);
-        return ResponseEntity.ok(service.pesquisar(quemSomosFiltroDto));
+    public ResponseEntity<List<QuemSomosRespDto>> pesquisarPublico() throws ApplicationException {
+        return ResponseEntity.ok(service.listarPublico());
     }
 
     @GetMapping("/{id}")

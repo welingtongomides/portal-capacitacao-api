@@ -14,6 +14,9 @@ public class TrilhaAprendizagemFiltroDto {
     private String titulo;
     private String descricao;
     private String publicado;
+    private Integer cargaHoraria;
+    private String maximo;
+    private String curso;
     @NotNull
     private Integer pageSize;
     @NotNull

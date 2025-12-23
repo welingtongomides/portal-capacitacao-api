@@ -30,6 +30,8 @@ public interface InscricaoCursoMapper extends BaseGenericObjectMapper {
     @Mapping(target = "nomeConta", expression = "java(toString(value, 13))")
     @Mapping(target = "email", expression = "java(toString(value, 14))")
     @Mapping(target = "cpf", expression = "java(toString(value, 15))")
+    @Mapping(target = "dataInicioTurma", expression = "java(toLocalDate(value, 16))")
+    @Mapping(target = "dataFimTurma", expression = "java(toLocalDate(value, 17))")
     InscricaoItemListRespDto toMapItemList(Object value);
 
     @Mapping(target = "turma.nomeCurso", source = "turma.curso.tituloCurso")

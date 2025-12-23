@@ -18,6 +18,7 @@ import br.gov.rj.pcapacitacao.model.entity.TipologiaTrilhaEntity;
 import br.gov.rj.pcapacitacao.model.entity.TrilhaAprendizadoArquivoEntity;
 import br.gov.rj.pcapacitacao.model.entity.TrilhaAprendizadoTipologiaEntity;
 import br.gov.rj.pcapacitacao.model.entity.TrilhaAprendizagemEntity;
+import br.gov.rj.pcapacitacao.model.mapper.CursoTrilhaMapper;
 import br.gov.rj.pcapacitacao.model.mapper.TipologiaCursoMapper;
 import br.gov.rj.pcapacitacao.model.mapper.TrilhaAprendizagemMapper;
 import br.gov.rj.pcapacitacao.repository.CursoRepository;
@@ -237,6 +238,30 @@ public class TrilhaAprendizagemService {
         return pageMap;
     }
 
+    public PageableRespDto<TrilhaAprendizagemItemRespDto> pesquisarExterno(TrilhaAprendizagemFiltroDto filtro) {
+        DynamicParameters parameters = DynamicParameters.get();
+        String curso = filtro.getCurso() == null ? null : filtro.getCurso().toUpperCase();
+            parameters.appendLike("curso", curso);
+        if (filtro.getCargaHoraria() != null) {
+            if (filtro.getCargaHoraria().equals(-1)) {
+                parameters.append("maximo", filtro.getCargaHoraria().equals(-1) ? "S" : null);
+            } else {
+                parameters.append("carga", filtro.getCargaHoraria());
+            }
+        }
+        parameters.appendSimNao("publicado", Boolean.TRUE);
+
+        Integer count = mapper.toInteger(trilhaAprendizagemRepository.findOneNative("trilha-list-count", parameters));
+
+        PageableRespDto<TrilhaAprendizagemItemRespDto> pageMap = PaginacaoUtils.toPageMap(parameters, count, filtro.getPageNumber(), filtro.getPageSize());
+
+        List<TrilhaAprendizagemItemRespDto> itens = mapper.toTrilhaList(trilhaAprendizagemRepository.findNative("trilha-list-paginado", parameters));
+
+        pageMap.setContent(itens);
+
+        return pageMap;
+    }
+
     public Long ultimaOrdem() {
         Optional<Long> max = trilhaAprendizagemRepository.maxOrdem();
         return max.isEmpty() ? 0 : max.get();
@@ -258,6 +283,16 @@ public class TrilhaAprendizagemService {
             }
             ordem++;
         }
+    }
+
+    public TrilhaAprendizagemItemRespDto obterTrilhaSimples(Long id) {
+        DynamicParameters parameters = DynamicParameters.get();
+        parameters.append("id", id);
+        PageableRespDto<TrilhaAprendizagemItemRespDto> pageMap = PaginacaoUtils.toPageMap(parameters, 1, 1, 1);
+
+        List<TrilhaAprendizagemItemRespDto> itens = mapper.toTrilhaList(trilhaAprendizagemRepository.findNative("trilha-list-paginado", parameters));
+
+        return itens.get(0);
     }
 
     public TrilhaAprendizagemRespDto obter1(Long id) throws RecursoNaoEncontradoException, NegocioException {

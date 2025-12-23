@@ -4,12 +4,15 @@ import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import br.com.devsuite.spring.dynamicquery.repository.DynamicNativeQueryRepository;
 import br.com.devsuite.spring.dynamicquery.repository.DynamicQueryRepository;
 import br.gov.rj.pcapacitacao.model.entity.InscricaoCursoEntity;
 import br.gov.rj.pcapacitacao.model.enums.StatusAndamentoCursoEnum;
+import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface InscricaoCursoRepository extends JpaRepository<InscricaoCursoEntity, Long>, DynamicQueryRepository, DynamicNativeQueryRepository {
@@ -26,4 +29,16 @@ public interface InscricaoCursoRepository extends JpaRepository<InscricaoCursoEn
     long totalInscricoes();
     
     
+
+    @Query("select ic from InscricaoCursoEntity ic\n" +
+            " inner join TurmaEntity t on t.idTurma = ic.turma.idTurma\n" +
+            " where ic.conta.id = :idConta")
+    List<InscricaoCursoEntity> obterInscricoesByConta(@Param(value = "idConta") Long idConta);
+
+    
+    Optional<InscricaoCursoEntity> findFirstByTurma_IdTurma(Long idTurma);
+
+    @Query(value = "select count(*) from PORTAL_CAPACITACAO.TB_INSCRICAO_CURSO where id_turma in(?1)",  nativeQuery = true)
+    long obterQuantidadeInscricoesCurso(List<Long> turmasId);
+
 }

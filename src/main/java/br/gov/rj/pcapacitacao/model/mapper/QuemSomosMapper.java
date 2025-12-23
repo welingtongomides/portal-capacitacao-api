@@ -2,6 +2,10 @@ package br.gov.rj.pcapacitacao.model.mapper;
 
 import java.util.List;
 
+import br.gov.rj.pcapacitacao.model.dto.arquivo.ArquivoRespDto;
+import br.gov.rj.pcapacitacao.model.dto.quemsomos.*;
+import br.gov.rj.pcapacitacao.model.enums.TipoArquivoEnum;
+import br.gov.rj.pcapacitacao.model.enums.TipoConteudoEnum;
 import org.mapstruct.InjectionStrategy;
 import org.mapstruct.IterableMapping;
 import org.mapstruct.Mapper;
@@ -10,10 +14,6 @@ import org.mapstruct.Named;
 import org.mapstruct.ReportingPolicy;
 
 import br.gov.rj.pcapacitacao.model.dto.arquivo.ArquivoReqDto;
-import br.gov.rj.pcapacitacao.model.dto.quemsomos.BlocoQuemSomosReqDto;
-import br.gov.rj.pcapacitacao.model.dto.quemsomos.QuemSomosDto;
-import br.gov.rj.pcapacitacao.model.dto.quemsomos.QuemSomosReqDto;
-import br.gov.rj.pcapacitacao.model.dto.quemsomos.QuemSomosRespDto;
 import br.gov.rj.pcapacitacao.model.entity.ArquivoEntity;
 import br.gov.rj.pcapacitacao.model.entity.BlocoQuemSomosEntity;
 import br.gov.rj.pcapacitacao.model.entity.QuemSomosEntity;
@@ -56,6 +56,48 @@ public abstract class QuemSomosMapper implements BaseGenericObjectMapper {
 		quemSomosEntity.setDescricao(quemSomosReqDto.getDescricao());
 		quemSomosEntity.setPublicado(quemSomosReqDto.getPublicado());
 		quemSomosEntity.setOrdenacao(quemSomosReqDto.getOrdenacao());
+	}
+
+	//quem somos público
+	@IterableMapping(qualifiedByName = "toQuemSomosList")
+	public abstract List<QuemSomosRespDto> toQuemSomosList(List<Object> list);
+
+	@Named("toQuemSomosList")
+	@Mapping(target = "id", expression = "java(toLong(value, 0))")
+	@Mapping(target = "titulo", expression = "java(toString(value, 1))")
+	@Mapping(target = "descricao", expression = "java(toString(value, 2))")
+	public abstract QuemSomosRespDto toQuemSomosList(Object value);
+
+	@IterableMapping(qualifiedByName = "toQuemSomosBlocoList")
+	public abstract List<BlocoQuemSomosRespDto> toQuemSomosBlocoList(List<Object> list);
+
+	@Named("toQuemSomosBlocoList")
+	@Mapping(target = "id", expression = "java(toLong(value, 0))")
+	@Mapping(target = "titulo", expression = "java(toString(value, 1))")
+	@Mapping(target = "descricao", expression = "java(fromClobToString(value, 2))")
+	@Mapping(target = "tipo", expression = "java(mapTipoConteudoEnum(value, 3))")
+	public abstract BlocoQuemSomosRespDto toQuemSomosBlocoList(Object value);
+
+	@IterableMapping(qualifiedByName = "toQuemSomosArquivoList")
+	public abstract List<ArquivoRespDto> toQuemSomosArquivoList(List<Object> list);
+
+	@Named("toQuemSomosArquivoList")
+	@Mapping(target = "id", expression = "java(toLong(value, 0))")
+	@Mapping(target = "nome", expression = "java(toString(value, 1))")
+	@Mapping(target = "tipo", expression = "java(mapTipoArquivoEnum(value, 2))")
+	@Mapping(target = "imagem", expression = "java(toByteArray(value, 3))")
+	public abstract ArquivoRespDto toQuemSomosArquivoList(Object value);
+
+	@Named("mapTipoConteudoEnum")
+	TipoConteudoEnum mapTipoConteudoEnum(Object value, int index) {
+		String codigo = toString(value, index);
+		return codigo == null ? null : TipoConteudoEnum.of(codigo).orElse(null);
+	}
+
+	@Named("mapTipoArquivoEnum")
+	TipoArquivoEnum mapTipoArquivoEnum(Object value, int index) {
+		Integer codigo = toInteger(value, index);
+		return codigo == null ? null : TipoArquivoEnum.forValue(codigo);
 	}
 
 }

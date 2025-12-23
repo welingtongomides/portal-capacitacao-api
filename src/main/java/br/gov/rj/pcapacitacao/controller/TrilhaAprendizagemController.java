@@ -42,14 +42,14 @@ public class TrilhaAprendizagemController {
         return ResponseEntity.status(HttpStatus.OK).body(trilhaService.alterar(id, dto));
     }
 
-    @GetMapping(path = "/{id}")
-    public ResponseEntity<TrilhaAprendizagemRespDto> obter(@PathVariable("id") Long id) throws ApplicationException {
-        return ok(trilhaService.obter(id));
-    }
-
     @GetMapping(path = "/pesquisar")
     public ResponseEntity<PageableRespDto<TrilhaAprendizagemItemRespDto>> pesquisar(@Valid TrilhaAprendizagemFiltroDto filtro) {
         return ok(trilhaService.pesquisar(filtro));
+    }
+
+    @GetMapping(path = "/{id}")
+    public ResponseEntity<TrilhaAprendizagemRespDto> obter(@PathVariable("id") Long id) throws ApplicationException {
+        return ok(trilhaService.obter(id));
     }
 
     @GetMapping("/ultima-ordem")
