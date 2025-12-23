@@ -1,5 +1,11 @@
 package br.gov.rj.pcapacitacao.service;
 
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
 import br.gov.rj.pcapacitacao.exception.ApplicationException;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
@@ -17,11 +23,6 @@ import br.gov.rj.pcapacitacao.repository.TurmaRepository;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import lombok.Data;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
-import java.util.Optional;
 
 @Service
 @AllArgsConstructor

@@ -33,7 +33,7 @@ public class UsuarioSessaoService {
 	public UsuarioSessaoDto obterUsuario() throws ApplicationException {
 		UsuarioSessaoDto usuario = obterDadosToken();
 		if (Objects.nonNull(usuario.getCpf())) {
-			Optional<ContaEntity> conta = contaRepository.findAllByCpf(usuario.getCpf());
+			Optional<ContaEntity> conta = contaRepository.findByCpf(usuario.getCpf());
 			if (conta.isPresent()) {
 				usuario.setIdConta(conta.get().getId());
 			}

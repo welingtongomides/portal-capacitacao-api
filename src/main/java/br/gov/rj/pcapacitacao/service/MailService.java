@@ -1,8 +1,7 @@
 package br.gov.rj.pcapacitacao.service;
 
-import br.gov.rj.pcapacitacao.exception.ApplicationException;
-import jakarta.mail.internet.MimeMessage;
-import lombok.AllArgsConstructor;
+import java.util.Properties;
+
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -10,10 +9,9 @@ import org.springframework.mail.MailException;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
-import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 
-import java.util.Properties;
+import br.gov.rj.pcapacitacao.exception.ApplicationException;
 
 @Service
 public class MailService {

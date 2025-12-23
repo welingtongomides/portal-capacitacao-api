@@ -1,7 +1,8 @@
 package br.gov.rj.pcapacitacao.model.dto.curso;
 
+import java.util.List;
+
 import br.gov.rj.pcapacitacao.model.dto.arquivo.ArquivoRespDto;
-import br.gov.rj.pcapacitacao.model.dto.tipologia.TipologiaRespDto;
 import br.gov.rj.pcapacitacao.model.enums.ModalidadeCursoEnum;
 import br.gov.rj.pcapacitacao.model.enums.StatusCursoEnum;
 import br.gov.rj.pcapacitacao.model.enums.TipoInscricaoCursoEnum;
@@ -9,8 +10,6 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-
-import java.util.List;
 
 @Data
 @NoArgsConstructor
