@@ -13,18 +13,22 @@ public enum MessageKeyEnum {
 	MSG006("MSG006"),
 
 	/**
-	 * MSG018 - Não é possível excluir o registro, o comunicado está publicado.
+	 * MSG018 - Erro ao criar perfil no KeyCloak.
 	 */
 	MSG018("MSG018"),
+	
+	/**
+	 * MSG019 - Erro ao listar perfis do usuário no KeyCloak
+	 */
+	MSG019("MSG019"),
 
 	/**
-	 * MSG020 - Não é possível excluir esse registo, pois ele possui vínculo com documentos!
+	 * MSG020 - Erro ao listar permissões do perfil do usuario no KeyCloak
 	 */
 	MSG020("MSG020"),
 
 	/**
-	 * MSG021 – Não é possivel excluir o registro, pois existem vínculos com
-	 * legislação em destaque.
+	 * MSG021 – Erro ao vincular usuário ao perfil no KeyCloak.
 	 */
 	MSG021("MSG021"),
 
@@ -35,27 +39,27 @@ public enum MessageKeyEnum {
 
 
 	/**
-	 * MSG030 – Falha ao realizar uma pergunta ao H2O GPT.
+	 * MSG030 – Erro na inclusão do UsuarioKeyCloak.
 	 */
 	MSG030("MSG030"),
 
 	/**
-	 * MSG031 – Falha ao enviar um documento ao H20 GPT.
+	 * MSG031 – Erro na atualização do UsuarioKeyCloak.
 	 */
 	MSG031("MSG031"),
 
 	/**
-	 * MSG032 – Falha ao verificar documento no H20 GPT.
+	 * MSG032 – Erro ao adicionar permissão ao perfil do UsuarioKeyCloak.
 	 */
 	MSG032("MSG032"),
 
 	/**
-	 * MSG034 – Falha ao remover documento do H20 GPT.
+	 * MSG034 – Erro ao adicionar múltiplas permissões ao perfil do UsuarioKeyCloak.
 	 */
 	MSG033("MSG033"),
 
 	/**
-	 * MSG035 – Url valida
+	 * MSG034 – Erro ao alterar perfil KeyCloak
 	 */
 	MSG034("MSG034"),
 
@@ -210,6 +214,14 @@ public enum MessageKeyEnum {
 	 * MSG210 - Cancelamento permitido ap\u00F3s 5 dias da data de inscri\u00E7\u00E3o
 	 */
 	MSG210("MSG210"),
+	/**
+	 * MSG211 - Não é possível excluir este curso pois existem alunos matriculados.
+	 */
+	MSG211("MSG211"),
+	/**
+	 * MSG211 - Não é possível remover módulos ou avaliações de um curso com matrículas ativas.
+	 */
+	MSG212("MSG212"),
     /**
 	 * ENTITY_NOTFOUND – Valor para {0} inválido ou inexistente.
 	 */

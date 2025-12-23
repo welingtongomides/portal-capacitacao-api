@@ -1,5 +1,8 @@
 package br.gov.rj.pcapacitacao.model.entity;
 
+import java.time.LocalDateTime;
+import java.util.List;
+
 import br.gov.rj.pcapacitacao.model.converter.SimNaoBooleanConverter;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -21,9 +24,6 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
-import java.time.LocalDateTime;
-import java.util.List;
 
 @Entity
 @Table(name = "TB_TRILHA_APRENDIZAGEM")

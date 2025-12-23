@@ -6,9 +6,6 @@ import br.gov.rj.pcapacitacao.model.dto.inscricao.ProgressoCursoRespDto;
 import br.gov.rj.pcapacitacao.service.InscricaoService;
 import jakarta.validation.Valid;
 import lombok.Data;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/progresso")

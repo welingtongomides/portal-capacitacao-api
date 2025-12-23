@@ -1,11 +1,10 @@
 package br.gov.rj.pcapacitacao.model.converter;
 
+import java.util.Optional;
+
 import br.gov.rj.pcapacitacao.model.enums.MotivoCancelamentoEnum;
-import br.gov.rj.pcapacitacao.model.enums.StatusAndamentoCursoEnum;
 import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
-
-import java.util.Optional;
 
 @Converter
 public class MotivoCancelamentoEnumConverter implements AttributeConverter<MotivoCancelamentoEnum, Integer> {

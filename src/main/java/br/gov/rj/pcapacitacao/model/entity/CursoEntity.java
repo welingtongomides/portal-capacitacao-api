@@ -4,7 +4,6 @@ import java.sql.Types;
 import java.time.LocalDateTime;
 import java.util.List;
 
-import jakarta.persistence.*;
 import org.hibernate.annotations.JdbcTypeCode;
 
 import br.gov.rj.pcapacitacao.model.converter.ModalidadeCursoEnumConverter;
@@ -14,6 +13,22 @@ import br.gov.rj.pcapacitacao.model.converter.TipoInscricaoCursoEnumConverter;
 import br.gov.rj.pcapacitacao.model.enums.ModalidadeCursoEnum;
 import br.gov.rj.pcapacitacao.model.enums.StatusCursoEnum;
 import br.gov.rj.pcapacitacao.model.enums.TipoInscricaoCursoEnum;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
+import jakarta.persistence.Entity;
+import jakarta.persistence.ForeignKey;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.Lob;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
+import jakarta.persistence.SequenceGenerator;
+import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -74,7 +89,7 @@ public class CursoEntity {
     @Convert(converter = SimNaoBooleanConverter.class)
     private Boolean publicado;
 
-    @ManyToOne(cascade = CascadeType.ALL)
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REMOVE})
     @JoinColumn(name = "ID_ARQUIVO_IMAGEM_CAPA", foreignKey = @ForeignKey(name = "FK_TBARQUIVO_TBCURSO"))
     private ArquivoEntity arquivoImagemCapa;
 
