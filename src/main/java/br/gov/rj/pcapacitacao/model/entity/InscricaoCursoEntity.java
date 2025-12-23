@@ -77,7 +77,7 @@ public class InscricaoCursoEntity {
     @PrePersist
     public void addDataCriacao() {
         this.dataInscricao = LocalDateTime.now();
-        this.statusAndamento = StatusAndamentoCursoEnum.PENDENTE;
+        this.statusAndamento = StatusAndamentoCursoEnum.NAOINICIADO;
         addDataAtualizacao();
     }
 

@@ -2,6 +2,7 @@ package br.gov.rj.pcapacitacao.model.mapper;
 
 import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricaoCursoRespDto;
 import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricaoItemListRespDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.ItemProgressoDto;
 import br.gov.rj.pcapacitacao.model.entity.InscricaoCursoEntity;
 import org.mapstruct.*;
 
@@ -36,4 +37,16 @@ public interface InscricaoCursoMapper extends BaseGenericObjectMapper {
 
     @Mapping(target = "turma.nomeCurso", source = "turma.curso.tituloCurso")
     InscricaoCursoRespDto toDto(InscricaoCursoEntity entity);
+
+
+    @IterableMapping(qualifiedByName = "toMapProgressoItemList")
+    List<ItemProgressoDto> toMapProgressoItemList(List<Object> list);
+
+    @Named("toMapProgressoItemList")
+    @Mapping(target = "qtAvaliacaoPrevista", expression = "java(toInteger(value, 0))")
+    @Mapping(target = "qtAulaPrevista", expression = "java(toInteger(value, 1))")
+    @Mapping(target = "qtAvaliacaoRealizada", expression = "java(toInteger(value, 2))")
+    @Mapping(target = "qtAulaRealizada", expression = "java(toInteger(value, 3))")
+    ItemProgressoDto toMapProgressoItemList(Object value);
+
 }

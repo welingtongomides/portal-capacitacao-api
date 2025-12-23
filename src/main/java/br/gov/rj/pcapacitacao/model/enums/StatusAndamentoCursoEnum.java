@@ -18,7 +18,7 @@ import java.util.stream.Stream;
 @Dominio
 public enum StatusAndamentoCursoEnum implements  BaseEnum,  Serializable {
 
-	PENDENTE(0, "Pendente"),
+	NAOINICIADO(0, "Não iniciado"),
 	INICIADO(1, "Iniciado"),
 	EMANDAMENTO(2, "Em andamento"),
 	CONCLUIDO(3, "Concluído"),

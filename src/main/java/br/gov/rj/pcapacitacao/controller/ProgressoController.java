@@ -1,7 +1,8 @@
 package br.gov.rj.pcapacitacao.controller;
 
-import br.gov.rj.pcapacitacao.exception.ApplicationException;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.CancelamentoInscricaoReqDto;
+import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricaoAulaReqDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.ProgressoCursoRespDto;
 import br.gov.rj.pcapacitacao.service.InscricaoService;
 import jakarta.validation.Valid;
 import lombok.Data;
@@ -17,23 +18,24 @@ public class ProgressoController {
     private final InscricaoService inscricaoService;
 
     @PostMapping("/{id}/iniciar")
-    public ResponseEntity<Void> iniciar(@PathVariable("id") Long id) {
-        return ResponseEntity.ok().build();
-    }
-
-    @PostMapping("/{id}/cancelar")
-    public ResponseEntity<Void> cancelar(@PathVariable("id") Long id, @Valid @RequestBody CancelamentoInscricaoReqDto cancelamento) throws ApplicationException {
-        inscricaoService.cancelar(id, cancelamento);
-        return ResponseEntity.ok().build();
+    public ResponseEntity<Boolean> iniciar(@PathVariable("id") Long id) throws RecursoNaoEncontradoException {
+        inscricaoService.iniciarCurso(id);
+        return ResponseEntity.ok(Boolean.TRUE);
     }
 
     @PostMapping("/{id}/registraraula")
-    public ResponseEntity<Void> registrarAula(@PathVariable("id") Long id) {
-        return ResponseEntity.ok().build();
+    public ResponseEntity<Boolean> registrarAula(@PathVariable("id") Long id, @Valid @RequestBody InscricaoAulaReqDto dto) throws RecursoNaoEncontradoException {
+        inscricaoService.registrarAula(dto);
+        return ResponseEntity.ok(Boolean.TRUE);
     }
 
     @PostMapping("/{id}/registraravaliacao")
-    public ResponseEntity<Void> registrarAvaliacao(@PathVariable("id") Long id) {
-        return ResponseEntity.ok().build();
+    public ResponseEntity<Boolean> registrarAvaliacao(@PathVariable("id") Long id) {
+        return ResponseEntity.ok(Boolean.TRUE);
+    }
+
+    @GetMapping("/{id}/listar")
+    public ResponseEntity<ProgressoCursoRespDto> obterProgressoCurso(@PathVariable("id") Long id) throws RecursoNaoEncontradoException {
+        return ResponseEntity.ok(inscricaoService.obterProgressoCurso(id));
     }
 }
