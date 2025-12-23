@@ -3,6 +3,7 @@ package br.gov.rj.pcapacitacao.repository;
 import br.com.devsuite.spring.dynamicquery.repository.DynamicNativeQueryRepository;
 import br.com.devsuite.spring.dynamicquery.repository.DynamicQueryRepository;
 import br.gov.rj.pcapacitacao.model.entity.AvaliacaoEntity;
+import br.gov.rj.pcapacitacao.model.entity.ModuloEntity;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -19,4 +20,6 @@ public interface AvaliacaoRepository extends JpaRepository<AvaliacaoEntity, Long
     Page<AvaliacaoEntity> findAllByModuloId(Long idModulo, Pageable pageable);
 
     Optional<AvaliacaoEntity> findFirstByNomeEqualsIgnoreCaseAndIdNotIn(String nome, List<Long> ids);
+
+    void deleteAllByModuloIn(List<ModuloEntity> moduloEntities);
 }

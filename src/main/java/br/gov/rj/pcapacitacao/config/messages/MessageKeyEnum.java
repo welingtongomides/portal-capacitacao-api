@@ -210,6 +210,14 @@ public enum MessageKeyEnum {
 	 * MSG210 - Cancelamento permitido ap\u00F3s 5 dias da data de inscri\u00E7\u00E3o
 	 */
 	MSG210("MSG210"),
+	/**
+	 * MSG211 - Não é possível excluir este curso pois existem alunos matriculados.
+	 */
+	MSG211("MSG211"),
+	/**
+	 * MSG211 - Não é possível remover módulos ou avaliações de um curso com matrículas ativas.
+	 */
+	MSG212("MSG212"),
     /**
 	 * ENTITY_NOTFOUND – Valor para {0} inválido ou inexistente.
 	 */
@@ -232,7 +240,9 @@ public enum MessageKeyEnum {
 	 */
 	ID_INVALIDO_URL("ID_INVALIDO_URL"),
 
-	ID_DOMINIO_INVALIDO("ID_DOMINIO_INVALIDO");
+	ID_DOMINIO_INVALIDO("ID_DOMINIO_INVALIDO"),
+
+	PARAM_INVALIDO("PARAM_INVALIDO");
 
 	private String key;
 

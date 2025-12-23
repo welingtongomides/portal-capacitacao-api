@@ -37,6 +37,7 @@ public class AvaliacaoService {
     private AvaliacaoRepository avaliacaoRepository;
     private ModuloRepository moduloRepository;
     private AvaliacaoMapper mapper;
+    private CursoService cursoService;
 
     @Transactional(rollbackFor = Exception.class)
     public AvaliacaoRespDto incluir(AvaliacaoReqDto request) throws ApplicationException {
@@ -105,10 +106,12 @@ public class AvaliacaoService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public void excluir(Long id) throws RecursoNaoEncontradoException {
+    public void excluir(Long id) throws RecursoNaoEncontradoException, NegocioException {
         AvaliacaoEntity avaliacao = avaliacaoRepository.findById(id)
                 .orElseThrow(RecursoNaoEncontradoException::new);
 
+        //se o curso da qual esta avaliação pertence tiver inscritos não permite a exclusão
+        cursoService.validaCursoContemAlunosInscritos(avaliacao.getModulo().getCurso().getId(), MessageKeyEnum.MSG212);
         avaliacaoRepository.delete(avaliacao);
     }
 

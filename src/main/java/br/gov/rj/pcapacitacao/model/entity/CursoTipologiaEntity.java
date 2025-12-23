@@ -26,7 +26,6 @@ public class CursoTipologiaEntity {
 
     @NotNull
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @OnDelete(action = OnDeleteAction.RESTRICT)
     @JoinColumn(name = "ID_CURSO", nullable = false)
     private CursoEntity curso;
 
