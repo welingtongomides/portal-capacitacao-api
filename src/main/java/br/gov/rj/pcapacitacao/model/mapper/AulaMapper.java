@@ -24,5 +24,4 @@ public interface AulaMapper extends BaseGenericObjectMapper {
 
     AulaEntity toEntity(AulaReqDto aula);
     List<AulaEntity> toEntity(List<AulaReqDto> aulas);
-
 }

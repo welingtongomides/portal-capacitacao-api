@@ -3,8 +3,11 @@ package br.gov.rj.pcapacitacao.service;
 import java.time.LocalDateTime;
 import java.util.*;
 
+import br.gov.rj.pcapacitacao.model.dto.aula.AulaRespDto;
 import br.gov.rj.pcapacitacao.model.dto.inscricao.*;
 import br.gov.rj.pcapacitacao.model.entity.*;
+import br.gov.rj.pcapacitacao.model.mapper.AulaMapper;
+import br.gov.rj.pcapacitacao.model.mapper.ModuloMapper;
 import br.gov.rj.pcapacitacao.repository.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -29,7 +32,6 @@ import lombok.Data;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -42,11 +44,14 @@ public class InscricaoService {
     private ContaRepository contaRepository;
     private TurmaRepository turmaRepository;
     private InscricaoCursoMapper mapper;
+    private ModuloMapper moduloMapper;
     private NumeroInscricaoRepository numeroInscricaoRepository;
     private CursoRepository cursoRepository;
     private UsuarioSessaoService usuarioSessaoService;
     private AndamentoCursoRepository andamentoCursoRepository;
     private AulaRepository aulaEntityRepository;
+    private ModuloRepository moduloEntityRepository;
+    private AulaMapper aulaMapper;
 
     private String obterTextoConfirmacaoInscricao(String curso, String link) {
         StringBuilder sb = new StringBuilder();
@@ -380,5 +385,19 @@ public class InscricaoService {
         dto.setId(idInscricao);
         dto.setPercentProgresso(result);
         return dto;
+    }
+
+    public List<AulaRespDto> obterAulas(Long id) throws RecursoNaoEncontradoException {
+        ModuloEntity modulo = moduloEntityRepository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
+
+        List<AulaEntity> aulas = aulaEntityRepository.findAllByModuloId(id);
+        List<AulaRespDto> result = aulaMapper.toDto(aulas);
+        AndamentoCursoEntity andamento;
+        for (AulaRespDto dto : result) {
+            andamento = andamentoCursoRepository.findByInscricaoAndAula(id, dto.getId());
+            dto.setIdAndamento(andamento == null ? null : andamento.getId());
+        }
+
+        return result;
     }
 }

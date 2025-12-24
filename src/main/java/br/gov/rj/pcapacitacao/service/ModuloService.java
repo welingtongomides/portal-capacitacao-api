@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
+import br.gov.rj.pcapacitacao.model.dto.modulo.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
@@ -22,10 +23,6 @@ import br.gov.rj.pcapacitacao.exception.ApplicationException;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
 import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
 import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
-import br.gov.rj.pcapacitacao.model.dto.modulo.ModuloConteudoReqDto;
-import br.gov.rj.pcapacitacao.model.dto.modulo.ModuloFiltroDto;
-import br.gov.rj.pcapacitacao.model.dto.modulo.ModuloReqDto;
-import br.gov.rj.pcapacitacao.model.dto.modulo.ModuloRespDto;
 import br.gov.rj.pcapacitacao.model.entity.ArquivoEntity;
 import br.gov.rj.pcapacitacao.model.entity.CursoEntity;
 import br.gov.rj.pcapacitacao.model.entity.ModuloConteudoEntity;
@@ -283,6 +280,12 @@ public class ModuloService {
         response.setContent(moduloResp);
 
         return response;
+    }
+
+    public List<ModuloItemRespDto> obterModulosCurso(Long idCurso) {
+        DynamicParameters parameters = DynamicParameters.get();
+        parameters.append("curso", idCurso);
+        return mapper.toModuloCursoItem(repository.findNative("modulos-curso-list", parameters));
     }
 
     private static PageRequest getPageable(Integer pageNumber, Integer pageSize) {
