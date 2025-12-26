@@ -31,4 +31,5 @@ public class InscricaoItemListRespDto {
     private String cpf;
     private LocalDate dataInicioTurma;
     private LocalDate dataFimTurma;
+    private Double progresso;
 }
