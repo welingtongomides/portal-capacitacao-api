@@ -52,6 +52,7 @@ public class InscricaoService {
     private AulaRepository aulaEntityRepository;
     private ModuloRepository moduloEntityRepository;
     private AulaMapper aulaMapper;
+    private AvaliacaoCursoRepository avaliacaoCursoRepository;
 
     private String obterTextoConfirmacaoInscricao(String curso, String link) {
         StringBuilder sb = new StringBuilder();
@@ -343,10 +344,14 @@ public class InscricaoService {
         inscricaoCursoRepository.save(entity);
     }
 
-    public void registrarAula(InscricaoAulaReqDto dto) throws RecursoNaoEncontradoException {
+    @Transactional
+    public void registrarAula(Long id, InscricaoAulaReqDto dto) throws RecursoNaoEncontradoException, NegocioException {
+        if (id.compareTo(dto.getIdInscricao()) != 0) {
+            throw new NegocioException(MessageKeyEnum.ID_INVALIDO_URL);
+        }
         InscricaoCursoEntity inscricao = inscricaoCursoRepository.findById(dto.getIdInscricao()).orElseThrow(RecursoNaoEncontradoException::new);
         AulaEntity aula = aulaEntityRepository.findById(dto.getIdAula()).orElseThrow(RecursoNaoEncontradoException::new);
-        AndamentoCursoEntity andamento = andamentoCursoRepository.findByInscricaoAndAula(dto.getIdInscricao(), dto.getIdInscricao());
+        AndamentoCursoEntity andamento = andamentoCursoRepository.findByInscricaoAndAula(dto.getIdInscricao(), dto.getIdAula());
 
         if (andamento != null) {
             andamentoCursoRepository.delete(andamento);
@@ -359,6 +364,23 @@ public class InscricaoService {
         andamento.setAula(aula);
 
         andamentoCursoRepository.save(andamento);
+    }
+
+    @Transactional
+    public void registrarAndamento(Long id, InscricaoAulaReqDto dto) throws RecursoNaoEncontradoException, NegocioException {
+        if (id.compareTo(dto.getIdInscricao()) != 0) {
+            throw new NegocioException(MessageKeyEnum.ID_INVALIDO_URL);
+        }
+        InscricaoCursoEntity inscricao = inscricaoCursoRepository.findById(dto.getIdInscricao()).orElseThrow(RecursoNaoEncontradoException::new);
+        AndamentoCursoEntity andamento = andamentoCursoRepository.findByInscricaoAndAula(dto.getIdInscricao(), dto.getIdAula());
+
+        if (andamento == null) {
+            throw new RecursoNaoEncontradoException();
+        }
+
+        inscricao.setIdUltimoAndamento(andamento.getId());
+
+        inscricaoCursoRepository.save(inscricao);
     }
 
     public ProgressoCursoRespDto obterProgressoCurso(Long idInscricao) throws RecursoNaoEncontradoException {
@@ -387,17 +409,66 @@ public class InscricaoService {
         return dto;
     }
 
-    public List<AulaRespDto> obterAulas(Long id) throws RecursoNaoEncontradoException {
-        ModuloEntity modulo = moduloEntityRepository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
+    public List<AulaRespDto> obterAulas(Long id, Long idModulo) throws RecursoNaoEncontradoException {
+        List<Object[]> aulas = aulaEntityRepository.findByInscricaoModulo(id, idModulo);
 
-        List<AulaEntity> aulas = aulaEntityRepository.findAllByModuloId(id);
-        List<AulaRespDto> result = aulaMapper.toDto(aulas);
-        AndamentoCursoEntity andamento;
-        for (AulaRespDto dto : result) {
-            andamento = andamentoCursoRepository.findByInscricaoAndAula(id, dto.getId());
-            dto.setIdAndamento(andamento == null ? null : andamento.getId());
+        if (aulas == null || aulas.isEmpty()) {
+            throw new RecursoNaoEncontradoException();
+        }
+
+        List<AulaRespDto> result = new ArrayList<>();
+        AulaRespDto dto;
+
+        for (Object[] item : aulas) {
+            dto = new AulaRespDto();
+            dto.setId(((BigDecimal) item[0]).longValue());
+            dto.setTitulo((String) item[1]);
+            if (item[2] != null) {
+                dto.setIdAndamento(((BigDecimal) item[2]).longValue());
+            }
+            result.add(dto);
         }
 
         return result;
+    }
+
+    public List<AvaliacaoCursoRespDto> obterAvaliacoes(Long id, Long idModulo) throws RecursoNaoEncontradoException {
+        List<Object[]> aulas = avaliacaoCursoRepository.findByInscricaoModulo(id, idModulo);
+
+        if (aulas == null || aulas.isEmpty()) {
+            throw new RecursoNaoEncontradoException();
+        }
+
+        List<AvaliacaoCursoRespDto> result = new ArrayList<>();
+        AvaliacaoCursoRespDto dto;
+
+        for (Object[] item : aulas) {
+            dto = new AvaliacaoCursoRespDto();
+            dto.setId(((BigDecimal) item[0]).longValue());
+            dto.setNome((String) item[1]);
+            dto.setQuantTentativas(Integer.valueOf(item[2].toString()));
+            if (item[3] != null) {
+                dto.setIdAndamento(((BigDecimal) item[3]).longValue());
+            }
+            result.add(dto);
+        }
+
+        return result;
+    }
+
+    public AndamentoItemRespDto obterAndamentoCorrente(Long id) {
+        AndamentoCursoEntity entity = andamentoCursoRepository.findAndamentoCorrente(id);
+
+        if (entity == null) {
+            return null;
+        }
+
+        AndamentoItemRespDto dto = new AndamentoItemRespDto();
+        dto.setIdAndamento(entity.getId());
+        dto.setIdAula(entity.getAula().getId());
+        dto.setIdModulo(entity.getAula().getModulo().getId());
+        dto.setIdInscricao(entity.getInscricaoCurso().getId());
+
+        return dto;
     }
 }

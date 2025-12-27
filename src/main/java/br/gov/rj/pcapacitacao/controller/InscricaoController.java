@@ -76,6 +76,4 @@ public class InscricaoController {
     public ResponseEntity<List<ContaTurmaReqDto>> obterInscricaoExistente(@Valid @RequestBody InscricoesReqDto contas) {
         return ResponseEntity.ok(inscricaoService.obterInscricaoExistente(contas));
     }
-
-
 }

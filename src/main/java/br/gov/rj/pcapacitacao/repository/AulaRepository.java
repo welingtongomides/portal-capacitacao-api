@@ -21,6 +21,10 @@ public interface AulaRepository extends JpaRepository<AulaEntity, Long>, Dynamic
 
     Page<AulaEntity> findAllByModuloId(Long idModulo, PageRequest pageable);
 
-    @Query("select o from AulaEntity o where o.modulo.id = ?1")
-    List<AulaEntity> findAllByModuloId(Long idModulo);
+    @Query(value = "select a.id_aula, a.nm_titulo, ac.id_andamento_curso\n" +
+            " from tb_aula a\n" +
+            " inner join tb_modulo m on m.id_modulo = a.id_modulo\n" +
+            " left outer join rl_andamento_curso ac on ac.id_aula = a.id_aula and ac.id_inscricao_curso = ?1\n" +
+            " where m.id_modulo = ?2", nativeQuery = true)
+    List<Object[]> findByInscricaoModulo(Long idInscricao, Long idModulo);
 }
