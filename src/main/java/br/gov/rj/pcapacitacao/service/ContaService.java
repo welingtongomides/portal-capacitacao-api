@@ -212,7 +212,7 @@ public class ContaService {
 		
 		contaRepository.deleteById(id);
 
-		//removerUsuarioKeyCloak(contaEntity.getIdKeyCloak());
+		removerUsuarioKeyCloak(contaEntity.getIdKeyCloak());
 	}
 
 	public ContaRespDto obterConta(Long id) throws ApplicationException {
