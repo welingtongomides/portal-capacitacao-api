@@ -77,6 +77,9 @@ public class InscricaoCursoEntity {
     @Convert(converter = StatusAndamentoCursoEnumConverter.class)
     private StatusAndamentoCursoEnum statusAndamento;
 
+    @Column(name = "ID_ULTIMO_ANDAMENTO")
+    private Long idUltimoAndamento;
+
     @Column(name = "DT_INICIO")
     private LocalDateTime dataInicio;
 

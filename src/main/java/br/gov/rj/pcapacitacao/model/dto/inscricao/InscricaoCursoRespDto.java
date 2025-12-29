@@ -37,5 +37,6 @@ public class InscricaoCursoRespDto {
 
     private LocalDateTime dataInicio;
 
-    private LocalDateTime dataUltimoAndamento;
+    private Long idUltimoAndamento;
+
 }

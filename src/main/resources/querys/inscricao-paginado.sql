@@ -16,6 +16,7 @@ select * from (
            and ((:cpf is null or trim(co.nr_cpf) = :cpf))
            and ((:status is null or ic.st_inscricao = :status))
            and ((:conta is null or ic.id_conta = :conta))
+         order by co.nm_usuario
     ) t
 )
 where rw >= :rowStart and rw <= :rowEnd
