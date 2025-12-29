@@ -1,12 +1,15 @@
 package br.gov.rj.pcapacitacao.service;
 
-import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
+import java.time.temporal.ChronoUnit;
+import java.util.*;
 
+import br.gov.rj.pcapacitacao.model.dto.aula.AulaRespDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.*;
+import br.gov.rj.pcapacitacao.model.entity.*;
+import br.gov.rj.pcapacitacao.model.mapper.AulaMapper;
+import br.gov.rj.pcapacitacao.model.mapper.ModuloMapper;
+import br.gov.rj.pcapacitacao.repository.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,42 +20,21 @@ import br.gov.rj.pcapacitacao.exception.ApplicationException;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
 import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
 import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.AnaliseInscricaoReqDto;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.CancelamentoInscricaoReqDto;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.ContaTurmaReqDto;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricaoAulaReqDto;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricaoCursoRespDto;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricaoFiltroDto;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricaoItemListRespDto;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricoesReqDto;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.ItemAnaliseInscricaoReqDto;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.ItemProgressoDto;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.ProgressoCursoRespDto;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.TurmaContasReqDto;
 import br.gov.rj.pcapacitacao.model.dto.usuario.UsuarioSessaoDto;
-import br.gov.rj.pcapacitacao.model.entity.AndamentoCursoEntity;
-import br.gov.rj.pcapacitacao.model.entity.AulaEntity;
-import br.gov.rj.pcapacitacao.model.entity.ContaEntity;
-import br.gov.rj.pcapacitacao.model.entity.CursoEntity;
-import br.gov.rj.pcapacitacao.model.entity.InscricaoCursoEntity;
-import br.gov.rj.pcapacitacao.model.entity.NumeroInscricaoEntity;
-import br.gov.rj.pcapacitacao.model.entity.TurmaEntity;
 import br.gov.rj.pcapacitacao.model.enums.MotivoCancelamentoEnum;
 import br.gov.rj.pcapacitacao.model.enums.StatusAndamentoCursoEnum;
 import br.gov.rj.pcapacitacao.model.enums.StatusInscricaoCursoEnum;
 import br.gov.rj.pcapacitacao.model.enums.TipoInscricaoCursoEnum;
 import br.gov.rj.pcapacitacao.model.mapper.InscricaoCursoMapper;
-import br.gov.rj.pcapacitacao.repository.AndamentoCursoRepository;
-import br.gov.rj.pcapacitacao.repository.AulaRepository;
-import br.gov.rj.pcapacitacao.repository.ContaRepository;
-import br.gov.rj.pcapacitacao.repository.CursoRepository;
-import br.gov.rj.pcapacitacao.repository.InscricaoCursoRepository;
-import br.gov.rj.pcapacitacao.repository.NumeroInscricaoRepository;
-import br.gov.rj.pcapacitacao.repository.TurmaRepository;
 import br.gov.rj.pcapacitacao.service.utils.PaginacaoUtils;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
 
 @Service
 @AllArgsConstructor
@@ -63,11 +45,15 @@ public class InscricaoService {
     private ContaRepository contaRepository;
     private TurmaRepository turmaRepository;
     private InscricaoCursoMapper mapper;
+    private ModuloMapper moduloMapper;
     private NumeroInscricaoRepository numeroInscricaoRepository;
     private CursoRepository cursoRepository;
     private UsuarioSessaoService usuarioSessaoService;
     private AndamentoCursoRepository andamentoCursoRepository;
     private AulaRepository aulaEntityRepository;
+    private ModuloRepository moduloEntityRepository;
+    private AulaMapper aulaMapper;
+    private AvaliacaoCursoRepository avaliacaoCursoRepository;
 
     private String obterTextoConfirmacaoInscricao(String curso, String link) {
         StringBuilder sb = new StringBuilder();
@@ -359,10 +345,14 @@ public class InscricaoService {
         inscricaoCursoRepository.save(entity);
     }
 
-    public void registrarAula(InscricaoAulaReqDto dto) throws RecursoNaoEncontradoException {
+    @Transactional
+    public void registrarAula(Long id, InscricaoAulaReqDto dto) throws RecursoNaoEncontradoException, NegocioException {
+        if (id.compareTo(dto.getIdInscricao()) != 0) {
+            throw new NegocioException(MessageKeyEnum.ID_INVALIDO_URL);
+        }
         InscricaoCursoEntity inscricao = inscricaoCursoRepository.findById(dto.getIdInscricao()).orElseThrow(RecursoNaoEncontradoException::new);
         AulaEntity aula = aulaEntityRepository.findById(dto.getIdAula()).orElseThrow(RecursoNaoEncontradoException::new);
-        AndamentoCursoEntity andamento = andamentoCursoRepository.findByInscricaoAndAula(dto.getIdInscricao(), dto.getIdInscricao());
+        AndamentoCursoEntity andamento = andamentoCursoRepository.findByInscricaoAndAula(dto.getIdInscricao(), dto.getIdAula());
 
         if (andamento != null) {
             andamentoCursoRepository.delete(andamento);
@@ -374,12 +364,36 @@ public class InscricaoService {
         andamento.setInscricaoCurso(inscricao);
         andamento.setAula(aula);
 
-        andamentoCursoRepository.save(andamento);
+        andamento = andamentoCursoRepository.save(andamento);
+        inscricao.setIdUltimoAndamento(andamento.getId());
+        inscricaoCursoRepository.save(inscricao);
+    }
+
+    public Boolean obterCertificadoHabilitado(Long idInscricao) throws RecursoNaoEncontradoException {
+        ProgressoCursoRespDto dto = obterProgressoCurso(idInscricao);
+        return dto.getPercentProgresso() >= 70.0;
+    }
+
+    public Boolean obterCancelamentoHabilitado(Long idInscricao) throws RecursoNaoEncontradoException {
+        ProgressoCursoRespDto dto = obterProgressoCurso(idInscricao);
+        long diferencaDias = Math.abs(ChronoUnit.DAYS.between(dto.getDataInscricao(), LocalDateTime.now()));
+        return (!dto.getStatusCurso().equals(StatusAndamentoCursoEnum.CONCLUIDO))
+                && (diferencaDias >= 5)
+                && (dto.getQuantAvaliacaoRealizada() == 0);
+    }
+
+    public Boolean obterCursoAbandonado(Long id) throws RecursoNaoEncontradoException {
+        ProgressoCursoRespDto dto = obterProgressoCurso(id);
+        if (!dto.getStatusCurso().equals(StatusAndamentoCursoEnum.EMANDAMENTO)) {
+            return Boolean.FALSE;
+        }
+        boolean turmaFinalizada = dto.getDataTerminoCurso().isBefore(LocalDate.now());
+        boolean avaliacoesConcluidas = dto.getQtAvaliacaoPrevista().compareTo(dto.getQtAvaliacaoRealizada()) != 0;
+        return turmaFinalizada && avaliacoesConcluidas;
     }
 
     public ProgressoCursoRespDto obterProgressoCurso(Long idInscricao) throws RecursoNaoEncontradoException {
         InscricaoCursoEntity entity = inscricaoCursoRepository.findById(idInscricao).orElseThrow(RecursoNaoEncontradoException::new);
-        // entity.getTurma().getCurso().getId()
 
         ProgressoCursoRespDto dto = new ProgressoCursoRespDto();
 
@@ -392,6 +406,7 @@ public class InscricaoService {
         int realizado = prgs.getQtAulaRealizada() + prgs.getQtAvaliacaoRealizada();
         int previsto = prgs.getQtAulaPrevista() + prgs.getQtAvaliacaoPrevista();
         double result;
+
         if (previsto == 0) {
             result = 0;
         } else {
@@ -400,6 +415,75 @@ public class InscricaoService {
         }
         dto.setId(idInscricao);
         dto.setPercentProgresso(result);
+        dto.setQuantAvaliacaoRealizada(itens.get(0).getQtAvaliacaoRealizada());
+        dto.setStatusCurso(entity.getStatusAndamento());
+        dto.setDataInscricao(entity.getDataInscricao().toLocalDate());
+        dto.setDataTerminoCurso(entity.getTurma().getDataFimTurma());
+        dto.setQtAvaliacaoPrevista(itens.get(0).getQtAvaliacaoPrevista());
+
+        return dto;
+    }
+
+    public List<AulaRespDto> obterAulas(Long id, Long idModulo) throws RecursoNaoEncontradoException {
+        List<Object[]> aulas = aulaEntityRepository.findByInscricaoModulo(id, idModulo);
+
+        if (aulas == null || aulas.isEmpty()) {
+            throw new RecursoNaoEncontradoException();
+        }
+
+        List<AulaRespDto> result = new ArrayList<>();
+        AulaRespDto dto;
+
+        for (Object[] item : aulas) {
+            dto = new AulaRespDto();
+            dto.setId(((BigDecimal) item[0]).longValue());
+            dto.setTitulo((String) item[1]);
+            if (item[2] != null) {
+                dto.setIdAndamento(((BigDecimal) item[2]).longValue());
+            }
+            result.add(dto);
+        }
+
+        return result;
+    }
+
+    public List<AvaliacaoCursoRespDto> obterAvaliacoes(Long id, Long idModulo) throws RecursoNaoEncontradoException {
+        List<Object[]> aulas = avaliacaoCursoRepository.findByInscricaoModulo(id, idModulo);
+
+        if (aulas == null || aulas.isEmpty()) {
+            throw new RecursoNaoEncontradoException();
+        }
+
+        List<AvaliacaoCursoRespDto> result = new ArrayList<>();
+        AvaliacaoCursoRespDto dto;
+
+        for (Object[] item : aulas) {
+            dto = new AvaliacaoCursoRespDto();
+            dto.setId(((BigDecimal) item[0]).longValue());
+            dto.setNome((String) item[1]);
+            dto.setQuantTentativas(Integer.valueOf(item[2].toString()));
+            if (item[3] != null) {
+                dto.setIdAndamento(((BigDecimal) item[3]).longValue());
+            }
+            result.add(dto);
+        }
+
+        return result;
+    }
+
+    public AndamentoItemRespDto obterAndamentoCorrente(Long id) {
+        AndamentoCursoEntity entity = andamentoCursoRepository.findAndamentoCorrente(id);
+
+        if (entity == null) {
+            return null;
+        }
+
+        AndamentoItemRespDto dto = new AndamentoItemRespDto();
+        dto.setIdAndamento(entity.getId());
+        dto.setIdAula(entity.getAula().getId());
+        dto.setIdModulo(entity.getAula().getModulo().getId());
+        dto.setIdInscricao(entity.getInscricaoCurso().getId());
+
         return dto;
     }
 }
