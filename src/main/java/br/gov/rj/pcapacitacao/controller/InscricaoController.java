@@ -1,6 +1,7 @@
 package br.gov.rj.pcapacitacao.controller;
 
-import br.gov.rj.pcapacitacao.model.dto.inscricao.*;
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -15,11 +16,17 @@ import br.gov.rj.pcapacitacao.exception.ApplicationException;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
 import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
 import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.AnaliseInscricaoReqDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.CancelamentoInscricaoReqDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.ContaTurmaReqDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricaoCursoRespDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricaoFiltroDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricaoItemListRespDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricoesReqDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.TurmaContasReqDto;
 import br.gov.rj.pcapacitacao.service.InscricaoService;
 import jakarta.validation.Valid;
 import lombok.Data;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/inscricoes")
