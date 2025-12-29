@@ -364,23 +364,8 @@ public class InscricaoService {
         andamento.setInscricaoCurso(inscricao);
         andamento.setAula(aula);
 
-        andamentoCursoRepository.save(andamento);
-    }
-
-    @Transactional
-    public void registrarAndamento(Long id, InscricaoAulaReqDto dto) throws RecursoNaoEncontradoException, NegocioException {
-        if (id.compareTo(dto.getIdInscricao()) != 0) {
-            throw new NegocioException(MessageKeyEnum.ID_INVALIDO_URL);
-        }
-        InscricaoCursoEntity inscricao = inscricaoCursoRepository.findById(dto.getIdInscricao()).orElseThrow(RecursoNaoEncontradoException::new);
-        AndamentoCursoEntity andamento = andamentoCursoRepository.findByInscricaoAndAula(dto.getIdInscricao(), dto.getIdAula());
-
-        if (andamento == null) {
-            throw new RecursoNaoEncontradoException();
-        }
-
+        andamento = andamentoCursoRepository.save(andamento);
         inscricao.setIdUltimoAndamento(andamento.getId());
-
         inscricaoCursoRepository.save(inscricao);
     }
 
