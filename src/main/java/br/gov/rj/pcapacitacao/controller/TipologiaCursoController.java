@@ -4,7 +4,6 @@ import static org.springframework.http.ResponseEntity.ok;
 
 import java.util.List;
 
-import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -18,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import br.gov.rj.pcapacitacao.exception.NegocioException;
+import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
 import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
 import br.gov.rj.pcapacitacao.model.dto.tipologia.TipologiaFiltroDto;
 import br.gov.rj.pcapacitacao.model.dto.tipologia.TipologiaItemListRespDto;

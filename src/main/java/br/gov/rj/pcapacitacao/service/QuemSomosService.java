@@ -1,5 +1,23 @@
 package br.gov.rj.pcapacitacao.service;
 
+import static br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum.MSG042;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import br.com.devsuite.spring.dynamicquery.parameters.DynamicParameters;
 import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
 import br.gov.rj.pcapacitacao.exception.ApplicationException;
@@ -8,7 +26,12 @@ import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
 import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
 import br.gov.rj.pcapacitacao.model.dto.arquivo.ArquivoReqDto;
 import br.gov.rj.pcapacitacao.model.dto.arquivo.ArquivoRespDto;
-import br.gov.rj.pcapacitacao.model.dto.quemsomos.*;
+import br.gov.rj.pcapacitacao.model.dto.quemsomos.BlocoQuemSomosReqDto;
+import br.gov.rj.pcapacitacao.model.dto.quemsomos.BlocoQuemSomosRespDto;
+import br.gov.rj.pcapacitacao.model.dto.quemsomos.QuemSomosDto;
+import br.gov.rj.pcapacitacao.model.dto.quemsomos.QuemSomosFiltroDto;
+import br.gov.rj.pcapacitacao.model.dto.quemsomos.QuemSomosReqDto;
+import br.gov.rj.pcapacitacao.model.dto.quemsomos.QuemSomosRespDto;
 import br.gov.rj.pcapacitacao.model.entity.ArquivoEntity;
 import br.gov.rj.pcapacitacao.model.entity.BlocoQuemSomosEntity;
 import br.gov.rj.pcapacitacao.model.entity.QuemSomosEntity;
@@ -19,16 +42,6 @@ import br.gov.rj.pcapacitacao.service.utils.PaginacaoUtils;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import lombok.Data;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.data.domain.Sort;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
-import java.util.*;
-import java.util.stream.Collectors;
-
-import static br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum.MSG042;
 
 @Service
 @AllArgsConstructor

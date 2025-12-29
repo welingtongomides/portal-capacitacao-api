@@ -1,0 +1,12 @@
+package br.gov.rj.pcapacitacao.repository;
+
+import br.gov.rj.pcapacitacao.model.entity.AndamentoCursoEntity;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.stereotype.Repository;
+
+@Repository
+public interface AndamentoCursoRepository extends JpaRepository<AndamentoCursoEntity, Long> {
+    @Query("SELECT a FROM AndamentoCursoEntity a WHERE a.inscricaoCurso.id = :idInscricao AND a.aula.id = :idAula")
+    AndamentoCursoEntity findByInscricaoAndAula(Long idInscricao, Long idAula);
+}

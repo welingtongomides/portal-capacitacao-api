@@ -1,5 +1,21 @@
 package br.gov.rj.pcapacitacao.service;
 
+import static br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum.MSG042;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Collectors;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import br.com.devsuite.spring.dynamicquery.parameters.DynamicParameters;
 import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
 import br.gov.rj.pcapacitacao.exception.ApplicationException;
@@ -10,28 +26,26 @@ import br.gov.rj.pcapacitacao.model.dto.modulo.ModuloConteudoReqDto;
 import br.gov.rj.pcapacitacao.model.dto.modulo.ModuloFiltroDto;
 import br.gov.rj.pcapacitacao.model.dto.modulo.ModuloReqDto;
 import br.gov.rj.pcapacitacao.model.dto.modulo.ModuloRespDto;
-import br.gov.rj.pcapacitacao.model.entity.*;
-import br.gov.rj.pcapacitacao.model.enums.StatusTurmaEnum;
+import br.gov.rj.pcapacitacao.model.entity.ArquivoEntity;
+import br.gov.rj.pcapacitacao.model.entity.CursoEntity;
+import br.gov.rj.pcapacitacao.model.entity.ModuloConteudoEntity;
+import br.gov.rj.pcapacitacao.model.entity.ModuloEntity;
+import br.gov.rj.pcapacitacao.model.entity.ModuloLinksConteudoEntity;
+import br.gov.rj.pcapacitacao.model.entity.ModuloLinksMaterialApoioEntity;
 import br.gov.rj.pcapacitacao.model.mapper.ModuloConteudoMapper;
 import br.gov.rj.pcapacitacao.model.mapper.ModuloLinksConteudoMapper;
 import br.gov.rj.pcapacitacao.model.mapper.ModuloLinksMaterialApoioMapper;
 import br.gov.rj.pcapacitacao.model.mapper.ModuloMapper;
-import br.gov.rj.pcapacitacao.repository.*;
+import br.gov.rj.pcapacitacao.repository.CursoRepository;
+import br.gov.rj.pcapacitacao.repository.InscricaoCursoRepository;
+import br.gov.rj.pcapacitacao.repository.ModuloLinksConteudoRepository;
+import br.gov.rj.pcapacitacao.repository.ModuloLinksMaterialApoioRepository;
+import br.gov.rj.pcapacitacao.repository.ModuloRepository;
+import br.gov.rj.pcapacitacao.repository.TurmaRepository;
 import br.gov.rj.pcapacitacao.service.utils.PaginacaoUtils;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import lombok.Data;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
-import java.util.*;
-import java.util.stream.Collectors;
-
-import static br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum.MSG042;
 
 @Service
 @AllArgsConstructor

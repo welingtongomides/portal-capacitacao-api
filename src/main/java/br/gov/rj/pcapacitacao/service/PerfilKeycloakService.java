@@ -57,10 +57,10 @@ public class PerfilKeycloakService {
 				return response.getLocation().getPath().replaceAll(".*/", "");
 			}
 
-			throw new NegocioException(MessageKeyEnum.MSG035);
+			throw new NegocioException(MessageKeyEnum.MSG018);
 		} catch (Exception e) {
 			log.error("Erro ao criar perfil", e);
-			throw new NegocioException(MessageKeyEnum.MSG035);
+			throw new NegocioException(MessageKeyEnum.MSG018);
 		}
 	}
 
@@ -72,7 +72,7 @@ public class PerfilKeycloakService {
 			group.update(rep);
 		} catch (Exception e) {
 			log.error("Erro ao alterar perfil", e);
-			throw new NegocioException(MessageKeyEnum.MSG035);
+			throw new NegocioException(MessageKeyEnum.MSG034);
 		}
 	}
 
@@ -98,7 +98,7 @@ public class PerfilKeycloakService {
 			keycloak.realm(props.getRealm()).users().get(userId).joinGroup(perfilId);
 		} catch (Exception e) {
 			log.error("Erro ao vincular usuário ao perfil", e);
-			throw new NegocioException(MessageKeyEnum.MSG035);
+			throw new NegocioException(MessageKeyEnum.MSG021);
 		}
 	}
 	
@@ -128,7 +128,7 @@ public class PerfilKeycloakService {
 
 		} catch (Exception e) {
 			log.error("Erro ao listar permissões do perfil", e);
-			throw new NegocioException(MessageKeyEnum.MSG035);
+			throw new NegocioException(MessageKeyEnum.MSG020);
 		}
 	}
 
@@ -152,7 +152,7 @@ public class PerfilKeycloakService {
 
 		} catch (Exception e) {
 			log.error("Erro ao adicionar permissão ao perfil", e);
-			throw new NegocioException(MessageKeyEnum.MSG035);
+			throw new NegocioException(MessageKeyEnum.MSG032);
 		}
 	}
 
@@ -172,7 +172,7 @@ public class PerfilKeycloakService {
 
 		} catch (Exception e) {
 			log.error("Erro ao adicionar múltiplas permissões ao perfil", e);
-			throw new NegocioException(MessageKeyEnum.MSG035);
+			throw new NegocioException(MessageKeyEnum.MSG033);
 		}
 	}
 	
@@ -195,7 +195,7 @@ public class PerfilKeycloakService {
 
 	    } catch (Exception e) {
 	        log.error("Erro ao listar perfis do usuário", e);
-	        throw new NegocioException(MessageKeyEnum.MSG035);
+	        throw new NegocioException(MessageKeyEnum.MSG019);
 	    }
 	}
 
