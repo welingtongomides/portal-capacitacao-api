@@ -91,6 +91,44 @@ public class ContaService {
 
 	}
 
+	@Transactional(rollbackFor = Exception.class)
+	public void adicionarPerfisConta(Long idConta, List<String> idPerfisList) throws ApplicationException {
+		ContaEntity contaEntity = contaRepository.findById(idConta).orElseThrow(() -> new RecursoNaoEncontradoException());
+		Boolean aprovacaoAutomaticaPerfil = null;
+		verificarPerfilExisteNaConta(contaEntity, idPerfisList);
+
+		if (idPerfisList != null) {
+			for (String idPerfil : idPerfisList) {
+				aprovacaoAutomaticaPerfil = verificaAprovacaoAutomatica(idPerfil);
+
+				ContaPerfilEntity contaPerfilEntity = new ContaPerfilEntity();
+
+				if (aprovacaoAutomaticaPerfil) {
+					contaPerfilEntity.setHabilitado(true);
+					contaPerfilEntity.setStatus(TipoStatusPerfilEnum.APROVADO);
+				} else {
+					contaPerfilEntity.setHabilitado(false);
+					contaPerfilEntity.setStatus(TipoStatusPerfilEnum.PENDENTE);
+				}
+
+				contaPerfilEntity.setConta(contaEntity);
+				contaPerfilEntity.setIdKeyCloak(idPerfil);
+
+				contaPerfilRepository.save(contaPerfilEntity);
+
+				if (aprovacaoAutomaticaPerfil) {
+					perfilKeycloakService.vincularUsuarioPerfil(contaEntity.getIdKeyCloak(), idPerfil);
+				}
+
+			}
+		}
+	}
+	
+	private void verificarPerfilExisteNaConta(ContaEntity contaEntity,  List<String> idPerfisList) {
+		
+	}
+	
+	
 	private void criaPerfil(ContaEntity entity, ContaReqDto requestDto, Boolean aprovacaoAutomaticaPerfil) {
 		ContaPerfilEntity contaPerfilEntity = new ContaPerfilEntity();
 
@@ -153,26 +191,28 @@ public class ContaService {
 
 	}
 	
+	@Transactional(rollbackFor = Exception.class)
 	public void remover(Long id) throws ApplicationException {
 		ContaEntity contaEntity = contaRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
 		List<ContaPerfilEntity> listaContaPerfilEntity = contaPerfilRepository.findByConta(contaEntity);
-		List<InscricaoCursoEntity> listaInscricaoCursoEntity = inscricaoCursoRepository.obterInscricoesByConta(contaEntity.getId());
+		List<InscricaoCursoEntity> listaInscricaoCurso = inscricaoCursoRepository.obterInscricoesByConta(contaEntity.getId());
+		List<InscricaoCursoEntity> listaInscricaoCursoAdm = inscricaoCursoRepository.obterInscricoesByContaAdm(contaEntity.getId());
 
 		if (listaContaPerfilEntity != null) {
-			listaContaPerfilEntity.stream().forEach(contaPerfil -> {
-				contaPerfilRepository.delete(contaPerfil);
-			});
-		}
+	        contaPerfilRepository.deleteAll(listaContaPerfilEntity);
+	    }
 
-		if (listaInscricaoCursoEntity != null) {
-			listaInscricaoCursoEntity.stream().forEach(inscricaoCursoEntity -> {
-				inscricaoCursoRepository.delete(inscricaoCursoEntity);
-			});
-		}
+		if (listaInscricaoCurso != null) {
+	        inscricaoCursoRepository.deleteAll(listaInscricaoCurso);
+	    }
 
+		if (listaInscricaoCursoAdm != null) {
+			inscricaoCursoRepository.deleteAll(listaInscricaoCursoAdm);
+	    }
+		
 		contaRepository.deleteById(id);
 
-		removerUsuarioKeyCloak(contaEntity.getIdKeyCloak());
+		//removerUsuarioKeyCloak(contaEntity.getIdKeyCloak());
 	}
 
 	public ContaRespDto obterConta(Long id) throws ApplicationException {
@@ -216,7 +256,9 @@ public class ContaService {
 	}
 	
 	private void removerUsuarioKeyCloak(String idKeyCloak) throws ApplicationException {
-		usuarioKeyCloakService.remover(idKeyCloak);
+		if(idKeyCloak != null) {
+			usuarioKeyCloakService.remover(idKeyCloak);
+		}
 	}
 
 	private void validarSenha(String senha) throws ApplicationException {

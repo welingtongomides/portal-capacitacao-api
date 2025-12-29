@@ -21,10 +21,12 @@ public interface InscricaoCursoRepository extends JpaRepository<InscricaoCursoEn
     List<InscricaoCursoEntity> obterInscricoesByContaCurso(Long idConta, Long idTurma);
 
     @Query("select ic from InscricaoCursoEntity ic\n" +
-            " inner join TurmaEntity t on t.idTurma = ic.turma.idTurma\n" +
-            " where ic.conta.id = :idConta")
+           " where ic.conta.id = :idConta")
     List<InscricaoCursoEntity> obterInscricoesByConta(@Param(value = "idConta") Long idConta);
 
+    @Query("select ic from InscricaoCursoEntity ic\n" +
+            " where ic.contaAdm.id = :idConta")
+    List<InscricaoCursoEntity> obterInscricoesByContaAdm(@Param(value = "idConta") Long idConta);
     
     Optional<InscricaoCursoEntity> findFirstByTurma_IdTurma(Long idTurma);
 
