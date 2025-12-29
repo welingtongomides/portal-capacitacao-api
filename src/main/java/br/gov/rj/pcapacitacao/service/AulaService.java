@@ -2,6 +2,9 @@ package br.gov.rj.pcapacitacao.service;
 
 import static br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum.MSG042;
 
+import java.time.Duration;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -193,7 +196,22 @@ public class AulaService {
 
     public AulaRespDto obter(Long id) throws RecursoNaoEncontradoException {
         AulaEntity entity = repository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
-        return mapper.toDto(entity);
+        AulaRespDto dto = mapper.toDto(entity);
+        dto.setDuracao(getDuracao(dto.getHorarioInicio(), dto.getHorarioFim()));
+        return dto;
+    }
+
+    private Long getDuracao(String horarioInicio, String horarioFim) {
+        if (horarioInicio == null || horarioFim == null) {
+            return null;
+        }
+
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm");
+
+        LocalTime inicio = LocalTime.parse(horarioInicio, formatter);
+        LocalTime fim = LocalTime.parse(horarioFim, formatter);
+
+        return Duration.between(inicio, fim).toMinutes();
     }
 
     public void deletar(Long id) throws RecursoNaoEncontradoException {

@@ -37,12 +37,12 @@ public class ProgressoController {
     }
 
     @GetMapping("{id}/aulas/modulo/{idModulo}")
-    public ResponseEntity<List<AulaRespDto>> obterAulas(@PathVariable("id") Long id, @PathVariable("idModulo") Long idModulo) throws RecursoNaoEncontradoException {
+    public ResponseEntity<List<AulaRespDto>> obterAulas(@PathVariable("id") Long id, @PathVariable("idModulo") Long idModulo) {
         return ResponseEntity.ok(inscricaoService.obterAulas(id, idModulo));
     }
 
     @GetMapping("{id}/avaliacoes/modulo/{idModulo}")
-    public ResponseEntity<List<AvaliacaoCursoRespDto>> obterAvaliacoes(@PathVariable("id") Long id, @PathVariable("idModulo") Long idModulo) throws RecursoNaoEncontradoException {
+    public ResponseEntity<List<AvaliacaoCursoRespDto>> obterAvaliacoes(@PathVariable("id") Long id, @PathVariable("idModulo") Long idModulo) {
         return ResponseEntity.ok(inscricaoService.obterAvaliacoes(id, idModulo));
     }
 

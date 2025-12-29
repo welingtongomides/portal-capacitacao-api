@@ -24,5 +24,6 @@ public class AulaRespDto {
     private Boolean publicado;
     private Long idAndamento;
     private List<AulaConteudoRespDto> conteudos;
+    private Long duracao;
 
 }

@@ -424,11 +424,11 @@ public class InscricaoService {
         return dto;
     }
 
-    public List<AulaRespDto> obterAulas(Long id, Long idModulo) throws RecursoNaoEncontradoException {
+    public List<AulaRespDto> obterAulas(Long id, Long idModulo) {
         List<Object[]> aulas = aulaEntityRepository.findByInscricaoModulo(id, idModulo);
 
         if (aulas == null || aulas.isEmpty()) {
-            throw new RecursoNaoEncontradoException();
+            return new ArrayList<>();
         }
 
         List<AulaRespDto> result = new ArrayList<>();
@@ -447,17 +447,17 @@ public class InscricaoService {
         return result;
     }
 
-    public List<AvaliacaoCursoRespDto> obterAvaliacoes(Long id, Long idModulo) throws RecursoNaoEncontradoException {
-        List<Object[]> aulas = avaliacaoCursoRepository.findByInscricaoModulo(id, idModulo);
+    public List<AvaliacaoCursoRespDto> obterAvaliacoes(Long id, Long idModulo) {
+        List<Object[]> avaliacaoList = avaliacaoCursoRepository.findByInscricaoModulo(id, idModulo);
 
-        if (aulas == null || aulas.isEmpty()) {
-            throw new RecursoNaoEncontradoException();
+        if (avaliacaoList == null || avaliacaoList.isEmpty()) {
+            return new ArrayList<>();
         }
 
         List<AvaliacaoCursoRespDto> result = new ArrayList<>();
         AvaliacaoCursoRespDto dto;
 
-        for (Object[] item : aulas) {
+        for (Object[] item : avaliacaoList) {
             dto = new AvaliacaoCursoRespDto();
             dto.setId(((BigDecimal) item[0]).longValue());
             dto.setNome((String) item[1]);
