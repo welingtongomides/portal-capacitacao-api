@@ -1,6 +1,7 @@
 package br.gov.rj.pcapacitacao.service;
 
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.*;
 
 import br.gov.rj.pcapacitacao.model.dto.aula.AulaRespDto;
@@ -383,9 +384,31 @@ public class InscricaoService {
         inscricaoCursoRepository.save(inscricao);
     }
 
+    public Boolean obterCertificadoHabilitado(Long idInscricao) throws RecursoNaoEncontradoException {
+        ProgressoCursoRespDto dto = obterProgressoCurso(idInscricao);
+        return dto.getPercentProgresso() >= 70.0;
+    }
+
+    public Boolean obterCancelamentoHabilitado(Long idInscricao) throws RecursoNaoEncontradoException {
+        ProgressoCursoRespDto dto = obterProgressoCurso(idInscricao);
+        long diferencaDias = Math.abs(ChronoUnit.DAYS.between(dto.getDataInscricao(), LocalDateTime.now()));
+        return (!dto.getStatusCurso().equals(StatusAndamentoCursoEnum.CONCLUIDO))
+                && (diferencaDias >= 5)
+                && (dto.getQuantAvaliacaoRealizada() == 0);
+    }
+
+    public Boolean obterCursoAbandonado(Long id) throws RecursoNaoEncontradoException {
+        ProgressoCursoRespDto dto = obterProgressoCurso(id);
+        if (!dto.getStatusCurso().equals(StatusAndamentoCursoEnum.EMANDAMENTO)) {
+            return Boolean.FALSE;
+        }
+        boolean turmaFinalizada = dto.getDataTerminoCurso().isBefore(LocalDate.now());
+        boolean avaliacoesConcluidas = dto.getQtAvaliacaoPrevista().compareTo(dto.getQtAvaliacaoRealizada()) != 0;
+        return turmaFinalizada && avaliacoesConcluidas;
+    }
+
     public ProgressoCursoRespDto obterProgressoCurso(Long idInscricao) throws RecursoNaoEncontradoException {
         InscricaoCursoEntity entity = inscricaoCursoRepository.findById(idInscricao).orElseThrow(RecursoNaoEncontradoException::new);
-        // entity.getTurma().getCurso().getId()
 
         ProgressoCursoRespDto dto = new ProgressoCursoRespDto();
 
@@ -398,6 +421,7 @@ public class InscricaoService {
         int realizado = prgs.getQtAulaRealizada() + prgs.getQtAvaliacaoRealizada();
         int previsto = prgs.getQtAulaPrevista() + prgs.getQtAvaliacaoPrevista();
         double result;
+
         if (previsto == 0) {
             result = 0;
         } else {
@@ -406,6 +430,12 @@ public class InscricaoService {
         }
         dto.setId(idInscricao);
         dto.setPercentProgresso(result);
+        dto.setQuantAvaliacaoRealizada(itens.get(0).getQtAvaliacaoRealizada());
+        dto.setStatusCurso(entity.getStatusAndamento());
+        dto.setDataInscricao(entity.getDataInscricao().toLocalDate());
+        dto.setDataTerminoCurso(entity.getTurma().getDataFimTurma());
+        dto.setQtAvaliacaoPrevista(itens.get(0).getQtAvaliacaoPrevista());
+
         return dto;
     }
 

@@ -64,8 +64,23 @@ public class ProgressoController {
         return ResponseEntity.ok(inscricaoService.obterProgressoCurso(id));
     }
 
+    @GetMapping("/{id}/certificadohabilitado")
+    public ResponseEntity<Boolean> obterCertificadoHabilitado(@PathVariable("id") Long id) throws RecursoNaoEncontradoException {
+        return ResponseEntity.ok(inscricaoService.obterCertificadoHabilitado(id));
+    }
+
+    @GetMapping("/{id}/cancelamentohabilitado")
+    public ResponseEntity<Boolean> obterCancelamentoHabilitado(@PathVariable("id") Long id) throws RecursoNaoEncontradoException {
+        return ResponseEntity.ok(inscricaoService.obterCancelamentoHabilitado(id));
+    }
+
     @GetMapping("/{id}/andamentocorrente")
     public ResponseEntity<AndamentoItemRespDto> obterAndamentoCorrente(@PathVariable("id") Long id) {
         return ResponseEntity.ok(inscricaoService.obterAndamentoCorrente(id));
+    }
+
+    @GetMapping("/{id}/cursoabandonado")
+    public ResponseEntity<Boolean> obterCursoAbandonado(@PathVariable("id") Long id) throws RecursoNaoEncontradoException {
+        return ResponseEntity.ok(inscricaoService.obterCursoAbandonado(id));
     }
 }
