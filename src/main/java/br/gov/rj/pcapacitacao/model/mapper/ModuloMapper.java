@@ -2,10 +2,8 @@ package br.gov.rj.pcapacitacao.model.mapper;
 
 import java.util.List;
 
-import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
-import org.mapstruct.MappingTarget;
-import org.mapstruct.ReportingPolicy;
+import br.gov.rj.pcapacitacao.model.dto.modulo.ModuloItemRespDto;
+import org.mapstruct.*;
 
 import br.gov.rj.pcapacitacao.model.dto.modulo.ModuloReqDto;
 import br.gov.rj.pcapacitacao.model.dto.modulo.ModuloRespDto;
@@ -29,5 +27,14 @@ public interface ModuloMapper extends BaseGenericObjectMapper {
 
     List<ModuloEntity> toEntity(List<ModuloReqDto> modulos);
 
+    // lista de módulos
+    @IterableMapping(qualifiedByName = "toModuloCursoItem")
+    List<ModuloItemRespDto> toModuloCursoItem(List<Object> list);
+
+    @Named("toModuloCursoItem")
+    @Mapping(target = "id", expression = "java(toLong(value, 0))")
+    @Mapping(target = "tituloModulo", expression = "java(toString(value, 1))")
+    @Mapping(target = "quantAula", expression = "java(toInteger(value, 2))")
+    ModuloItemRespDto toModuloCursoItem(Object value);
 
 }

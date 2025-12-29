@@ -1,5 +1,6 @@
 package br.gov.rj.pcapacitacao.controller;
 
+import br.gov.rj.pcapacitacao.model.dto.modulo.ModuloItemRespDto;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -22,6 +23,8 @@ import br.gov.rj.pcapacitacao.model.dto.modulo.ModuloRespDto;
 import br.gov.rj.pcapacitacao.service.ModuloService;
 import jakarta.validation.Valid;
 import lombok.Data;
+
+import java.util.List;
 
 
 @RestController
@@ -58,5 +61,10 @@ public class ModuloController {
     public ResponseEntity<Void> deletar(@PathVariable("id") Long id) throws RecursoNaoEncontradoException, NegocioException {
         service.deletar(id);
         return ResponseEntity.ok().build();
+    }
+
+    @GetMapping("/curso/{id}/listar")
+    public ResponseEntity<List<ModuloItemRespDto>> obterModulosCurso(@PathVariable("id") Long idCurso) {
+        return ResponseEntity.ok(service.obterModulosCurso(idCurso));
     }
 }
