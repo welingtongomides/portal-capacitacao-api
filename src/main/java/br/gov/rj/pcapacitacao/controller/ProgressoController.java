@@ -7,7 +7,6 @@ import br.gov.rj.pcapacitacao.model.dto.inscricao.AndamentoItemRespDto;
 import br.gov.rj.pcapacitacao.model.dto.inscricao.AvaliacaoCursoRespDto;
 import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricaoAulaReqDto;
 import br.gov.rj.pcapacitacao.model.dto.inscricao.ProgressoCursoRespDto;
-import br.gov.rj.pcapacitacao.model.dto.modulo.ModuloRespDto;
 import br.gov.rj.pcapacitacao.service.InscricaoService;
 import jakarta.validation.Valid;
 import lombok.Data;
@@ -34,13 +33,6 @@ public class ProgressoController {
     public ResponseEntity<Boolean> registrarAula(@PathVariable("id") Long id, @Valid @RequestBody InscricaoAulaReqDto dto)
             throws RecursoNaoEncontradoException, NegocioException {
         inscricaoService.registrarAula(id, dto);
-        return ResponseEntity.ok(Boolean.TRUE);
-    }
-
-    @PostMapping("/{id}/registrarandamento")
-    public ResponseEntity<Boolean> registrarAndamento(@PathVariable("id") Long id, @Valid @RequestBody InscricaoAulaReqDto dto)
-            throws RecursoNaoEncontradoException, NegocioException {
-        inscricaoService.registrarAndamento(id, dto);
         return ResponseEntity.ok(Boolean.TRUE);
     }
 
