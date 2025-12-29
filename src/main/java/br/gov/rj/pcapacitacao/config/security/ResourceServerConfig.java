@@ -37,7 +37,8 @@ public class ResourceServerConfig {
 						"/swagger-ui/**",
 						"/v3/api-docs/**",
 						"/catalogo-curso/**",
-						"/tipologias/listar/**"
+						"/tipologias/listar/**",
+						"/arquivo/preview/**"
 						)
 						.permitAll().anyRequest().authenticated())
 
