@@ -33,6 +33,9 @@ public class AvaliacaoCursoEntity {
     @Column(name = "DT_AVALIACAO")
     private LocalDate dataAvaliacao;
 
+    @Column(name = "QT_TENTATIVAS")
+    private Integer numeroTentativas;
+
     @Column(name = "VL_NOTA", precision = 4, scale = 2)
     private BigDecimal valorNota;
 

@@ -1,6 +1,9 @@
 package br.gov.rj.pcapacitacao.service;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 
@@ -355,6 +358,7 @@ public class InscricaoService {
         AndamentoCursoEntity andamento = andamentoCursoRepository.findByInscricaoAndAula(dto.getIdInscricao(), dto.getIdAula());
 
         if (andamento != null) {
+            inscricao.setIdUltimoAndamento(null);
             andamentoCursoRepository.delete(andamento);
             return;
         }
@@ -459,16 +463,31 @@ public class InscricaoService {
 
         for (Object[] item : avaliacaoList) {
             dto = new AvaliacaoCursoRespDto();
-            dto.setId(((BigDecimal) item[0]).longValue());
-            dto.setNome((String) item[1]);
-            dto.setQuantTentativas(Integer.valueOf(item[2].toString()));
-            if (item[3] != null) {
-                dto.setIdAndamento(((BigDecimal) item[3]).longValue());
+            dto.setIdAvaliacao((Long) item[0]);
+            if (item[1] != null) {
+                dto.setIdAvaliacaoCurso((Long)item[1]);
             }
+            dto.setNome((String) item[2]);
+            dto.setValorNota((BigDecimal)item[3]);
+            dto.setQuantTentativas(Integer.valueOf(item[4].toString()));
+            dto.setQuantTempoFinalizar(Integer.valueOf(item[5].toString()));
             result.add(dto);
         }
 
         return result;
+    }
+
+    private Long getDuracao(String horarioInicio, String horarioFim) {
+        if (horarioInicio == null || horarioFim == null) {
+            return null;
+        }
+
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm");
+
+        LocalTime inicio = LocalTime.parse(horarioInicio, formatter);
+        LocalTime fim = LocalTime.parse(horarioFim, formatter);
+
+        return Duration.between(inicio, fim).toMinutes();
     }
 
     public AndamentoItemRespDto obterAndamentoCorrente(Long id) {
