@@ -227,6 +227,20 @@ public class ContaService {
 
 	}
 	
+	public List<ContaRespDto> consultarContaPorNomeUsuario(String nomeUsuario) throws ApplicationException {
+		List<ContaEntity> listEntity = contaRepository.consultarContaPorNomeUsuario(nomeUsuario.toUpperCase());
+		List<ContaRespDto> listContaRespDto = null;
+		
+		if(listEntity != null) {
+			listContaRespDto =  new ArrayList<ContaRespDto>();
+            for(ContaEntity contaEntity:listEntity) {
+            	listContaRespDto.add(toDto(contaEntity));
+            }
+		}
+		
+		return listContaRespDto;
+	}
+	
 	private String incluirUsuarioKeyCloak(ContaReqDto conta) throws ApplicationException {
 		UsuarioKeyCloakDto usuarioDto = new UsuarioKeyCloakDto(); 
 		usuarioDto.setUsername(conta.getCpf());
