@@ -58,6 +58,10 @@ public class TrilhaAprendizagemService {
             throw new NegocioException(MessageKeyEnum.ID_INVALIDO);
         }
 
+        if (trilhaDto.getTipologias() == null || trilhaDto.getTipologias().isEmpty()) {
+            throw new NegocioException(MessageKeyEnum.MSG213);
+        }
+
         // Não permitir títulos repetidos
         List<TrilhaAprendizagemEntity> lista = trilhaAprendizagemRepository.findByTitulo(trilhaDto.getTitulo());
 
@@ -72,7 +76,6 @@ public class TrilhaAprendizagemService {
         // TrilhaAprendizagemEntity trilhaEntity = mapper.toEntity(trilhaDto);
         TrilhaAprendizagemEntity trilhaEntity = new TrilhaAprendizagemEntity();
         trilhaEntity.setTitulo(trilhaDto.getTitulo());
-        trilhaEntity.setTituloCard(trilhaDto.getTituloCard());
         trilhaEntity.setDescricao(trilhaDto.getDescricao());
         trilhaEntity.setPublicado(trilhaDto.getPublicado());
         trilhaEntity.setOrdenacao(trilhaDto.getOrdenacao());
@@ -131,7 +134,6 @@ public class TrilhaAprendizagemService {
         boolean ordemAlterada = trilhaDto.getOrdenacao().compareTo(trilhaEntity.getOrdenacao()) != 0;
 
         trilhaEntity.setTitulo(trilhaDto.getTitulo());
-        trilhaEntity.setTituloCard(trilhaDto.getTituloCard());
         trilhaEntity.setDescricao(trilhaDto.getDescricao());
         trilhaEntity.setPublicado(trilhaDto.getPublicado());
         trilhaEntity.setOrdenacao(trilhaDto.getOrdenacao());
@@ -189,6 +191,11 @@ public class TrilhaAprendizagemService {
         }
 
         trilhaEntity = trilhaAprendizagemRepository.save(trilhaEntity);
+        List<TrilhaAprendizadoTipologiaEntity> tipologias = trilhaEntity.getTipologias();
+
+        if (tipologias == null || tipologias.isEmpty()) {
+            throw new NegocioException(MessageKeyEnum.MSG213);
+        }
 
         if (trilhaDto.getIdImagemExcluida() != null) {
             arquivoService.remover(trilhaDto.getIdImagemExcluida());
@@ -241,7 +248,10 @@ public class TrilhaAprendizagemService {
     public PageableRespDto<TrilhaAprendizagemItemRespDto> pesquisarExterno(TrilhaAprendizagemFiltroDto filtro) {
         DynamicParameters parameters = DynamicParameters.get();
         String curso = filtro.getCurso() == null ? null : filtro.getCurso().toUpperCase();
-            parameters.appendLike("curso", curso);
+        parameters.appendLike("curso", curso);
+        String titulo = filtro.getTitulo() == null ? null : filtro.getTitulo().toUpperCase();
+        parameters.appendLike("titulo", titulo);
+
         if (filtro.getCargaHoraria() != null) {
             if (filtro.getCargaHoraria().equals(-1)) {
                 parameters.append("maximo", filtro.getCargaHoraria().equals(-1) ? "S" : null);
@@ -249,6 +259,7 @@ public class TrilhaAprendizagemService {
                 parameters.append("carga", filtro.getCargaHoraria());
             }
         }
+
         parameters.appendSimNao("publicado", Boolean.TRUE);
 
         Integer count = mapper.toInteger(trilhaAprendizagemRepository.findOneNative("trilha-list-count", parameters));
@@ -305,7 +316,6 @@ public class TrilhaAprendizagemService {
         TrilhaAprendizagemRespDto dto = new TrilhaAprendizagemRespDto();
         dto.setId(trilha.getId());
         dto.setTitulo(trilha.getTitulo());
-        dto.setTituloCard(trilha.getTituloCard());
         dto.setDescricao(trilha.getDescricao());
         dto.setOrdenacao(trilha.getOrdenacao());
         dto.setPublicado(trilha.getPublicado());

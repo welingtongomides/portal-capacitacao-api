@@ -18,8 +18,6 @@ public class TrilhaAprendizagemReqDto {
     @NotNull
     private String titulo;
     @NotNull
-    private String tituloCard;
-    @NotNull
     private String descricao;
     @NotNull
     private Boolean publicado;
@@ -29,6 +27,5 @@ public class TrilhaAprendizagemReqDto {
     private Long idImagem;
     private Long idImagemExcluida;
     private List<TrilhaAprendizadoArquivoReqDto> arquivos;
-    @NotEmpty(message = "Ao menos uma tipologia deve ser informada.")
     private List<TrilhaAprendizadoTipologiaReqDto> tipologias;
 }
