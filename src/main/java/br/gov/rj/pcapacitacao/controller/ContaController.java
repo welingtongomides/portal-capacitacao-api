@@ -1,5 +1,7 @@
 package br.gov.rj.pcapacitacao.controller;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -40,6 +42,12 @@ public class ContaController {
 	@PutMapping(path = "/habilitar/{id}")
 	public ResponseEntity<Void> habilitar(@PathVariable Long id) throws ApplicationException {
 		service.habilitar(id, true);
+		return new ResponseEntity<Void>(HttpStatus.OK);
+	}
+	
+	@PutMapping(path = "/{id}/perfis")
+	public ResponseEntity<Void> adicionarPerfis(@PathVariable Long id, @RequestBody List<String> idPerfis) throws ApplicationException {
+		service.adicionarPerfisConta(id, idPerfis);
 		return new ResponseEntity<Void>(HttpStatus.OK);
 	}
 

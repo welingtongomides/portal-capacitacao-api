@@ -33,7 +33,7 @@ public enum MessageKeyEnum {
 	MSG021("MSG021"),
 
 	/**
-	 * MSG022 – Não é possível excluir o registro, o documento está publicado.
+	 * MSG022 – Erro ao consultar perfil no KeyCloak
 	 */
 	MSG022("MSG022"),
 

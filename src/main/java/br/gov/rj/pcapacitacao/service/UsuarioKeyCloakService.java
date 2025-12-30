@@ -70,7 +70,7 @@ public class UsuarioKeyCloakService {
 			CredentialRepresentation credential = new CredentialRepresentation();
 			credential.setType(CredentialRepresentation.PASSWORD);
 			credential.setValue(body.getSenha());
-			credential.setTemporary(true);
+			credential.setTemporary(false);
 			UserRepresentation user = new UserRepresentation();
 			user.singleAttribute("locale", "pt-BR");
 			user.setUsername(body.getUsername());
@@ -123,11 +123,6 @@ public class UsuarioKeyCloakService {
 
 			userResource.update(user);
 
-			/*userResource.roles().realmLevel().remove(Arrays.asList(obterRole(PERFIL_ADMINISTRADOR).get(),
-					obterRole(PERFIL_ALUNO).get(), obterRole(PERFIL_INSTRUTOR).get()));
-
-			userResource.roles().realmLevel().add(Arrays.asList(obterRole(body.getPerfil()).get()));*/
-
 		} catch (Exception e) {
 			log.error("Erro na atualização do UsuarioKeyCloak", e);
 			throw new NegocioException(MessageKeyEnum.MSG031);
@@ -137,7 +132,7 @@ public class UsuarioKeyCloakService {
 	}
 	
 	public void habilitar(String id, Boolean habilitado) throws NegocioException {
-//		try {
+
 			UserResource userResource = keycloak.realm(props.getRealm()).users().get(id);
 			
 			UserRepresentation user = userResource.toRepresentation();
@@ -146,10 +141,6 @@ public class UsuarioKeyCloakService {
 
 			userResource.update(user);
 
-//		} catch (NotFoundException e) {
-//			log.error("Erro na habilitar/desabilitar do UsuarioKeyCloak", e);
-//			throw new NegocioException(MessageKeyEnum.MSG056);
-//		}
 	}
 
 	
