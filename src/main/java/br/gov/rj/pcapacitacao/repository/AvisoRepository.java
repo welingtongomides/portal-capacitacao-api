@@ -3,6 +3,7 @@ package br.gov.rj.pcapacitacao.repository;
 import java.util.List;
 import java.util.Optional;
 
+import br.gov.rj.pcapacitacao.model.dto.aviso.AvisoItemListRespDto;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
@@ -17,4 +18,18 @@ public interface AvisoRepository extends JpaRepository<AvisoEntity, Long>, Dynam
 
     @Query(value = "SELECT max(t.ordem) FROM AvisoEntity t")
     Optional<Long> maxOrdem();
+
+    @Query("""
+            select new br.gov.rj.pcapacitacao.model.dto.aviso.AvisoItemListRespDto(
+                o.id,
+                o.titulo,
+                o.descricao,
+                aa.arquivo.id,
+                aa.arquivo.nome)
+            from AvisoEntity o
+            inner join AvisoArquivoEntity aa on aa.aviso.id = o.id
+            where o.publicado = true
+            order by o.dataPublicacao desc
+        """)
+    List<AvisoItemListRespDto> findAvisoList();
 }
