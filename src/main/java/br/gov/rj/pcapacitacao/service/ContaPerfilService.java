@@ -111,7 +111,7 @@ public class ContaPerfilService {
 	}
 	
 	
-	public PageableRespDto<ContaPerfilListDto> pesquisar(ContaPerfilFiltroDto filtro) {
+	public PageableRespDto<ContaPerfilListDto> pesquisar(ContaPerfilFiltroDto filtro) throws ApplicationException{
 
 		DynamicParameters parameters = DynamicParameters.get();
 		parameters.appendLike("nome", filtro.getNomeUsuario() == null ? null : "%" + filtro.getNomeUsuario().toUpperCase() + "%");
@@ -126,6 +126,14 @@ public class ContaPerfilService {
 
 		List<ContaPerfilListDto> itens = contaMapper.toMapNativeContaPerfil(contaPerfilRepository.findNative("contasperfis-paginado", parameters));
 
+		if(itens != null) {
+			for(ContaPerfilListDto item: itens) {
+				if(item.getIdKeyCloak() != null) {
+					item.setPerfil(perfilKeycloakService.consultarNomePerfil(item.getIdKeyCloak()));
+				}
+			};
+		}
+		
 		pageMap.setContent(itens);
 
 		return pageMap;

@@ -76,6 +76,19 @@ public class PerfilKeycloakService {
 		}
 	}
 
+	public String consultarNomePerfil(String perfilId) throws NegocioException {
+		try {
+			GroupResource group = keycloak.realm(props.getRealm()).groups().group(perfilId);
+			GroupRepresentation rep = group.toRepresentation();
+			return rep.getName();
+			
+		} catch (Exception e) {
+			log.error("Erro ao consultar perfil", e);
+			throw new NegocioException(MessageKeyEnum.MSG022);
+		}
+	}
+
+	
 	public void removerPerfil(String perfilId) throws NegocioException {
 		try {
 			RealmResource realm = keycloak.realm(props.getRealm());
