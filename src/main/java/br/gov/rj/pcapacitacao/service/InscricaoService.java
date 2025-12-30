@@ -428,53 +428,12 @@ public class InscricaoService {
         return dto;
     }
 
-    public List<AulaRespDto> obterAulas(Long id, Long idModulo) {
-        List<Object[]> aulas = aulaEntityRepository.findByInscricaoModulo(id, idModulo);
-
-        if (aulas == null || aulas.isEmpty()) {
-            return new ArrayList<>();
-        }
-
-        List<AulaRespDto> result = new ArrayList<>();
-        AulaRespDto dto;
-
-        for (Object[] item : aulas) {
-            dto = new AulaRespDto();
-            dto.setId(((BigDecimal) item[0]).longValue());
-            dto.setTitulo((String) item[1]);
-            if (item[2] != null) {
-                dto.setIdAndamento(((BigDecimal) item[2]).longValue());
-            }
-            result.add(dto);
-        }
-
-        return result;
+    public List<AulaCursoRespDto> obterAulas(Long id, Long idModulo) {
+        return aulaEntityRepository.findByInscricaoModulo(id, idModulo);
     }
 
     public List<AvaliacaoCursoRespDto> obterAvaliacoes(Long id, Long idModulo) {
-        List<Object[]> avaliacaoList = avaliacaoCursoRepository.findByInscricaoModulo(id, idModulo);
-
-        if (avaliacaoList == null || avaliacaoList.isEmpty()) {
-            return new ArrayList<>();
-        }
-
-        List<AvaliacaoCursoRespDto> result = new ArrayList<>();
-        AvaliacaoCursoRespDto dto;
-
-        for (Object[] item : avaliacaoList) {
-            dto = new AvaliacaoCursoRespDto();
-            dto.setIdAvaliacao((Long) item[0]);
-            if (item[1] != null) {
-                dto.setIdAvaliacaoCurso((Long)item[1]);
-            }
-            dto.setNome((String) item[2]);
-            dto.setValorNota((BigDecimal)item[3]);
-            dto.setQuantTentativas(Integer.valueOf(item[4].toString()));
-            dto.setQuantTempoFinalizar(Integer.valueOf(item[5].toString()));
-            result.add(dto);
-        }
-
-        return result;
+        return avaliacaoCursoRepository.findByInscricaoModulo(id, idModulo);
     }
 
     private Long getDuracao(String horarioInicio, String horarioFim) {

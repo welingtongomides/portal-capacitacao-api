@@ -197,7 +197,6 @@ public class AulaService {
     public AulaRespDto obter(Long id) throws RecursoNaoEncontradoException {
         AulaEntity entity = repository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
         AulaRespDto dto = mapper.toDto(entity);
-        dto.setDuracao(getDuracao(dto.getHorarioInicio(), dto.getHorarioFim()));
         return dto;
     }
 
