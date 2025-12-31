@@ -12,4 +12,7 @@ import lombok.Setter;
 public class AvisoItemListRespDto {
     private Long id;
     private String titulo;
+    private String descricao;
+    private Long idArquivo;
+    private String nomeArquivo;
 }

@@ -151,7 +151,7 @@ public class AvisoService {
     }
 
     public List<AvisoItemListRespDto> listar() {
-        return mapper.toMapNativeAvisoList(avisoRepository.findNative("aviso-list", DynamicParameters.get()));
+        return avisoRepository.findAvisoList();
     }
 
     public PageableRespDto<AvisoItemRespDto> pesquisar(AvisoFiltroDto filtro) {

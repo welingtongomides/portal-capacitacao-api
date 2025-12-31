@@ -1,13 +1,17 @@
 package br.gov.rj.pcapacitacao.service;
 
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import br.gov.rj.pcapacitacao.model.dto.inscricao.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,20 +23,6 @@ import br.gov.rj.pcapacitacao.exception.NegocioException;
 import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
 import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
 import br.gov.rj.pcapacitacao.model.dto.aula.AulaRespDto;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.AnaliseInscricaoReqDto;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.AndamentoItemRespDto;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.AvaliacaoCursoRespDto;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.CancelamentoInscricaoReqDto;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.ContaTurmaReqDto;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricaoAulaReqDto;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricaoCursoRespDto;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricaoFiltroDto;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricaoItemListRespDto;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricoesReqDto;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.ItemAnaliseInscricaoReqDto;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.ItemProgressoDto;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.ProgressoCursoRespDto;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.TurmaContasReqDto;
 import br.gov.rj.pcapacitacao.model.dto.usuario.UsuarioSessaoDto;
 import br.gov.rj.pcapacitacao.model.entity.AndamentoCursoEntity;
 import br.gov.rj.pcapacitacao.model.entity.AulaEntity;
@@ -381,6 +371,7 @@ public class InscricaoService {
         AndamentoCursoEntity andamento = andamentoCursoRepository.findByInscricaoAndAula(dto.getIdInscricao(), dto.getIdAula());
 
         if (andamento != null) {
+            inscricao.setIdUltimoAndamento(null);
             andamentoCursoRepository.delete(andamento);
             return;
         }
@@ -450,51 +441,25 @@ public class InscricaoService {
         return dto;
     }
 
-    public List<AulaRespDto> obterAulas(Long id, Long idModulo) throws RecursoNaoEncontradoException {
-        List<Object[]> aulas = aulaEntityRepository.findByInscricaoModulo(id, idModulo);
-
-        if (aulas == null || aulas.isEmpty()) {
-            throw new RecursoNaoEncontradoException();
-        }
-
-        List<AulaRespDto> result = new ArrayList<>();
-        AulaRespDto dto;
-
-        for (Object[] item : aulas) {
-            dto = new AulaRespDto();
-            dto.setId(((BigDecimal) item[0]).longValue());
-            dto.setTitulo((String) item[1]);
-            if (item[2] != null) {
-                dto.setIdAndamento(((BigDecimal) item[2]).longValue());
-            }
-            result.add(dto);
-        }
-
-        return result;
+    public List<AulaCursoRespDto> obterAulas(Long id, Long idModulo) {
+        return aulaEntityRepository.findByInscricaoModulo(id, idModulo);
     }
 
-    public List<AvaliacaoCursoRespDto> obterAvaliacoes(Long id, Long idModulo) throws RecursoNaoEncontradoException {
-        List<Object[]> aulas = avaliacaoCursoRepository.findByInscricaoModulo(id, idModulo);
+    public List<AvaliacaoCursoRespDto> obterAvaliacoes(Long id, Long idModulo) {
+        return avaliacaoCursoRepository.findByInscricaoModulo(id, idModulo);
+    }
 
-        if (aulas == null || aulas.isEmpty()) {
-            throw new RecursoNaoEncontradoException();
+    private Long getDuracao(String horarioInicio, String horarioFim) {
+        if (horarioInicio == null || horarioFim == null) {
+            return null;
         }
 
-        List<AvaliacaoCursoRespDto> result = new ArrayList<>();
-        AvaliacaoCursoRespDto dto;
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm");
 
-        for (Object[] item : aulas) {
-            dto = new AvaliacaoCursoRespDto();
-            dto.setId(((BigDecimal) item[0]).longValue());
-            dto.setNome((String) item[1]);
-            dto.setQuantTentativas(Integer.valueOf(item[2].toString()));
-            if (item[3] != null) {
-                dto.setIdAndamento(((BigDecimal) item[3]).longValue());
-            }
-            result.add(dto);
-        }
+        LocalTime inicio = LocalTime.parse(horarioInicio, formatter);
+        LocalTime fim = LocalTime.parse(horarioFim, formatter);
 
-        return result;
+        return Duration.between(inicio, fim).toMinutes();
     }
 
     public AndamentoItemRespDto obterAndamentoCorrente(Long id) {
