@@ -67,6 +67,11 @@ public class ContaController {
 		return ResponseEntity.ok(service.obterConta(cpf));
 	}
 	
+	@GetMapping(path = "/nome/{nomeUsuario}")
+	public ResponseEntity<List<ContaRespDto>> consultarContaPorNomeUsuario(@PathVariable String nomeUsuario) throws ApplicationException {
+		return ResponseEntity.ok(service.consultarContaPorNomeUsuario(nomeUsuario));
+	}
+	
 	@DeleteMapping(path = "/{id}")
 	public ResponseEntity<Void> remover(@PathVariable Long id) throws ApplicationException {
 		service.remover(id);

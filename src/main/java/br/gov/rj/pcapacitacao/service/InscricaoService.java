@@ -1,15 +1,13 @@
 package br.gov.rj.pcapacitacao.service;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 
-import br.gov.rj.pcapacitacao.model.dto.aula.AulaRespDto;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.*;
-import br.gov.rj.pcapacitacao.model.entity.*;
-import br.gov.rj.pcapacitacao.model.mapper.AulaMapper;
-import br.gov.rj.pcapacitacao.model.mapper.ModuloMapper;
-import br.gov.rj.pcapacitacao.repository.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,21 +18,49 @@ import br.gov.rj.pcapacitacao.exception.ApplicationException;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
 import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
 import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
+import br.gov.rj.pcapacitacao.model.dto.aula.AulaRespDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.AnaliseInscricaoReqDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.AndamentoItemRespDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.AvaliacaoCursoRespDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.CancelamentoInscricaoReqDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.ContaTurmaReqDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricaoAulaReqDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricaoCursoRespDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricaoFiltroDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricaoItemListRespDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricoesReqDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.ItemAnaliseInscricaoReqDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.ItemProgressoDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.ProgressoCursoRespDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.TurmaContasReqDto;
 import br.gov.rj.pcapacitacao.model.dto.usuario.UsuarioSessaoDto;
+import br.gov.rj.pcapacitacao.model.entity.AndamentoCursoEntity;
+import br.gov.rj.pcapacitacao.model.entity.AulaEntity;
+import br.gov.rj.pcapacitacao.model.entity.ContaEntity;
+import br.gov.rj.pcapacitacao.model.entity.CursoEntity;
+import br.gov.rj.pcapacitacao.model.entity.InscricaoCursoEntity;
+import br.gov.rj.pcapacitacao.model.entity.NumeroInscricaoEntity;
+import br.gov.rj.pcapacitacao.model.entity.TurmaEntity;
 import br.gov.rj.pcapacitacao.model.enums.MotivoCancelamentoEnum;
 import br.gov.rj.pcapacitacao.model.enums.StatusAndamentoCursoEnum;
 import br.gov.rj.pcapacitacao.model.enums.StatusInscricaoCursoEnum;
 import br.gov.rj.pcapacitacao.model.enums.TipoInscricaoCursoEnum;
+import br.gov.rj.pcapacitacao.model.mapper.AulaMapper;
 import br.gov.rj.pcapacitacao.model.mapper.InscricaoCursoMapper;
+import br.gov.rj.pcapacitacao.model.mapper.ModuloMapper;
+import br.gov.rj.pcapacitacao.repository.AndamentoCursoRepository;
+import br.gov.rj.pcapacitacao.repository.AulaRepository;
+import br.gov.rj.pcapacitacao.repository.AvaliacaoCursoRepository;
+import br.gov.rj.pcapacitacao.repository.ContaRepository;
+import br.gov.rj.pcapacitacao.repository.CursoRepository;
+import br.gov.rj.pcapacitacao.repository.InscricaoCursoRepository;
+import br.gov.rj.pcapacitacao.repository.ModuloRepository;
+import br.gov.rj.pcapacitacao.repository.NumeroInscricaoRepository;
+import br.gov.rj.pcapacitacao.repository.TurmaRepository;
 import br.gov.rj.pcapacitacao.service.utils.PaginacaoUtils;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import lombok.Data;
-
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.util.List;
-import java.util.Optional;
 
 @Service
 @AllArgsConstructor
