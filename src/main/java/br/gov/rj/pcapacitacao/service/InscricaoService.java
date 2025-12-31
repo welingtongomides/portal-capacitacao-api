@@ -1,6 +1,8 @@
 package br.gov.rj.pcapacitacao.service;
 
+import java.math.BigDecimal;
 import java.time.Duration;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
@@ -9,6 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import br.gov.rj.pcapacitacao.model.dto.inscricao.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,20 +23,6 @@ import br.gov.rj.pcapacitacao.exception.NegocioException;
 import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
 import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
 import br.gov.rj.pcapacitacao.model.dto.aula.AulaRespDto;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.AnaliseInscricaoReqDto;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.AndamentoItemRespDto;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.AvaliacaoCursoRespDto;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.CancelamentoInscricaoReqDto;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.ContaTurmaReqDto;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricaoAulaReqDto;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricaoCursoRespDto;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricaoFiltroDto;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricaoItemListRespDto;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricoesReqDto;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.ItemAnaliseInscricaoReqDto;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.ItemProgressoDto;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.ProgressoCursoRespDto;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.TurmaContasReqDto;
 import br.gov.rj.pcapacitacao.model.dto.usuario.UsuarioSessaoDto;
 import br.gov.rj.pcapacitacao.model.entity.AndamentoCursoEntity;
 import br.gov.rj.pcapacitacao.model.entity.AulaEntity;

@@ -8,6 +8,8 @@ import org.springframework.stereotype.Repository;
 
 import br.gov.rj.pcapacitacao.model.entity.AvaliacaoCursoEntity;
 
+import java.util.List;
+
 
 @Repository
 public interface AvaliacaoCursoRepository extends JpaRepository<AvaliacaoCursoEntity, Long> {

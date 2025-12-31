@@ -5,8 +5,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.math.BigDecimal;
-
 @AllArgsConstructor
 @NoArgsConstructor
 @Getter
@@ -16,4 +14,3 @@ public class AulaCursoRespDto {
     private Long idAndamentoCurso;
     private String titulo;
 }
-//br.gov.rj.pcapacitacao.model.dto.inscricao.AulaCursoRespDto
