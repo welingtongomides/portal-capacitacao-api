@@ -2,6 +2,7 @@ package br.gov.rj.pcapacitacao.repository;
 
 import java.util.List;
 
+import br.gov.rj.pcapacitacao.model.dto.inscricao.AulaCursoRespDto;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -21,10 +22,14 @@ public interface AulaRepository extends JpaRepository<AulaEntity, Long>, Dynamic
 
     Page<AulaEntity> findAllByModuloId(Long idModulo, PageRequest pageable);
 
-    @Query(value = "select a.id_aula, a.nm_titulo, ac.id_andamento_curso\n" +
-            " from tb_aula a\n" +
-            " inner join tb_modulo m on m.id_modulo = a.id_modulo\n" +
-            " left outer join rl_andamento_curso ac on ac.id_aula = a.id_aula and ac.id_inscricao_curso = ?1\n" +
-            " where m.id_modulo = ?2", nativeQuery = true)
-    List<Object[]> findByInscricaoModulo(Long idInscricao, Long idModulo);
+    @Query("""
+        select new br.gov.rj.pcapacitacao.model.dto.inscricao.AulaCursoRespDto(
+            a.id,
+            ac.id,
+            a.titulo)
+        from AulaEntity a
+        left outer join AndamentoCursoEntity ac on ac.aula.id = a.id and ac.inscricaoCurso.id = ?1
+        where a.modulo.id = ?2
+        """)
+    List<AulaCursoRespDto> findByInscricaoModulo(Long idInscricao, Long idModulo);
 }

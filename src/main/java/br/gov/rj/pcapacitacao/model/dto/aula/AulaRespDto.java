@@ -22,7 +22,6 @@ public class AulaRespDto {
     private LocalDate dataInicio;
     private String descricao;
     private Boolean publicado;
-    private Long idAndamento;
     private List<AulaConteudoRespDto> conteudos;
 
 }

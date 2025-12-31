@@ -58,6 +58,9 @@ public class AvisoEntity {
     @Column(name = "DT_ATUALIZACAO")
     private LocalDateTime dataAtualizacao;
 
+    @Column(name = "DT_PUBLICACAO")
+    private LocalDateTime dataPublicacao;
+
     @OneToMany(cascade = CascadeType.ALL, mappedBy = "aviso")
     private List<AvisoArquivoEntity> arquivos;
 

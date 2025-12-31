@@ -15,7 +15,6 @@ import lombok.Setter;
 public class TrilhaAprendizagemRespDto {
     private Long id;
     private String titulo;
-    private String tituloCard;
     private String descricao;
     private Boolean publicado;
     private Long ordenacao;

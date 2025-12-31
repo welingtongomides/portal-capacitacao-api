@@ -5,13 +5,17 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.math.BigDecimal;
+
 @AllArgsConstructor
 @NoArgsConstructor
 @Getter
 @Setter
 public class AvaliacaoCursoRespDto {
-    private Long id;
+    private Long idAvaliacao;
+    private Long idAvaliacaoCurso;
     private String nome;
+    private BigDecimal valorNota;
     private Integer quantTentativas;
-    private Long idAndamento;
+    private Integer quantTempoFinalizar;
 }
