@@ -1,6 +1,7 @@
 package br.gov.rj.pcapacitacao.controller;
 
-import br.gov.rj.pcapacitacao.model.dto.modulo.ModuloItemRespDto;
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -18,13 +19,12 @@ import br.gov.rj.pcapacitacao.exception.NegocioException;
 import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
 import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
 import br.gov.rj.pcapacitacao.model.dto.modulo.ModuloFiltroDto;
+import br.gov.rj.pcapacitacao.model.dto.modulo.ModuloItemRespDto;
 import br.gov.rj.pcapacitacao.model.dto.modulo.ModuloReqDto;
 import br.gov.rj.pcapacitacao.model.dto.modulo.ModuloRespDto;
 import br.gov.rj.pcapacitacao.service.ModuloService;
 import jakarta.validation.Valid;
 import lombok.Data;
-
-import java.util.List;
 
 
 @RestController
