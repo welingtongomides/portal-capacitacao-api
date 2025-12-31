@@ -32,4 +32,7 @@ public interface AulaRepository extends JpaRepository<AulaEntity, Long>, Dynamic
         where a.modulo.id = ?2
         """)
     List<AulaCursoRespDto> findByInscricaoModulo(Long idInscricao, Long idModulo);
+
+    @Query("select a.id, a.titulo, a.descricao from AulaEntity a where a.id = ?1")
+    List<Object[]> findAsItem(Long id);
 }

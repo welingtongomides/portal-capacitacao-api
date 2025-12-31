@@ -57,7 +57,7 @@ public class QuemSomosService {
 
     public List<QuemSomosRespDto> listarPublico() throws ApplicationException {
         List<QuemSomosRespDto> itens = mapper.toQuemSomosList(repository.findNative("quemsomos-publicado-list", DynamicParameters.get()));
-        ;
+
         DynamicParameters parameters;
         List<BlocoQuemSomosRespDto> blocos;
         List<ArquivoRespDto> arquivos;
