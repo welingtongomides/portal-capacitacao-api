@@ -36,9 +36,18 @@ public class UsuarioSessaoService {
 			Optional<ContaEntity> conta = contaRepository.findByCpf(usuario.getCpf());
 			if (conta.isPresent()) {
 				usuario.setIdConta(conta.get().getId());
+				
 			}
 		}
 		usuario.setPerfis(perfilKeycloakService.listarPerfisDoUsuario(usuario.getIdKeycloak()));
+		
+		if(usuario.getPerfis() !=null && usuario.getPerfis().isEmpty()) {
+			usuario.setTemPefilAssociado(false);
+		}else {
+			usuario.setTemPefilAssociado(false);
+			usuario.setUltimoPerfilLogado(usuario.getPerfis().get(0));
+		}
+		
 		return usuario;
 	}
 
@@ -55,13 +64,13 @@ public class UsuarioSessaoService {
 			String cpf = jwt.getClaimAsString("preferred_username");
 			List<String> permissoes = authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority)
 					.toList();
-			return new UsuarioSessaoDto(id, cpf, nome, email, permissoes);
+			return new UsuarioSessaoDto(id, cpf, nome.trim().split("\\s+")[0], nome, email, permissoes);
 		}
-		return new UsuarioSessaoDto(null, null, authentication.getName(), null,
+		return new UsuarioSessaoDto(null, null, authentication.getName(), authentication.getName(), null,
 				authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList());
 	}
 
-    public List<UsuarioRespDto> pesquisar(UsuarioFilterDto filtro) throws ApplicationException {
+	public List<UsuarioRespDto> pesquisar(UsuarioFilterDto filtro) throws ApplicationException {
 		DynamicParameters parameters = DynamicParameters.get();
 		String nome = filtro.getNome() == null ? null : filtro.getNome().toUpperCase();
 
