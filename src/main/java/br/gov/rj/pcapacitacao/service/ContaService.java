@@ -95,7 +95,7 @@ public class ContaService {
 	public void adicionarPerfisConta(Long idConta, List<String> idPerfisList) throws ApplicationException {
 		ContaEntity contaEntity = contaRepository.findById(idConta).orElseThrow(() -> new RecursoNaoEncontradoException());
 		Boolean aprovacaoAutomaticaPerfil = null;
-		verificarPerfilExisteNaConta(contaEntity, idPerfisList);
+		verificaPerfilExisteNaConta(contaEntity, idPerfisList);
 
 		if (idPerfisList != null) {
 			for (String idPerfil : idPerfisList) {
@@ -124,10 +124,16 @@ public class ContaService {
 		}
 	}
 	
-	private void verificarPerfilExisteNaConta(ContaEntity contaEntity,  List<String> idPerfisList) {
-		
+	private void verificaPerfilExisteNaConta(ContaEntity contaEntity, List<String> idPerfisList)
+			throws ApplicationException {
+		if (contaEntity.getPerfis() != null) {
+			for (ContaPerfilEntity perfil : contaEntity.getPerfis()) {
+				if (idPerfisList.contains(perfil.getIdKeyCloak())) {
+					throw new NegocioException(MessageKeyEnum.MSG059, perfilKeycloakService.consultarNomePerfil(perfil.getIdKeyCloak()));
+				}
+			}
+		}
 	}
-	
 	
 	private void criaPerfil(ContaEntity entity, ContaReqDto requestDto, Boolean aprovacaoAutomaticaPerfil) {
 		ContaPerfilEntity contaPerfilEntity = new ContaPerfilEntity();
