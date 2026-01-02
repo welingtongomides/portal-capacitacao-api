@@ -24,10 +24,11 @@ public interface AvisoRepository extends JpaRepository<AvisoEntity, Long>, Dynam
                 o.id,
                 o.titulo,
                 o.descricao,
-                aa.arquivo.id,
-                aa.arquivo.nome)
+                a.id,
+                a.nome)
             from AvisoEntity o
-            inner join AvisoArquivoEntity aa on aa.aviso.id = o.id
+            left outer join AvisoArquivoEntity aa on aa.aviso.id = o.id
+            left outer join ArquivoEntity a on a.id = aa.arquivo.id
             where o.publicado = true
             order by o.dataPublicacao desc
         """)

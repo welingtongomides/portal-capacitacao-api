@@ -164,7 +164,8 @@ public class AvisoService {
     }
 
     public List<AvisoItemListRespDto> listar() {
-        return avisoRepository.findAvisoList();
+        List<AvisoItemListRespDto> result = avisoRepository.findAvisoList();
+        return result;
     }
 
     public PageableRespDto<AvisoItemRespDto> pesquisar(AvisoFiltroDto filtro) {
