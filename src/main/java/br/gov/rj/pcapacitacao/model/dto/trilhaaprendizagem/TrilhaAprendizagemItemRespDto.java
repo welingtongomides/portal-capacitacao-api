@@ -17,5 +17,6 @@ public class TrilhaAprendizagemItemRespDto {
     private Integer cargaHoraria;
     private Boolean publicado;
     private Long ordenacao;
+    private Long idArquivo;
     private byte[] arquivo;
 }

@@ -51,6 +51,6 @@ public interface TrilhaAprendizagemMapper extends BaseGenericObjectMapper {
     @Mapping(target = "titulo", expression = "java(toString(value, 1))")
     @Mapping(target = "descricao", expression = "java(toString(value, 2))")
     @Mapping(target = "cargaHoraria", expression = "java(toInteger(value, 3))")
-    @Mapping(target = "arquivo", expression = "java(toByteArray(value, 4))")
+    @Mapping(target = "idArquivo", expression = "java(toLong(value, 4))")
     TrilhaAprendizagemItemRespDto toTrilhaList(Object value);
 }

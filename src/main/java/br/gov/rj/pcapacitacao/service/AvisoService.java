@@ -1,5 +1,6 @@
 package br.gov.rj.pcapacitacao.service;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -56,6 +57,12 @@ public class AvisoService {
         Long ultimaOrdem = max.isEmpty() ? null : max.get();
         AvisoEntity aviso = mapper.toEntity(avisoDto);
 
+        if (aviso.getPublicado()) {
+            aviso.setDataPublicacao(LocalDateTime.now());
+        } else {
+            aviso.setDataPublicacao(null);
+        }
+
         AvisoArquivoEntity avisoArquivo;
 
         for (AvisoArquivoReqDto arquivo : avisoDto.getArquivos()) {
@@ -99,6 +106,12 @@ public class AvisoService {
         aviso.setDescricao(avisoDto.getDescricao());
         aviso.setPublicado(avisoDto.getPublicado());
         aviso.setOrdem(avisoDto.getOrdem());
+
+        if (aviso.getPublicado()) {
+            aviso.setDataPublicacao(LocalDateTime.now());
+        } else {
+            aviso.setDataPublicacao(null);
+        }
 
         if (avisoDto.getArquivos() != null) {
             AvisoArquivoEntity avisoArquivo;
