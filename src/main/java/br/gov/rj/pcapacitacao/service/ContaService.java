@@ -300,7 +300,7 @@ public class ContaService {
         }
     }
 	
-    //TODO: falta verificar como fazer a consulta para verificar se  o usuário eh um servidor publico.
+    //TODO: falta verificar como fazer a consulta para saber se  o usuário eh um servidor publico.
 	private void verificaVinculoComoServidor(String numeroCPF) {
     	
     }
