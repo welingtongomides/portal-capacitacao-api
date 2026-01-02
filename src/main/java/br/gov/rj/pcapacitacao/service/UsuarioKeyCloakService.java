@@ -102,17 +102,19 @@ public class UsuarioKeyCloakService {
 			throw new NegocioException(MessageKeyEnum.ID_INVALIDO); // Id não informado
 		}
 		try {
-			
-			CredentialRepresentation credential = new CredentialRepresentation();
-			credential.setType(CredentialRepresentation.PASSWORD);
-			credential.setValue(body.getSenha());
-			credential.setTemporary(true);
-			
+			CredentialRepresentation credential = null;
+			if (body.getSenha() != null) {
+				credential = new CredentialRepresentation();
+				credential.setType(CredentialRepresentation.PASSWORD);
+				credential.setValue(body.getSenha());
+				credential.setTemporary(false);
+			}
 			UserResource userResource = keycloak.realm(props.getRealm()).users().get(body.getId());
 			
 			UserRepresentation user = userResource.toRepresentation();
-			user.setCredentials(Arrays.asList(credential));
-
+			if (body.getSenha() != null) {
+				user.setCredentials(Arrays.asList(credential));
+			}
 			if (!user.getUsername().equals(body.getUsername())) {
 				throw new NegocioException(MessageKeyEnum.MSG055);
 			}
