@@ -1,7 +1,7 @@
 select * from (
     select t.*, rownum rw
     from (
-             select t.id_trilha_aprendizagem, t.ds_titulo, t.ds_descricao, tt.qt_carga_horaria, a.ds_arquivo_blob
+             select t.id_trilha_aprendizagem, t.ds_titulo, t.ds_descricao, tt.qt_carga_horaria, t.ID_ARQUIVO
              from tb_trilha_aprendizagem t
                       inner join (
                  select at.ID_TRILHA_APRENDIZAGEM, sum(c.QT_CARGA_HORARIA) as qt_carga_horaria
@@ -20,13 +20,13 @@ select * from (
                  where 1 = 1
                    and ((:curso is null or upper(c.NM_TITULO_CURSO) like :curso))
              ) cc on cc.ID_TRILHA_APRENDIZAGEM = t.id_trilha_aprendizagem
-                      inner join tb_arquivo a on a.ID_ARQUIVO = t.ID_ARQUIVO
              where 1 = 1
                and ((:titulo is null or UPPER(t.DS_TITULO) like :titulo))
                and ((:id is null or t.id_trilha_aprendizagem = :id))
                and ((:publicado is null or t.fl_publicado = :publicado))
                and ((:carga is null or tt.qt_carga_horaria <= :carga))
                and ((:maximo is null or tt.qt_carga_horaria > 300))
+             order by t.nr_ordenacao
     ) t
 )
 where rw >= :rowStart and rw <= :rowEnd

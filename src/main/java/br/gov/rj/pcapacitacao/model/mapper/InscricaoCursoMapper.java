@@ -32,7 +32,7 @@ public interface InscricaoCursoMapper extends BaseGenericObjectMapper {
     @Mapping(target = "statusCurso", expression = "java(toInteger(value, 9))")
     @Mapping(target = "descricao", expression = "java(fromClobToString(value, 10))")
     @Mapping(target = "prazoConclusao", expression = "java(toInteger(value, 11))")
-    @Mapping(target = "imagem", expression = "java(toByteArray(value, 12))")
+    @Mapping(target = "idArquivo", expression = "java(toLong(value, 12))")
     @Mapping(target = "nomeConta", expression = "java(toString(value, 13))")
     @Mapping(target = "email", expression = "java(toString(value, 14))")
     @Mapping(target = "cpf", expression = "java(toString(value, 15))")

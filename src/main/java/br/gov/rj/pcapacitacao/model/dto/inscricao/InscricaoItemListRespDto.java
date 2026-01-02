@@ -24,7 +24,7 @@ public class InscricaoItemListRespDto {
     private Integer statusCurso;
     private String descricao;
     private Integer prazoConclusao;
-    private byte[] imagem;
+    private Long idArquivo;
     private String nomeConta;
     private String email;
     private String cargo;

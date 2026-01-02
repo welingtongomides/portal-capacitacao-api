@@ -2,6 +2,7 @@ package br.gov.rj.pcapacitacao.service;
 
 import static br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum.MSG042;
 
+import java.lang.reflect.Array;
 import java.time.Duration;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
@@ -12,6 +13,10 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
+import br.gov.rj.pcapacitacao.model.dto.arquivo.ArquivoRespDto;
+import br.gov.rj.pcapacitacao.model.dto.aula.AulaConteudoRespDto;
+import br.gov.rj.pcapacitacao.model.enums.TipoConteudoAulaEnum;
+import br.gov.rj.pcapacitacao.repository.AulaConteudoRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
@@ -47,6 +52,7 @@ import lombok.Data;
 @Data
 public class AulaService {
 
+    private final AulaConteudoRepository aulaConteudoRepository;
     private AulaMapper mapper;
     private AulaConteudoMapper aulaConteudoMapper;
     private AulaRepository repository;
@@ -197,6 +203,43 @@ public class AulaService {
     public AulaRespDto obter(Long id) throws RecursoNaoEncontradoException {
         AulaEntity entity = repository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
         AulaRespDto dto = mapper.toDto(entity);
+        return dto;
+    }
+
+    public AulaRespDto obterAulaItem(Long id) throws RecursoNaoEncontradoException {
+        List<Object[]> obj = repository.findAsItem(id);
+
+        if (obj == null) {
+            throw new RecursoNaoEncontradoException();
+        }
+
+        AulaRespDto dto = new AulaRespDto();
+
+        for (Object[] item : obj) {
+            dto.setTitulo((String) item[1]);
+            dto.setDescricao((String) item[2]);
+        }
+
+        dto.setId(id);
+
+        List<Object[]> objs = aulaConteudoRepository.findItensByAula(id);
+
+        dto.setConteudos(new ArrayList<>());
+        AulaConteudoRespDto arq;
+        ArquivoRespDto arquivo;
+
+        for (Object[] item : objs) {
+            arq = new AulaConteudoRespDto();
+            arq.setId((Long) item[0]);
+            arq.setTipoConteudoAula((TipoConteudoAulaEnum) item[2]);
+            arquivo = new ArquivoRespDto();
+            arquivo.setId((Long) item[3]);
+            arquivo.setNome((String) item[4]);
+            arq.setArquivo(arquivo);
+
+            dto.getConteudos().add(arq);
+        }
+
         return dto;
     }
 

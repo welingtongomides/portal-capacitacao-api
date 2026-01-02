@@ -42,6 +42,11 @@ public class AulaController {
         return ResponseEntity.ok(service.obter(id));
     }
 
+    @GetMapping("/listitem/{id}")
+    public ResponseEntity<AulaRespDto> obterAulaItem(@PathVariable("id") Long id) throws RecursoNaoEncontradoException {
+        return ResponseEntity.ok(service.obterAulaItem(id));
+    }
+
     @PostMapping
     public ResponseEntity<AulaRespDto> incluir(@Valid @RequestBody AulaReqDto request) throws ApplicationException {
         return ResponseEntity.status(HttpStatus.CREATED).body(service.incluir(request));
