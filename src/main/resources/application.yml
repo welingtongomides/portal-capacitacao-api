@@ -41,6 +41,7 @@ spring:
     schemas: PORTAL_CAPACITACAO
     locations: classpath:db/migration
     validate-on-migrate: true
+    out-of-order: true
 
 
   security:
