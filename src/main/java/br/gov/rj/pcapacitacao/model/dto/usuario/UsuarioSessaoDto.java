@@ -13,15 +13,19 @@ public class UsuarioSessaoDto {
 	private String idKeycloak;
 	private String cpf;
 	private String nome;
+	private String nomeCompleto;
 	private String email;
+	private PerfilDto ultimoPerfilLogado;
+	private Boolean temPefilAssociado;
 	private Long idConta;
 	private List<String> permissoes;
 	private List<PerfilDto> perfis;
 
-	public UsuarioSessaoDto(String idKeycloak, String cpf, String nome, String email, List<String> permissoes) {
+	public UsuarioSessaoDto(String idKeycloak, String cpf,String nome, String nomeCompleto,  String email, List<String> permissoes) {
 		this.idKeycloak = idKeycloak;
 		this.cpf = cpf;
 		this.nome = nome;
+		this.nomeCompleto = nomeCompleto;
 		this.email = email;
 		this.permissoes = permissoes;
 	}

@@ -5,6 +5,7 @@ import static java.util.Objects.nonNull;
 import java.beans.PropertyDescriptor;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -34,8 +35,7 @@ public class DominioService {
 		for (Class<?> clazz : annotatedEnums) {
 			dominios.add(formatarNomeDominio(clazz.getSimpleName()));
 		}
-
-		return dominios;
+	return  dominios.stream().sorted().toList();
 	}
 
 	public List<DominioDto> getDominioPorChave(String chave) throws RecursoNaoEncontradoException {
@@ -53,7 +53,7 @@ public class DominioService {
 		final String idProperty = getIdProperty(dominioAnnotation);
 		final String descricaoProperty = getDescricaoProperty(dominioAnnotation);
 
-		return Arrays.stream(enumClass.getEnumConstants()).map(enumConst -> (Enum<?>) enumConst)
+		List<DominioDto> dominios=	 Arrays.stream(enumClass.getEnumConstants()).map(enumConst -> (Enum<?>) enumConst)
 				.filter(enumConst -> !(enumConst instanceof BaseEnum) || ((BaseEnum) enumConst).filtrar())
 				.map(enumConst -> {
 					final DominioDto response = new DominioDto();
@@ -65,6 +65,11 @@ public class DominioService {
 					response.setDescricao(descricao);
 					return response;
 				}).collect(Collectors.toList());
+		
+		
+		dominios.sort(Comparator.comparing(DominioDto::getDescricao));
+		
+		return dominios;
 
 	}
 
