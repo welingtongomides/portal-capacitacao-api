@@ -17,5 +17,4 @@ public interface AulaConteudoMapper extends BaseGenericObjectMapper {
     AulaConteudoEntity toEntity(AulaConteudoReqDto dto);
 
     List<AulaConteudoEntity> toEntity(List<AulaConteudoReqDto> dtos);
-
 }
