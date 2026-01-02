@@ -164,9 +164,14 @@ public enum MessageKeyEnum {
 	MSG057("MSG057"),
 	
 	/**
-	 * MSG057 – Status do perfil não permite essa operação.
+	 * MSG058 – Status do perfil não permite essa operação.
 	 */
 	MSG058("MSG058"),
+
+	/**
+	 * MSG059 – Perfil já cadastrado nesse conta.
+	 */
+	MSG059("MSG059"),
 	
 	/**
 	 * MSG060 – Sigla do parâmetro informado é inválido ou inexistente.
