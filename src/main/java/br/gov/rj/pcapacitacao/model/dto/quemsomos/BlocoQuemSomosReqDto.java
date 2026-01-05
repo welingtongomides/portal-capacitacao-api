@@ -23,8 +23,13 @@ public class BlocoQuemSomosReqDto {
     @NotNull
     private Integer ordenacao;
 
+    private Boolean publicado = false;
+    private Boolean exibirNaPagina = false;
+
     @NotBlank
     private TipoConteudoEnum tipo;
     private List<ArquivoReqDto> arquivos;
+
+
 
 }

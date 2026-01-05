@@ -16,6 +16,8 @@ public abstract class BlocoQuemSomosMapper implements BaseGenericObjectMapper {
         bloco.setDescricao(blocoDto.getDescricao());
         bloco.setTipo(blocoDto.getTipo());
         bloco.setOrdenacao(blocoDto.getOrdenacao());
+        bloco.setPublicado(blocoDto.getPublicado());
+        bloco.setExibirNaPagina(blocoDto.getExibirNaPagina());
 
     }
 
