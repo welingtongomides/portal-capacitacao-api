@@ -107,6 +107,10 @@ public class ContaEntity {
 	@Column(name = "DS_FUNCAO_COMISSIONADA")
 	private String funcaoComissionada;
 	
+	@Column(name = "FL_HABILITADO")
+	@Convert(converter = SimNaoBooleanConverter.class)
+	private Boolean habilitado;
+	
     @OneToMany(mappedBy = "conta", cascade = CascadeType.ALL,  orphanRemoval = true)
     private List<ContaPerfilEntity> perfis;
 
