@@ -3,6 +3,9 @@ package br.gov.rj.pcapacitacao.model.entity;
 import java.time.LocalDate;
 import java.util.List;
 
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.event.spi.PreInsertEvent;
+
 import br.gov.rj.pcapacitacao.model.converter.SimNaoBooleanConverter;
 import br.gov.rj.pcapacitacao.model.converter.TipoEscolaridadeEnumConverter;
 import br.gov.rj.pcapacitacao.model.converter.TipoEsferaEnumConverter;
@@ -24,6 +27,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.PrePersist;
 import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
@@ -75,6 +79,9 @@ public class ContaEntity {
 
 	@Column(name = "DT_NASCIMENTO")
 	private LocalDate dataNascimento;
+
+	@Column(name = "DT_CADASTRO")
+	private LocalDate dataCadastro;
 	
 	@Column(name = "SG_UF_ORGAO")
 	@Convert(converter = UnidadeFederativaEnumConverter.class)
@@ -113,5 +120,9 @@ public class ContaEntity {
 	
     @OneToMany(mappedBy = "conta", cascade = CascadeType.ALL,  orphanRemoval = true)
     private List<ContaPerfilEntity> perfis;
-
+    
+    @PrePersist
+    public void preInsert() {
+    	setDataCadastro(LocalDate.now());
+    }
 }
