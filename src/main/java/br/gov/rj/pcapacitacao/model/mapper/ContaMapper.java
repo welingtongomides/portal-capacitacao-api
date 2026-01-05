@@ -9,6 +9,7 @@ import org.mapstruct.Mapping;
 import org.mapstruct.Named;
 import org.mapstruct.ReportingPolicy;
 
+import br.gov.rj.pcapacitacao.model.dto.conta.ContaListDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.ContaPerfilListDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.ContaReqDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.ContaRespDto;
@@ -25,6 +26,9 @@ public interface ContaMapper extends BaseGenericObjectMapper {
 
     @IterableMapping(qualifiedByName = "toMapNativeContaPerfil")
     List<ContaPerfilListDto> toMapNativeContaPerfil(List<Object> list); 
+
+    @IterableMapping(qualifiedByName = "toMapNativeConta")
+    List<ContaListDto> toMapNativeConta(List<Object> list); 
     
     @Named("toMapContaItemList")
     @Mapping(target = "id", expression = "java(toLong(value, 0))")
@@ -45,6 +49,16 @@ public interface ContaMapper extends BaseGenericObjectMapper {
     @Mapping(target = "status", expression = "java(mapTipoStatusPerfilEnum(value, 6))")
     @Mapping(target = "habilitado", expression = "java(toBooleanFromSimNao(value, 7))")
     ContaPerfilListDto toMapNativeContaPerfil(Object value);
+    
+    @Named("toMapNativeConta")
+    @Mapping(target = "idConta", expression = "java(toLong(value, 0))")
+    @Mapping(target = "idKeyCloak", expression = "java(toString(value, 1))")  
+    @Mapping(target = "nomeUsuario", expression = "java(toString(value, 2))")
+    @Mapping(target = "emailUsuario", expression = "java(toString(value, 3))")  
+    @Mapping(target = "cpf", expression = "java(toString(value, 4))")  
+    @Mapping(target = "habilitado", expression = "java(toBooleanFromSimNao(value, 5))")
+    @Mapping(target = "dataCadastro", expression = "java(toLocalDate(value, 6))")
+    ContaListDto toMapNativeConta(Object value);
     
     @Named("mapTipoStatusPerfilEnum")
     default TipoStatusPerfilEnum mapTipoStatusPerfilEnum(Object codigo, Integer pos) {

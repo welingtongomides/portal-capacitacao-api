@@ -1,5 +1,7 @@
 package br.gov.rj.pcapacitacao.controller;
 
+import static org.springframework.http.ResponseEntity.ok;
+
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,6 +17,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import br.gov.rj.pcapacitacao.exception.ApplicationException;
+import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
+import br.gov.rj.pcapacitacao.model.dto.conta.ContaFiltroDto;
+import br.gov.rj.pcapacitacao.model.dto.conta.ContaListDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.ContaReqDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.ContaRespDto;
 import br.gov.rj.pcapacitacao.service.ContaService;
@@ -78,6 +83,11 @@ public class ContaController {
 		return new ResponseEntity<Void>(HttpStatus.OK);
 	}
 
-
+	@GetMapping(path = "/pesquisar")
+	public ResponseEntity<PageableRespDto<ContaListDto>> pesquisar(@Valid ContaFiltroDto filtro)
+			throws ApplicationException {
+		return ok(service.pesquisar(filtro));
+	}
+		
 
 }
