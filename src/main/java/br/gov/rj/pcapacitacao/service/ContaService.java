@@ -166,7 +166,7 @@ public class ContaService {
 	public void habilitar(Long id, Boolean habilitado) throws ApplicationException {
 		ContaEntity entity = contaRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
 		entity.setHabilitado(habilitado);
-		contaRepository.save(entity);
+		contaRepository.save(entity); 
 		
 		usuarioKeyCloakService.habilitar(entity.getIdKeyCloak(), habilitado);
 	}
