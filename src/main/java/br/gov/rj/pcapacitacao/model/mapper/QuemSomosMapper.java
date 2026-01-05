@@ -60,6 +60,8 @@ public abstract class QuemSomosMapper implements BaseGenericObjectMapper {
 		quemSomosEntity.setDescricao(quemSomosReqDto.getDescricao());
 		quemSomosEntity.setPublicado(quemSomosReqDto.getPublicado());
 		quemSomosEntity.setOrdenacao(quemSomosReqDto.getOrdenacao());
+		quemSomosEntity.setOrdenacao(quemSomosReqDto.getOrdenacao());
+		quemSomosEntity.setOrdenacao(quemSomosReqDto.getOrdenacao());
 	}
 
 	//quem somos público

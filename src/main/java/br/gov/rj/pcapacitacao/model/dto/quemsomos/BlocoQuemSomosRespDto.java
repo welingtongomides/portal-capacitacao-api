@@ -25,5 +25,7 @@ public class BlocoQuemSomosRespDto {
     private TipoConteudoEnum tipo;
     private Boolean exibirTitulo;
     private List<ArquivoRespDto> arquivos;
+    private Boolean publicado;
+    private Boolean exibirNaPagina;
 
 }

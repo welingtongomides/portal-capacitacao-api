@@ -3,6 +3,7 @@ package br.gov.rj.pcapacitacao.model.entity;
 import java.util.ArrayList;
 import java.util.List;
 
+import br.gov.rj.pcapacitacao.model.converter.SimNaoBooleanConverter;
 import br.gov.rj.pcapacitacao.model.converter.TipoConteudoEnumConverter;
 import br.gov.rj.pcapacitacao.model.enums.TipoConteudoEnum;
 import jakarta.persistence.CascadeType;
@@ -44,6 +45,14 @@ public class BlocoQuemSomosEntity {
 
 	@Column(name = "NM_TITULO", length = 255)
 	private String titulo;
+
+	@Column(name = "FL_PUBLICADO", length = 1)
+	@Convert(converter = SimNaoBooleanConverter.class)
+	private Boolean publicado;
+
+	@Column(name = "FL_EXIBIR_NA_PAGINA", length = 1)
+	@Convert(converter = SimNaoBooleanConverter.class)
+	private Boolean exibirNaPagina;
 
 	@Lob
 	@Column(name = "DS_DESCRICAO")
