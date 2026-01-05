@@ -1,8 +1,8 @@
 package br.gov.rj.pcapacitacao.model.dto.conta;
 
 import java.io.Serializable;
+import java.time.LocalDate;
 
-import br.gov.rj.pcapacitacao.model.enums.TipoStatusPerfilEnum;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -17,42 +17,16 @@ public class ContaListDto implements Serializable {
 
 	private Long idConta;
 
-	private Long idContaPerfil;
-	
+	private String idKeyCloak;
+
 	private String nomeUsuario;
 
 	private String emailUsuario;
 
 	private String cpf;
 
-	private String idKeyCloak;
-
-	private String perfil;
-
 	private Boolean habilitado;
 
-	private TipoStatusPerfilEnum status;
-	
-	public Boolean getPodeAprovar() {
-		if (status.getCodigo().equals(TipoStatusPerfilEnum.PENDENTE.getCodigo())
-				|| status.getCodigo().equals(TipoStatusPerfilEnum.REPROVADO.getCodigo())) {
-			return true;
-		}
-		return false;
-	}
+	private LocalDate dataCadastro;
 
-	public Boolean getPodeReprovar() {
-		if (status.getCodigo().equals(TipoStatusPerfilEnum.PENDENTE.getCodigo())
-				|| status.getCodigo().equals(TipoStatusPerfilEnum.APROVADO.getCodigo())) {
-			return true;
-		}
-		return false;
-	}
-	
-	public Boolean getPodeHabilitar() {
-		if (status.getCodigo().equals(TipoStatusPerfilEnum.APROVADO.getCodigo())) {
-			return true;
-		}
-		return false;
-	}
 }

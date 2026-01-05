@@ -8,10 +8,15 @@ import java.util.regex.Pattern;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import br.com.devsuite.spring.dynamicquery.parameters.DynamicParameters;
 import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
 import br.gov.rj.pcapacitacao.exception.ApplicationException;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
 import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
+import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
+import br.gov.rj.pcapacitacao.model.dto.conta.ContaFiltroDto;
+import br.gov.rj.pcapacitacao.model.dto.conta.ContaListDto;
+import br.gov.rj.pcapacitacao.model.dto.conta.ContaPerfilListDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.ContaReqDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.ContaRespDto;
 import br.gov.rj.pcapacitacao.model.dto.usuario.UsuarioKeyCloakDto;
@@ -23,6 +28,7 @@ import br.gov.rj.pcapacitacao.model.mapper.ContaMapper;
 import br.gov.rj.pcapacitacao.repository.ContaPerfilRepository;
 import br.gov.rj.pcapacitacao.repository.ContaRepository;
 import br.gov.rj.pcapacitacao.repository.InscricaoCursoRepository;
+import br.gov.rj.pcapacitacao.service.utils.PaginacaoUtils;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
@@ -245,6 +251,26 @@ public class ContaService {
 		}
 		
 		return listContaRespDto;
+	}
+	
+	public PageableRespDto<ContaListDto> pesquisar(ContaFiltroDto filtro) throws ApplicationException{
+
+		DynamicParameters parameters = DynamicParameters.get();
+		parameters.appendLike("nome", filtro.getNomeUsuario() == null ? null : "%" + filtro.getNomeUsuario().toUpperCase() + "%");
+		parameters.append("cpf", filtro.getCpf());
+		parameters.append("habilitado",  filtro.getHabilitado() == null ? null : (filtro.getHabilitado() == true ? "S" : "N"));
+		parameters.append("dataInicio",  filtro.getDataInicio() == null ? null : filtro.getDataInicio());
+		parameters.append("dataFim",  filtro.getDataFim() == null ? null : filtro.getDataFim());
+
+		Integer count = contaMapper.toInteger(contaRepository.findOneNative("contas-paginado-count", parameters));
+
+		PageableRespDto<ContaListDto> pageMap = PaginacaoUtils.toPageMap(parameters, count, filtro.getPageNumber(), filtro.getPageSize());
+
+		List<ContaListDto> itens = contaMapper.toMapNativeConta(contaRepository.findNative("contas-paginado", parameters));
+	
+		pageMap.setContent(itens);
+
+		return pageMap;
 	}
 	
 	private String incluirUsuarioKeyCloak(ContaReqDto conta) throws ApplicationException {
