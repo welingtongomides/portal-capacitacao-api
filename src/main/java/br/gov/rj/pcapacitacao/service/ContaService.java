@@ -16,7 +16,6 @@ import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
 import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.ContaFiltroDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.ContaListDto;
-import br.gov.rj.pcapacitacao.model.dto.conta.ContaPerfilListDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.ContaReqDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.ContaRespDto;
 import br.gov.rj.pcapacitacao.model.dto.usuario.UsuarioKeyCloakDto;
@@ -81,6 +80,7 @@ public class ContaService {
 
 		entity = contaMapper.toEntity(requestDto);
 		criaPerfil(entity,requestDto,aprovacaoAutomaticaPerfil); 
+		entity.setHabilitado(true);
 		contaRepository.save(entity);
 		requestDto.setId(entity.getId());
 
@@ -165,6 +165,9 @@ public class ContaService {
 	@Transactional(rollbackFor = Exception.class)
 	public void habilitar(Long id, Boolean habilitado) throws ApplicationException {
 		ContaEntity entity = contaRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
+		entity.setHabilitado(habilitado);
+		contaRepository.save(entity);
+		
 		usuarioKeyCloakService.habilitar(entity.getIdKeyCloak(), habilitado);
 	}
 	
