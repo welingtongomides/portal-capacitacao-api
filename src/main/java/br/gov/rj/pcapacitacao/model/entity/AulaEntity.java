@@ -76,6 +76,9 @@ public class AulaEntity {
     @OneToMany(mappedBy = "aula", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<AulaConteudoEntity> conteudos;
 
+    @Column(name = "NR_ORDENACAO")
+    private Integer ordenacao;
+
     @Column(name = "DT_CADASTRO", insertable = false, updatable = false)
     private LocalDateTime dataCriacao;
 

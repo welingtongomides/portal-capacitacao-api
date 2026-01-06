@@ -16,6 +16,7 @@ public class AvaliacaoRespDto {
     private Long id;
     private Long idModulo;
     private String nome;
+    private Integer ordenacao;
     private Integer numeroTentativas;
     private Integer quantidadeTempoFinalizarAvaliacao;
     private Boolean publicado = false;

@@ -1,6 +1,7 @@
 package br.gov.rj.pcapacitacao.repository;
 
 import java.util.List;
+import java.util.Optional;
 
 import br.gov.rj.pcapacitacao.model.dto.inscricao.AulaCursoRespDto;
 import org.springframework.data.domain.Page;
@@ -20,7 +21,7 @@ public interface AulaRepository extends JpaRepository<AulaEntity, Long>, Dynamic
 
     void deleteAllByModuloIn(List<ModuloEntity> moduloEntities);
 
-    Page<AulaEntity> findAllByModuloId(Long idModulo, PageRequest pageable);
+    Page<AulaEntity> findAllByModuloIdOrderByOrdenacaoAsc(Long idModulo, PageRequest pageable);
 
     @Query("""
         select new br.gov.rj.pcapacitacao.model.dto.inscricao.AulaCursoRespDto(
@@ -35,4 +36,7 @@ public interface AulaRepository extends JpaRepository<AulaEntity, Long>, Dynamic
 
     @Query("select a.id, a.titulo, a.descricao from AulaEntity a where a.id = ?1")
     List<Object[]> findAsItem(Long id);
+
+    @Query(value = "SELECT max(t.ordenacao) FROM AulaEntity t")
+    Optional<Integer> maxOrdem();
 }

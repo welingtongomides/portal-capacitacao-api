@@ -18,6 +18,7 @@ public class ModuloRespDto {
 	private Long id;
 	private Long idCurso;
     private String titulo;
+    private Integer ordenacao;
     private String descricaoModulo;
     private String local;
     private String outrasInformacoes;
