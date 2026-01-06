@@ -7,7 +7,7 @@ public class TipoConteudoEnumConverter implements AttributeConverter<TipoConteud
 
     @Override
     public String convertToDatabaseColumn(TipoConteudoEnum atributo) {
-        return (atributo != null) ? atributo.getValor() : null;
+        return (atributo != null) ? atributo.getNome() : null;
     }
 
     @Override

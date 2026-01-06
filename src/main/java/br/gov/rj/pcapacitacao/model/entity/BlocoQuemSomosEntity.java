@@ -3,6 +3,7 @@ package br.gov.rj.pcapacitacao.model.entity;
 import java.util.ArrayList;
 import java.util.List;
 
+import br.gov.rj.pcapacitacao.model.converter.SimNaoBooleanConverter;
 import br.gov.rj.pcapacitacao.model.converter.TipoConteudoEnumConverter;
 import br.gov.rj.pcapacitacao.model.enums.TipoConteudoEnum;
 import jakarta.persistence.CascadeType;
@@ -37,31 +38,39 @@ public class BlocoQuemSomosEntity {
 	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "BLOCOQUEMSOMOS_SEQ_GENERATOR")
 	@Column(name = "ID_QUEMSOMOS_BLOCO", unique = true, nullable = false, precision = 20)
 	private Long id;
-	
+
 	@ManyToOne
 	@JoinColumn(name = "ID_QUEMSOMOS", referencedColumnName = "ID_QUEMSOMOS")
 	private QuemSomosEntity quemSomos;
-	
+
 	@Column(name = "NM_TITULO", length = 255)
 	private String titulo;
-	
+
+	@Column(name = "FL_PUBLICADO", length = 1)
+	@Convert(converter = SimNaoBooleanConverter.class)
+	private Boolean publicado;
+
+	@Column(name = "FL_EXIBIR_NA_PAGINA", length = 1)
+	@Convert(converter = SimNaoBooleanConverter.class)
+	private Boolean exibirNaPagina;
+
 	@Lob
 	@Column(name = "DS_DESCRICAO")
 	private String descricao;
-	
-	@Column(name = "SG_TIPO", length = 20)
+
+	@Column(name = "TP_TIPO_CONTEUDO", length = 20)
 	@Convert(converter = TipoConteudoEnumConverter.class)
 	private TipoConteudoEnum tipo;
 
 	@Column(name = "NR_ORDENACAO", precision = 4)
 	private Integer ordenacao;
-	
+
 	@OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
-	@JoinTable(name = "RL_QUEMSOMOS_BLOCO_ARQUIVO", 
-			   schema = "PORTAL_CAPACITACAO",
-			   joinColumns = @JoinColumn(name = "ID_QUEMSOMOS_BLOCO",
-			   referencedColumnName = "ID_QUEMSOMOS_BLOCO"), 
-			   inverseJoinColumns = @JoinColumn(name = "ID_ARQUIVO", referencedColumnName = "ID_ARQUIVO"))
+	@JoinTable(name = "RL_QUEMSOMOS_BLOCO_ARQUIVO",
+			schema = "PORTAL_CAPACITACAO",
+			joinColumns = @JoinColumn(name = "ID_QUEMSOMOS_BLOCO",
+					referencedColumnName = "ID_QUEMSOMOS_BLOCO"),
+			inverseJoinColumns = @JoinColumn(name = "ID_ARQUIVO", referencedColumnName = "ID_ARQUIVO"))
 	private List<ArquivoEntity> arquivos = new ArrayList<>();
 
 }

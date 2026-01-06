@@ -1,0 +1,20 @@
+package br.gov.rj.pcapacitacao.model.dto.aula;
+
+import br.gov.rj.pcapacitacao.model.dto.arquivo.ArquivoReqDto;
+import br.gov.rj.pcapacitacao.model.enums.TipoConteudoAulaEnum;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class AulaConteudoReqDto {
+
+    private Long id;
+    private TipoConteudoAulaEnum tipoConteudoAula;
+    private ArquivoReqDto arquivo;
+
+}

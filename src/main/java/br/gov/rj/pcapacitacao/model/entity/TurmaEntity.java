@@ -1,8 +1,11 @@
 package br.gov.rj.pcapacitacao.model.entity;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 import br.gov.rj.pcapacitacao.model.converter.SimNaoBooleanConverter;
+import br.gov.rj.pcapacitacao.model.converter.StatusTurmaEnumConverter;
+import br.gov.rj.pcapacitacao.model.enums.StatusTurmaEnum;
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
@@ -13,6 +16,8 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
 import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
@@ -29,7 +34,7 @@ import lombok.NoArgsConstructor;
 public class TurmaEntity {
 
 	@Id
-	@SequenceGenerator(name = "TURMA_SEQ_GENERATOR", sequenceName = "SQ_TBCURSO", allocationSize = 1, initialValue = 1, schema = "PORTAL_CAPACITACAO")
+	@SequenceGenerator(name = "TURMA_SEQ_GENERATOR", sequenceName = "SQ_TBTURMA", allocationSize = 1, initialValue = 1, schema = "PORTAL_CAPACITACAO")
 	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "TURMA_SEQ_GENERATOR")
     @Column(name = "ID_TURMA", nullable = false)
     private Long idTurma;
@@ -55,6 +60,27 @@ public class TurmaEntity {
     @Convert(converter = SimNaoBooleanConverter.class)
     private Boolean indeterminado;
 
-    @Column(name = "ST_INCRICAO_TURMA", nullable = false)
-    private Integer statusInscricaoTurma;
+    @Column(name = "ST_INSCRICAO_TURMA", nullable = false)
+    @Convert(converter = StatusTurmaEnumConverter.class)
+    private StatusTurmaEnum statusInscricaoTurma;
+
+    @Column(name = "DT_CADASTRO", insertable = false, updatable = false)
+    private LocalDateTime dataCriacao;
+
+    @Column(name = "DT_ATUALIZACAO")
+    private LocalDateTime dataAtualizacao;
+
+    @PrePersist
+    public void addDataCriacao() {
+        if (this.dataCriacao == null) {
+            this.dataCriacao = LocalDateTime.now();
+        }
+    }
+
+    @PreUpdate
+    public void addDataAtualizacao() {
+        if (this.dataAtualizacao == null) {
+            this.dataAtualizacao = LocalDateTime.now();
+        }
+    }
 }

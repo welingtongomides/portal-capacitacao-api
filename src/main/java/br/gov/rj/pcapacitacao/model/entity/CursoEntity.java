@@ -1,8 +1,22 @@
 package br.gov.rj.pcapacitacao.model.entity;
 
+import java.sql.Types;
+import java.time.LocalDateTime;
+import java.util.List;
+
+import org.hibernate.annotations.JdbcTypeCode;
+
+import br.gov.rj.pcapacitacao.model.converter.ModalidadeCursoEnumConverter;
+import br.gov.rj.pcapacitacao.model.converter.SimNaoBooleanConverter;
+import br.gov.rj.pcapacitacao.model.converter.StatusCursoEnumConverter;
+import br.gov.rj.pcapacitacao.model.converter.TipoInscricaoCursoEnumConverter;
+import br.gov.rj.pcapacitacao.model.enums.ModalidadeCursoEnum;
+import br.gov.rj.pcapacitacao.model.enums.StatusCursoEnum;
+import br.gov.rj.pcapacitacao.model.enums.TipoInscricaoCursoEnum;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
 import jakarta.persistence.ForeignKey;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -10,6 +24,9 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Lob;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
 import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
@@ -29,21 +46,23 @@ import lombok.Setter;
 @Setter
 public class CursoEntity {
 
-	@Id
-	@SequenceGenerator(name = "CURSO_SEQ_GENERATOR", sequenceName = "SQ_TBCURSO", allocationSize = 1, initialValue = 1, schema = "PORTAL_CAPACITACAO")
-	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "CURSO_SEQ_GENERATOR")
+    @Id
+    @SequenceGenerator(name = "CURSO_SEQ_GENERATOR", sequenceName = "SQ_TBCURSO", allocationSize = 1, initialValue = 1, schema = "PORTAL_CAPACITACAO")
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "CURSO_SEQ_GENERATOR")
     @Column(name = "ID_CURSO", nullable = false)
-    private Long idCurso;
+    private Long id;
 
     @Column(name = "ST_CURSO", nullable = false)
-    private Integer statusCurso;
+    @Convert(converter = StatusCursoEnumConverter.class)
+    private StatusCursoEnum statusCurso;
 
     @Column(name = "NM_TITULO_CURSO", nullable = false, length = 1000)
     private String tituloCurso;
 
     @Lob
+    @JdbcTypeCode(Types.CLOB)
     @Column(name = "DS_CURSO", nullable = false)
-    private byte[] descricaoCurso;
+    private String descricaoCurso;
 
     @Column(name = "QT_CARGA_HORARIA", nullable = false)
     private Integer cargaHoraria;
@@ -51,26 +70,58 @@ public class CursoEntity {
     @Column(name = "QT_PRAZO_CONCLUSAO", nullable = false)
     private Integer prazoConclusao;
 
+    @Column(name = "QT_vagas", nullable = false)
+    private Integer quantidadeVagas;
+
     @Column(name = "IN_TIPO_INSCRICAO", nullable = false)
-    private Integer tipoInscricao;
+    @Convert(converter = TipoInscricaoCursoEnumConverter.class)
+    private TipoInscricaoCursoEnum tipoInscricao;
 
     @Column(name = "FL_SUSPENCAO_ABANDONO", nullable = false, length = 1)
-    private String suspensaoAbandono;
+    @Convert(converter = SimNaoBooleanConverter.class)
+    private Boolean suspensaoAbandono;
 
     @Column(name = "IN_MODALIDADE", nullable = false)
-    private Integer modalidade;
+    @Convert(converter = ModalidadeCursoEnumConverter.class)
+    private ModalidadeCursoEnum modalidade;
 
     @Column(name = "FL_PUBLICADO", nullable = false, length = 1)
-    private String publicado;
+    @Convert(converter = SimNaoBooleanConverter.class)
+    private Boolean publicado;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "ID_ARQUIVO_IMAGEM_CAPA", foreignKey = @ForeignKey(name = "FK_TBARQUIVO_TBCURSO"))
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @JoinColumn(name = "ID_ARQUIVO_IMAGEM_CAPA",
+            foreignKey = @ForeignKey(name = "FK_TBARQUIVO_TBCURSO"))
     private ArquivoEntity arquivoImagemCapa;
 
     @Column(name = "QT_PERIODO_CANCELAMENTO")
     private Integer periodoCancelamento;
 
     @Lob
-    @Column(name = "DS_CONTEUDO", nullable = false)
-    private byte[] conteudo;
+    @JdbcTypeCode(Types.CLOB)
+    @Column(name = "DS_CONTEUDO")
+    private String conteudo;
+
+    @Column(name = "DT_CADASTRO", insertable = false, updatable = false)
+    private LocalDateTime dataCriacao;
+
+    @Column(name = "DT_ATUALIZACAO")
+    private LocalDateTime dataAtualizacao;
+
+    @OneToMany(mappedBy = "curso", cascade = CascadeType.ALL,  orphanRemoval = true)
+    private List<CursoTipologiaEntity> tipologias;
+
+    @PrePersist
+    public void addDataCriacao() {
+        if (this.dataCriacao == null) {
+            this.dataCriacao = LocalDateTime.now();
+        }
+    }
+
+    @PreUpdate
+    public void addDataAtualizacao() {
+        if (this.dataAtualizacao == null) {
+            this.dataAtualizacao = LocalDateTime.now();
+        }
+    }
 }

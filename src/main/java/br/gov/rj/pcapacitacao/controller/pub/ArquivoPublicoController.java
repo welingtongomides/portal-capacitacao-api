@@ -1,0 +1,45 @@
+package br.gov.rj.pcapacitacao.controller.pub;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.core.io.Resource;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import br.gov.rj.pcapacitacao.exception.ApplicationException;
+import br.gov.rj.pcapacitacao.model.entity.ArquivoEntity;
+import br.gov.rj.pcapacitacao.service.ArquivoService;
+import lombok.Data;
+
+@RestController
+@RequestMapping("/pub/arquivo")
+@Data
+public class ArquivoPublicoController {
+    @Autowired
+    private final ArquivoService service;
+
+    @GetMapping(path = "/download/{id}")
+    public ResponseEntity<Resource> dowloadArquivo(@PathVariable("id") Long id) throws ApplicationException {
+        return getResource(id);
+    }
+
+    private ResponseEntity<Resource> getResource(@PathVariable("id") Long id) throws ApplicationException {
+        ArquivoEntity arquivoEntity = service.obterArquivoEntidade(id);
+        ByteArrayResource byteArrayResource = new ByteArrayResource(arquivoEntity.getArquivo());
+
+        return ResponseEntity
+                .ok()
+                .header(org.springframework.http.HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=" + arquivoEntity.getNome())
+                .header(org.springframework.http.HttpHeaders.CACHE_CONTROL, "no-cache, no-store, must-revalidate")
+                .header(org.springframework.http.HttpHeaders.PRAGMA, "no-cache")
+                .header(HttpHeaders.EXPIRES, "0")
+                .contentLength(byteArrayResource.contentLength())
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .body(byteArrayResource);
+    }
+}

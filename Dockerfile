@@ -1,5 +1,3 @@
-#FROM registry.access.redhat.com/ubi9/openjdk-17 AS build
-#FROM registry.access.redhat.com/ubi9/openjdk-17:1.18-1 AS build
 FROM registry.access.redhat.com/ubi9/openjdk-17:1.18-1 AS build
 
 WORKDIR /build
@@ -19,4 +17,4 @@ COPY --from=build /build/target/*.jar /deployments/
 
 EXPOSE 8080
 
-ENV JAVA_APP_JAR="/deployments/silep-api-1.0.0.jar"
+ENV JAVA_APP_JAR="/deployments/portal-capacitacao-api-1.0.0.jar"

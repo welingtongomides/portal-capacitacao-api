@@ -1,0 +1,151 @@
+image: maven:3.9.6-eclipse-temurin-17
+
+#
+# Stages (estágios) do pipeline.
+#
+stages:
+  - test
+  - assembly
+  - build
+  - deploy
+
+#
+# Variáveis globais.
+#
+variables:
+  NAMESPACE: default
+  APP_NAME: portal-capacitacao-api
+  IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_TAG
+  IMG_PULL_SECRET: registry.cicd-gitlab.lan
+
+  APP_PORT: 80
+  APP_TARGET_PORT: 8080
+  APP_PORT_NAME: http
+  APP_REPLICAS: 1
+
+  INGRESS_HOST: kubedev.tarea.lan
+  INGRESS_PATH: /portal-capacitacao-api
+
+  HTTP_LIVENESS_URI: $INGRESS_PATH/actuator/info
+  HTTP_READINESS_URI: $INGRESS_PATH/actuator/info
+
+#
+# Configuração padrão para cada job.
+#
+before_script:
+  - export MAVEN_OPTS="-Dmaven.repo.local=.m2/repository"
+  - export CI_APPLICATION_REPOSITORY=$CI_REGISTRY_IMAGE
+  - |
+    if [[ -z "$CI_COMMIT_TAG" ]]; then
+      export CI_APPLICATION_TAG="SNAPSHOT_$CI_COMMIT_SHA"
+    else
+      export CI_APPLICATION_TAG=$CI_COMMIT_TAG
+    fi
+
+#
+# Cache Maven local entre jobs.
+#
+cache:
+  paths:
+    - .m2/repository
+
+#
+# TEST — executa os testes automatizados.
+#
+test:
+  stage: test
+  variables:
+    GIT_STRATEGY: clone
+    GIT_CHECKOUT: false
+  cache:
+    untracked: false
+    paths:
+      - .m2/repository
+  script:
+    - echo "===== TESTE DO PROJETO ====="
+    - echo $CI_REGISTRY
+    - echo $CI_REGISTRY_USER
+    - echo $CI_REGISTRY_PASSWORD
+    - echo $IMAGE_TAG
+    - echo $APP_NAME
+    - echo $CI_COMMIT_TAG
+    - echo $CI_COMMIT_BRANCH
+    - |
+      if [[ -z "$CI_COMMIT_TAG" ]]; then
+        git checkout -B $CI_COMMIT_BRANCH origin/$CI_COMMIT_BRANCH
+      else
+        git checkout -B "tmp-$CI_COMMIT_TAG" tags/$CI_COMMIT_TAG
+      fi
+    - mvn clean test -B -V
+  artifacts:
+    when: on_failure
+    expire_in: 1 week
+    paths:
+      - target/surefire-reports
+      - target/site
+
+#
+# ASSEMBLY — compila e gera o artefato JAR.
+#
+assembly:
+  stage: assembly
+  rules:
+    - if: $CI_COMMIT_TAG
+  variables:
+    GIT_STRATEGY: clone
+    GIT_CHECKOUT: false
+  cache:
+    untracked: false
+    paths:
+      - .m2/repository
+  script:
+    - echo "===== BUILD ASSEMBLY ====="
+    - |
+      if [[ -z "$CI_COMMIT_TAG" ]]; then
+        git checkout -B $CI_COMMIT_BRANCH origin/$CI_COMMIT_BRANCH
+      else
+        git checkout -B "tmp-$CI_COMMIT_TAG" tags/$CI_COMMIT_TAG
+      fi
+    - mvn clean package -DskipTests -B
+  artifacts:
+    when: on_success
+    expire_in: 1 week
+    paths:
+      - target/*.jar
+
+#
+# BUILD — constrói e publica imagem Docker.
+#
+include:
+  - template: Jobs/Build.gitlab-ci.yml
+
+build:
+  stage: build
+  needs: ["assembly"]
+  rules:
+    - if: $CI_COMMIT_TAG
+  script:
+    - echo "===== BUILD DOCKER IMAGE ====="
+    - echo $CI_REGISTRY
+    - echo $CI_REGISTRY_USER
+    - echo $IMAGE_TAG
+    - echo $APP_NAME
+    - echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin
+    - docker build -t $IMAGE_TAG .
+    - docker push $IMAGE_TAG
+
+#
+# DEPLOY — publica no cluster Kubernetes.
+#
+deploy:
+  stage: deploy
+  needs: ["build"]
+  rules:
+    - if: $CI_COMMIT_TAG
+      when: manual
+  image: alpine/k8s:1.30.4
+  script:
+    - echo "===== DEPLOY ====="
+    - apk add --no-cache gettext
+    - echo $CI_KUBECONFIG | base64 -d > KUBECONFIG
+    - envsubst < ./k8s-services.yml | kubectl --insecure-skip-tls-verify --kubeconfig=KUBECONFIG --validate=false apply -f -

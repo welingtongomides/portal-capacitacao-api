@@ -1,6 +1,6 @@
 package br.gov.rj.pcapacitacao.model.entity;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 import br.gov.rj.pcapacitacao.model.converter.SimNaoBooleanConverter;
@@ -34,6 +34,12 @@ public class QuemSomosEntity {
 	@Column(name = "ID_QUEMSOMOS", unique = true, nullable = false, precision = 20)
 	private Long id;
 
+	@Column(name = "NM_TITULO", nullable = false)
+	private String titulo;
+
+	@Column(name = "DS_DESCRICAO")
+	private String descricao;
+
 	@Column(name = "ST_PUBLICADO", length = 1)
 	@Convert(converter = SimNaoBooleanConverter.class)
 	private Boolean publicado;
@@ -42,11 +48,11 @@ public class QuemSomosEntity {
 	private Integer ordenacao;
 
 	@Column(name = "DT_CRIACAO", insertable = false, updatable = false)
-	private LocalDate dataCriacao;
+	private LocalDateTime dataCriacao;
 
 	@Column(name = "DT_ATUALIZACAO")
-	private LocalDate dataAtualizacao;
-	
+	private LocalDateTime dataAtualizacao;
+
 	@OneToMany(mappedBy = "quemSomos", targetEntity = BlocoQuemSomosEntity.class, cascade = CascadeType.ALL, fetch = FetchType.LAZY, orphanRemoval = true)
 	private List<BlocoQuemSomosEntity> blocos;
 

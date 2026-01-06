@@ -27,16 +27,19 @@ public class ResourceServerConfig {
 		http.csrf(AbstractHttpConfigurer::disable).cors((c) -> corsMappingConfigurer())
 
 				.authorizeHttpRequests((authz) -> authz.requestMatchers(
+						"/pub/**",
 						"/actuator/**",
-						"/tipo-documento/ext/**", 
-						"/legislacao-destaque/ext/**" ,
-						"/documento/ext/**" ,
-						"/arquivo/ext/**",
-						"/retificacao-documento/ext/**" ,
-						"/outros-portais/ext/**",
-						"/sobre/ext/**",
-						"/chat/**",
-						"/comunicado/ext/**"
+						"/conta/**",
+						"/perfil/**",
+						"/contaperfil/**",
+						"/usuario/**",
+						"/dominio/**",
+						"/perfis-keycloak/**",
+						"/swagger-ui/**",
+						"/v3/api-docs/**",
+						"/catalogo-curso/**",
+						"/tipologias/listar/**",
+						"/arquivo/preview/**"
 						)
 						.permitAll().anyRequest().authenticated())
 

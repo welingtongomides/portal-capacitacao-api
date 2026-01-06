@@ -1,0 +1,57 @@
+package br.gov.rj.pcapacitacao.model.mapper;
+
+import java.util.List;
+
+import org.mapstruct.IterableMapping;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.Named;
+import org.mapstruct.ReportingPolicy;
+
+import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricaoCursoRespDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricaoItemListRespDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.ItemProgressoDto;
+import br.gov.rj.pcapacitacao.model.entity.InscricaoCursoEntity;
+
+@Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
+public interface InscricaoCursoMapper extends BaseGenericObjectMapper {
+
+    @IterableMapping(qualifiedByName = "toMapItemList")
+    List<InscricaoItemListRespDto> toMapItemList(List<Object> list);
+
+    @Named("toMapItemList")
+    @Mapping(target = "id", expression = "java(toLong(value, 0))")
+    @Mapping(target = "idTurma", expression = "java(toLong(value, 1))")
+    @Mapping(target = "andamento", expression = "java(toLong(value, 2))")
+    @Mapping(target = "statusInscricao", expression = "java(toInteger(value, 3))")
+    @Mapping(target = "idCurso", expression = "java(toLong(value, 4))")
+    @Mapping(target = "tituloCurso", expression = "java(toString(value, 5))")
+    @Mapping(target = "cargaHoraria", expression = "java(toLong(value, 6))")
+    @Mapping(target = "tipoInscricao", expression = "java(toInteger(value, 7))")
+    @Mapping(target = "modalidade", expression = "java(toInteger(value, 8))")
+    @Mapping(target = "statusCurso", expression = "java(toInteger(value, 9))")
+    @Mapping(target = "descricao", expression = "java(fromClobToString(value, 10))")
+    @Mapping(target = "prazoConclusao", expression = "java(toInteger(value, 11))")
+    @Mapping(target = "idArquivo", expression = "java(toLong(value, 12))")
+    @Mapping(target = "nomeConta", expression = "java(toString(value, 13))")
+    @Mapping(target = "email", expression = "java(toString(value, 14))")
+    @Mapping(target = "cpf", expression = "java(toString(value, 15))")
+    @Mapping(target = "dataInicioTurma", expression = "java(toLocalDate(value, 16))")
+    @Mapping(target = "dataFimTurma", expression = "java(toLocalDate(value, 17))")
+    InscricaoItemListRespDto toMapItemList(Object value);
+
+    @Mapping(target = "turma.nomeCurso", source = "turma.curso.tituloCurso")
+    InscricaoCursoRespDto toDto(InscricaoCursoEntity entity);
+
+
+    @IterableMapping(qualifiedByName = "toMapProgressoItemList")
+    List<ItemProgressoDto> toMapProgressoItemList(List<Object> list);
+
+    @Named("toMapProgressoItemList")
+    @Mapping(target = "qtAvaliacaoPrevista", expression = "java(toInteger(value, 0))")
+    @Mapping(target = "qtAulaPrevista", expression = "java(toInteger(value, 1))")
+    @Mapping(target = "qtAvaliacaoRealizada", expression = "java(toInteger(value, 2))")
+    @Mapping(target = "qtAulaRealizada", expression = "java(toInteger(value, 3))")
+    ItemProgressoDto toMapProgressoItemList(Object value);
+
+}
