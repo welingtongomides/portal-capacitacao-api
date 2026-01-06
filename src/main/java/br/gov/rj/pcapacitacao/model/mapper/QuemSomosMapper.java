@@ -82,6 +82,7 @@ public abstract class QuemSomosMapper implements BaseGenericObjectMapper {
 	@Mapping(target = "titulo", expression = "java(toString(value, 1))")
 	@Mapping(target = "descricao", expression = "java(fromClobToString(value, 2))")
 	@Mapping(target = "tipo", expression = "java(mapTipoConteudoEnum(value, 3))")
+	@Mapping(target = "exibirNaPagina", expression = "java(toBooleanFromSimNao(value, 4))")
 	public abstract BlocoQuemSomosRespDto toQuemSomosBlocoList(Object value);
 
 	@IterableMapping(qualifiedByName = "toQuemSomosArquivoList")
