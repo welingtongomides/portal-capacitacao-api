@@ -9,6 +9,7 @@ import java.util.stream.Collectors;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -38,10 +39,28 @@ import lombok.Data;
 @Data
 public class AvaliacaoService {
     private final QuestaoMapper questaoMapper;
-    private AvaliacaoRepository avaliacaoRepository;
+    private AvaliacaoRepository repository;
     private ModuloRepository moduloRepository;
     private AvaliacaoMapper mapper;
     private CursoService cursoService;
+
+    @Transactional
+    public void realizarOrdenacao(AvaliacaoEntity entity) {
+        Integer ordem = 1;
+        for (AvaliacaoEntity ordemAtual : repository.findAll(Sort.by("ordenacao"))) {
+            if (entity.getId().equals(ordemAtual.getId())) {
+                continue;
+            }
+            if (entity.getOrdenacao().equals(ordem)) {
+                ordem++;
+            }
+            if (!ordemAtual.getOrdenacao().equals(ordem)) {
+                ordemAtual.setOrdenacao(ordem);
+                repository.save(ordemAtual);
+            }
+            ordem++;
+        }
+    }
 
     @Transactional(rollbackFor = Exception.class)
     public AvaliacaoRespDto incluir(AvaliacaoReqDto request) throws ApplicationException {
@@ -51,18 +70,25 @@ public class AvaliacaoService {
         ModuloEntity moduloEntity = moduloRepository.findById(request.getIdModulo())
                 .orElseThrow(RecursoNaoEncontradoException::new);
 
-        AvaliacaoEntity avaliacao = mapper.toEntity(request);
-        avaliacao.setModulo(moduloEntity);
-        avaliacao.getQuestoes().forEach(questao -> questao.setAvaliacao(avaliacao));
+        Optional<Integer> max = repository.maxOrdem();
+        Integer ultimaOrdem = max.orElse(null);
 
-        AvaliacaoEntity saved = avaliacaoRepository.save(avaliacao);
+        AvaliacaoEntity entity = mapper.toEntity(request);
+        entity.setModulo(moduloEntity);
+        entity.getQuestoes().forEach(questao -> questao.setAvaliacao(entity));
+
+        AvaliacaoEntity saved = repository.save(entity);
+
+        if (ultimaOrdem != null && ultimaOrdem != entity.getOrdenacao().longValue()) {
+            realizarOrdenacao(entity);
+        }
 
         return mapper.toDto(saved);
     }
 
     private void validaAvaliacaoExisteMesmoNome(AvaliacaoReqDto request) throws NegocioException {
 
-        Optional<AvaliacaoEntity> firstByNomeIgnoreCase = avaliacaoRepository.findFirstByNomeIgnoreCase(request.getNome());
+        Optional<AvaliacaoEntity> firstByNomeIgnoreCase = repository.findFirstByNomeIgnoreCase(request.getNome());
         if (firstByNomeIgnoreCase.isPresent()) {
             throw new NegocioException(MessageKeyEnum.MSG045);
         }
@@ -75,7 +101,7 @@ public class AvaliacaoService {
 
     public PageableRespDto<AvaliacaoRespDto> obterAvaliacoesModulo(Long idModulo, AvalicaoesFiltroDto filtro) throws RecursoNaoEncontradoException {
         moduloRepository.findById(idModulo).orElseThrow(RecursoNaoEncontradoException::new);
-        Page<AvaliacaoEntity> modulos = avaliacaoRepository.findAllByModuloId(idModulo, getPageable(filtro.getPageNumber(), filtro.getPageSize()));
+        Page<AvaliacaoEntity> modulos = repository.findAllByModuloIdOrderByOrdenacaoAsc(idModulo, getPageable(filtro.getPageNumber(), filtro.getPageSize()));
         List<AvaliacaoRespDto> moduloResp = mapper.toDto(modulos.getContent());
 
         PageableRespDto<AvaliacaoRespDto> response = PaginacaoUtils.toPageMap(DynamicParameters.get(), (int) modulos.getTotalElements(),
@@ -103,7 +129,7 @@ public class AvaliacaoService {
     }
 
     public AvaliacaoRespDto obter(Long id) throws RecursoNaoEncontradoException {
-        AvaliacaoEntity avaliacao = avaliacaoRepository.findById(id)
+        AvaliacaoEntity avaliacao = repository.findById(id)
                 .orElseThrow(RecursoNaoEncontradoException::new);
 
         return mapper.toDto(avaliacao);
@@ -111,12 +137,12 @@ public class AvaliacaoService {
 
     @Transactional(rollbackFor = Exception.class)
     public void excluir(Long id) throws RecursoNaoEncontradoException, NegocioException {
-        AvaliacaoEntity avaliacao = avaliacaoRepository.findById(id)
+        AvaliacaoEntity avaliacao = repository.findById(id)
                 .orElseThrow(RecursoNaoEncontradoException::new);
 
         //se o curso da qual esta avaliação pertence tiver inscritos não permite a exclusão
         cursoService.validaCursoContemAlunosInscritos(avaliacao.getModulo().getCurso().getId(), MessageKeyEnum.MSG212);
-        avaliacaoRepository.delete(avaliacao);
+        repository.delete(avaliacao);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -124,15 +150,21 @@ public class AvaliacaoService {
 
         validarIdModuloIdAvaliacaoRequestPath(idAvaliacao, request);
 
-        AvaliacaoEntity avaliacao = avaliacaoRepository.findById(idAvaliacao)
+        AvaliacaoEntity avaliacao = repository.findById(idAvaliacao)
                 .orElseThrow(RecursoNaoEncontradoException::new);
+        boolean ordemAlterada = request.getOrdenacao().compareTo(avaliacao.getOrdenacao()) != 0;
 
         validarTituloExistenteAlterarAvaliacao(request, avaliacao);
 
         mapper.updateEntityFromDto(avaliacao, request);
         atualizaRelacao(avaliacao, request.getQuestoes());
 
-        avaliacaoRepository.save(avaliacao);
+        repository.save(avaliacao);
+
+        if (ordemAlterada) {
+            realizarOrdenacao(avaliacao);
+        }
+
         return mapper.toDto(avaliacao);
     }
 
@@ -182,7 +214,7 @@ public class AvaliacaoService {
 
     private void validarTituloExistenteAlterarAvaliacao(AvaliacaoReqDto request, AvaliacaoEntity entity) throws NegocioException {
         if (!request.getNome().equalsIgnoreCase(entity.getNome())) {
-            Optional<AvaliacaoEntity> avaliacaoEntityOptional = avaliacaoRepository.findFirstByNomeEqualsIgnoreCaseAndIdNotIn(
+            Optional<AvaliacaoEntity> avaliacaoEntityOptional = repository.findFirstByNomeEqualsIgnoreCaseAndIdNotIn(
                     request.getNome(),
                     Collections.singletonList(entity.getId()));
 

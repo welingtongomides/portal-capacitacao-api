@@ -6,6 +6,7 @@ import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import br.com.devsuite.spring.dynamicquery.repository.DynamicNativeQueryRepository;
@@ -18,9 +19,12 @@ public interface AvaliacaoRepository extends JpaRepository<AvaliacaoEntity, Long
 
     Optional<AvaliacaoEntity> findFirstByNomeIgnoreCase(String nome);
 
-    Page<AvaliacaoEntity> findAllByModuloId(Long idModulo, Pageable pageable);
+    Page<AvaliacaoEntity> findAllByModuloIdOrderByOrdenacaoAsc(Long idModulo, Pageable pageable);
 
     Optional<AvaliacaoEntity> findFirstByNomeEqualsIgnoreCaseAndIdNotIn(String nome, List<Long> ids);
 
     void deleteAllByModuloIn(List<ModuloEntity> moduloEntities);
+
+    @Query(value = "SELECT max(t.ordenacao) FROM AvaliacaoEntity t")
+    Optional<Integer> maxOrdem();
 }

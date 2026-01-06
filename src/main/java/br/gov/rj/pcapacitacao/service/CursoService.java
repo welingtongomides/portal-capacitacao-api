@@ -51,7 +51,6 @@ public class CursoService {
     private final AvaliacaoRepository avaliacaoRepository;
     private CursoRepository cursoRepository;
     private TipologiaTrilhaRepository tipologiaTrilhaRepository;
-    private CursoTipologiaRepository cursoTipologiaRepository;
     private CursoMapper mapper;
     private ArquivoService arquivoService;
     private CursoTrilhaMapper mapperCursoTrilha;
@@ -168,12 +167,11 @@ public class CursoService {
         //verifica se o curso possui inscricoes, caso tenha, não permite a exclusao
         validaCursoContemAlunosInscritos(entity.getId(), MessageKeyEnum.MSG211);
 
-        aulaRepository.deleteAllByModuloIn(moduloRepository.findAllByCursoId(entity.getId()));
-        avaliacaoRepository.deleteAllByModuloIn(moduloRepository.findAllByCursoId(entity.getId()));
+        aulaRepository.deleteAllByModuloIn(moduloRepository.findAllByCursoIdOrderByOrdenacaoAsc(entity.getId()));
+        avaliacaoRepository.deleteAllByModuloIn(moduloRepository.findAllByCursoIdOrderByOrdenacaoAsc(entity.getId()));
         moduloRepository.deleteAllByCursoId(entity.getId());
         turmaRepository.deleteAllByCursoId(entity.getId());
-        entity.getTipologias().clear();
-        cursoRepository.saveAndFlush(entity);
+
         cursoRepository.delete(entity);
     }
 
