@@ -18,8 +18,8 @@ import org.springframework.stereotype.Service;
 import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
 import br.gov.rj.pcapacitacao.config.props.KeycloakProperties;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
-import br.gov.rj.pcapacitacao.model.dto.usuario.PerfilDto;
-import br.gov.rj.pcapacitacao.model.dto.usuario.PermissaoDto;
+import br.gov.rj.pcapacitacao.model.dto.perfil.PerfilDto;
+import br.gov.rj.pcapacitacao.model.dto.perfil.PermissaoDto;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
@@ -40,7 +40,7 @@ public class PerfilKeycloakService {
 		List<PerfilDto> perfis = new ArrayList<>();
 
 		keycloak.realm(props.getRealm()).groups().groups().forEach(g -> perfis.add(convertPerfil(g)));
-
+		
 		return perfis;
 	}
 
