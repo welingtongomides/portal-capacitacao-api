@@ -1,4 +1,4 @@
-package br.gov.rj.pcapacitacao.model.dto.usuario;
+package br.gov.rj.pcapacitacao.model.dto.perfil;
 
 
 import lombok.AllArgsConstructor;
