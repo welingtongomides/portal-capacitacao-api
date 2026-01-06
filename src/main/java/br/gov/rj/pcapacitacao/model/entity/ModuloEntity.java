@@ -59,6 +59,9 @@ public class ModuloEntity {
     @Column(name = "DS_LOCAL", length = 2000)
     private String local;
 
+    @Column(name = "NR_ORDENACAO")
+    private Integer ordenacao;
+
     @Lob
     @JdbcTypeCode(Types.CLOB)
     @Column(name = "DS_OUTRAS_INFORMACOES")

@@ -24,6 +24,7 @@ public class AulaReqDto {
     private String horarioFim;
     private LocalDate dataInicio;
     private String descricao;
+    private Integer ordenacao;
     @NotNull
     private Boolean publicado;
     private List<AulaConteudoReqDto> conteudos;

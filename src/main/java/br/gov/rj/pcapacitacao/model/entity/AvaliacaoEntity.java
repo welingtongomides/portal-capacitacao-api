@@ -53,6 +53,9 @@ public class AvaliacaoEntity {
     @Convert(converter = SimNaoBooleanConverter.class)
     private Boolean publicado = false;
 
+    @Column(name = "NR_ORDENACAO")
+    private Integer ordenacao;
+
     @Column(name = "FL_RANDOMIZAR_QUESTOES")
     @Convert(converter = SimNaoBooleanConverter.class)
     private Boolean randomizarQuestoes = false;

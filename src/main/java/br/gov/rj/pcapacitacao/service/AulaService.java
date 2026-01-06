@@ -2,25 +2,22 @@ package br.gov.rj.pcapacitacao.service;
 
 import static br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum.MSG042;
 
-import java.lang.reflect.Array;
 import java.time.Duration;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import br.gov.rj.pcapacitacao.model.dto.arquivo.ArquivoRespDto;
 import br.gov.rj.pcapacitacao.model.dto.aula.AulaConteudoRespDto;
+import br.gov.rj.pcapacitacao.model.entity.*;
 import br.gov.rj.pcapacitacao.model.enums.TipoConteudoAulaEnum;
 import br.gov.rj.pcapacitacao.repository.AulaConteudoRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -34,10 +31,6 @@ import br.gov.rj.pcapacitacao.model.dto.aula.AulaConteudoReqDto;
 import br.gov.rj.pcapacitacao.model.dto.aula.AulaFiltroDto;
 import br.gov.rj.pcapacitacao.model.dto.aula.AulaReqDto;
 import br.gov.rj.pcapacitacao.model.dto.aula.AulaRespDto;
-import br.gov.rj.pcapacitacao.model.entity.ArquivoEntity;
-import br.gov.rj.pcapacitacao.model.entity.AulaConteudoEntity;
-import br.gov.rj.pcapacitacao.model.entity.AulaEntity;
-import br.gov.rj.pcapacitacao.model.entity.ModuloEntity;
 import br.gov.rj.pcapacitacao.model.mapper.AulaConteudoMapper;
 import br.gov.rj.pcapacitacao.model.mapper.AulaMapper;
 import br.gov.rj.pcapacitacao.repository.AulaRepository;
@@ -69,13 +62,39 @@ public class AulaService {
         ModuloEntity moduloEntity = moduloRepository.findById(request.getIdModulo())
                 .orElseThrow(RecursoNaoEncontradoException::new);
 
-        AulaEntity aula = mapper.toEntity(request);
-        aula.setModulo(moduloEntity);
+        Optional<Integer> max = repository.maxOrdem();
+        Integer ultimaOrdem = max.orElse(null);
 
-        associarConteudosAula(request, aula);
+        AulaEntity entity = mapper.toEntity(request);
+        entity.setModulo(moduloEntity);
 
-        AulaEntity saved = repository.save(aula);
+        associarConteudosAula(request, entity);
+
+        AulaEntity saved = repository.save(entity);
+
+        if (ultimaOrdem != null && ultimaOrdem != entity.getOrdenacao().longValue()) {
+            realizarOrdenacao(entity);
+        }
+
         return mapper.toDto(saved);
+    }
+
+    @Transactional()
+    public void realizarOrdenacao(AulaEntity entity) {
+        Integer ordem = 1;
+        for (AulaEntity ordemAtual : repository.findAll(Sort.by("ordenacao"))) {
+            if (entity.getId().equals(ordemAtual.getId())) {
+                continue;
+            }
+            if (entity.getOrdenacao().equals(ordem)) {
+                ordem++;
+            }
+            if (!ordemAtual.getOrdenacao().equals(ordem)) {
+                ordemAtual.setOrdenacao(ordem);
+                repository.save(ordemAtual);
+            }
+            ordem++;
+        }
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -117,12 +136,17 @@ public class AulaService {
 
         AulaEntity entity = repository.findById(request.getId())
                 .orElseThrow(RecursoNaoEncontradoException::new);
+        boolean ordemAlterada = request.getOrdenacao().compareTo(entity.getOrdenacao()) != 0;
 
         mapper.updateEntityFromDto(entity, request);
 
         atualizaRelacaoConteudosModulo(entity, request.getConteudos());
 
         AulaEntity response = repository.save(entity);
+        if (ordemAlterada) {
+            realizarOrdenacao(response);
+        }
+
         return mapper.toDto(response);
     }
 
@@ -263,7 +287,7 @@ public class AulaService {
 
     public PageableRespDto<AulaRespDto> obterAulasModulo(Long idModulo, AulaFiltroDto filtro) throws RecursoNaoEncontradoException {
         moduloRepository.findById(idModulo).orElseThrow(RecursoNaoEncontradoException::new);
-        Page<AulaEntity> modulos = repository.findAllByModuloId(idModulo, getPageable(filtro.getPageNumber(), filtro.getPageSize()));
+        Page<AulaEntity> modulos = repository.findAllByModuloIdOrderByOrdenacaoAsc(idModulo, getPageable(filtro.getPageNumber(), filtro.getPageSize()));
         List<AulaRespDto> moduloResp = mapper.toDto(modulos.getContent());
 
         PageableRespDto<AulaRespDto> response = PaginacaoUtils.toPageMap(DynamicParameters.get(), (int) modulos.getTotalElements(),

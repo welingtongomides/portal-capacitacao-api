@@ -18,6 +18,7 @@ public class ModuloReqDto {
 	private Long id;
     @NotNull
     private Long idCurso;
+    private Integer ordenacao;
     @NotBlank
     private String titulo;
     @NotBlank
