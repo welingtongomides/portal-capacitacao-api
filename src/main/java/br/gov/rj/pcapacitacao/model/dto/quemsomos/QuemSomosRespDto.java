@@ -24,6 +24,7 @@ public class QuemSomosRespDto {
     private Integer ordenacao;
     private LocalDateTime dataCriacao;
     private LocalDateTime dataAtualizacao;
+    private Boolean exibirNaPagina;
     private List<BlocoQuemSomosRespDto> blocos;
 
 }
