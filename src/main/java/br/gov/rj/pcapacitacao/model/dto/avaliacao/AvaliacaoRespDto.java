@@ -11,7 +11,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class AvaliacaoRespDto {
+public class AvaliacaoRespDto<T> {
 
     private Long id;
     private Long idModulo;
@@ -21,6 +21,6 @@ public class AvaliacaoRespDto {
     private Integer quantidadeTempoFinalizarAvaliacao;
     private Boolean publicado = false;
     private Boolean randomizarQuestoes = false;
-    private List<QuestaoRespDto> questoes;
+    private List<T> questoes;
 
 }
