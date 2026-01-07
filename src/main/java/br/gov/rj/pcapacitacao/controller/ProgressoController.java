@@ -2,6 +2,7 @@ package br.gov.rj.pcapacitacao.controller;
 
 import java.util.List;
 
+import br.gov.rj.pcapacitacao.model.dto.inscricao.progresso.ProgressoCurso;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -13,7 +14,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import br.gov.rj.pcapacitacao.exception.NegocioException;
 import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
-import br.gov.rj.pcapacitacao.model.dto.aula.AulaRespDto;
 import br.gov.rj.pcapacitacao.model.dto.inscricao.AndamentoItemRespDto;
 import br.gov.rj.pcapacitacao.model.dto.inscricao.AulaCursoRespDto;
 import br.gov.rj.pcapacitacao.model.dto.inscricao.AvaliacaoCursoRespDto;
@@ -29,6 +29,11 @@ import lombok.Data;
 public class ProgressoController {
     @Autowired
     private final InscricaoService inscricaoService;
+
+    @GetMapping("/{id}/progresso-curso")
+    public ResponseEntity<ProgressoCurso> progressoCurso(@PathVariable("id") Long id) throws RecursoNaoEncontradoException {
+        return ResponseEntity.ok(inscricaoService.progressoCurso(id));
+    }
 
     @PostMapping("/{id}/iniciar")
     public ResponseEntity<Boolean> iniciar(@PathVariable("id") Long id) throws RecursoNaoEncontradoException {

@@ -1,18 +1,17 @@
 package br.gov.rj.pcapacitacao.repository;
 
-import java.util.List;
-import java.util.Optional;
-
+import br.com.devsuite.spring.dynamicquery.repository.DynamicNativeQueryRepository;
+import br.com.devsuite.spring.dynamicquery.repository.DynamicQueryRepository;
+import br.gov.rj.pcapacitacao.model.entity.AvaliacaoEntity;
+import br.gov.rj.pcapacitacao.model.entity.ModuloEntity;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
-import br.com.devsuite.spring.dynamicquery.repository.DynamicNativeQueryRepository;
-import br.com.devsuite.spring.dynamicquery.repository.DynamicQueryRepository;
-import br.gov.rj.pcapacitacao.model.entity.AvaliacaoEntity;
-import br.gov.rj.pcapacitacao.model.entity.ModuloEntity;
+import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface AvaliacaoRepository extends JpaRepository<AvaliacaoEntity, Long>, DynamicQueryRepository, DynamicNativeQueryRepository {
@@ -27,4 +26,12 @@ public interface AvaliacaoRepository extends JpaRepository<AvaliacaoEntity, Long
 
     @Query(value = "SELECT max(t.ordenacao) FROM AvaliacaoEntity t")
     Optional<Integer> maxOrdem();
+
+    @Query("""
+            select av
+            from AvaliacaoEntity av
+            where av.modulo.id in :idsModulos and av.publicado = true
+            order by av.ordenacao asc
+            """)
+    List<AvaliacaoEntity> buscarAvaliacoesPublicadasPorModulos(List<Long> idsModulos);
 }

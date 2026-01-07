@@ -2,6 +2,8 @@ package br.gov.rj.pcapacitacao.model.mapper;
 
 import java.util.List;
 
+import br.gov.rj.pcapacitacao.model.dto.avaliacao.QuestaoRespDto;
+import br.gov.rj.pcapacitacao.model.dto.avaliacao.QuestaoSemRespostaRespDto;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
@@ -21,7 +23,11 @@ public interface AvaliacaoMapper {
     List<AvaliacaoEntity> toEntity(List<AvaliacaoReqDto> modulos);
 
     @Mapping(target = "idModulo", source = "modulo.id")
-    AvaliacaoRespDto toDto(AvaliacaoEntity entity);
-    List<AvaliacaoRespDto> toDto(List<AvaliacaoEntity> entities);
+    AvaliacaoRespDto<QuestaoRespDto> toDto(AvaliacaoEntity entity);
+    List<AvaliacaoRespDto<QuestaoRespDto>> toDto(List<AvaliacaoEntity> entities);
+
+    @Mapping(target = "idModulo", source = "modulo.id")
+    AvaliacaoRespDto<QuestaoSemRespostaRespDto> toDtoSemResposta(AvaliacaoEntity entity);
+    List<AvaliacaoRespDto<QuestaoSemRespostaRespDto>> toDtoSemResposta(List<AvaliacaoEntity> entities);
 
 }
