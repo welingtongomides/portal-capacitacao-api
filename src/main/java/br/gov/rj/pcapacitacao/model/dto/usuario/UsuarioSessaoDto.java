@@ -3,6 +3,7 @@ package br.gov.rj.pcapacitacao.model.dto.usuario;
 import java.util.List;
 import java.util.Objects;
 
+import br.gov.rj.pcapacitacao.model.dto.perfil.PerfilDto;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
