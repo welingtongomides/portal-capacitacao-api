@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import br.gov.rj.pcapacitacao.model.dto.trilhaaprendizagem.TrilhaAprendizagemDto;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -330,5 +331,9 @@ public class TrilhaAprendizagemService {
         }
 
         return dto;
+    }
+
+    public List<TrilhaAprendizagemDto> listarTrilhas() {
+        return trilhaAprendizagemRepository.listarTrilhaAprendizagem(null);
     }
 }

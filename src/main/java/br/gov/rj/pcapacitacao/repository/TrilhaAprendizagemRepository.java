@@ -5,6 +5,7 @@ import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import br.com.devsuite.spring.dynamicquery.repository.DynamicNativeQueryRepository;
@@ -28,11 +29,11 @@ public interface TrilhaAprendizagemRepository extends JpaRepository<TrilhaAprend
 			        t.titulo
 			    )
 			    from TrilhaAprendizagemEntity t
-			    where t.publicado = true
+			    where :publicado is null or t.publicado = :publicado
 			    order by t.titulo asc
 			    
 			""")
-	List<TrilhaAprendizagemDto> listarTrilhaAprendizagem();
+	List<TrilhaAprendizagemDto> listarTrilhaAprendizagem(@Param(value = "publicado") String publicado);
     
 }
 
