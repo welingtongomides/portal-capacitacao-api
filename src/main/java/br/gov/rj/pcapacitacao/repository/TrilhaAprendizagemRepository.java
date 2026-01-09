@@ -33,7 +33,7 @@ public interface TrilhaAprendizagemRepository extends JpaRepository<TrilhaAprend
 			    order by t.titulo asc
 			    
 			""")
-	List<TrilhaAprendizagemDto> listarTrilhaAprendizagem(@Param(value = "publicado") String publicado);
+	List<TrilhaAprendizagemDto> listarTrilhaAprendizagem(@Param(value = "publicado") Boolean publicado);
     
 }
 

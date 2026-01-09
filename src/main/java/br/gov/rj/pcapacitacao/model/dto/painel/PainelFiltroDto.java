@@ -1,0 +1,37 @@
+package br.gov.rj.pcapacitacao.model.dto.painel;
+
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+import java.util.Date;
+
+@AllArgsConstructor
+@NoArgsConstructor
+@Getter
+@Setter
+public class PainelFiltroDto {
+    private Long curso;
+    private Long trilha;
+    private Integer idade;
+    private Integer genero;
+    private String orgao;
+    private Integer esfera;
+    private Integer poder;
+    private String uf;
+    private Integer tempoRealizacao;
+    private Integer status;
+    private String nomeUsuario;
+    private String cpf;
+    private String email;
+    private String cidade;
+    private String codigoPais;
+    private Integer sexo;
+    private Integer escolaridade;
+    private Integer vinculo;
+    private String ocupaFuncaoComissionada;
+    private String funcaoComissionada;
+    private Date dataInicioCurso;
+    private Date dataFimCurso;
+}

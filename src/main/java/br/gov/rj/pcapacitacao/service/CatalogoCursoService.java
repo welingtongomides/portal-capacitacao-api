@@ -48,7 +48,7 @@ public class CatalogoCursoService {
 	}
 	
 	public List<TrilhaAprendizagemDto> listaTrilhasPublicadas() {
-		return trilhaAprendizagemRepository.listarTrilhaAprendizagem("S");
+		return trilhaAprendizagemRepository.listarTrilhaAprendizagem(Boolean.TRUE);
 	}
 	
 	public PageableRespDto<CursoCatalogoDto> pesquisar(CursoCatalogoFiltroDto filtro) {
