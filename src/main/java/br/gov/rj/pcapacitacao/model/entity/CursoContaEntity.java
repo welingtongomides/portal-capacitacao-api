@@ -7,6 +7,9 @@ import lombok.Setter;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
+import java.time.LocalDateTime;
+import java.util.List;
+
 @Getter
 @Setter
 @Entity
@@ -29,5 +32,15 @@ public class CursoContaEntity {
     @OnDelete(action = OnDeleteAction.RESTRICT)
     @JoinColumn(name = "ID_CURSO", nullable = false)
     private CursoEntity curso;
+
+    @Column(name = "DT_CADASTRO", insertable = false, updatable = false)
+    private LocalDateTime dataCriacao;
+
+    @PrePersist
+    public void addDataCriacao() {
+        if (this.dataCriacao == null) {
+            this.dataCriacao = LocalDateTime.now();
+        }
+    }
 
 }
