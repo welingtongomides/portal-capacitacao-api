@@ -60,6 +60,7 @@ public class PainelService {
 
         parameters.append("curso", filtro.getCurso());
         parameters.append("trilha", filtro.getTrilha());
+        parameters.append("conta", filtro.getConta());
         parameters.append("idade", filtro.getIdade());
         parameters.append("genero", filtro.getGenero());
         parameters.appendLike("orgao", filtro.getOrgao() == null ? null : filtro.getOrgao().toUpperCase());

@@ -14,6 +14,7 @@ import java.util.Date;
 public class PainelFiltroDto {
     private Long curso;
     private Long trilha;
+    private Long conta;
     private Integer idade;
     private Integer genero;
     private String orgao;
