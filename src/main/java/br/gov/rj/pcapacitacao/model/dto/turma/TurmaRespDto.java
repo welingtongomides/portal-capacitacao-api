@@ -21,4 +21,6 @@ public class TurmaRespDto {
     private Boolean indeterminado;
     private StatusTurmaEnum statusInscricaoTurma;
     private String nomeCurso;
+    private Long idCurso;
+
 }
