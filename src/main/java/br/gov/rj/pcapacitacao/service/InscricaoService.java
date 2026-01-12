@@ -10,10 +10,7 @@ import br.gov.rj.pcapacitacao.model.dto.inscricao.*;
 import br.gov.rj.pcapacitacao.model.dto.inscricao.progresso.*;
 import br.gov.rj.pcapacitacao.model.dto.usuario.UsuarioSessaoDto;
 import br.gov.rj.pcapacitacao.model.entity.*;
-import br.gov.rj.pcapacitacao.model.enums.MotivoCancelamentoEnum;
-import br.gov.rj.pcapacitacao.model.enums.StatusAndamentoCursoEnum;
-import br.gov.rj.pcapacitacao.model.enums.StatusInscricaoCursoEnum;
-import br.gov.rj.pcapacitacao.model.enums.TipoInscricaoCursoEnum;
+import br.gov.rj.pcapacitacao.model.enums.*;
 import br.gov.rj.pcapacitacao.model.mapper.AulaMapper;
 import br.gov.rj.pcapacitacao.model.mapper.InscricaoCursoMapper;
 import br.gov.rj.pcapacitacao.model.mapper.ModuloMapper;
@@ -493,7 +490,7 @@ public class InscricaoService {
         //Conteúdos das aulas
         List<AulaConteudoEntity> conteudos = idsAulas.isEmpty()
                 ? List.of()
-                : aulaConteudoRepository.buscarConteudosPorAulas(idsAulas);
+                : aulaConteudoRepository.buscarConteudosPorAulasEtipoMaterialApoio(idsAulas, TipoConteudoAulaEnum.MATERIAL_APOIO);
 
         //Avaliações dos módulos
         List<AvaliacaoEntity> avaliacoes =
