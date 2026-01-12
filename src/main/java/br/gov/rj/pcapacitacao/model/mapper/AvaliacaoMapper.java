@@ -16,18 +16,21 @@ import br.gov.rj.pcapacitacao.model.entity.AvaliacaoEntity;
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE, uses = QuestaoMapper.class)
 public interface AvaliacaoMapper {
 
-    @Mapping(target = "questoes", ignore = true)
-    void updateEntityFromDto(@MappingTarget AvaliacaoEntity entity, AvaliacaoReqDto dto);
+	@Mapping(target = "questoes", ignore = true)
+	void updateEntityFromDto(@MappingTarget AvaliacaoEntity entity, AvaliacaoReqDto dto);
 
-    AvaliacaoEntity toEntity(AvaliacaoReqDto modulo);
-    List<AvaliacaoEntity> toEntity(List<AvaliacaoReqDto> modulos);
+	AvaliacaoEntity toEntity(AvaliacaoReqDto modulo);
 
-    @Mapping(target = "idModulo", source = "modulo.id")
-    AvaliacaoRespDto<QuestaoRespDto> toDto(AvaliacaoEntity entity);
-    List<AvaliacaoRespDto<QuestaoRespDto>> toDto(List<AvaliacaoEntity> entities);
+	List<AvaliacaoEntity> toEntity(List<AvaliacaoReqDto> modulos);
 
-    @Mapping(target = "idModulo", source = "modulo.id")
-    AvaliacaoRespDto<QuestaoSemRespostaRespDto> toDtoSemResposta(AvaliacaoEntity entity);
-    List<AvaliacaoRespDto<QuestaoSemRespostaRespDto>> toDtoSemResposta(List<AvaliacaoEntity> entities);
+	@Mapping(target = "idModulo", source = "modulo.id")
+	@Mapping(target = "questoes", qualifiedByName = "comResposta")
+	AvaliacaoRespDto<QuestaoRespDto> toDto(AvaliacaoEntity entity);
+	List<AvaliacaoRespDto<QuestaoRespDto>> toDto(List<AvaliacaoEntity> entities);
+
+	@Mapping(target = "idModulo", source = "modulo.id")
+	@Mapping(target = "questoes", qualifiedByName = "semResposta")
+	AvaliacaoRespDto<QuestaoSemRespostaRespDto> toDtoSemResposta(AvaliacaoEntity entity);
+	List<AvaliacaoRespDto<QuestaoSemRespostaRespDto>> toDtoSemResposta(List<AvaliacaoEntity> entities);
 
 }
