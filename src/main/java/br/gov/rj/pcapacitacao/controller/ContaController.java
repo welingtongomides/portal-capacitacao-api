@@ -76,6 +76,11 @@ public class ContaController {
 	public ResponseEntity<List<ContaRespDto>> consultarContaPorNomeUsuario(@PathVariable String nomeUsuario) throws ApplicationException {
 		return ResponseEntity.ok(service.consultarContaPorNomeUsuario(nomeUsuario));
 	}
+
+	@GetMapping(path = "/perfis-mantenedores")
+	public ResponseEntity<List<ContaRespDto>> listaContasPerfisMantenedores() throws ApplicationException {
+		return ResponseEntity.ok(service.listaContasPerfisMantenedores());
+	}
 	
 	@DeleteMapping(path = "/{id}")
 	public ResponseEntity<Void> remover(@PathVariable Long id) throws ApplicationException {
