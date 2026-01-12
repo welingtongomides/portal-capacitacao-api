@@ -2,6 +2,7 @@ package br.gov.rj.pcapacitacao.model.entity;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
@@ -41,7 +42,7 @@ public class AvaliacaoCursoEntity {
     private InscricaoCursoEntity inscricaoCurso;
 
     @Column(name = "DT_AVALIACAO")
-    private LocalDate dataAvaliacao;
+    private LocalDateTime dataAvaliacao;
 
     @Column(name = "QT_TENTATIVAS")
     private Integer numeroTentativas;
