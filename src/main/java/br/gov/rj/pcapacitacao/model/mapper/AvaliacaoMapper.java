@@ -29,5 +29,4 @@ public interface AvaliacaoMapper {
     @Mapping(target = "idModulo", source = "modulo.id")
     AvaliacaoRespDto<QuestaoSemRespostaRespDto> toDtoSemResposta(AvaliacaoEntity entity);
     List<AvaliacaoRespDto<QuestaoSemRespostaRespDto>> toDtoSemResposta(List<AvaliacaoEntity> entities);
-
 }
