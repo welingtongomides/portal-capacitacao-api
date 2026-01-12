@@ -10,9 +10,9 @@ import lombok.Setter;
 @NoArgsConstructor
 @Getter
 @Setter
-public class InscricaoAulaReqDto {
+public class RegistrarTentativaAvaliacaoReqDto {
     @NotNull
     private Long idInscricao;
     @NotNull
-    private Long idAula;
+    private Long idAvaliacao;
 }
