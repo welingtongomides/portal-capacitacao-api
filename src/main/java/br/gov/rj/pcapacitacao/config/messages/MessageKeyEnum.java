@@ -177,7 +177,11 @@ public enum MessageKeyEnum {
 	 * MSG060 – Sigla do parâmetro informado é inválido ou inexistente.
 	 */
 	MSG060("MSG060"),
-	
+
+	/**
+	 * MSG060 – O usuario da sessão não possui conta cadastrada.
+	 */
+	MSG061("MSG061"),
 	
     /**
      * MSG201 - J\u00E1 existe uma tipologia com esse título. Informe um título diferente.

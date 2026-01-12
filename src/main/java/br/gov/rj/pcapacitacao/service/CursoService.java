@@ -54,6 +54,7 @@ public class CursoService {
     private CursoMapper mapper;
     private ArquivoService arquivoService;
     private CursoTrilhaMapper mapperCursoTrilha;
+    private final CursoContaService cursoContaService;
 
 
     public List<CursoTipologiaRespDto> obterCursoPorTipologia(Long id) {
@@ -90,7 +91,12 @@ public class CursoService {
                 .collect(Collectors.toList());
         entity.setTipologias(tipologias);
 
-        return mapper.toDto(cursoRepository.save(entity));
+        CursoEntity saved = cursoRepository.save(entity);
+
+        //vincula o curso a conta logada na sessão
+        cursoContaService.vincularCursoContaLogada(saved);
+
+        return mapper.toDto(saved);
     }
 
     @Transactional(rollbackFor = Exception.class)

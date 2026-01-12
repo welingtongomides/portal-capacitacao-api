@@ -1,28 +1,12 @@
 package br.gov.rj.pcapacitacao.service;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.stream.Collectors;
-
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import br.com.devsuite.spring.dynamicquery.parameters.DynamicParameters;
 import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
 import br.gov.rj.pcapacitacao.exception.ApplicationException;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
 import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
 import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
-import br.gov.rj.pcapacitacao.model.dto.avaliacao.AvaliacaoReqDto;
-import br.gov.rj.pcapacitacao.model.dto.avaliacao.AvaliacaoRespDto;
-import br.gov.rj.pcapacitacao.model.dto.avaliacao.AvalicaoesFiltroDto;
-import br.gov.rj.pcapacitacao.model.dto.avaliacao.QuestaoReqDto;
+import br.gov.rj.pcapacitacao.model.dto.avaliacao.*;
 import br.gov.rj.pcapacitacao.model.entity.AvaliacaoEntity;
 import br.gov.rj.pcapacitacao.model.entity.ModuloEntity;
 import br.gov.rj.pcapacitacao.model.entity.QuestaoEntity;
@@ -33,6 +17,14 @@ import br.gov.rj.pcapacitacao.repository.ModuloRepository;
 import br.gov.rj.pcapacitacao.service.utils.PaginacaoUtils;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 @AllArgsConstructor
@@ -63,7 +55,7 @@ public class AvaliacaoService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public AvaliacaoRespDto incluir(AvaliacaoReqDto request) throws ApplicationException {
+    public AvaliacaoRespDto<QuestaoRespDto> incluir(AvaliacaoReqDto request) throws ApplicationException {
         removeIdsParaInclusaoNovaAvaliacao(request);
         validaAvaliacaoExisteMesmoNome(request);
 
@@ -99,12 +91,12 @@ public class AvaliacaoService {
         avaliacao.getQuestoes().forEach(questao -> questao.setId(null));
     }
 
-    public PageableRespDto<AvaliacaoRespDto> obterAvaliacoesModulo(Long idModulo, AvalicaoesFiltroDto filtro) throws RecursoNaoEncontradoException {
+    public PageableRespDto<AvaliacaoRespDto<QuestaoRespDto>> obterAvaliacoesModulo(Long idModulo, AvalicaoesFiltroDto filtro) throws RecursoNaoEncontradoException {
         moduloRepository.findById(idModulo).orElseThrow(RecursoNaoEncontradoException::new);
         Page<AvaliacaoEntity> modulos = repository.findAllByModuloIdOrderByOrdenacaoAsc(idModulo, getPageable(filtro.getPageNumber(), filtro.getPageSize()));
-        List<AvaliacaoRespDto> moduloResp = mapper.toDto(modulos.getContent());
+        List<AvaliacaoRespDto<QuestaoRespDto>> moduloResp = mapper.toDto(modulos.getContent());
 
-        PageableRespDto<AvaliacaoRespDto> response = PaginacaoUtils.toPageMap(DynamicParameters.get(), (int) modulos.getTotalElements(),
+        PageableRespDto<AvaliacaoRespDto<QuestaoRespDto>> response = PaginacaoUtils.toPageMap(DynamicParameters.get(), (int) modulos.getTotalElements(),
                 filtro.getPageNumber(), modulos.getSize());
 
         response.setContent(moduloResp);
@@ -128,11 +120,18 @@ public class AvaliacaoService {
         return PageRequest.of(pageNumber, pageSize);
     }
 
-    public AvaliacaoRespDto obter(Long id) throws RecursoNaoEncontradoException {
+    public AvaliacaoRespDto<QuestaoRespDto> obter(Long id) throws RecursoNaoEncontradoException {
         AvaliacaoEntity avaliacao = repository.findById(id)
                 .orElseThrow(RecursoNaoEncontradoException::new);
 
         return mapper.toDto(avaliacao);
+    }
+
+    public AvaliacaoRespDto<QuestaoSemRespostaRespDto> obterAvaliacoesSemResposta(Long id) throws RecursoNaoEncontradoException {
+        AvaliacaoEntity avaliacao = repository.findById(id)
+                .orElseThrow(RecursoNaoEncontradoException::new);
+
+        return mapper.toDtoSemResposta(avaliacao);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -146,7 +145,7 @@ public class AvaliacaoService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public AvaliacaoRespDto alterar(Long idAvaliacao, AvaliacaoReqDto request) throws ApplicationException {
+    public AvaliacaoRespDto<QuestaoRespDto> alterar(Long idAvaliacao, AvaliacaoReqDto request) throws ApplicationException {
 
         validarIdModuloIdAvaliacaoRequestPath(idAvaliacao, request);
 

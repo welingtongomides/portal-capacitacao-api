@@ -82,6 +82,7 @@ public abstract class QuemSomosMapper implements BaseGenericObjectMapper {
 	@Mapping(target = "titulo", expression = "java(toString(value, 1))")
 	@Mapping(target = "descricao", expression = "java(fromClobToString(value, 2))")
 	@Mapping(target = "tipo", expression = "java(mapTipoConteudoEnum(value, 3))")
+	@Mapping(target = "exibirNaPagina", expression = "java(toBooleanFromSimNao(value, 4))")
 	public abstract BlocoQuemSomosRespDto toQuemSomosBlocoList(Object value);
 
 	@IterableMapping(qualifiedByName = "toQuemSomosArquivoList")
@@ -91,7 +92,6 @@ public abstract class QuemSomosMapper implements BaseGenericObjectMapper {
 	@Mapping(target = "id", expression = "java(toLong(value, 0))")
 	@Mapping(target = "nome", expression = "java(toString(value, 1))")
 	@Mapping(target = "tipo", expression = "java(mapTipoArquivoEnum(value, 2))")
-	@Mapping(target = "imagem", expression = "java(toByteArray(value, 3))")
 	public abstract ArquivoRespDto toQuemSomosArquivoList(Object value);
 
 	@Named("mapTipoConteudoEnum")

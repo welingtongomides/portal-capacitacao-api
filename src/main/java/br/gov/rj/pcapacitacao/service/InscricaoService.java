@@ -1,36 +1,15 @@
 package br.gov.rj.pcapacitacao.service;
 
-import java.math.BigDecimal;
-import java.time.Duration;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.LocalTime;
-import java.time.format.DateTimeFormatter;
-import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-
-import br.gov.rj.pcapacitacao.model.dto.inscricao.*;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
-
 import br.com.devsuite.spring.dynamicquery.parameters.DynamicParameters;
 import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
 import br.gov.rj.pcapacitacao.exception.ApplicationException;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
 import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
 import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
-import br.gov.rj.pcapacitacao.model.dto.aula.AulaRespDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.*;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.progresso.*;
 import br.gov.rj.pcapacitacao.model.dto.usuario.UsuarioSessaoDto;
-import br.gov.rj.pcapacitacao.model.entity.AndamentoCursoEntity;
-import br.gov.rj.pcapacitacao.model.entity.AulaEntity;
-import br.gov.rj.pcapacitacao.model.entity.ContaEntity;
-import br.gov.rj.pcapacitacao.model.entity.CursoEntity;
-import br.gov.rj.pcapacitacao.model.entity.InscricaoCursoEntity;
-import br.gov.rj.pcapacitacao.model.entity.NumeroInscricaoEntity;
-import br.gov.rj.pcapacitacao.model.entity.TurmaEntity;
+import br.gov.rj.pcapacitacao.model.entity.*;
 import br.gov.rj.pcapacitacao.model.enums.MotivoCancelamentoEnum;
 import br.gov.rj.pcapacitacao.model.enums.StatusAndamentoCursoEnum;
 import br.gov.rj.pcapacitacao.model.enums.StatusInscricaoCursoEnum;
@@ -38,24 +17,33 @@ import br.gov.rj.pcapacitacao.model.enums.TipoInscricaoCursoEnum;
 import br.gov.rj.pcapacitacao.model.mapper.AulaMapper;
 import br.gov.rj.pcapacitacao.model.mapper.InscricaoCursoMapper;
 import br.gov.rj.pcapacitacao.model.mapper.ModuloMapper;
-import br.gov.rj.pcapacitacao.repository.AndamentoCursoRepository;
-import br.gov.rj.pcapacitacao.repository.AulaRepository;
-import br.gov.rj.pcapacitacao.repository.AvaliacaoCursoRepository;
-import br.gov.rj.pcapacitacao.repository.ContaRepository;
-import br.gov.rj.pcapacitacao.repository.CursoRepository;
-import br.gov.rj.pcapacitacao.repository.InscricaoCursoRepository;
-import br.gov.rj.pcapacitacao.repository.ModuloRepository;
-import br.gov.rj.pcapacitacao.repository.NumeroInscricaoRepository;
-import br.gov.rj.pcapacitacao.repository.TurmaRepository;
+import br.gov.rj.pcapacitacao.repository.*;
 import br.gov.rj.pcapacitacao.service.utils.PaginacaoUtils;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.time.Duration;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 @AllArgsConstructor
 @Data
 public class InscricaoService {
+    private final ModuloRepository moduloRepository;
+    private final AulaRepository aulaRepository;
+    private final AulaConteudoRepository aulaConteudoRepository;
+    private final AvaliacaoRepository avaliacaoRepository;
     private MailService mailService;
     private InscricaoCursoRepository inscricaoCursoRepository;
     private ContaRepository contaRepository;
@@ -219,8 +207,8 @@ public class InscricaoService {
 
         if (!(
                 inscricao.getStatusInscricao().equals(StatusInscricaoCursoEnum.PENDENTE)
-                || inscricao.getStatusInscricao().equals(StatusInscricaoCursoEnum.APROVADA)
-            )
+                        || inscricao.getStatusInscricao().equals(StatusInscricaoCursoEnum.APROVADA)
+        )
         ) {
 
         }
@@ -330,7 +318,7 @@ public class InscricaoService {
         }
     }
 
-    @Transactional( propagation = Propagation.REQUIRED )
+    @Transactional(propagation = Propagation.REQUIRED)
     public void incluirLote(TurmaContasReqDto dto) throws RecursoNaoEncontradoException, NegocioException, ApplicationException {
         UsuarioSessaoDto usuario = usuarioSessaoService.obterUsuario();
 
@@ -477,4 +465,168 @@ public class InscricaoService {
 
         return dto;
     }
+
+    public ProgressoCurso progressoCurso(Long idInscricao)
+            throws RecursoNaoEncontradoException {
+
+        //Inscrição / Curso
+        InscricaoCursoEntity inscricao = buscarInscricao(idInscricao);
+        CursoEntity curso = inscricao.getTurma().getCurso();
+
+        //Módulos do curso
+        List<ModuloEntity> modulos = moduloRepository.buscarModulosPublicados(curso.getId());
+        if (modulos.isEmpty()) {
+            return criarResponseCurso(curso);
+        }
+
+        List<Long> idsModulos = modulos.stream()
+                .map(ModuloEntity::getId)
+                .toList();
+
+        //Aulas dos módulos
+        List<AulaEntity> aulas = aulaRepository.buscarAulasPublicadasPorModulos(idsModulos);
+
+        List<Long> idsAulas = aulas.stream()
+                .map(AulaEntity::getId)
+                .toList();
+
+        //Conteúdos das aulas
+        List<AulaConteudoEntity> conteudos = idsAulas.isEmpty()
+                ? List.of()
+                : aulaConteudoRepository.buscarConteudosPorAulas(idsAulas);
+
+        //Avaliações dos módulos
+        List<AvaliacaoEntity> avaliacoes =
+                avaliacaoRepository.buscarAvaliacoesPublicadasPorModulos(idsModulos);
+
+        //Aulas concluídas
+        Set<Long> aulasConcluidas = buscarAulasConcluidas(idInscricao);
+
+        //Agrupamentos
+        Map<Long, List<AulaEntity>> aulasPorModulo =
+                aulas.stream().collect(Collectors.groupingBy(
+                        a -> a.getModulo().getId()
+                ));
+
+        Map<Long, List<AulaConteudoEntity>> conteudosPorAula =
+                conteudos.stream().collect(Collectors.groupingBy(
+                        c -> c.getAula().getId()
+                ));
+
+        Map<Long, List<AvaliacaoEntity>> avaliacoesPorModulo =
+                avaliacoes.stream().collect(Collectors.groupingBy(
+                        a -> a.getModulo().getId()
+                ));
+
+        ProgressoCurso response = criarResponseCurso(curso);
+
+        modulos.forEach(modulo ->
+                response.getModulos().add(
+                        mapModulo(
+                                modulo,
+                                aulasConcluidas,
+                                aulasPorModulo,
+                                conteudosPorAula,
+                                avaliacoesPorModulo
+                        )
+                )
+        );
+
+        return response;
+    }
+
+    private InscricaoCursoEntity buscarInscricao(Long idInscricao) throws RecursoNaoEncontradoException {
+        return inscricaoCursoRepository.findById(idInscricao)
+                .orElseThrow(RecursoNaoEncontradoException::new);
+    }
+
+    private Set<Long> buscarAulasConcluidas(Long idInscricao) {
+        return andamentoCursoRepository.findAllByInscricao(idInscricao).stream()
+                .map(a -> a.getAula().getId())
+                .collect(Collectors.toSet());
+    }
+
+    private ProgressoCurso criarResponseCurso(CursoEntity curso) {
+        ProgressoCurso dto = new ProgressoCurso();
+        dto.setIdCurso(curso.getId());
+        dto.setTituloCurso(curso.getTituloCurso());
+        return dto;
+    }
+
+    private ProgessoModulo mapModulo(
+            ModuloEntity modulo,
+            Set<Long> aulasConcluidas,
+            Map<Long, List<AulaEntity>> aulasPorModulo,
+            Map<Long, List<AulaConteudoEntity>> conteudosPorAula,
+            Map<Long, List<AvaliacaoEntity>> avaliacoesPorModulo
+    ) {
+
+        ProgessoModulo mp = new ProgessoModulo();
+        mp.setIdModulo(modulo.getId());
+        mp.setTituloModulo(modulo.getTitulo());
+
+        List<AulaEntity> aulas =
+                aulasPorModulo.getOrDefault(modulo.getId(), List.of());
+
+        mp.setAulas(
+                aulas.stream()
+                        .map(aula -> mapAula(
+                                aula,
+                                aulasConcluidas,
+                                conteudosPorAula
+                        ))
+                        .toList()
+        );
+
+        mp.setAvaliacoes(
+                avaliacoesPorModulo
+                        .getOrDefault(modulo.getId(), List.of())
+                        .stream()
+                        .map(this::mapAvaliacao)
+                        .toList()
+        );
+
+        return mp;
+    }
+
+    private ProgressoAula mapAula(
+            AulaEntity aula,
+            Set<Long> aulasConcluidas,
+            Map<Long, List<AulaConteudoEntity>> conteudosPorAula
+    ) {
+
+        ProgressoAula ap = new ProgressoAula();
+        ap.setIdAula(aula.getId());
+        ap.setTituloAula(aula.getTitulo());
+        ap.setConcluido(aulasConcluidas.contains(aula.getId()));
+
+        ap.setMateriaisApoio(
+                conteudosPorAula
+                        .getOrDefault(aula.getId(), List.of())
+                        .stream()
+                        .map(this::mapMaterialApoioAula)
+                        .toList()
+        );
+
+        return ap;
+    }
+
+    private ProgressoAvaliacao mapAvaliacao(AvaliacaoEntity avaliacao) {
+        ProgressoAvaliacao ap = new ProgressoAvaliacao();
+        ap.setIdAvaliacao(avaliacao.getId());
+        ap.setTituloAvaliacao(avaliacao.getNome());
+        ap.setTempo(avaliacao.getQuantidadeTempoFinalizarAvaliacao());
+        return ap;
+    }
+
+    private ProgressoAulaMaterialApoio mapMaterialApoioAula(
+            AulaConteudoEntity aulaConteudo) {
+
+        ProgressoAulaMaterialApoio ma = new ProgressoAulaMaterialApoio();
+        ma.setIdArquivo(aulaConteudo.getArquivo().getId());
+        ma.setNmArquivo(aulaConteudo.getArquivo().getNome());
+        ma.setTipoConteudoAula(aulaConteudo.getTipoConteudoAula());
+        return ma;
+    }
+
 }
