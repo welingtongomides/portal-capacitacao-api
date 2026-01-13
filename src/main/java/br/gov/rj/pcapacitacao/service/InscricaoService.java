@@ -16,16 +16,20 @@ import br.gov.rj.pcapacitacao.model.dto.usuario.UsuarioSessaoDto;
 import br.gov.rj.pcapacitacao.model.entity.AndamentoCursoEntity;
 import br.gov.rj.pcapacitacao.model.entity.AulaConteudoEntity;
 import br.gov.rj.pcapacitacao.model.entity.AulaEntity;
+import br.gov.rj.pcapacitacao.model.entity.AvaliacaoCursoEntity;
 import br.gov.rj.pcapacitacao.model.entity.AvaliacaoEntity;
+import br.gov.rj.pcapacitacao.model.entity.AvaliacaoQuestaoEntity;
 import br.gov.rj.pcapacitacao.model.entity.ContaEntity;
 import br.gov.rj.pcapacitacao.model.entity.CursoEntity;
 import br.gov.rj.pcapacitacao.model.entity.InscricaoCursoEntity;
 import br.gov.rj.pcapacitacao.model.entity.ModuloEntity;
 import br.gov.rj.pcapacitacao.model.entity.NumeroInscricaoEntity;
+import br.gov.rj.pcapacitacao.model.entity.QuestaoEntity;
 import br.gov.rj.pcapacitacao.model.entity.TurmaEntity;
 import br.gov.rj.pcapacitacao.model.enums.MotivoCancelamentoEnum;
 import br.gov.rj.pcapacitacao.model.enums.StatusAndamentoCursoEnum;
 import br.gov.rj.pcapacitacao.model.enums.StatusInscricaoCursoEnum;
+import br.gov.rj.pcapacitacao.model.enums.TipoConteudoAulaEnum;
 import br.gov.rj.pcapacitacao.model.enums.TipoInscricaoCursoEnum;
 import br.gov.rj.pcapacitacao.model.mapper.AulaMapper;
 import br.gov.rj.pcapacitacao.model.mapper.AvaliacaoCursoMapper;
@@ -35,6 +39,7 @@ import br.gov.rj.pcapacitacao.repository.AndamentoCursoRepository;
 import br.gov.rj.pcapacitacao.repository.AulaConteudoRepository;
 import br.gov.rj.pcapacitacao.repository.AulaRepository;
 import br.gov.rj.pcapacitacao.repository.AvaliacaoCursoRepository;
+import br.gov.rj.pcapacitacao.repository.AvaliacaoQuestaoRepository;
 import br.gov.rj.pcapacitacao.repository.AvaliacaoRepository;
 import br.gov.rj.pcapacitacao.repository.ContaRepository;
 import br.gov.rj.pcapacitacao.repository.CursoRepository;
@@ -838,5 +843,20 @@ public class InscricaoService {
         pageMap.setContent(itens);
 
         return pageMap;
+    }
+
+    /**
+     * Recupera lista de avaliações do ano baseado em um filtro
+     */
+    public List<AvaliacaoAnoItemDto> pesquisarAvaliacoesAno(PainelAvaliacaoFiltroDto dto) {
+        DynamicParameters parameters = DynamicParameters.get();
+
+        parameters.append("ano", dto.getAno());
+        parameters.append("conta", dto.getConta());
+        parameters.append("curso", dto.getCurso());
+
+        List<AvaliacaoAnoItemDto> itens = mapper.toAvaliacaoItemList(inscricaoCursoRepository.findNative("total-avaliacao-list", parameters));
+
+        return itens;
     }
 }

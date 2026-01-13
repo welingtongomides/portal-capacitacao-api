@@ -5,11 +5,16 @@ import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
 import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
 import br.gov.rj.pcapacitacao.model.dto.inscricao.AndamentoItemRespDto;
 import br.gov.rj.pcapacitacao.model.dto.inscricao.AulaCursoRespDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.AvaliacaoAnoItemDto;
 import br.gov.rj.pcapacitacao.model.dto.inscricao.AvaliacaoCursoRespDto;
 import br.gov.rj.pcapacitacao.model.dto.inscricao.CanceladoFiltroDto;
 import br.gov.rj.pcapacitacao.model.dto.inscricao.CancelamentoRespDto;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricaoAulaReqDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.PainelAvaliacaoFiltroDto;
 import br.gov.rj.pcapacitacao.model.dto.inscricao.ProgressoCursoRespDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.RegistrarAulaReqDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.RegistrarAvaliacaoReqDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.RegistrarTentativaAvaliacaoReqDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.ResultadoAvaliacaoRespDto;
 import br.gov.rj.pcapacitacao.model.dto.inscricao.progresso.ProgressoCurso;
 import br.gov.rj.pcapacitacao.service.InscricaoService;
 import jakarta.validation.Valid;
@@ -21,6 +26,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -112,5 +118,10 @@ public class ProgressoController {
     @GetMapping(path = "/cancelados")
     public ResponseEntity<PageableRespDto<CancelamentoRespDto>> pesquisar(@Valid CanceladoFiltroDto filtro) {
         return ok(inscricaoService.pesquisarCancelado(filtro));
+    }
+
+    @GetMapping(path = "/avaliacoesano")
+    public ResponseEntity<List<AvaliacaoAnoItemDto>> pesquisarAvaliacoesAno(@Valid PainelAvaliacaoFiltroDto dto) {
+        return ok(inscricaoService.pesquisarAvaliacoesAno(dto));
     }
 }

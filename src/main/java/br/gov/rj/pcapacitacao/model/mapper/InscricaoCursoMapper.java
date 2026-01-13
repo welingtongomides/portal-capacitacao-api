@@ -2,6 +2,7 @@ package br.gov.rj.pcapacitacao.model.mapper;
 
 import java.util.List;
 
+import br.gov.rj.pcapacitacao.model.dto.inscricao.AvaliacaoAnoItemDto;
 import br.gov.rj.pcapacitacao.model.dto.inscricao.CancelamentoRespDto;
 import org.mapstruct.IterableMapping;
 import org.mapstruct.Mapper;
@@ -67,4 +68,13 @@ public interface InscricaoCursoMapper extends BaseGenericObjectMapper {
     @Mapping(target = "motivoCancelamento", expression = "java(toInteger(value, 4))")
     @Mapping(target = "dataCancelamento", expression = "java(toLocalDate(value, 5))")
     CancelamentoRespDto toCanceladoItemList(Object value);
+
+    //painel avaliações
+    @IterableMapping(qualifiedByName = "toAvaliacaoItemList")
+    List<AvaliacaoAnoItemDto> toAvaliacaoItemList(List<Object> list);
+
+    @Named("toAvaliacaoItemList")
+    @Mapping(target = "numeroMes", expression = "java(toInteger(value, 0))")
+    @Mapping(target = "valorNota", expression = "java(toInteger(value, 1))")
+    AvaliacaoAnoItemDto toAvaliacaoItemList(Object value);
 }
