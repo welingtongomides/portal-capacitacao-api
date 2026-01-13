@@ -2,6 +2,8 @@ package br.gov.rj.pcapacitacao.model.mapper;
 
 import java.util.List;
 
+import br.gov.rj.pcapacitacao.model.dto.inscricao.AvaliacaoAnoItemDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.CancelamentoRespDto;
 import org.mapstruct.IterableMapping;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -44,7 +46,6 @@ public interface InscricaoCursoMapper extends BaseGenericObjectMapper {
     @Mapping(target = "turma.idCurso", source = "turma.curso.id")
     InscricaoCursoRespDto toDto(InscricaoCursoEntity entity);
 
-
     @IterableMapping(qualifiedByName = "toMapProgressoItemList")
     List<ItemProgressoDto> toMapProgressoItemList(List<Object> list);
 
@@ -55,4 +56,25 @@ public interface InscricaoCursoMapper extends BaseGenericObjectMapper {
     @Mapping(target = "qtAulaRealizada", expression = "java(toInteger(value, 3))")
     ItemProgressoDto toMapProgressoItemList(Object value);
 
+    //painel inscrições canceladas
+    @IterableMapping(qualifiedByName = "toCanceladoItemList")
+    List<CancelamentoRespDto> toCanceladoItemList(List<Object> list);
+
+    @Named("toCanceladoItemList")
+    @Mapping(target = "id", expression = "java(toLong(value, 0))")
+    @Mapping(target = "tituloCurso", expression = "java(toString(value, 1))")
+    @Mapping(target = "nome", expression = "java(toString(value, 2))")
+    @Mapping(target = "cpf", expression = "java(toString(value, 3))")
+    @Mapping(target = "motivoCancelamento", expression = "java(toInteger(value, 4))")
+    @Mapping(target = "dataCancelamento", expression = "java(toLocalDate(value, 5))")
+    CancelamentoRespDto toCanceladoItemList(Object value);
+
+    //painel avaliações
+    @IterableMapping(qualifiedByName = "toAvaliacaoItemList")
+    List<AvaliacaoAnoItemDto> toAvaliacaoItemList(List<Object> list);
+
+    @Named("toAvaliacaoItemList")
+    @Mapping(target = "numeroMes", expression = "java(toInteger(value, 0))")
+    @Mapping(target = "valorNota", expression = "java(toInteger(value, 1))")
+    AvaliacaoAnoItemDto toAvaliacaoItemList(Object value);
 }

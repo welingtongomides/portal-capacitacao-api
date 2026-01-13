@@ -36,7 +36,7 @@ public class TipologiaCursoController {
     private final TipologiaCursoService tipologiaCursoService;
 
     @GetMapping("pesquisa")
-    public ResponseEntity<PageableRespDto<TipologiaRespDto>> pesquisar(TipologiaFiltroDto filtro) {
+    public ResponseEntity<PageableRespDto<TipologiaRespDto>> pesquisar(@Valid TipologiaFiltroDto filtro) {
         return ResponseEntity.ok(tipologiaCursoService.pesquisar(filtro));
     }
 
