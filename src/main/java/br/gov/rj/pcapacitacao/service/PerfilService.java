@@ -52,7 +52,7 @@ public class PerfilService {
 		return permissoes;
 	}
 	
-	public List<FuncionalidadeDto> litarFuncionalidades() {
+	public List<FuncionalidadeDto> listarFuncionalidades() {
 		List<FuncionalidadeDto> funcionalidades = new ArrayList<FuncionalidadeDto>();
 		List<PermissaoDto> permissoes = listarTodasPermissoes();
 		if (permissoes != null) {
@@ -70,6 +70,8 @@ public class PerfilService {
 					funcionalidades.add(funcionalidade);
 				}
 			});
+			
+			funcionalidades.sort(Comparator.comparing(FuncionalidadeDto::getChave));
 		}
 		return funcionalidades;
 	}

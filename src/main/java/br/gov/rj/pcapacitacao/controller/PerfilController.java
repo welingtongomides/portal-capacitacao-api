@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import br.gov.rj.pcapacitacao.model.dto.perfil.FuncionalidadeDto;
 import br.gov.rj.pcapacitacao.model.dto.perfil.PerfilDto;
+import br.gov.rj.pcapacitacao.model.dto.perfil.PermissaoDto;
 import br.gov.rj.pcapacitacao.service.PerfilService;
 import lombok.Data;
 
@@ -28,8 +29,13 @@ public class PerfilController {
 	}
 	
 	@GetMapping(path = "/funcionalidades")
-	public ResponseEntity<List<FuncionalidadeDto>> litarFuncionalidades() {
-		return ResponseEntity.ok(service.litarFuncionalidades());
+	public ResponseEntity<List<FuncionalidadeDto>> listarFuncionalidades() {
+		return ResponseEntity.ok(service.listarFuncionalidades());
+	}
+	
+	@GetMapping(path = "/permissoes")
+	public ResponseEntity<List<PermissaoDto>> listarTodasPermissoes() {
+		return ResponseEntity.ok(service.listarTodasPermissoes());
 	}
 	
 	@GetMapping(path = "/nome/{nome}")
