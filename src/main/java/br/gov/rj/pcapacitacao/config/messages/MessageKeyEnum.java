@@ -182,6 +182,11 @@ public enum MessageKeyEnum {
 	 * MSG060 – O usuario da sessão não possui conta cadastrada.
 	 */
 	MSG061("MSG061"),
+
+	/**
+	 * MSG060 – Numero de tentativas para essa avaliação foi excedido.
+	 */
+	MSG062("MSG062"),
 	
     /**
      * MSG201 - J\u00E1 existe uma tipologia com esse título. Informe um título diferente.

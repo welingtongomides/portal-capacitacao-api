@@ -21,6 +21,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
@@ -40,8 +41,8 @@ public class QuestaoEntity {
     @Column(name = "DS_QUESTAO")
     private String questao;
 
-    @Column(name = "VL_NOTA")
-    private Long valorNota;
+    @Column(name = "VL_NOTA", precision = 4, scale = 2)
+    private BigDecimal valorNota;
 
     @Column(name = "FL_RESPOSTA")
     @Convert(converter = SimNaoBooleanConverter.class)
