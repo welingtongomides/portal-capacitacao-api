@@ -197,6 +197,7 @@ public class ContaService {
 		
 		entity = contaMapper.toEntity(requestDto);
 		entity.setIdKeyCloak(idKeyCloak);
+		entity.setHabilitado(true);
 		entity.setPerfis(perfis);
 		contaRepository.save(entity);
 		
