@@ -15,4 +15,14 @@ public class FuncionalidadeDto {
     private String nome;
     
     private List<PermissaoDto> permissoes;
+    
+	@Override
+	public boolean equals(Object o) {
+		if (this == o)
+			return true;
+		if (o == null || getClass() != o.getClass())
+			return false;
+		FuncionalidadeDto that = (FuncionalidadeDto) o;
+		return java.util.Objects.equals(chave, that.chave);
+	}
 }

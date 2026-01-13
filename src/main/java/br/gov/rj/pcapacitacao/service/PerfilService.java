@@ -52,14 +52,29 @@ public class PerfilService {
 		return permissoes;
 	}
 	
-	public List<FuncionalidadeDto> litarFuncionalidades(){
+	public List<FuncionalidadeDto> litarFuncionalidades() {
 		List<FuncionalidadeDto> funcionalidades = new ArrayList<FuncionalidadeDto>();
 		List<PermissaoDto> permissoes = listarTodasPermissoes();
-		
+		if (permissoes != null) {
+			permissoes.forEach(permissao -> {
+				FuncionalidadeDto funcionalidade = new FuncionalidadeDto();
+				funcionalidade.setChave(obterChaveFuncionalidade(permissao));
+
+				if (funcionalidades.contains(funcionalidade)) {
+					int index = funcionalidades.indexOf(funcionalidade);
+					funcionalidade = funcionalidades.get(index);
+					funcionalidade.getPermissoes().add(permissao);
+				} else {
+					funcionalidade.setPermissoes(new ArrayList<PermissaoDto>());
+					funcionalidade.getPermissoes().add(permissao);
+					funcionalidades.add(funcionalidade);
+				}
+			});
+		}
 		return funcionalidades;
 	}
 	
-	private String obterNomeFuncionalidade(String nomePermissoa) {
-		return null;
+	private String obterChaveFuncionalidade(PermissaoDto permissao) {
+		return permissao.getNome().split("-")[1];
 	}
 }
