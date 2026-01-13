@@ -42,6 +42,7 @@ public interface InscricaoCursoMapper extends BaseGenericObjectMapper {
     InscricaoItemListRespDto toMapItemList(Object value);
 
     @Mapping(target = "turma.nomeCurso", source = "turma.curso.tituloCurso")
+    @Mapping(target = "turma.idCurso", source = "turma.curso.id")
     InscricaoCursoRespDto toDto(InscricaoCursoEntity entity);
 
     @IterableMapping(qualifiedByName = "toMapProgressoItemList")

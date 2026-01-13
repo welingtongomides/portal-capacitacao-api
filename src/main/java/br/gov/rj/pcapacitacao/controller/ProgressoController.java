@@ -46,9 +46,31 @@ public class ProgressoController {
     }
 
     @PostMapping("/{id}/registraraula")
-    public ResponseEntity<Boolean> registrarAula(@PathVariable("id") Long id, @Valid @RequestBody InscricaoAulaReqDto dto)
+    public ResponseEntity<Boolean> registrarAula(@PathVariable("id") Long id,
+                                                 @Valid @RequestBody RegistrarAulaReqDto request)
             throws RecursoNaoEncontradoException, NegocioException {
-        inscricaoService.registrarAula(id, dto);
+        inscricaoService.registrarAula(id, request);
+        return ResponseEntity.ok(Boolean.TRUE);
+    }
+
+    @GetMapping("{id}/tentativa-avaliacao")
+    public ResponseEntity<ResultadoAvaliacaoRespDto> quantidadeTentativasAvalicao(@PathVariable("id") Long id,
+                                                                                  @RequestParam("avaliacaoId") Long avaliacaoId) throws RecursoNaoEncontradoException {
+        ResultadoAvaliacaoRespDto resultado = inscricaoService.quantidadeTentativasAvaliacao(id, avaliacaoId);
+        return ResponseEntity.ok(resultado);
+    }
+
+    @PostMapping("/{id}/registrar-tentativa-avaliacao")
+    public ResponseEntity<Boolean> registrarTentativaAvaliacao(@PathVariable("id") Long id,
+                                                               @Valid @RequestBody RegistrarTentativaAvaliacaoReqDto request) throws RecursoNaoEncontradoException, NegocioException {
+        inscricaoService.registrarTentativaAvaliacao(id, request);
+        return ResponseEntity.ok(Boolean.TRUE);
+    }
+
+    @PostMapping("/{id}/registrar-avaliacao")
+    public ResponseEntity<Boolean> registrarAvaliacao(@PathVariable("id") Long id,
+                                                      @Valid @RequestBody RegistrarAvaliacaoReqDto request) throws RecursoNaoEncontradoException, NegocioException {
+        inscricaoService.registrarAvaliacao(id, request);
         return ResponseEntity.ok(Boolean.TRUE);
     }
 
@@ -60,11 +82,6 @@ public class ProgressoController {
     @GetMapping("{id}/avaliacoes/modulo/{idModulo}")
     public ResponseEntity<List<AvaliacaoCursoRespDto>> obterAvaliacoes(@PathVariable("id") Long id, @PathVariable("idModulo") Long idModulo) {
         return ResponseEntity.ok(inscricaoService.obterAvaliacoes(id, idModulo));
-    }
-
-    @PostMapping("/{id}/registraravaliacao")
-    public ResponseEntity<Boolean> registrarAvaliacao(@PathVariable("id") Long id) {
-        return ResponseEntity.ok(Boolean.TRUE);
     }
 
     @GetMapping("/{id}/listar")
