@@ -7,8 +7,8 @@ from (select t.*, rownum rw
                      inner join tb_curso cur on cur.id_curso = t.id_curso
             where 1 = 1
               and ic.dt_cancelamento is not null
-              and ((:dtInicio is null or ic.dt_cancelamento >= :dtInicio))
-              and ((:dtFim is null or ic.dt_cancelamento <= :dtFim))
+              and ((:dtInicio is null or trunc(ic.dt_cancelamento) >= :dtInicio))
+              and ((:dtFim is null or trunc(ic.dt_cancelamento) <= :dtFim))
               and ((:curso is null or t.id_curso = :curso))
               and ((:motivo is null or ic.st_motivo_cancelamento = :motivo))
               and ((:conta is null or ic.id_conta = :conta))
