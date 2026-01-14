@@ -9,8 +9,9 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import br.gov.rj.pcapacitacao.exception.ApplicationException;
+import br.gov.rj.pcapacitacao.model.dto.perfil.FuncionalidadeDto;
 import br.gov.rj.pcapacitacao.model.dto.perfil.PerfilDto;
+import br.gov.rj.pcapacitacao.model.dto.perfil.PermissaoDto;
 import br.gov.rj.pcapacitacao.service.PerfilService;
 import lombok.Data;
 
@@ -25,6 +26,16 @@ public class PerfilController {
 	@GetMapping
 	public ResponseEntity<List<PerfilDto>> listarPerfis() {
 		return ResponseEntity.ok(service.listarPerfis());
+	}
+	
+	@GetMapping(path = "/funcionalidades")
+	public ResponseEntity<List<FuncionalidadeDto>> listarFuncionalidades() {
+		return ResponseEntity.ok(service.listarFuncionalidades());
+	}
+	
+	@GetMapping(path = "/permissoes")
+	public ResponseEntity<List<PermissaoDto>> listarTodasPermissoes() {
+		return ResponseEntity.ok(service.listarTodasPermissoes());
 	}
 	
 	@GetMapping(path = "/nome/{nome}")
