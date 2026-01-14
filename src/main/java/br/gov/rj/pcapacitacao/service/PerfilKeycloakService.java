@@ -218,6 +218,6 @@ public class PerfilKeycloakService {
 	}
 
 	private PermissaoDto convertPermissao(RoleRepresentation role) {
-		return new PermissaoDto(role.getId(), role.getName(), role.getDescription());
+		return new PermissaoDto(role.getId(), role.getName(), role.getDescription(), null);
 	}
 }

@@ -53,13 +53,30 @@ public class PerfilService {
 		return permissoes;
 	}
 	
+	public List<PermissaoDto> listarPermissoesPerfil(String perfilId) throws NegocioException {
+		return perfilKeycloakService.listarPermissoesPerfil(perfilId); 
+	}
+	
 	public List<FuncionalidadeDto> listarFuncionalidades() {
+		return listarFuncionalidades(null);
+	}
+	
+	public List<FuncionalidadeDto> listarFuncionalidadesPerfil(String perfilId) throws NegocioException{
+		return listarFuncionalidades(listarPermissoesPerfil(perfilId));
+	}
+	
+	private List<FuncionalidadeDto> listarFuncionalidades(List<PermissaoDto> permissoesPerfil) {
 		List<FuncionalidadeDto> funcionalidades = new ArrayList<FuncionalidadeDto>();
 		List<PermissaoDto> permissoes = listarTodasPermissoes();
 		if (permissoes != null) {
 			permissoes.forEach(permissao -> {
 				FuncionalidadeDto funcionalidade = new FuncionalidadeDto();
 				funcionalidade.setChave(obterChaveFuncionalidade(permissao));
+				permissao.setSelecionando(false);
+				
+				if(permissoesPerfil !=  null) {
+					permissao.setSelecionando(permissoesPerfil.contains(permissao));
+				}
 
 				if (funcionalidades.contains(funcionalidade)) {
 					int index = funcionalidades.indexOf(funcionalidade);
@@ -74,8 +91,10 @@ public class PerfilService {
 			
 			funcionalidades.sort(Comparator.comparing(FuncionalidadeDto::getChave));
 		}
+		
 		return funcionalidades;
 	}
+	
 	
 	public String criarPerfil(String nome) throws NegocioException {
 		return perfilKeycloakService.criarPerfil(nome);
@@ -88,7 +107,6 @@ public class PerfilService {
 	public String consultarNomePerfil(String perfilId) throws NegocioException {
 		return perfilKeycloakService.consultarNomePerfil(perfilId);
 	}
-
 	
 	public void removerPerfil(String perfilId) throws NegocioException {
 		perfilKeycloakService.removerPerfil(perfilId);

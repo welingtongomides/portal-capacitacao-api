@@ -4,25 +4,17 @@ import java.util.List;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class FuncionalidadeDto {
+	@EqualsAndHashCode.Include
+	private String chave;
+	private String nome;
 
-    private String chave;
-    private String nome;
-    
-    private List<PermissaoDto> permissoes;
-    
-	@Override
-	public boolean equals(Object o) {
-		if (this == o)
-			return true;
-		if (o == null || getClass() != o.getClass())
-			return false;
-		FuncionalidadeDto that = (FuncionalidadeDto) o;
-		return java.util.Objects.equals(chave, that.chave);
-	}
+	private List<PermissaoDto> permissoes;
 }
