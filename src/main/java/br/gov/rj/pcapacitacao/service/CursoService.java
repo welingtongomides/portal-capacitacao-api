@@ -1,44 +1,29 @@
 package br.gov.rj.pcapacitacao.service;
 
-import java.util.List;
-import java.util.Objects;
-import java.util.stream.Collectors;
-
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import br.com.devsuite.spring.dynamicquery.parameters.DynamicParameters;
 import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
 import br.gov.rj.pcapacitacao.exception.ApplicationException;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
 import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
 import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
-import br.gov.rj.pcapacitacao.model.dto.curso.CursoFiltroDto;
-import br.gov.rj.pcapacitacao.model.dto.curso.CursoItemRespDto;
-import br.gov.rj.pcapacitacao.model.dto.curso.CursoItemTrilhaRespDto;
-import br.gov.rj.pcapacitacao.model.dto.curso.CursoReqDto;
-import br.gov.rj.pcapacitacao.model.dto.curso.CursoRespDto;
-import br.gov.rj.pcapacitacao.model.dto.curso.CursoTipologiaRespDto;
-import br.gov.rj.pcapacitacao.model.entity.ArquivoEntity;
-import br.gov.rj.pcapacitacao.model.entity.CursoEntity;
-import br.gov.rj.pcapacitacao.model.entity.CursoTipologiaEntity;
-import br.gov.rj.pcapacitacao.model.entity.TipologiaTrilhaEntity;
-import br.gov.rj.pcapacitacao.model.entity.TurmaEntity;
+import br.gov.rj.pcapacitacao.model.dto.curso.*;
+import br.gov.rj.pcapacitacao.model.dto.usuario.UsuarioSessaoDto;
+import br.gov.rj.pcapacitacao.model.entity.*;
 import br.gov.rj.pcapacitacao.model.enums.StatusTurmaEnum;
 import br.gov.rj.pcapacitacao.model.mapper.CursoMapper;
 import br.gov.rj.pcapacitacao.model.mapper.CursoTrilhaMapper;
-import br.gov.rj.pcapacitacao.repository.AulaRepository;
-import br.gov.rj.pcapacitacao.repository.AvaliacaoRepository;
-import br.gov.rj.pcapacitacao.repository.CursoRepository;
-import br.gov.rj.pcapacitacao.repository.CursoTipologiaRepository;
-import br.gov.rj.pcapacitacao.repository.InscricaoCursoRepository;
-import br.gov.rj.pcapacitacao.repository.ModuloRepository;
-import br.gov.rj.pcapacitacao.repository.TipologiaTrilhaRepository;
-import br.gov.rj.pcapacitacao.repository.TurmaRepository;
+import br.gov.rj.pcapacitacao.repository.*;
 import br.gov.rj.pcapacitacao.service.utils.PaginacaoUtils;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 @Service
 @AllArgsConstructor
@@ -49,13 +34,14 @@ public class CursoService {
     private final ModuloRepository moduloRepository;
     private final AulaRepository aulaRepository;
     private final AvaliacaoRepository avaliacaoRepository;
+    private final CursoContaRepository cursoContaRepository;
     private CursoRepository cursoRepository;
+    private ContaRepository contaRepository;
     private TipologiaTrilhaRepository tipologiaTrilhaRepository;
     private CursoMapper mapper;
     private ArquivoService arquivoService;
     private CursoTrilhaMapper mapperCursoTrilha;
-    private final CursoContaService cursoContaService;
-
+    private final UsuarioSessaoService usuarioSessaoService;
 
     public List<CursoTipologiaRespDto> obterCursoPorTipologia(Long id) {
         DynamicParameters parameters = DynamicParameters.get();
@@ -78,6 +64,50 @@ public class CursoService {
         CursoEntity entity = mapper.toEntity(request);
         entity.setArquivoImagemCapa(arquivoEntity);
 
+        vinculaTipologias(request, entity);
+        vinculaMantenedoresCurso(request, entity);
+        CursoEntity saved = cursoRepository.save(entity);
+
+        return mapper.toDto(saved);
+    }
+
+    private void vinculaMantenedoresCurso(CursoReqDto request, CursoEntity entity) throws ApplicationException {
+        //vincula o curso a conta logada na sessão
+        CursoContaEntity cursoContaUsuarioSessao = vinculaCursoContaUsuarioSessao(entity);
+        entity.getMantenedores().add(cursoContaUsuarioSessao);
+
+        if (request.getMantenedores() != null) {
+            List<ContaEntity> contas = contaRepository.findAllById(request.getMantenedores());
+            List<CursoContaEntity> contasMantenedoras = contas.stream().map(contaEntity -> {
+                CursoContaEntity cursoContaEntity = new CursoContaEntity();
+                cursoContaEntity.setDataCriacao(LocalDateTime.now());
+                cursoContaEntity.setConta(contaEntity);
+                cursoContaEntity.setCurso(entity);
+                return cursoContaEntity;
+            }).toList();
+
+            entity.getMantenedores().addAll(contasMantenedoras);
+        }
+    }
+
+    public CursoContaEntity vinculaCursoContaUsuarioSessao(CursoEntity curso) throws ApplicationException {
+
+        UsuarioSessaoDto usuarioSessao = usuarioSessaoService.obterUsuario();
+
+        if (usuarioSessao.getIdConta() == null) {
+            throw new NegocioException(MessageKeyEnum.MSG061);
+        }
+
+        ContaEntity conta = contaRepository.findById(usuarioSessao.getIdConta()).orElseThrow(() -> new NegocioException(MessageKeyEnum.MSG061));
+
+        CursoContaEntity cursoContaEntity = new CursoContaEntity();
+        cursoContaEntity.setCurso(curso);
+        cursoContaEntity.setConta(conta);
+
+        return cursoContaEntity;
+    }
+
+    private void vinculaTipologias(CursoReqDto request, CursoEntity entity) {
         List<CursoTipologiaEntity> tipologias = request.getTipologias().stream()
                 .map(idTipologia -> tipologiaTrilhaRepository.findById(idTipologia)
                         .map(tipologia -> {
@@ -90,13 +120,6 @@ public class CursoService {
                 .filter(Objects::nonNull)
                 .collect(Collectors.toList());
         entity.setTipologias(tipologias);
-
-        CursoEntity saved = cursoRepository.save(entity);
-
-        //vincula o curso a conta logada na sessão
-        cursoContaService.vincularCursoContaLogada(saved);
-
-        return mapper.toDto(saved);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -122,6 +145,7 @@ public class CursoService {
 
         mapper.updateEntityFromDto(entity, request);
         entity.getTipologias().clear();
+        entity.getMantenedores().clear();
         cursoRepository.flush();
 
         for (Long idTipologia : request.getTipologias()) {
@@ -134,6 +158,8 @@ public class CursoService {
             cursoTipologia.setTipologia(tipologia);
             entity.getTipologias().add(cursoTipologia);
         }
+
+        vinculaMantenedoresCurso(request, entity);
 
         return mapper.toDto(cursoRepository.save(entity));
     }
