@@ -15,6 +15,7 @@ public class InscricaoFiltroDto {
     private String nomeConta;
     private Long idConta;
     private Integer status;
+    private Integer percentual;
     private Integer andamento;
     private String cpf;
     private String sortColumn;
