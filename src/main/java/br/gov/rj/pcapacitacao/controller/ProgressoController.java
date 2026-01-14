@@ -2,14 +2,7 @@ package br.gov.rj.pcapacitacao.controller;
 
 import br.gov.rj.pcapacitacao.exception.NegocioException;
 import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.AndamentoItemRespDto;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.AulaCursoRespDto;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.AvaliacaoCursoRespDto;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.ProgressoCursoRespDto;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.RegistrarAulaReqDto;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.RegistrarAvaliacaoReqDto;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.RegistrarTentativaAvaliacaoReqDto;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.ResultadoAvaliacaoRespDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.*;
 import br.gov.rj.pcapacitacao.model.dto.inscricao.progresso.ProgressoCurso;
 import br.gov.rj.pcapacitacao.service.InscricaoService;
 import jakarta.validation.Valid;
@@ -67,10 +60,9 @@ public class ProgressoController {
     }
 
     @PostMapping("/{id}/registrar-avaliacao")
-    public ResponseEntity<Boolean> registrarAvaliacao(@PathVariable("id") Long id,
-                                                      @Valid @RequestBody RegistrarAvaliacaoReqDto request) throws RecursoNaoEncontradoException, NegocioException {
-        inscricaoService.registrarAvaliacao(id, request);
-        return ResponseEntity.ok(Boolean.TRUE);
+    public ResponseEntity<RegistrarAvaliacaoRespDto> registrarAvaliacao(@PathVariable("id") Long id,
+                                                                        @Valid @RequestBody RegistrarAvaliacaoReqDto request) throws RecursoNaoEncontradoException, NegocioException {
+        return ResponseEntity.ok(inscricaoService.registrarAvaliacao(id, request));
     }
 
     @GetMapping("{id}/aulas/modulo/{idModulo}")
