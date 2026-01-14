@@ -1,15 +1,14 @@
 package br.gov.rj.pcapacitacao.service;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+import br.gov.rj.pcapacitacao.model.dto.perfil.FuncionalidadeDto;
 import br.gov.rj.pcapacitacao.model.dto.perfil.PerfilDto;
-import br.gov.rj.pcapacitacao.model.mapper.ContaMapper;
-import br.gov.rj.pcapacitacao.repository.ContaPerfilRepository;
-import br.gov.rj.pcapacitacao.repository.ContaRepository;
-import br.gov.rj.pcapacitacao.repository.InscricaoCursoRepository;
+import br.gov.rj.pcapacitacao.model.dto.perfil.PermissaoDto;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
@@ -17,10 +16,15 @@ import lombok.Data;
 @AllArgsConstructor
 @Data
 public class PerfilService {
-	final PerfilKeycloakService perfilKeycloakService;
-
+	private final PerfilKeycloakService perfilKeycloakService;
+	private static final String PERMISSAO_ADMINISTRADOR= "default-roles-pcapacitacao-realm";
+	
 	public List<PerfilDto> listarPerfis() {
-		return perfilKeycloakService.listarPerfis();
+		List<PerfilDto> perfis = perfilKeycloakService.listarPerfis();
+		if(perfis != null) {
+			perfis.sort(Comparator.comparing(PerfilDto::getNome));
+		}
+		return perfis;
 	}
 
 	public List<PerfilDto> listarPerfis(String nome) {
@@ -32,9 +36,47 @@ public class PerfilService {
 					perfisFiltrado.add(perfil);
 				}
 			});
+			
+			perfisFiltrado.sort(Comparator.comparing(PerfilDto::getNome));
 		}
 
 		return perfisFiltrado;
 	}
 
+	public List<PermissaoDto> listarTodasPermissoes() {
+		List<PermissaoDto> permissoes = perfilKeycloakService.listarTodasPermissoes();
+		
+		if(permissoes != null) {
+			permissoes.removeIf(p -> p.getNome().equals(PERMISSAO_ADMINISTRADOR));
+		}
+		return permissoes;
+	}
+	
+	public List<FuncionalidadeDto> listarFuncionalidades() {
+		List<FuncionalidadeDto> funcionalidades = new ArrayList<FuncionalidadeDto>();
+		List<PermissaoDto> permissoes = listarTodasPermissoes();
+		if (permissoes != null) {
+			permissoes.forEach(permissao -> {
+				FuncionalidadeDto funcionalidade = new FuncionalidadeDto();
+				funcionalidade.setChave(obterChaveFuncionalidade(permissao));
+
+				if (funcionalidades.contains(funcionalidade)) {
+					int index = funcionalidades.indexOf(funcionalidade);
+					funcionalidade = funcionalidades.get(index);
+					funcionalidade.getPermissoes().add(permissao);
+				} else {
+					funcionalidade.setPermissoes(new ArrayList<PermissaoDto>());
+					funcionalidade.getPermissoes().add(permissao);
+					funcionalidades.add(funcionalidade);
+				}
+			});
+			
+			funcionalidades.sort(Comparator.comparing(FuncionalidadeDto::getChave));
+		}
+		return funcionalidades;
+	}
+	
+	private String obterChaveFuncionalidade(PermissaoDto permissao) {
+		return permissao.getNome().split("-")[1];
+	}
 }
