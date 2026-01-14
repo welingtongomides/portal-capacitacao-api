@@ -30,6 +30,4 @@ public class BlocoQuemSomosReqDto {
     private TipoConteudoEnum tipo;
     private List<ArquivoReqDto> arquivos;
 
-
-
 }

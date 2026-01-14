@@ -37,6 +37,10 @@ public enum MessageKeyEnum {
 	 */
 	MSG022("MSG022"),
 
+	/**
+	 * MSG023 – Perfil ja cadastrado
+	 */
+	MSG023("MSG023"),
 
 	/**
 	 * MSG030 – Erro na inclusão do UsuarioKeyCloak.
