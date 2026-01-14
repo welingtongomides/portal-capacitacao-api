@@ -2,6 +2,8 @@ package br.gov.rj.pcapacitacao.controller.pub;
 
 import static org.springframework.http.ResponseEntity.ok;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -33,4 +35,10 @@ public class TrilhaPublicoController {
     public ResponseEntity<PageableRespDto<TrilhaAprendizagemItemRespDto>> pesquisar(@Valid TrilhaAprendizagemFiltroDto filtro) {
         return ok(trilhaService.pesquisarExterno(filtro));
     }
+    
+    @GetMapping(path = "/curso/{idCurso}")
+    public ResponseEntity<List<TrilhaAprendizagemItemRespDto>> obterTrilhaPorCurso(@PathVariable("idCurso") Long idCurso) throws ApplicationException {
+        return ok(trilhaService.obterTrilhaPorCurso(idCurso));
+    }
+    
 }

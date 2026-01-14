@@ -2,14 +2,9 @@ package br.gov.rj.pcapacitacao.controller;
 
 import br.gov.rj.pcapacitacao.exception.NegocioException;
 import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
-import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
 import br.gov.rj.pcapacitacao.model.dto.inscricao.AndamentoItemRespDto;
 import br.gov.rj.pcapacitacao.model.dto.inscricao.AulaCursoRespDto;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.AvaliacaoAnoItemDto;
 import br.gov.rj.pcapacitacao.model.dto.inscricao.AvaliacaoCursoRespDto;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.CanceladoFiltroDto;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.CancelamentoRespDto;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.PainelAvaliacaoFiltroDto;
 import br.gov.rj.pcapacitacao.model.dto.inscricao.ProgressoCursoRespDto;
 import br.gov.rj.pcapacitacao.model.dto.inscricao.RegistrarAulaReqDto;
 import br.gov.rj.pcapacitacao.model.dto.inscricao.RegistrarAvaliacaoReqDto;
@@ -30,8 +25,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
-
-import static org.springframework.http.ResponseEntity.ok;
 
 @RestController
 @RequestMapping("/progresso")
@@ -113,15 +106,5 @@ public class ProgressoController {
     @GetMapping("/{id}/cursoabandonado")
     public ResponseEntity<Boolean> obterCursoAbandonado(@PathVariable("id") Long id) throws RecursoNaoEncontradoException {
         return ResponseEntity.ok(inscricaoService.obterCursoAbandonado(id));
-    }
-
-    @GetMapping(path = "/cancelados")
-    public ResponseEntity<PageableRespDto<CancelamentoRespDto>> pesquisar(@Valid CanceladoFiltroDto filtro) {
-        return ok(inscricaoService.pesquisarCancelado(filtro));
-    }
-
-    @GetMapping(path = "/avaliacoesano")
-    public ResponseEntity<List<AvaliacaoAnoItemDto>> pesquisarAvaliacoesAno(@Valid PainelAvaliacaoFiltroDto dto) {
-        return ok(inscricaoService.pesquisarAvaliacoesAno(dto));
     }
 }

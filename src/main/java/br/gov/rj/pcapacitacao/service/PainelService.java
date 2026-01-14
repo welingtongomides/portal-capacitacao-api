@@ -1,6 +1,8 @@
 package br.gov.rj.pcapacitacao.service;
 
 import br.com.devsuite.spring.dynamicquery.parameters.DynamicParameters;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.AvaliacaoAnoItemDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.PainelAvaliacaoFiltroDto;
 import br.gov.rj.pcapacitacao.model.dto.painel.PainelAdmDto;
 import br.gov.rj.pcapacitacao.model.dto.painel.PainelFiltroDto;
 import br.gov.rj.pcapacitacao.model.dto.painel.TotalInscricaoDto;
@@ -12,6 +14,7 @@ import lombok.Data;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.List;
 
 @Service
 @AllArgsConstructor
@@ -19,6 +22,7 @@ import java.util.ArrayList;
 public class PainelService {
     private PainelMapper mapper;
     private InscricaoCursoRepository inscricaoCursoRepository;
+
 
     public PainelAdmDto obterDadosPainelAdmin(PainelFiltroDto filtro) {
         PainelAdmDto painelAdmDto = new PainelAdmDto();
@@ -83,5 +87,21 @@ public class PainelService {
         parameters.append("dataFimCurso", filtro.getDataFimCurso());
 
         return parameters;
+    }
+
+
+    /**
+     * Recupera lista de avaliações do ano baseado em um filtro
+     */
+    public List<AvaliacaoAnoItemDto> pesquisarAvaliacoesAno(PainelAvaliacaoFiltroDto dto) {
+        DynamicParameters parameters = DynamicParameters.get();
+
+        parameters.append("ano", dto.getAno());
+        parameters.append("conta", dto.getConta());
+        parameters.append("curso", dto.getCurso());
+
+        List<AvaliacaoAnoItemDto> itens = mapper.toAvaliacaoItemList(inscricaoCursoRepository.findNative("total-avaliacao-list", parameters));
+
+        return itens;
     }
 }

@@ -39,7 +39,8 @@ public class ResourceServerConfig {
 						"/v3/api-docs/**",
 						"/catalogo-curso/**",
 						"/tipologias/listar/**",
-						"/arquivo/preview/**"
+						"/arquivo/preview/**",
+						"/turmas/curso/**"
 						)
 						.permitAll().anyRequest().authenticated())
 

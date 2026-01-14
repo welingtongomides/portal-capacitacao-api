@@ -41,9 +41,9 @@ import lombok.extern.slf4j.Slf4j;
 public class UsuarioKeyCloakService {
 
 	private static final String SENHA_DEFAULT = "Portal123@";
-	private static final String PERFIL_ADMINISTRADOR= "adminstrador";
-	private static final String PERFIL_ALUNO = "aluno";
-	private static final String PERFIL_INSTRUTOR = "instrutor";
+	public static final String PERFIL_ADMINISTRADOR= "adminstrador";
+	public static final String PERFIL_ALUNO = "aluno";
+	public static final String PERFIL_INSTRUTOR = "instrutor";
 	
 	@Autowired
 	private final Keycloak keycloak;

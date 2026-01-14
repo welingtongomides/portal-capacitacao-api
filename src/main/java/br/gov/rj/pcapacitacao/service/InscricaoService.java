@@ -70,7 +70,6 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import static org.apache.commons.lang3.math.NumberUtils.INTEGER_ONE;
-import static org.apache.commons.lang3.math.NumberUtils.INTEGER_ZERO;
 
 @Service
 @AllArgsConstructor
@@ -454,6 +453,14 @@ public class InscricaoService {
         parameters.appendLike("nomeConta", nome);
         parameters.append("status", filtro.getStatus());
         parameters.append("cpf", filtro.getCpf());
+        if (filtro.getAndamento() != null) {
+            if (filtro.getAndamento().equals(StatusAndamentoCursoEnum.CANCELADO.getCodigo())) {
+                parameters.append("numandamento", 4);
+            } else {
+                parameters.append("andamento", filtro.getAndamento());
+            }
+        }
+        parameters.append("percentual", filtro.getPercentual());
 
         if (usuario != null && usuario.isAluno()) {
             parameters.append("conta", usuario.getIdConta());
@@ -465,11 +472,6 @@ public class InscricaoService {
         PageableRespDto<InscricaoItemListRespDto> pageMap = PaginacaoUtils.toPageMap(parameters, count, filtro.getPageNumber(), filtro.getPageSize());
 
         List<InscricaoItemListRespDto> itens = mapper.toMapItemList(inscricaoCursoRepository.findNative("inscricao-paginado", parameters));
-        ProgressoCursoRespDto progresso;
-        for (InscricaoItemListRespDto dto : itens) {
-            progresso = obterProgressoCurso(dto.getId());
-            dto.setProgresso(progresso.getPercentProgresso());
-        }
         pageMap.setContent(itens);
 
         return pageMap;
@@ -555,6 +557,8 @@ public class InscricaoService {
 
         if (andamento != null) {
             inscricao.setIdUltimoAndamento(null);
+            inscricao.setStatusAndamento(StatusAndamentoCursoEnum.NAOINICIADO);
+            inscricaoCursoRepository.save(inscricao);
             andamentoCursoRepository.delete(andamento);
             return;
         }
@@ -566,6 +570,7 @@ public class InscricaoService {
 
         andamento = andamentoCursoRepository.save(andamento);
         inscricao.setIdUltimoAndamento(andamento.getId());
+        inscricao.setStatusAndamento(StatusAndamentoCursoEnum.EMANDAMENTO);
         inscricaoCursoRepository.save(inscricao);
     }
 
@@ -845,18 +850,5 @@ public class InscricaoService {
         return pageMap;
     }
 
-    /**
-     * Recupera lista de avaliações do ano baseado em um filtro
-     */
-    public List<AvaliacaoAnoItemDto> pesquisarAvaliacoesAno(PainelAvaliacaoFiltroDto dto) {
-        DynamicParameters parameters = DynamicParameters.get();
 
-        parameters.append("ano", dto.getAno());
-        parameters.append("conta", dto.getConta());
-        parameters.append("curso", dto.getCurso());
-
-        List<AvaliacaoAnoItemDto> itens = mapper.toAvaliacaoItemList(inscricaoCursoRepository.findNative("total-avaliacao-list", parameters));
-
-        return itens;
-    }
 }

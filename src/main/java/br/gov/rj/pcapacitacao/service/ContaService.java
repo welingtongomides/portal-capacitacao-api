@@ -4,7 +4,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
+import br.gov.rj.pcapacitacao.model.dto.perfil.PerfilDto;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -342,6 +345,16 @@ public class ContaService {
 		}
 		return false;
 		
-	} 
-	
+	}
+
+	public List<ContaRespDto> listaContasPerfisMantenedores() {
+		List<PerfilDto> perfis = perfilKeycloakService.listarPerfis();
+		List<String> perfisAdmInstrutor = perfis.stream().filter(p ->
+								p.getNome().equalsIgnoreCase(UsuarioKeyCloakService.PERFIL_ADMINISTRADOR) ||
+								p.getNome().equalsIgnoreCase(UsuarioKeyCloakService.PERFIL_INSTRUTOR))
+				.toList().stream().map(PerfilDto::getId)
+				.toList();
+		List<ContaEntity> contasComPerfisKeycloak = contaRepository.findContasComPerfisKeycloak(perfisAdmInstrutor);
+		return contaMapper.toDtoList(contasComPerfisKeycloak);
+	}
 }

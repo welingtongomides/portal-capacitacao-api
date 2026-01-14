@@ -1,8 +1,19 @@
 package br.gov.rj.pcapacitacao.controller;
 
+import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
+import br.gov.rj.pcapacitacao.model.dto.comentario.ComentarioFiltroDto;
+import br.gov.rj.pcapacitacao.model.dto.comentario.TotalComentarioRespDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.AvaliacaoAnoItemDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.CanceladoFiltroDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.CancelamentoRespDto;
+import br.gov.rj.pcapacitacao.model.dto.comentario.ComentarioRespDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.PainelAvaliacaoFiltroDto;
 import br.gov.rj.pcapacitacao.model.dto.painel.PainelAdmDto;
 import br.gov.rj.pcapacitacao.model.dto.painel.PainelFiltroDto;
+import br.gov.rj.pcapacitacao.service.ComentarioService;
+import br.gov.rj.pcapacitacao.service.InscricaoService;
 import br.gov.rj.pcapacitacao.service.PainelService;
+import jakarta.validation.Valid;
 import lombok.Data;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -10,15 +21,43 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
+
+import static org.springframework.http.ResponseEntity.ok;
+
 @RestController
 @RequestMapping("/painel")
 @Data
 public class PainelController {
     @Autowired
     PainelService painelService;
+    @Autowired
+    InscricaoService inscricaoService;
+    @Autowired
+    ComentarioService comentarioService;
 
-    @GetMapping("/admin")
+    @GetMapping("/admin/inscricoes")
     public ResponseEntity<PainelAdmDto> obterPainelAdmin(PainelFiltroDto filtro) {
         return ResponseEntity.ok(painelService.obterDadosPainelAdmin(filtro));
+    }
+
+    @GetMapping(path = "/admin/cancelados")
+    public ResponseEntity<PageableRespDto<CancelamentoRespDto>> pesquisarCancelados(@Valid CanceladoFiltroDto filtro) {
+        return ok(inscricaoService.pesquisarCancelado(filtro));
+    }
+
+    @GetMapping(path = "/admin/comentarios")
+    public ResponseEntity<PageableRespDto<ComentarioRespDto>> pesquisarComentarios(ComentarioFiltroDto filtro) {
+        return ok(comentarioService.pesquisar(filtro));
+    }
+
+    @GetMapping(path = "/admin/totalcomentarios")
+    public ResponseEntity<TotalComentarioRespDto> pesquisarTotalComentarios() {
+        return ok(comentarioService.pesquisarTotalComentarios());
+    }
+
+    @GetMapping(path = "/admin/avaliacoesano")
+    public ResponseEntity<List<AvaliacaoAnoItemDto>> pesquisarAvaliacoesAno(@Valid PainelAvaliacaoFiltroDto dto) {
+        return ok(painelService.pesquisarAvaliacoesAno(dto));
     }
 }
