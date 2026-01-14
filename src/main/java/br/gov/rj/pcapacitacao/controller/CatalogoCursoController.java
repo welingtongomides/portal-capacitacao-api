@@ -41,7 +41,7 @@ public class CatalogoCursoController {
 	
 	@GetMapping(path = "/lista-trilha-aprendizagem")
     public ResponseEntity<List<TrilhaAprendizagemDto>> listarTrilhaAprendizagem() {
-        return ok(catalogoCursoService.listaTrilhaAprendizagem());
+        return ok(catalogoCursoService.listaTrilhasPublicadas());
     }
 	
 	@GetMapping(path = "/paginado")

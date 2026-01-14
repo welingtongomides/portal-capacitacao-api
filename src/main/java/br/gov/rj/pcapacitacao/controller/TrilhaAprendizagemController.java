@@ -2,6 +2,7 @@ package br.gov.rj.pcapacitacao.controller;
 
 import static org.springframework.http.ResponseEntity.ok;
 
+import br.gov.rj.pcapacitacao.model.dto.trilhaaprendizagem.TrilhaAprendizagemDto;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -23,6 +24,8 @@ import br.gov.rj.pcapacitacao.model.dto.trilhaaprendizagem.TrilhaAprendizagemRes
 import br.gov.rj.pcapacitacao.service.TrilhaAprendizagemService;
 import jakarta.validation.Valid;
 import lombok.Data;
+
+import java.util.List;
 
 
 @RestController
@@ -61,5 +64,10 @@ public class TrilhaAprendizagemController {
     public ResponseEntity<Void> remover(@PathVariable("id") Long id) throws ApplicationException {
         trilhaService.excluir(id);
         return ResponseEntity.ok().build();
+    }
+
+    @GetMapping(path = "/listar")
+    public ResponseEntity<List<TrilhaAprendizagemDto>> listarTrilhaAprendizagem() {
+        return ok(trilhaService.listarTrilhas());
     }
 }
