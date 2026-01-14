@@ -1,21 +1,19 @@
 package br.gov.rj.pcapacitacao.model.mapper;
 
-import java.util.List;
-
+import br.gov.rj.pcapacitacao.model.dto.avaliacao.QuestaoReqDto;
+import br.gov.rj.pcapacitacao.model.dto.avaliacao.QuestaoRespDto;
+import br.gov.rj.pcapacitacao.model.dto.avaliacao.QuestaoSemRespostaRespDto;
+import br.gov.rj.pcapacitacao.model.entity.QuestaoEntity;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 import org.mapstruct.Named;
 import org.mapstruct.ReportingPolicy;
 
-import br.gov.rj.pcapacitacao.model.dto.avaliacao.QuestaoReqDto;
-import br.gov.rj.pcapacitacao.model.dto.avaliacao.QuestaoRespDto;
-import br.gov.rj.pcapacitacao.model.dto.avaliacao.QuestaoSemRespostaRespDto;
-import br.gov.rj.pcapacitacao.model.entity.QuestaoEntity;
+import java.util.List;
 
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface QuestaoMapper {
-
     void updateEntityFromDto(@MappingTarget QuestaoEntity entity, QuestaoReqDto dto);
 
     QuestaoEntity toEntity(QuestaoReqDto modulo);
@@ -29,5 +27,4 @@ public interface QuestaoMapper {
     @Named("semResposta")
     QuestaoSemRespostaRespDto toDtoSemResposta(QuestaoEntity entity);
     List<QuestaoSemRespostaRespDto> toDtoSemResposta(List<QuestaoEntity> entities);
-
 }

@@ -1,14 +1,13 @@
 package br.gov.rj.pcapacitacao.model.mapper;
 
-import java.util.List;
-
+import br.gov.rj.pcapacitacao.model.dto.curso.CursoItemTrilhaRespDto;
 import org.mapstruct.IterableMapping;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.Named;
 import org.mapstruct.ReportingPolicy;
 
-import br.gov.rj.pcapacitacao.model.dto.curso.CursoItemTrilhaRespDto;
+import java.util.List;
 
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface CursoTrilhaMapper extends BaseGenericObjectMapper {

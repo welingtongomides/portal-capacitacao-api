@@ -1,16 +1,15 @@
 package br.gov.rj.pcapacitacao.model.mapper;
 
-import java.util.List;
-
+import br.gov.rj.pcapacitacao.model.dto.turma.TurmaReqDto;
+import br.gov.rj.pcapacitacao.model.dto.turma.TurmaRespDto;
+import br.gov.rj.pcapacitacao.model.entity.TurmaEntity;
+import br.gov.rj.pcapacitacao.model.enums.StatusTurmaEnum;
 import org.mapstruct.Mapper;
 import org.mapstruct.MappingTarget;
 import org.mapstruct.Named;
 import org.mapstruct.ReportingPolicy;
 
-import br.gov.rj.pcapacitacao.model.dto.turma.TurmaReqDto;
-import br.gov.rj.pcapacitacao.model.dto.turma.TurmaRespDto;
-import br.gov.rj.pcapacitacao.model.entity.TurmaEntity;
-import br.gov.rj.pcapacitacao.model.enums.StatusTurmaEnum;
+import java.util.List;
 
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface TurmaMapper extends BaseGenericObjectMapper {

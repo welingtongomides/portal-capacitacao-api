@@ -10,7 +10,6 @@ import java.util.List;
 
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface AvaliacaoCursoMapper extends BaseGenericObjectMapper {
-
     @Mapping(target = "idInscricao", source = "inscricaoCurso.id")
     @Mapping(target = "idAvaliacao", source = "avaliacao.id")
     @Mapping(target = "tentativasRealizadas", source = "numeroTentativas")
@@ -18,5 +17,4 @@ public interface AvaliacaoCursoMapper extends BaseGenericObjectMapper {
     ResultadoAvaliacaoRespDto toDto(AvaliacaoCursoEntity aulaEntity);
 
     List<ResultadoAvaliacaoRespDto> toDto(List<AvaliacaoCursoEntity> aulas);
-
 }
