@@ -80,7 +80,7 @@ public class ContaEntity {
 	@Column(name = "DT_NASCIMENTO")
 	private LocalDate dataNascimento;
 
-	@Column(name = "DT_CADASTRO")
+	@Column(name = "DT_CADASTRO", updatable = false)
 	private LocalDate dataCadastro;
 	
 	@Column(name = "SG_UF_ORGAO")

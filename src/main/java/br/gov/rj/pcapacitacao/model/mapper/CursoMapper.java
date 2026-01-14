@@ -24,7 +24,8 @@ import org.mapstruct.ReportingPolicy;
 import java.util.List;
 import java.util.stream.Collectors;
 
-@Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
+@Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE,
+        uses = { CursoContaMapper.class })
 public interface CursoMapper extends BaseGenericObjectMapper {
 
     @IterableMapping(qualifiedByName = "toCursoTipologiaList")
@@ -38,8 +39,10 @@ public interface CursoMapper extends BaseGenericObjectMapper {
     CursoTipologiaRespDto toCursoTipologiaList(Object value);
 
     @Mapping(target = "tipologias", ignore = true)
+    @Mapping(target = "mantenedores", ignore = true)
     void updateEntityFromDto(@MappingTarget CursoEntity entity, CursoReqDto dto);
 
+    @Mapping(target = "mantenedores", source = "mantenedores")
     CursoRespDto toDto(CursoEntity curso);
 
     TipologiaCursoRespDto toDto(TipologiaTrilhaEntity entity);
@@ -51,6 +54,7 @@ public interface CursoMapper extends BaseGenericObjectMapper {
     List<CursoRespDto> toDto(List<CursoEntity> cursos);
 
     @Mapping(target = "arquivoImagemCapa.id", source = "idArquivoImagemCapa")
+    @Mapping(target = "mantenedores", ignore = true)
     CursoEntity toEntity(CursoReqDto curso);
 
     List<CursoEntity> toEntity(List<CursoReqDto> cursos);

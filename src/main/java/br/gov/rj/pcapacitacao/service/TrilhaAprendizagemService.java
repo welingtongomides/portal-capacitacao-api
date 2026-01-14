@@ -336,4 +336,12 @@ public class TrilhaAprendizagemService {
     public List<TrilhaAprendizagemDto> listarTrilhas() {
         return trilhaAprendizagemRepository.listarTrilhaAprendizagem(null);
     }
+    
+    public List<TrilhaAprendizagemItemRespDto> obterTrilhaPorCurso(Long idCurso) {
+        DynamicParameters parameters = DynamicParameters.get();
+        parameters.append("idCurso", idCurso);
+        
+        return mapper.toTrilhaList(trilhaAprendizagemRepository.findNative("trilha-curso", parameters));
+
+    }
 }

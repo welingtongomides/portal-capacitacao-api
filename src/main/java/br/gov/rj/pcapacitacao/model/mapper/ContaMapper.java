@@ -22,6 +22,7 @@ public interface ContaMapper extends BaseGenericObjectMapper {
     public abstract ContaEntity toEntity(ContaReqDto dto);
     
     public abstract ContaRespDto toDto(ContaEntity entity);
+    public abstract List<ContaRespDto> toDtoList(List<ContaEntity> entity);
 
     @IterableMapping(qualifiedByName = "toMapNativeContaPerfil")
     List<ContaPerfilListDto> toMapNativeContaPerfil(List<Object> list); 

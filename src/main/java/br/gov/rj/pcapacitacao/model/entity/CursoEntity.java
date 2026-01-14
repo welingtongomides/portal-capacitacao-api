@@ -1,11 +1,5 @@
 package br.gov.rj.pcapacitacao.model.entity;
 
-import java.sql.Types;
-import java.time.LocalDateTime;
-import java.util.List;
-
-import org.hibernate.annotations.JdbcTypeCode;
-
 import br.gov.rj.pcapacitacao.model.converter.ModalidadeCursoEnumConverter;
 import br.gov.rj.pcapacitacao.model.converter.SimNaoBooleanConverter;
 import br.gov.rj.pcapacitacao.model.converter.StatusCursoEnumConverter;
@@ -13,28 +7,14 @@ import br.gov.rj.pcapacitacao.model.converter.TipoInscricaoCursoEnumConverter;
 import br.gov.rj.pcapacitacao.model.enums.ModalidadeCursoEnum;
 import br.gov.rj.pcapacitacao.model.enums.StatusCursoEnum;
 import br.gov.rj.pcapacitacao.model.enums.TipoInscricaoCursoEnum;
-import jakarta.persistence.CascadeType;
-import jakarta.persistence.Column;
-import jakarta.persistence.Convert;
-import jakarta.persistence.Entity;
-import jakarta.persistence.ForeignKey;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.Lob;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToMany;
-import jakarta.persistence.PrePersist;
-import jakarta.persistence.PreUpdate;
-import jakarta.persistence.SequenceGenerator;
-import jakarta.persistence.Table;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import jakarta.persistence.*;
+import lombok.*;
+import org.hibernate.annotations.JdbcTypeCode;
+
+import java.sql.Types;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "TB_CURSO", schema = "PORTAL_CAPACITACAO")
@@ -108,8 +88,11 @@ public class CursoEntity {
     @Column(name = "DT_ATUALIZACAO")
     private LocalDateTime dataAtualizacao;
 
-    @OneToMany(mappedBy = "curso", cascade = CascadeType.ALL,  orphanRemoval = true)
+    @OneToMany(mappedBy = "curso", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<CursoTipologiaEntity> tipologias;
+
+    @OneToMany(mappedBy = "curso", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<CursoContaEntity> mantenedores;
 
     @PrePersist
     public void addDataCriacao() {
@@ -123,5 +106,12 @@ public class CursoEntity {
         if (this.dataAtualizacao == null) {
             this.dataAtualizacao = LocalDateTime.now();
         }
+    }
+
+    public List<CursoContaEntity> getMantenedores() {
+        if (this.mantenedores == null) {
+            this.mantenedores = new ArrayList<>();
+        }
+        return mantenedores;
     }
 }
