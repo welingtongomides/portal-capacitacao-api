@@ -98,7 +98,10 @@ public class InscricaoService {
         if (avaliacaoCursoEntityOptional.isEmpty()) {
             ResultadoAvaliacaoRespDto response = avaliacaoCursoMapper.toDto(new AvaliacaoCursoEntity());
             response.setIdInscricao(inscricao.getId());
+            response.setIdAvaliacao(avaliacao.getId());
             response.setTentativasRealizadas(0);
+
+            return response;
         }
 
         return avaliacaoCursoMapper.toDto(avaliacaoCursoEntityOptional.get());
