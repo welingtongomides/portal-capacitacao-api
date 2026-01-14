@@ -6,6 +6,7 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+import br.gov.rj.pcapacitacao.exception.NegocioException;
 import br.gov.rj.pcapacitacao.model.dto.perfil.FuncionalidadeDto;
 import br.gov.rj.pcapacitacao.model.dto.perfil.PerfilDto;
 import br.gov.rj.pcapacitacao.model.dto.perfil.PermissaoDto;
@@ -75,6 +76,24 @@ public class PerfilService {
 		}
 		return funcionalidades;
 	}
+	
+	public String criarPerfil(String nome) throws NegocioException {
+		return perfilKeycloakService.criarPerfil(nome);
+	}
+	
+	public void alterarPerfil(String perfilId, String novoNome) throws NegocioException {
+		perfilKeycloakService.alterarPerfil(perfilId, novoNome);
+	}
+
+	public String consultarNomePerfil(String perfilId) throws NegocioException {
+		return perfilKeycloakService.consultarNomePerfil(perfilId);
+	}
+
+	
+	public void removerPerfil(String perfilId) throws NegocioException {
+		perfilKeycloakService.removerPerfil(perfilId);
+	}
+	
 	
 	private String obterChaveFuncionalidade(PermissaoDto permissao) {
 		return permissao.getNome().split("-")[1];
