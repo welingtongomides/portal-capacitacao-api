@@ -5,6 +5,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.LocalDate;
 import java.util.Date;
 
 @AllArgsConstructor
@@ -33,6 +34,6 @@ public class PainelFiltroDto {
     private Integer vinculo;
     private String ocupaFuncaoComissionada;
     private String funcaoComissionada;
-    private Date dataInicioCurso;
-    private Date dataFimCurso;
+    private LocalDate dataInicioCurso;
+    private LocalDate dataFimCurso;
 }

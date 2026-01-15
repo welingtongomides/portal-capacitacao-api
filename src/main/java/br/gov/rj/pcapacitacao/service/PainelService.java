@@ -30,7 +30,6 @@ public class PainelService {
         PainelAdmDto painelAdmDto = new PainelAdmDto();
         DynamicParameters parameters = getParametros(filtro);
         TotalInscricaoDto inscricoes;
-        DynamicParameters parameter;
         Integer count;
 
         painelAdmDto.setTotalInscricao(new ArrayList<>());
