@@ -1,6 +1,6 @@
 server:
   port: ${SERVER_PORT:8080}
-  servlet: 
+  servlet:
     context-path: ${APP_BASE_CONTEXT:/portal-capacitacao-api}
 
 keycloak:
@@ -36,13 +36,12 @@ spring:
       max-request-size: -1
 
   flyway:
-    enabled: true
+    enabled: false
     baseline-on-migrate: true
     schemas: PORTAL_CAPACITACAO
     locations: classpath:db/migration
     validate-on-migrate: true
     out-of-order: true
-
 
   security:
     oauth2:
@@ -71,7 +70,6 @@ info:
     name: ${spring.application.name}
     version: "@project.version@"
     description: "Portal de capacitação de Pessoal RJ"
-
 
 logging:
   level:
