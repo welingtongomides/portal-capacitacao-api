@@ -35,6 +35,7 @@ public class CursoService {
     private final AulaRepository aulaRepository;
     private final AvaliacaoRepository avaliacaoRepository;
     private final CursoContaRepository cursoContaRepository;
+    private final ModuloService moduloService;
     private CursoRepository cursoRepository;
     private ContaRepository contaRepository;
     private TipologiaTrilhaRepository tipologiaTrilhaRepository;
@@ -60,6 +61,8 @@ public class CursoService {
         //precaução para envio deste campo ao salvar
         request.setId(null);
 
+        validacoesRequestCurso(request, null);
+
         ArquivoEntity arquivoEntity = arquivoService.confirmaArquivoUpload(request.getIdArquivoImagemCapa());
         CursoEntity entity = mapper.toEntity(request);
         entity.setArquivoImagemCapa(arquivoEntity);
@@ -69,6 +72,31 @@ public class CursoService {
         CursoEntity saved = cursoRepository.save(entity);
 
         return mapper.toDto(saved);
+    }
+
+    private void validacoesRequestCurso(@Valid CursoReqDto request, Long idCurso) throws NegocioException {
+
+        // Se não está tentando publicar, não há o que validar
+        if (!Boolean.TRUE.equals(request.getPublicado())) {
+            return;
+        }
+
+        // Incluir -> não permite criar um curso publicado pois um curso publicado precisa ter pelo menos um modulo com aula
+        if (idCurso == null) {
+            throw new NegocioException(MessageKeyEnum.MSG064);
+        }
+
+        // Alterar -> só permite publicar se houver módulo com aula
+        List<ModuloEntity> modulos = moduloRepository.buscarModulosPublicados(idCurso);
+        if (modulos.isEmpty()) {
+            throw new NegocioException(MessageKeyEnum.MSG064);
+        }
+
+        List<AulaEntity> aulas = aulaRepository.buscarAulasPublicadasPorModulos(
+                modulos.stream().map(ModuloEntity::getId).collect(Collectors.toList()));
+        if (aulas.isEmpty()) {
+            throw new NegocioException(MessageKeyEnum.MSG064);
+        }
     }
 
     private void vinculaMantenedoresCurso(CursoReqDto request, CursoEntity entity) throws ApplicationException {
@@ -134,6 +162,9 @@ public class CursoService {
         }
 
         CursoEntity entity = cursoRepository.findById(request.getId()).orElseThrow(RecursoNaoEncontradoException::new);
+
+        validacoesRequestCurso(request, entity.getId());
+
         Long idArquivoOriginal = entity.getArquivoImagemCapa().getId();
 
         //se trocou o arquivo, então atribui o novo e exclui o original.

@@ -61,6 +61,8 @@ public class InscricaoService {
     private AvaliacaoCursoRepository avaliacaoCursoRepository;
     private AvaliacaoQuestaoRepository avaliacaoQuestaoRepository;
 
+    private final BigDecimal PECENTUAL_MINIMO_DE_APROVACAO_AVALIACAO = BigDecimal.valueOf(0.70);
+
     private String obterTextoConfirmacaoInscricao(String curso, String link) {
         StringBuilder sb = new StringBuilder();
 
@@ -133,8 +135,7 @@ public class InscricaoService {
 
             avaliacaoCursoEntity.setDataAvaliacao(LocalDateTime.now());
             avaliacaoCursoEntity.setNumeroTentativas(avaliacaoCursoEntity.getNumeroTentativas() != null ?
-                    avaliacaoCursoEntity.getNumeroTentativas() + 1 :
-                    INTEGER_ONE);
+                    avaliacaoCursoEntity.getNumeroTentativas() + 1 : INTEGER_ONE);
             avaliacaoCursoEntity.setValorNota(BigDecimal.ZERO);
             avaliacaoCursoRepository.save(avaliacaoCursoEntity);
         }
@@ -162,6 +163,14 @@ public class InscricaoService {
         Optional<AvaliacaoCursoEntity> avaliacaoCursoEntityOptional =
                 avaliacaoCursoRepository.findByInscricaoCursoIdAndAvaliacaoId(inscricao.getId(), avaliacao.getId());
 
+        //Regra para aluno já aprovado na avaliação
+        if (avaliacaoCursoEntityOptional.isPresent()) {
+            if (avaliacaoCursoEntityOptional.get().getAprovado()) {
+                throw new NegocioException(MessageKeyEnum.MSG063);
+            }
+        }
+
+        //cria um mapa com as respostas do aluno
         Map<Long, RegistrarAvaliacaoQuestaoReqDto> respostasDoAluno =
                 request.getRespostas()
                         .stream()
@@ -243,8 +252,26 @@ public class InscricaoService {
 
             notaFinal = questoesRespondidas.stream().map(AvaliacaoQuestaoEntity::getValorNota).reduce(BigDecimal.ZERO, BigDecimal::add);
             avaliacaoCursoEntity.setValorNota(notaFinal);
+
+            //verifica se o aluno atingiu o percentual minimo de aprovação
+            boolean aprovado = aprovadoAvalicao(notaFinal, avaliacao);
+            avaliacaoCursoEntity.setAprovado(aprovado);
+
             avaliacaoCursoRepository.save(avaliacaoCursoEntity);
         }
+    }
+
+    private boolean aprovadoAvalicao(BigDecimal notaFinal, AvaliacaoEntity avaliacao) {
+
+        List<QuestaoEntity> questoes = avaliacao.getQuestoes();
+
+        BigDecimal valorTotal = questoes.stream()
+                .map(QuestaoEntity::getValorNota)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        BigDecimal notaMinima = valorTotal.multiply(PECENTUAL_MINIMO_DE_APROVACAO_AVALIACAO);
+
+        return notaFinal.compareTo(notaMinima) >= 0;
     }
 
     private static AvaliacaoQuestaoEntity buildAvaliacaoQuestao(QuestaoEntity questao, AvaliacaoCursoEntity avaliacaoCursoEntity, RegistrarAvaliacaoQuestaoReqDto respostaAluno) {
@@ -678,6 +705,9 @@ public class InscricaoService {
         //Aulas concluídas
         Set<Long> aulasConcluidas = buscarAulasConcluidas(idInscricao);
 
+        //cria um mapa com avaliacões concluidas
+        Map<Long, AvaliacaoCursoEntity> avaliacoesConcluidas = buscarAvaliacoesConcluidas(idInscricao);
+
         //Agrupamentos
         Map<Long, List<AulaEntity>> aulasPorModulo =
                 aulas.stream().collect(Collectors.groupingBy(
@@ -703,7 +733,8 @@ public class InscricaoService {
                                 aulasConcluidas,
                                 aulasPorModulo,
                                 conteudosPorAula,
-                                avaliacoesPorModulo
+                                avaliacoesPorModulo,
+                                avaliacoesConcluidas
                         )
                 )
         );
@@ -722,6 +753,17 @@ public class InscricaoService {
                 .collect(Collectors.toSet());
     }
 
+
+    private Map<Long, AvaliacaoCursoEntity> buscarAvaliacoesConcluidas(Long idInscricao) {
+        List<AvaliacaoCursoEntity> list = avaliacaoCursoRepository.findByInscricaoCursoId(idInscricao);
+
+        return list.stream().collect(Collectors.toMap(
+                item -> item.getAvaliacao().getId(),
+                item -> item
+        ));
+    }
+
+
     private ProgressoCurso criarResponseCurso(CursoEntity curso) {
         ProgressoCurso dto = new ProgressoCurso();
         dto.setIdCurso(curso.getId());
@@ -734,8 +776,8 @@ public class InscricaoService {
             Set<Long> aulasConcluidas,
             Map<Long, List<AulaEntity>> aulasPorModulo,
             Map<Long, List<AulaConteudoEntity>> conteudosPorAula,
-            Map<Long, List<AvaliacaoEntity>> avaliacoesPorModulo
-    ) {
+            Map<Long, List<AvaliacaoEntity>> avaliacoesPorModulo,
+            Map<Long, AvaliacaoCursoEntity> avaliacoesConcluidas) {
 
         ProgessoModulo mp = new ProgessoModulo();
         mp.setIdModulo(modulo.getId());
@@ -758,7 +800,7 @@ public class InscricaoService {
                 avaliacoesPorModulo
                         .getOrDefault(modulo.getId(), List.of())
                         .stream()
-                        .map(this::mapAvaliacao)
+                        .map(r -> mapAvaliacao(r, avaliacoesConcluidas))
                         .toList()
         );
 
@@ -787,12 +829,18 @@ public class InscricaoService {
         return ap;
     }
 
-    private ProgressoAvaliacao mapAvaliacao(AvaliacaoEntity avaliacao) {
+    private ProgressoAvaliacao mapAvaliacao(AvaliacaoEntity avaliacao, Map<Long,
+            AvaliacaoCursoEntity> avaliacoesConcluidas) {
         ProgressoAvaliacao ap = new ProgressoAvaliacao();
         ap.setIdAvaliacao(avaliacao.getId());
         ap.setTituloAvaliacao(avaliacao.getNome());
         ap.setTempo(avaliacao.getQuantidadeTempoFinalizarAvaliacao());
         ap.setNumeroTentativas(avaliacao.getNumeroTentativas());
+
+        AvaliacaoCursoEntity avaliacaoCursoEntity = avaliacoesConcluidas.get(avaliacao.getId());
+        ap.setAprovado(avaliacaoCursoEntity.getAprovado());
+        ap.setNotaCalculada(avaliacaoCursoEntity.getValorNota());
+
         return ap;
     }
 
