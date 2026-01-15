@@ -1,5 +1,6 @@
 package br.gov.rj.pcapacitacao.model.dto.inscricao;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 import br.gov.rj.pcapacitacao.model.enums.StatusAndamentoCursoEnum;
@@ -21,4 +22,7 @@ public class ProgressoCursoRespDto {
     private LocalDate dataTerminoCurso;
     private Integer qtAvaliacaoPrevista;
     private Integer qtAvaliacaoRealizada;
+    private BigDecimal notaFinal;
+    private Boolean respondeuAvaliacao;
+
 }
