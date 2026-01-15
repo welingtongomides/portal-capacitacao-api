@@ -1,13 +1,12 @@
 package br.gov.rj.pcapacitacao.model.mapper;
 
-import java.util.List;
-
+import br.gov.rj.pcapacitacao.model.dto.aula.AulaConteudoReqDto;
+import br.gov.rj.pcapacitacao.model.entity.AulaConteudoEntity;
 import org.mapstruct.Mapper;
 import org.mapstruct.MappingTarget;
 import org.mapstruct.ReportingPolicy;
 
-import br.gov.rj.pcapacitacao.model.dto.aula.AulaConteudoReqDto;
-import br.gov.rj.pcapacitacao.model.entity.AulaConteudoEntity;
+import java.util.List;
 
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface AulaConteudoMapper extends BaseGenericObjectMapper {

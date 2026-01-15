@@ -15,7 +15,6 @@ import java.util.List;
 
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface InscricaoCursoMapper extends BaseGenericObjectMapper {
-
     @IterableMapping(qualifiedByName = "toMapItemList")
     List<InscricaoItemListRespDto> toMapItemList(List<Object> list);
 

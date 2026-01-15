@@ -1,6 +1,10 @@
 package br.gov.rj.pcapacitacao.model.entity;
 
+import br.gov.rj.pcapacitacao.model.converter.StatusAndamentoCursoEnumConverter;
+import br.gov.rj.pcapacitacao.model.converter.TipoNotaAvaliacaoEnumConverter;
+import br.gov.rj.pcapacitacao.model.enums.TipoNotaAvaliacaoEnum;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
@@ -10,7 +14,6 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
-import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.annotations.OnDelete;
@@ -24,21 +27,19 @@ public class FeedbackNotaEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "TB_FEEDBACK_NOTA_id_gen")
     @SequenceGenerator(name = "TB_FEEDBACK_NOTA_id_gen", sequenceName = "SQ_FEEDBACK_NOTA", allocationSize = 1)
-    @Column(name = "ID_FEEDBACK_NOTA", nullable = false)
+    @Column(name = "ID_FEEDBACK_NOTA")
     private Long id;
 
-    @NotNull
-    @Column(name = "NR_TIPO", nullable = false)
-    private Short tipo;
+    @Column(name = "NR_TIPO")
+    @Convert(converter = TipoNotaAvaliacaoEnumConverter.class)
+    private TipoNotaAvaliacaoEnum tipo;
 
-    @NotNull
-    @Column(name = "VL_NOTA", nullable = false)
+    @Column(name = "VL_NOTA")
     private Short valorNota;
 
-    @NotNull
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne(fetch = FetchType.LAZY)
     @OnDelete(action = OnDeleteAction.RESTRICT)
-    @JoinColumn(name = "ID_FEEDBACK_CURSO", nullable = false)
+    @JoinColumn(name = "ID_FEEDBACK_CURSO")
     private FeedbackCursoEntity feedbackCurso;
 
 

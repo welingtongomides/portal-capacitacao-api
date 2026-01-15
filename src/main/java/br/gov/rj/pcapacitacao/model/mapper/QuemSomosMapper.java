@@ -1,14 +1,5 @@
 package br.gov.rj.pcapacitacao.model.mapper;
 
-import java.util.List;
-
-import org.mapstruct.InjectionStrategy;
-import org.mapstruct.IterableMapping;
-import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
-import org.mapstruct.Named;
-import org.mapstruct.ReportingPolicy;
-
 import br.gov.rj.pcapacitacao.model.dto.arquivo.ArquivoReqDto;
 import br.gov.rj.pcapacitacao.model.dto.arquivo.ArquivoRespDto;
 import br.gov.rj.pcapacitacao.model.dto.quemsomos.BlocoQuemSomosReqDto;
@@ -21,6 +12,14 @@ import br.gov.rj.pcapacitacao.model.entity.BlocoQuemSomosEntity;
 import br.gov.rj.pcapacitacao.model.entity.QuemSomosEntity;
 import br.gov.rj.pcapacitacao.model.enums.TipoArquivoEnum;
 import br.gov.rj.pcapacitacao.model.enums.TipoConteudoEnum;
+import org.mapstruct.InjectionStrategy;
+import org.mapstruct.IterableMapping;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.Named;
+import org.mapstruct.ReportingPolicy;
+
+import java.util.List;
 
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE, injectionStrategy = InjectionStrategy.FIELD)
 public abstract class QuemSomosMapper implements BaseGenericObjectMapper {

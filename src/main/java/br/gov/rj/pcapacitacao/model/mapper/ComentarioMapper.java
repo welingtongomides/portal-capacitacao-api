@@ -1,6 +1,8 @@
 package br.gov.rj.pcapacitacao.model.mapper;
 
 import br.gov.rj.pcapacitacao.model.dto.comentario.ComentarioRespDto;
+import br.gov.rj.pcapacitacao.model.dto.comentario.ResumoComentarioRespDto;
+import br.gov.rj.pcapacitacao.model.entity.FeedbackCursoEntity;
 import org.mapstruct.IterableMapping;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -11,12 +13,15 @@ import java.util.List;
 
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface ComentarioMapper extends BaseGenericObjectMapper {
+    ComentarioRespDto toDto(FeedbackCursoEntity value);
+    FeedbackCursoEntity toEntity(ComentarioRespDto dto);
+
     @Mapping(target = "id", expression = "java(toLong(value, 0))")
     @Mapping(target = "nome", expression = "java(toString(value, 1))")
     @Mapping(target = "cpf", expression = "java(toString(value, 2))")
-    @Mapping(target = "dataComentario", expression = "java(toLocalDateTime(value, 3))")
-    @Mapping(target = "valorNota", expression = "java(toInteger(value, 4))")
-    @Mapping(target = "comentario", expression = "java(toString(value, 5))")
+    @Mapping(target = "dataAvaliacao", expression = "java(toLocalDateTime(value, 3))")
+    @Mapping(target = "valorNota", expression = "java(toBigDecimal(value, 4))")
+    @Mapping(target = "descricao", expression = "java(toString(value, 5))")
     ComentarioRespDto toComentarioResp(Object value);
 
     //painel comentários
@@ -27,8 +32,17 @@ public interface ComentarioMapper extends BaseGenericObjectMapper {
     @Mapping(target = "id", expression = "java(toLong(value, 0))")
     @Mapping(target = "nome", expression = "java(toString(value, 1))")
     @Mapping(target = "cpf", expression = "java(toString(value, 2))")
-    @Mapping(target = "dataComentario", expression = "java(toLocalDateTime(value, 3))")
-    @Mapping(target = "valorNota", expression = "java(toInteger(value, 4))")
-    @Mapping(target = "comentario", expression = "java(toString(value, 5))")
+    @Mapping(target = "dataAvaliacao", expression = "java(toLocalDateTime(value, 3))")
+    @Mapping(target = "valorNota", expression = "java(toBigDecimal(value, 4))")
+    @Mapping(target = "descricao", expression = "java(toString(value, 5))")
     ComentarioRespDto toComentarioItemResp(Object value);
+
+    //resumo comentários
+//    @IterableMapping(qualifiedByName = "toResumoDto")
+//    List<ResumoComentarioRespDto> toResumoDto(List<Object> list);
+
+    @Named("toResumoDto")
+    @Mapping(target = "totalComentario", expression = "java(toLong(value, 0))")
+    @Mapping(target = "notaMedia", expression = "java(toBigDecimal(value, 1))")
+    ResumoComentarioRespDto toResumoDto(Object value);
 }
