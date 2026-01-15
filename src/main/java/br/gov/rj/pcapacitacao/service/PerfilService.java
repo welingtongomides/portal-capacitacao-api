@@ -10,12 +10,13 @@ import org.springframework.transaction.annotation.Transactional;
 import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
 import br.gov.rj.pcapacitacao.exception.ApplicationException;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
-import br.gov.rj.pcapacitacao.model.dto.conta.ContaReqDto;
-import br.gov.rj.pcapacitacao.model.dto.conta.ContaRespDto;
+import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
 import br.gov.rj.pcapacitacao.model.dto.perfil.FuncionalidadeDto;
 import br.gov.rj.pcapacitacao.model.dto.perfil.PerfilDto;
 import br.gov.rj.pcapacitacao.model.dto.perfil.PerfilReqDto;
 import br.gov.rj.pcapacitacao.model.dto.perfil.PermissaoDto;
+import br.gov.rj.pcapacitacao.model.entity.ContaPerfilEntity;
+import br.gov.rj.pcapacitacao.repository.ContaPerfilRepository;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
@@ -23,8 +24,10 @@ import lombok.Data;
 @AllArgsConstructor
 @Data
 public class PerfilService {
-	private final PerfilKeycloakService perfilKeycloakService;
 	private static final String PERMISSAO_ADMINISTRADOR= "default-roles-pcapacitacao-realm";
+
+	private final PerfilKeycloakService perfilKeycloakService;
+	private final ContaPerfilRepository contaPerfilRepository;
 	
 	public List<PerfilDto> listarPerfis() {
 		List<PerfilDto> perfis = perfilKeycloakService.listarPerfis();
@@ -102,12 +105,13 @@ public class PerfilService {
 		}
 	}
 	
-	private List<String> criarListaIdPermissoes(List<PermissaoDto> permissoesAtuais ){
-		List<String> idPermissoesList =  new ArrayList<String>();
-		permissoesAtuais.forEach(permissao -> {
-			idPermissoesList.add(permissao.getId());
-		});
-		return idPermissoesList;
+	@Transactional(rollbackFor = Exception.class)
+	public void removerPerfil(String perfilId) throws NegocioException {
+		List<ContaPerfilEntity> contaPerfilEntityList  = contaPerfilRepository.findByIdKeyCloak(perfilId);
+		if(contaPerfilEntityList != null) {
+			contaPerfilRepository.deleteAll(contaPerfilEntityList);
+		}
+		perfilKeycloakService.removerPerfil(perfilId);
 	}
 	
 	public List<PermissaoDto> listarPermissoesPerfil(String perfilId) throws NegocioException {
@@ -134,10 +138,14 @@ public class PerfilService {
 		return perfilKeycloakService.consultarNomePerfil(perfilId);
 	}
 	
-	public void removerPerfil(String perfilId) throws NegocioException {
-		perfilKeycloakService.removerPerfil(perfilId);
+	private List<String> criarListaIdPermissoes(List<PermissaoDto> permissoesAtuais ){
+		List<String> idPermissoesList =  new ArrayList<String>();
+		permissoesAtuais.forEach(permissao -> {
+			idPermissoesList.add(permissao.getId());
+		});
+		return idPermissoesList;
 	}
-	
+		
 	private List<FuncionalidadeDto> listarFuncionalidades(List<PermissaoDto> permissoesPerfil) {
 		List<FuncionalidadeDto> funcionalidades = new ArrayList<FuncionalidadeDto>();
 		List<PermissaoDto> permissoes = listarTodasPermissoes();

@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -75,6 +76,12 @@ public class PerfilController {
 	public ResponseEntity<Void> alterar(@PathVariable String id, @Valid @RequestBody PerfilReqDto body) throws ApplicationException {
 		service.alterar(id, body);
 		return new ResponseEntity<Void>(HttpStatus.OK);
+	}
+
+	@DeleteMapping("/{id}")
+	public ResponseEntity<Void> removerPerfil(@PathVariable String id) throws ApplicationException {
+		service.removerPerfil(id);
+		return ResponseEntity.ok().build();
 	}
 
 
