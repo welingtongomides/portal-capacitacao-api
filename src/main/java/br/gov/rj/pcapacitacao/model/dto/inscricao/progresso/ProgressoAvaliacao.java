@@ -14,4 +14,5 @@ public class ProgressoAvaliacao {
     private Long idAvaliacao;
     private String tituloAvaliacao;
     private Integer tempo;
+    private Integer numeroTentativas;
 }

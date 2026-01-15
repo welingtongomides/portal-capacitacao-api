@@ -58,4 +58,6 @@ public class CursoReqDto {
 
     private List<Long> tipologias;
 
+    private List<Long> mantenedores;
+
 }
