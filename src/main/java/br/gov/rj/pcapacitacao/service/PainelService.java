@@ -14,7 +14,9 @@ import lombok.Data;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 @AllArgsConstructor
@@ -96,12 +98,20 @@ public class PainelService {
     public List<AvaliacaoAnoItemDto> pesquisarAvaliacoesAno(PainelAvaliacaoFiltroDto dto) {
         DynamicParameters parameters = DynamicParameters.get();
 
+        Map<Integer, AvaliacaoAnoItemDto> mapa = new HashMap<>();
+        for (int i = 1; i <= 12; i++) {
+            mapa.put(Integer.valueOf(i), new AvaliacaoAnoItemDto(i, 0));
+        }
+
         parameters.append("ano", dto.getAno());
         parameters.append("conta", dto.getConta());
         parameters.append("curso", dto.getCurso());
 
         List<AvaliacaoAnoItemDto> itens = mapper.toAvaliacaoItemList(inscricaoCursoRepository.findNative("total-avaliacao-list", parameters));
+        for (AvaliacaoAnoItemDto item : itens) {
+            mapa.put(item.getNumeroMes(), item);
+        }
 
-        return itens;
+        return new ArrayList<>(mapa.values());
     }
 }
