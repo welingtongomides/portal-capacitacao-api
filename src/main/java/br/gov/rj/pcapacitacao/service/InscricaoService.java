@@ -60,6 +60,7 @@ public class InscricaoService {
     private AulaMapper aulaMapper;
     private AvaliacaoCursoRepository avaliacaoCursoRepository;
     private AvaliacaoQuestaoRepository avaliacaoQuestaoRepository;
+    private FeedbackCursoRepository feedbackCursoRepository;
 
     private final BigDecimal PECENTUAL_MINIMO_DE_APROVACAO_AVALIACAO = BigDecimal.valueOf(0.70);
 
@@ -621,6 +622,14 @@ public class InscricaoService {
             BigDecimal value = new BigDecimal(realizado * 100 / previsto);
             result = value.doubleValue();
         }
+
+        Optional<FeedbackCursoEntity> op = feedbackCursoRepository.findById(idInscricao);
+        dto.setRespondeuAvaliacao(op.isPresent());
+
+        //TODO
+        // BigDecimal notaFinal = obterNotaFinal(idInscricao);
+        // dto.setNotaFinal(notaFinal);
+
         dto.setId(idInscricao);
         dto.setPercentProgresso(result);
         dto.setQuantAvaliacaoRealizada(itens.get(0).getQtAvaliacaoRealizada());
