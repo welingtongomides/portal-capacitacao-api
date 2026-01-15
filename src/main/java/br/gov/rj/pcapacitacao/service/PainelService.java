@@ -41,19 +41,22 @@ public class PainelService {
         painelAdmDto.getTotalInscricao().add(inscricoes);
 
         // total de cursos concluídos
-        parameter = parameters.append("status", StatusAndamentoCursoEnum.CONCLUIDO.getCodigo());
+        parameters = getParametros(filtro);
+        parameters = parameters.append("status", StatusAndamentoCursoEnum.CONCLUIDO.getCodigo());
         count = mapper.toInteger(inscricaoCursoRepository.findOneNative("total-inscritos", parameters));
         inscricoes = new TotalInscricaoDto("concluidos", count);
         painelAdmDto.getTotalInscricao().add(inscricoes);
 
         // total de abandonos
-        parameter.getMapParameters().put("status", StatusAndamentoCursoEnum.ABANDONO.getCodigo());
+        parameters = getParametros(filtro);
+        parameters = parameters.append("status", StatusAndamentoCursoEnum.ABANDONO.getCodigo());
         count = mapper.toInteger(inscricaoCursoRepository.findOneNative("total-inscritos", parameters));
         inscricoes = new TotalInscricaoDto("abandonos", count);
         painelAdmDto.getTotalInscricao().add(inscricoes);
 
         // total de cancelados
-        parameter.getMapParameters().put("status", StatusAndamentoCursoEnum.CANCELADO.getCodigo());
+        parameters = getParametros(filtro);
+        parameters = parameters.append("status", StatusAndamentoCursoEnum.CANCELADO.getCodigo());
         count = mapper.toInteger(inscricaoCursoRepository.findOneNative("total-inscritos", parameters));
         inscricoes = new TotalInscricaoDto("cancelados", count);
         painelAdmDto.getTotalInscricao().add(inscricoes);
