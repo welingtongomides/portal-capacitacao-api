@@ -1,7 +1,9 @@
 package br.gov.rj.pcapacitacao.controller;
 
+import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
 import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
 import br.gov.rj.pcapacitacao.model.dto.comentario.ComentarioFiltroDto;
+import br.gov.rj.pcapacitacao.model.dto.comentario.ResumoComentarioRespDto;
 import br.gov.rj.pcapacitacao.model.dto.comentario.TotalComentarioRespDto;
 import br.gov.rj.pcapacitacao.model.dto.inscricao.AvaliacaoAnoItemDto;
 import br.gov.rj.pcapacitacao.model.dto.inscricao.CanceladoFiltroDto;
@@ -18,6 +20,7 @@ import lombok.Data;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -56,8 +59,18 @@ public class PainelController {
         return ok(comentarioService.pesquisarTotalComentarios());
     }
 
+    @GetMapping(path = "/admin/resumocomentarios")
+    public ResponseEntity<ResumoComentarioRespDto> pesquisarResumoComentarios() {
+        return ok(comentarioService.pesquisarResumoComentario());
+    }
+
     @GetMapping(path = "/admin/avaliacoesano")
     public ResponseEntity<List<AvaliacaoAnoItemDto>> pesquisarAvaliacoesAno(@Valid PainelAvaliacaoFiltroDto dto) {
         return ok(painelService.pesquisarAvaliacoesAno(dto));
     }
-}
+
+    @GetMapping(path = "/feedback/{id}")
+    public ResponseEntity<ComentarioRespDto> obter(@PathVariable("id") Long id) throws RecursoNaoEncontradoException {
+        return ResponseEntity.ok(comentarioService.obter(id));
+    }
+ }

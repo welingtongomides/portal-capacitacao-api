@@ -15,6 +15,7 @@ import java.util.List;
 
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface AvisoMapper extends BaseGenericObjectMapper {
+
     @IterableMapping(qualifiedByName = "toMapNativeAviso")
     List<AvisoItemRespDto> toMapNativeAviso(List<Object> list);
 

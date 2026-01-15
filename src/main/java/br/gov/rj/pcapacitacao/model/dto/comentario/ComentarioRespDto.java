@@ -5,7 +5,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @AllArgsConstructor
 @NoArgsConstructor
@@ -13,10 +15,11 @@ import java.time.LocalDateTime;
 @Setter
 public class ComentarioRespDto {
     private Long id;
-    private String comentario;
+    private String descricao;
     private String nome;
     private String cpf;
-    private LocalDateTime dataComentario;
-    private Integer valorNota;
-
+    private String nomeCurso;
+    private LocalDateTime dataAvaliacao;
+    private BigDecimal valorNota;
+    private List<ComentarioNotaRespDto> notas;
 }

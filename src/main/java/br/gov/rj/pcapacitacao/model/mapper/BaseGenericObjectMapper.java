@@ -1,5 +1,7 @@
 package br.gov.rj.pcapacitacao.model.mapper;
 
+import org.apache.commons.io.IOUtils;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.math.BigDecimal;
@@ -14,8 +16,6 @@ import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-
-import org.apache.commons.io.IOUtils;
 
 public interface BaseGenericObjectMapper {
 

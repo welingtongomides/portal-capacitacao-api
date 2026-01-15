@@ -11,7 +11,6 @@ import java.util.List;
 
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface PainelMapper extends BaseGenericObjectMapper {
-
     //painel avaliações
     @IterableMapping(qualifiedByName = "toAvaliacaoItemList")
     List<AvaliacaoAnoItemDto> toAvaliacaoItemList(List<Object> list);
