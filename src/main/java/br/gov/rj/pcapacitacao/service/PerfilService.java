@@ -10,12 +10,12 @@ import org.springframework.transaction.annotation.Transactional;
 import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
 import br.gov.rj.pcapacitacao.exception.ApplicationException;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
-import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
 import br.gov.rj.pcapacitacao.model.dto.perfil.FuncionalidadeDto;
 import br.gov.rj.pcapacitacao.model.dto.perfil.PerfilDto;
 import br.gov.rj.pcapacitacao.model.dto.perfil.PerfilReqDto;
 import br.gov.rj.pcapacitacao.model.dto.perfil.PermissaoDto;
 import br.gov.rj.pcapacitacao.model.entity.ContaPerfilEntity;
+import br.gov.rj.pcapacitacao.model.enums.FuncionalidadeEnum;
 import br.gov.rj.pcapacitacao.repository.ContaPerfilRepository;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -152,7 +152,9 @@ public class PerfilService {
 		if (permissoes != null) {
 			permissoes.forEach(permissao -> {
 				FuncionalidadeDto funcionalidade = new FuncionalidadeDto();
-				funcionalidade.setChave(obterChaveFuncionalidade(permissao));
+				String chave = obterChaveFuncionalidade(permissao);
+				funcionalidade.setChave(chave);
+				funcionalidade.setNome(FuncionalidadeEnum.findByCodigo(chave).get().getDescricao());
 				permissao.setSelecionando(false);
 				
 				if(permissoesPerfil !=  null) {
