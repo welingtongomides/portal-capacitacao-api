@@ -346,6 +346,7 @@ public class InscricaoService {
 
         inscricao.setDtCancelamento(LocalDateTime.now());
         inscricao.setStatusInscricao(StatusInscricaoCursoEnum.CANCELADA);
+        inscricao.setStatusAndamento(StatusAndamentoCursoEnum.CANCELADO);
         inscricao.setMotivoCancelamento(MotivoCancelamentoEnum.OUTRO);
         inscricao.setCancelamentoAdm(Boolean.TRUE);
 
@@ -381,16 +382,9 @@ public class InscricaoService {
             throw new NegocioException(MessageKeyEnum.MSG209);
         }
 
-        if (!(
-                inscricao.getStatusInscricao().equals(StatusInscricaoCursoEnum.PENDENTE)
-                        || inscricao.getStatusInscricao().equals(StatusInscricaoCursoEnum.APROVADA)
-        )
-        ) {
-
-        }
-
         inscricao.setDtCancelamento(dtAtual);
         inscricao.setStatusInscricao(StatusInscricaoCursoEnum.CANCELADA);
+        inscricao.setStatusAndamento(StatusAndamentoCursoEnum.CANCELADO);
         inscricao.setMotivoCancelamento(cancelamento.getMotivoCancelamento());
         inscricao.setCancelamentoAdm(Boolean.FALSE);
 
