@@ -91,7 +91,7 @@ public class PerfilKeycloakController {
 	public ResponseEntity<Void> adicionarPermissaoPerfil(@PathVariable String perfilId, @RequestParam String permissao)
 			throws ApplicationException {
 
-		perfilService.adicionarPermissaoPerfil(perfilId, permissao);
+		perfilService.adicionarPermissaoPorNomePerfil(perfilId, permissao);
 		return ResponseEntity.ok().build();
 	}
 
@@ -99,7 +99,7 @@ public class PerfilKeycloakController {
 	public ResponseEntity<Void> adicionarVariasPermissoesPerfil(@PathVariable String perfilId,
 			@RequestBody List<String> permissoes) throws ApplicationException {
 
-		perfilService.adicionarVariasPermissoesPerfil(perfilId, permissoes);
+		perfilService.adicionarVariasPermissoesPorNomePerfil(perfilId, permissoes);
 		return ResponseEntity.ok().build();
 	}
 }

@@ -153,7 +153,7 @@ public class PerfilKeycloakService {
 		return permissoes;
 	}
 
-	public void adicionarPermissaoPerfil(String perfilId, String permissaoNome) throws NegocioException {
+	public void adicionarPermissaoPorNomePerfil(String perfilId, String permissaoNome) throws NegocioException {
 		try {
 			RealmResource realm = keycloak.realm(props.getRealm());
 			GroupResource group = realm.groups().group(perfilId);
@@ -168,8 +168,40 @@ public class PerfilKeycloakService {
 			throw new NegocioException(MessageKeyEnum.MSG032);
 		}
 	}
+	
+	public void adicionarPermissaoPorIdPerfil(String perfilId, String permissaoId) throws NegocioException {
+		try {
+			RealmResource realm = keycloak.realm(props.getRealm());
+			GroupResource group = realm.groups().group(perfilId);
 
-	public void adicionarVariasPermissoesPerfil(String perfilId, List<String> permissoesNome) throws NegocioException {
+			Optional<RoleRepresentation> role = realm.roles().list().stream()
+					.filter(r -> r.getId().equals(permissaoId)).findFirst();
+
+			group.roles().realmLevel().add(Arrays.asList(role.get()));
+
+		} catch (Exception e) {
+			log.error("Erro ao adicionar permissão ao perfil", e);
+			throw new NegocioException(MessageKeyEnum.MSG032);
+		}
+	}
+
+	public void removerPermissaoPorIdPerfil(String perfilId, String permissaoId) throws NegocioException {
+		try {
+			RealmResource realm = keycloak.realm(props.getRealm());
+			GroupResource group = realm.groups().group(perfilId);
+
+			Optional<RoleRepresentation> role = realm.roles().list().stream()
+					.filter(r -> r.getId().equals(permissaoId)).findFirst();
+
+			group.roles().realmLevel().remove(Arrays.asList(role.get()));
+
+		} catch (Exception e) {
+			log.error("Erro ao remover permissão ao perfil", e);
+			throw new NegocioException(MessageKeyEnum.MSG029);
+		}
+	}
+	
+	public void adicionarVariasPermissoesPorNomePerfil(String perfilId, List<String> permissoesNome) throws NegocioException {
 
 		try {
 			RealmResource realm = keycloak.realm(props.getRealm());
@@ -184,12 +216,33 @@ public class PerfilKeycloakService {
 			group.roles().realmLevel().add(roles);
 
 		} catch (Exception e) {
-			log.error("Erro ao adicionar múltiplas permissões ao perfil", e);
+			log.error("Erro ao adicionar múltiplas permissões ao perfil por nome", e);
 			throw new NegocioException(MessageKeyEnum.MSG033);
 		}
 	}
 	
 
+	public void adicionarVariasPermissoesPorIdPerfil(String perfilId, List<String> permissoesId) throws NegocioException {
+
+		try {
+			RealmResource realm = keycloak.realm(props.getRealm());
+			GroupResource group = realm.groups().group(perfilId);
+
+			List<RoleRepresentation> roles = new ArrayList<>();
+
+			for (String id : permissoesId) {
+				realm.roles().list().stream().filter(r -> r.getId().equals(id)).findFirst().ifPresent(roles::add);
+			}
+
+			group.roles().realmLevel().add(roles);
+
+		} catch (Exception e) {
+			log.error("Erro ao adicionar múltiplas permissões ao perfil por ID", e);
+			throw new NegocioException(MessageKeyEnum.MSG033);
+		}
+	}
+	
+	
 	public List<PerfilDto> listarPerfisDoUsuario(String userId) throws NegocioException {
 	    try {
 	        RealmResource realm = keycloak.realm(props.getRealm());
@@ -218,6 +271,6 @@ public class PerfilKeycloakService {
 	}
 
 	private PermissaoDto convertPermissao(RoleRepresentation role) {
-		return new PermissaoDto(role.getId(), role.getName(), role.getDescription());
+		return new PermissaoDto(role.getId(), role.getName(), role.getDescription(), null);
 	}
 }
