@@ -67,12 +67,13 @@ public class PerfilService {
 		}
 		
 		String pefilId = perfilKeycloakService.criarPerfil(requestDto.getNome());
-		perfilKeycloakService.adicionarVariasPermissoesPerfil(pefilId, requestDto.getPermissoes());
+		perfilKeycloakService.adicionarVariasPermissoesPorIdPerfil(pefilId, requestDto.getPermissoes());
 	}
 	
 	@Transactional(rollbackFor = Exception.class)
 	public void alterar(String id, PerfilReqDto requestDto) throws ApplicationException {
 		List<PerfilDto> listaPerfis = listarPerfis(requestDto.getNome());
+		List<String> permissoesAtuais = criarListaIdPermissoes(listarPermissoesPerfil(id)); 
 
 		if (requestDto.getId() == null) {
 			throw new NegocioException(MessageKeyEnum.ID_INVALIDO); 
@@ -86,11 +87,28 @@ public class PerfilService {
 			throw new NegocioException(MessageKeyEnum.MSG023);
 		}
 		
-		String pefilId = perfilKeycloakService.criarPerfil(requestDto.getNome());
-		perfilKeycloakService.adicionarVariasPermissoesPerfil(pefilId, requestDto.getPermissoes());
+		perfilKeycloakService.alterarPerfil(id,requestDto.getNome());
+		
+		for (String idPermissao : requestDto.getPermissoes()) {
+			if (!permissoesAtuais.contains(idPermissao)) {
+				perfilKeycloakService.adicionarPermissaoPorIdPerfil(id, idPermissao);
+			}
+		}
+
+		for (String idPermissao : permissoesAtuais) {
+			if(!requestDto.getPermissoes().contains(idPermissao)) {
+				perfilKeycloakService.removerPermissaoPorIdPerfil(id, idPermissao);
+			}
+		}
 	}
 	
-	
+	private List<String> criarListaIdPermissoes(List<PermissaoDto> permissoesAtuais ){
+		List<String> idPermissoesList =  new ArrayList<String>();
+		permissoesAtuais.forEach(permissao -> {
+			idPermissoesList.add(permissao.getId());
+		});
+		return idPermissoesList;
+	}
 	
 	public List<PermissaoDto> listarPermissoesPerfil(String perfilId) throws NegocioException {
 		return perfilKeycloakService.listarPermissoesPerfil(perfilId); 
@@ -103,8 +121,6 @@ public class PerfilService {
 	public List<FuncionalidadeDto> listarFuncionalidadesPerfil(String perfilId) throws NegocioException{
 		return listarFuncionalidades(listarPermissoesPerfil(perfilId));
 	}
-	
-
 	
 	public String criarPerfil(String nome) throws NegocioException {
 		return perfilKeycloakService.criarPerfil(nome);

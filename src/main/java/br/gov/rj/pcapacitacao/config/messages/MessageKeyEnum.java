@@ -43,6 +43,11 @@ public enum MessageKeyEnum {
 	MSG023("MSG023"),
 
 	/**
+	 * MSG029 – Erro ao remover permissão ao perfil KeyCloak.
+	 */
+	MSG029("MSG029"),
+
+	/**
 	 * MSG030 – Erro na inclusão do UsuarioKeyCloak.
 	 */
 	MSG030("MSG030"),
