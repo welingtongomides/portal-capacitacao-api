@@ -11,11 +11,9 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class PerfilLogadoReqDto implements Serializable{
+public class PerfilLogadoReqDto implements Serializable {
 
 	private static final long serialVersionUID = 1L;
 
-	private Long idConta;
-	
 	private String idPerfil;
 }

@@ -4,10 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
-import br.gov.rj.pcapacitacao.model.dto.perfil.PerfilDto;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,7 +18,10 @@ import br.gov.rj.pcapacitacao.model.dto.conta.ContaFiltroDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.ContaListDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.ContaReqDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.ContaRespDto;
+import br.gov.rj.pcapacitacao.model.dto.conta.TrocaSenhaReqDto;
+import br.gov.rj.pcapacitacao.model.dto.perfil.PerfilDto;
 import br.gov.rj.pcapacitacao.model.dto.usuario.UsuarioKeyCloakDto;
+import br.gov.rj.pcapacitacao.model.dto.usuario.UsuarioSessaoDto;
 import br.gov.rj.pcapacitacao.model.entity.ContaEntity;
 import br.gov.rj.pcapacitacao.model.entity.ContaPerfilEntity;
 import br.gov.rj.pcapacitacao.model.entity.InscricaoCursoEntity;
@@ -30,6 +30,7 @@ import br.gov.rj.pcapacitacao.model.mapper.ContaMapper;
 import br.gov.rj.pcapacitacao.repository.ContaPerfilRepository;
 import br.gov.rj.pcapacitacao.repository.ContaRepository;
 import br.gov.rj.pcapacitacao.repository.InscricaoCursoRepository;
+import br.gov.rj.pcapacitacao.repository.PerfilLogadoRepository;
 import br.gov.rj.pcapacitacao.service.utils.PaginacaoUtils;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -50,6 +51,11 @@ public class ContaService {
 	private final UsuarioKeyCloakService usuarioKeyCloakService;
 	
 	private final PerfilKeycloakService perfilKeycloakService;
+	
+	private final PerfilLogadoRepository perfilLogadoRepository;
+
+	private final UsuarioSessaoService usuarioSessaoService;
+
 
 	@Transactional(rollbackFor = Exception.class)
 	public ContaRespDto incluir(ContaReqDto requestDto) throws ApplicationException {
@@ -200,8 +206,8 @@ public class ContaService {
 
 		requestDto.setCpf(entity.getCpf()); 
 		requestDto.setNomeUsuario(requestDto.getNomeUsuario().toUpperCase());
-		
-		entity = contaMapper.toEntity(requestDto);
+
+		contaMapper.updateEntityFromDto(entity, requestDto);
 		entity.setIdKeyCloak(idKeyCloak);
 		entity.setHabilitado(true);
 		entity.setPerfis(perfis);
@@ -367,5 +373,10 @@ public class ContaService {
 				.toList();
 		List<ContaEntity> contasComPerfisKeycloak = contaRepository.findContasComPerfisKeycloak(perfisAdmInstrutor);
 		return contaMapper.toDtoList(contasComPerfisKeycloak);
+	}
+
+	public void alterarSenha(UsuarioSessaoDto usuario, TrocaSenhaReqDto requestDto) throws ApplicationException {
+		validarSenha(requestDto.getSenha());
+		usuarioKeyCloakService.alterarSenha(usuario.getIdKeycloak(), requestDto.getSenha());
 	}
 }

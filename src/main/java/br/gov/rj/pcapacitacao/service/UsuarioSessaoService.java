@@ -13,12 +13,15 @@ import org.springframework.stereotype.Service;
 
 import br.com.devsuite.spring.dynamicquery.parameters.DynamicParameters;
 import br.gov.rj.pcapacitacao.exception.ApplicationException;
+import br.gov.rj.pcapacitacao.model.dto.perfil.PerfilDto;
 import br.gov.rj.pcapacitacao.model.dto.usuario.UsuarioFilterDto;
 import br.gov.rj.pcapacitacao.model.dto.usuario.UsuarioRespDto;
 import br.gov.rj.pcapacitacao.model.dto.usuario.UsuarioSessaoDto;
 import br.gov.rj.pcapacitacao.model.entity.ContaEntity;
+import br.gov.rj.pcapacitacao.model.entity.PerfilLogadoEntity;
 import br.gov.rj.pcapacitacao.model.mapper.ContaMapper;
 import br.gov.rj.pcapacitacao.repository.ContaRepository;
+import br.gov.rj.pcapacitacao.repository.PerfilLogadoRepository;
 
 @Service
 public class UsuarioSessaoService {
@@ -27,6 +30,10 @@ public class UsuarioSessaoService {
 	private ContaRepository contaRepository;
 	@Autowired
 	private PerfilKeycloakService perfilKeycloakService;
+
+	@Autowired
+	private PerfilLogadoRepository perfilLogadoRepository;
+
 	@Autowired
 	ContaMapper mapper;
 
@@ -36,18 +43,35 @@ public class UsuarioSessaoService {
 			Optional<ContaEntity> conta = contaRepository.findByCpf(usuario.getCpf());
 			if (conta.isPresent()) {
 				usuario.setIdConta(conta.get().getId());
-				
+
 			}
 		}
 		usuario.setPerfis(perfilKeycloakService.listarPerfisDoUsuario(usuario.getIdKeycloak()));
-		
-		if(usuario.getPerfis() !=null && usuario.getPerfis().isEmpty()) {
+
+		if (usuario.getPerfis() != null && usuario.getPerfis().isEmpty()) {
 			usuario.setTemPefilAssociado(false);
-		}else {
-			usuario.setTemPefilAssociado(false);
-			usuario.setUltimoPerfilLogado(usuario.getPerfis().get(0));
+		} else {
+			usuario.setTemPefilAssociado(true);
+
+			Optional<PerfilLogadoEntity> perfil = perfilLogadoRepository.findById(usuario.getIdConta());
+			if (perfil.isPresent()) {
+
+				Optional<PerfilDto> perfilSelecionado = usuario.getPerfis().stream()
+						.filter(p -> p.getId().equals(perfil.get().getIdPefil())).findFirst();
+
+				if (perfilSelecionado.isPresent()) {
+					usuario.setUltimoPerfilLogado(
+							new PerfilDto(perfilSelecionado.get().getId(), perfilSelecionado.get().getNome()));
+				} else {
+					usuario.setUltimoPerfilLogado(usuario.getPerfis().get(0));
+				}
+
+			} else {
+				usuario.setUltimoPerfilLogado(usuario.getPerfis().get(0));
+			}
+
 		}
-		
+
 		return usuario;
 	}
 
