@@ -25,6 +25,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -626,9 +627,8 @@ public class InscricaoService {
         Optional<FeedbackCursoEntity> op = feedbackCursoRepository.findById(idInscricao);
         dto.setRespondeuAvaliacao(op.isPresent());
 
-        //TODO
-        // BigDecimal notaFinal = obterNotaFinal(idInscricao);
-        // dto.setNotaFinal(notaFinal);
+        BigDecimal notaFinal = obterNotaFinal(idInscricao);
+        dto.setNotaFinal(notaFinal);
 
         dto.setId(idInscricao);
         dto.setPercentProgresso(result);
@@ -639,6 +639,11 @@ public class InscricaoService {
         dto.setQtAvaliacaoPrevista(itens.get(0).getQtAvaliacaoPrevista());
 
         return dto;
+    }
+
+    private BigDecimal obterNotaFinal(Long idInscricao) {
+        List<AvaliacaoCursoEntity> avaliacoes = avaliacaoCursoRepository.findByInscricaoCursoId(idInscricao);
+        return avaliacoes.stream().map(AvaliacaoCursoEntity::getValorNota).reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     public List<AulaCursoRespDto> obterAulas(Long id, Long idModulo) {
@@ -847,7 +852,7 @@ public class InscricaoService {
         ap.setNumeroTentativas(avaliacao.getNumeroTentativas());
 
         AvaliacaoCursoEntity avaliacaoCursoEntity = avaliacoesConcluidas.get(avaliacao.getId());
-        if(avaliacaoCursoEntity != null) {
+        if (avaliacaoCursoEntity != null) {
             ap.setAprovado(avaliacaoCursoEntity.getAprovado());
             ap.setNotaCalculada(avaliacaoCursoEntity.getValorNota());
         }
