@@ -1,0 +1,71 @@
+package br.gov.rj.pcapacitacao.model.enums;
+
+import br.gov.rj.pcapacitacao.config.annotations.Dominio;
+import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
+import br.gov.rj.pcapacitacao.exception.DominioException;
+import br.gov.rj.pcapacitacao.model.dto.dominio.DominioDto;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonValue;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+
+import java.io.Serializable;
+import java.util.Optional;
+import java.util.stream.Stream;
+
+@JsonSerialize
+@JsonDeserialize
+@Dominio
+public enum FuncionalidadeEnum implements  BaseEnum, Serializable {
+    
+	CURSOS("cursos","Cursos"),
+    CONFIGURACOES("configuracoes","Configurações"),
+    TRILHAS("trilhas","Trilhas"),
+    AVALIACOES("avaliacoes","Avaliações"),
+    PERFIL("perfil","Perfil");
+	
+    private String codigo;
+    private String descricao;
+
+    @JsonCreator
+    public static FuncionalidadeEnum forValue(final String value) {
+        if (value == null) {
+            return null;
+        }
+        try {
+            Optional<FuncionalidadeEnum> enumValue = findByCodigo(value.toUpperCase());
+            if (enumValue.isPresent()) {
+                return enumValue.get();
+            }
+        } catch (Exception e) {
+            throw new DominioException(MessageKeyEnum.ID_DOMINIO_INVALIDO);
+        }
+        return null;
+    }
+
+    public static Optional<FuncionalidadeEnum> findByCodigo(final String codigo) {
+        return stream().filter(e -> e.getCodigo().equalsIgnoreCase(codigo)).findFirst();
+    }
+
+    public static Stream<FuncionalidadeEnum> stream() {
+        return Stream.of(FuncionalidadeEnum.values());
+    }
+
+    private FuncionalidadeEnum(String codigo, String descricao) {
+        this.codigo = codigo;
+        this.descricao = descricao;
+    }
+
+    public String getCodigo() {
+        return codigo;
+    }
+
+    public String getDescricao() {
+        return descricao;
+    }
+
+    @JsonValue
+    public DominioDto getDominio() {
+        return new DominioDto(this.name(), this.getCodigo(), this.getDescricao());
+    }
+}

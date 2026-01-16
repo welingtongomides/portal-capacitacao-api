@@ -4,19 +4,11 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
+import br.gov.rj.pcapacitacao.model.converter.SimNaoBooleanConverter;
+import jakarta.persistence.*;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.SequenceGenerator;
-import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -49,6 +41,10 @@ public class AvaliacaoCursoEntity {
 
     @Column(name = "VL_NOTA", precision = 4, scale = 2)
     private BigDecimal valorNota;
+
+    @Column(name = "FL_APROVADO")
+    @Convert(converter = SimNaoBooleanConverter.class)
+    private Boolean aprovado = false;
 
 
 }

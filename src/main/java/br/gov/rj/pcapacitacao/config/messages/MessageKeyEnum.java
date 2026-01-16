@@ -43,6 +43,11 @@ public enum MessageKeyEnum {
 	MSG023("MSG023"),
 
 	/**
+	 * MSG024 – Perfil nao pode ser excluido
+	 */
+	MSG024("MSG024"),
+
+	/**
 	 * MSG029 – Erro ao remover permissão ao perfil KeyCloak.
 	 */
 	MSG029("MSG029"),
@@ -133,6 +138,11 @@ public enum MessageKeyEnum {
 	MSG046("MSG046"),
 
 	/**
+	 * MSG047 – Data Inicio deve ser menor ou igual a Data Fim para cadastro de Turmas.
+	 */
+	MSG047("MSG047"),
+
+	/**
 	 * MSG050 – CPF ja cadastrado na nossa base
 	 */
 	MSG050("MSG050"),
@@ -196,8 +206,18 @@ public enum MessageKeyEnum {
 	 * MSG060 – Numero de tentativas para essa avaliação foi excedido.
 	 */
 	MSG062("MSG062"),
-	
-    /**
+
+	/**
+	 * MSG060 – Aluno já se encontra aprovado nesta avaliação;
+	 */
+	MSG063("MSG063"),
+
+	/**
+	 * MSG064 – Antes de publicar o curso, cadastre e publique ao menos um módulo com aulas.
+	 */
+	MSG064("MSG064"),
+
+	/**
      * MSG201 - J\u00E1 existe uma tipologia com esse título. Informe um título diferente.
      */
     MSG201("MSG201"),
