@@ -57,6 +57,9 @@ public interface ContaMapper extends BaseGenericObjectMapper {
     @Mapping(target = "idKeyCloak", expression = "java(toString(value, 5))")  
     @Mapping(target = "status", expression = "java(mapTipoStatusPerfilEnum(value, 6))")
     @Mapping(target = "habilitado", expression = "java(toBooleanFromSimNao(value, 7))")
+    @Mapping(target = "dataCadastro", expression = "java(toLocalDate(value, 8))")
+    @Mapping(target = "dataAprovacao", expression = "java(toLocalDate(value, 9))")
+    @Mapping(target = "dataReprovacao", expression = "java(toLocalDate(value, 10))") 
     ContaPerfilListDto toMapNativeContaPerfil(Object value);
     
     @Named("toMapNativeConta")
