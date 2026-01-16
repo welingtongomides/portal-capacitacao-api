@@ -35,7 +35,6 @@ public class CursoService {
     private final AulaRepository aulaRepository;
     private final AvaliacaoRepository avaliacaoRepository;
     private final CursoContaRepository cursoContaRepository;
-    private final ModuloService moduloService;
     private CursoRepository cursoRepository;
     private ContaRepository contaRepository;
     private TipologiaTrilhaRepository tipologiaTrilhaRepository;
