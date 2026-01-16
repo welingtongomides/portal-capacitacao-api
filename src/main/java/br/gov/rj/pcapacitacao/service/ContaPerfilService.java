@@ -1,5 +1,6 @@
 package br.gov.rj.pcapacitacao.service;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -44,6 +45,8 @@ public class ContaPerfilService {
 		
 		contaPerfilEntity.setStatus(TipoStatusPerfilEnum.APROVADO);
 		contaPerfilEntity.setHabilitado(true);
+		contaPerfilEntity.setDataAprovacao(LocalDate.now());
+		
 		contaPerfilRepository.save(contaPerfilEntity);
 				
 		usuarioKeyCloakService.habilitar(contaPerfilEntity.getConta().getIdKeyCloak(), true);
@@ -63,6 +66,7 @@ public class ContaPerfilService {
 		
 		contaPerfilEntity.setStatus(TipoStatusPerfilEnum.REPROVADO);
 		contaPerfilEntity.setHabilitado(false);
+		contaPerfilEntity.setDataReprovacao(LocalDate.now());
 		contaPerfilEntity.setMotivoRejeicao(dto.getMotivoRejeicao());
 		contaPerfilRepository.save(contaPerfilEntity);
 			

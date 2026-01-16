@@ -3,9 +3,6 @@ package br.gov.rj.pcapacitacao.model.entity;
 import java.time.LocalDate;
 import java.util.List;
 
-import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.event.spi.PreInsertEvent;
-
 import br.gov.rj.pcapacitacao.model.converter.SimNaoBooleanConverter;
 import br.gov.rj.pcapacitacao.model.converter.TipoEscolaridadeEnumConverter;
 import br.gov.rj.pcapacitacao.model.converter.TipoEsferaEnumConverter;

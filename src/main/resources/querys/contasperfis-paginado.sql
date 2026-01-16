@@ -9,7 +9,10 @@ select * from (
 							  cp.ID_CONTA_PERFIL,
 							  cp.ID_KEYCLOAK,
 							  cp.TP_STATUS_PERFIL,
-							  cp.FL_HABILITADO
+							  cp.FL_HABILITADO,
+							  cp.DT_CADASTRO,
+							  cp.DT_APROVACAO,
+							  cp.DT_REPROVACAO
 							FROM portal_capacitacao.TB_CONTA_PERFIL cp,
 							     portal_capacitacao.TB_CONTA c
 							WHERE c.ID_CONTA = cp.ID_CONTA

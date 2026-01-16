@@ -1,5 +1,6 @@
 package br.gov.rj.pcapacitacao.service;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
@@ -151,6 +152,7 @@ public class ContaService {
 		if (aprovacaoAutomaticaPerfil) {
 			contaPerfilEntity.setHabilitado(true);
 			contaPerfilEntity.setStatus(TipoStatusPerfilEnum.APROVADO);
+			contaPerfilEntity.setDataAprovacao(LocalDate.now());
 		} else {
 			contaPerfilEntity.setHabilitado(false);
 			contaPerfilEntity.setStatus(TipoStatusPerfilEnum.PENDENTE);
