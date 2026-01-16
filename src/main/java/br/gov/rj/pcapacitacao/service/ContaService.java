@@ -44,11 +44,11 @@ public class ContaService {
 	private final ContaPerfilRepository contaPerfilRepository;
 
 	private final InscricaoCursoRepository inscricaoCursoRepository;
-	
+
 	private final ContaMapper contaMapper;
-	
+
 	private final UsuarioKeyCloakService usuarioKeyCloakService;
-	
+
 	private final PerfilKeycloakService perfilKeycloakService;
 
 	@Transactional(rollbackFor = Exception.class)
@@ -60,11 +60,11 @@ public class ContaService {
 		if (requestDto.getCpf() == null) {
 			throw new NegocioException(MessageKeyEnum.MSG054);
 		}
-		
+
 		if (requestDto.getIdPerfil() == null) {
 			throw new NegocioException(MessageKeyEnum.MSG057);
 		}
-		
+
 		if (contaRepository.cpfJaCadastradado(requestDto.getCpf())) {
 			throw new NegocioException(MessageKeyEnum.MSG050);
 		}
@@ -74,7 +74,7 @@ public class ContaService {
 		if (requestDto.getSenha() == null) {
 			throw new NegocioException(MessageKeyEnum.MSG052);
 		}
-		
+
 		validarSenha(requestDto.getSenha());
 
 		verificaVinculoComoServidor(requestDto.getCpf());
@@ -82,7 +82,7 @@ public class ContaService {
 		requestDto.setNomeUsuario(requestDto.getNomeUsuario().toUpperCase());
 
 		entity = contaMapper.toEntity(requestDto);
-		criaPerfil(entity,requestDto,aprovacaoAutomaticaPerfil); 
+		criaPerfil(entity, requestDto, aprovacaoAutomaticaPerfil);
 		entity.setHabilitado(true);
 		contaRepository.save(entity);
 		requestDto.setId(entity.getId());
@@ -90,19 +90,20 @@ public class ContaService {
 		idKeyCloak = incluirUsuarioKeyCloak(requestDto);
 		entity.setIdKeyCloak(idKeyCloak);
 		contaRepository.save(entity);
-		
-		if(aprovacaoAutomaticaPerfil) {
-			perfilKeycloakService.vincularUsuarioPerfil(idKeyCloak,requestDto.getIdPerfil());
+
+		if (aprovacaoAutomaticaPerfil) {
+			perfilKeycloakService.vincularUsuarioPerfil(idKeyCloak, requestDto.getIdPerfil());
 			usuarioKeyCloakService.habilitar(entity.getIdKeyCloak(), true);
 		}
-		
+
 		return toDto(entity);
 
 	}
 
 	@Transactional(rollbackFor = Exception.class)
 	public void adicionarPerfisConta(Long idConta, List<String> idPerfisList) throws ApplicationException {
-		ContaEntity contaEntity = contaRepository.findById(idConta).orElseThrow(() -> new RecursoNaoEncontradoException());
+		ContaEntity contaEntity = contaRepository.findById(idConta)
+				.orElseThrow(() -> new RecursoNaoEncontradoException());
 		Boolean aprovacaoAutomaticaPerfil = null;
 		verificaPerfilExisteNaConta(contaEntity, idPerfisList);
 
@@ -132,18 +133,19 @@ public class ContaService {
 			}
 		}
 	}
-	
+
 	private void verificaPerfilExisteNaConta(ContaEntity contaEntity, List<String> idPerfisList)
 			throws ApplicationException {
 		if (contaEntity.getPerfis() != null) {
 			for (ContaPerfilEntity perfil : contaEntity.getPerfis()) {
 				if (idPerfisList.contains(perfil.getIdKeyCloak())) {
-					throw new NegocioException(MessageKeyEnum.MSG059, perfilKeycloakService.consultarNomePerfil(perfil.getIdKeyCloak()));
+					throw new NegocioException(MessageKeyEnum.MSG059,
+							perfilKeycloakService.consultarNomePerfil(perfil.getIdKeyCloak()));
 				}
 			}
 		}
 	}
-	
+
 	private void criaPerfil(ContaEntity entity, ContaReqDto requestDto, Boolean aprovacaoAutomaticaPerfil) {
 		ContaPerfilEntity contaPerfilEntity = new ContaPerfilEntity();
 
@@ -157,78 +159,76 @@ public class ContaService {
 
 		contaPerfilEntity.setConta(entity);
 		contaPerfilEntity.setIdKeyCloak(requestDto.getIdPerfil());
-		
+
 		if (entity.getPerfis() == null) {
 			entity.setPerfis(new ArrayList<ContaPerfilEntity>());
 		}
-		
+
 		entity.getPerfis().add(contaPerfilEntity);
 	}
-	
+
 	@Transactional(rollbackFor = Exception.class)
 	public void habilitar(Long id, Boolean habilitado) throws ApplicationException {
 		ContaEntity entity = contaRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
 		entity.setHabilitado(habilitado);
-		contaRepository.save(entity); 
-		
+		contaRepository.save(entity);
+
 		usuarioKeyCloakService.habilitar(entity.getIdKeyCloak(), habilitado);
 	}
-	
-	@Transactional(rollbackFor = Exception.class)
-	public ContaRespDto alterar(Long id, ContaReqDto requestDto) throws ApplicationException{
 
-		ContaEntity entity = contaRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
-		String idKeyCloak = entity.getIdKeyCloak();
-		List<ContaPerfilEntity> perfis = entity.getPerfis();
-		
-		if (requestDto.getId() == null) {
-			throw new NegocioException(MessageKeyEnum.ID_INVALIDO); 
-		}
+	@Transactional(rollbackFor = Exception.class)
+	public ContaRespDto alterar(Long id, ContaReqDto requestDto) throws ApplicationException {
 
 		if (!id.equals(requestDto.getId())) {
 			throw new NegocioException(MessageKeyEnum.ID_INVALIDO_URL);
 		}
-		
-		if(requestDto.getEmailUsuario() != null && !requestDto.getEmailUsuario().equals(entity.getEmailUsuario())) {
+
+		ContaEntity entity = contaRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
+		String idKeyCloak = entity.getIdKeyCloak();
+		List<ContaPerfilEntity> perfis = entity.getPerfis();
+
+		if (requestDto.getEmailUsuario() != null && !requestDto.getEmailUsuario().equals(entity.getEmailUsuario())) {
 			if (contaRepository.emailJaCadastradado(requestDto.getEmailUsuario())) {
 				throw new NegocioException(MessageKeyEnum.MSG053);
-			} 
-		} 
+			}
+		}
 
-		requestDto.setCpf(entity.getCpf()); 
+		requestDto.setCpf(entity.getCpf());
 		requestDto.setNomeUsuario(requestDto.getNomeUsuario().toUpperCase());
-		
-		entity = contaMapper.toEntity(requestDto);
+
+		contaMapper.updateEntityFromDto(entity,requestDto);
 		entity.setIdKeyCloak(idKeyCloak);
 		entity.setHabilitado(true);
 		entity.setPerfis(perfis);
 		contaRepository.save(entity);
-		
+
 		alterarUsuarioKeyCloak(requestDto, idKeyCloak);
-		
+
 		return toDto(entity);
 
 	}
-	
+
 	@Transactional(rollbackFor = Exception.class)
 	public void remover(Long id) throws ApplicationException {
 		ContaEntity contaEntity = contaRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
 		List<ContaPerfilEntity> listaContaPerfilEntity = contaPerfilRepository.findByConta(contaEntity);
-		List<InscricaoCursoEntity> listaInscricaoCurso = inscricaoCursoRepository.obterInscricoesByConta(contaEntity.getId());
-		List<InscricaoCursoEntity> listaInscricaoCursoAdm = inscricaoCursoRepository.obterInscricoesByContaAdm(contaEntity.getId());
+		List<InscricaoCursoEntity> listaInscricaoCurso = inscricaoCursoRepository
+				.obterInscricoesByConta(contaEntity.getId());
+		List<InscricaoCursoEntity> listaInscricaoCursoAdm = inscricaoCursoRepository
+				.obterInscricoesByContaAdm(contaEntity.getId());
 
 		if (listaContaPerfilEntity != null) {
-	        contaPerfilRepository.deleteAll(listaContaPerfilEntity);
-	    }
+			contaPerfilRepository.deleteAll(listaContaPerfilEntity);
+		}
 
 		if (listaInscricaoCurso != null) {
-	        inscricaoCursoRepository.deleteAll(listaInscricaoCurso);
-	    }
+			inscricaoCursoRepository.deleteAll(listaInscricaoCurso);
+		}
 
 		if (listaInscricaoCursoAdm != null) {
 			inscricaoCursoRepository.deleteAll(listaInscricaoCursoAdm);
-	    }
-		
+		}
+
 		contaRepository.deleteById(id);
 
 		removerUsuarioKeyCloak(contaEntity.getIdKeyCloak());
@@ -239,58 +239,62 @@ public class ContaService {
 		return toDto(entity);
 
 	}
-	
+
 	public ContaRespDto obterConta(String cpf) throws ApplicationException {
 		ContaEntity entity = contaRepository.findByCpf(cpf).orElseThrow(() -> new RecursoNaoEncontradoException());
 		return toDto(entity);
 
 	}
-	
+
 	public List<ContaRespDto> consultarContaPorNomeUsuario(String nomeUsuario) throws ApplicationException {
 		List<ContaEntity> listEntity = contaRepository.consultarContaPorNomeUsuario(nomeUsuario.toUpperCase());
 		List<ContaRespDto> listContaRespDto = null;
-		
-		if(listEntity != null) {
-			listContaRespDto =  new ArrayList<ContaRespDto>();
-            for(ContaEntity contaEntity:listEntity) {
-            	listContaRespDto.add(toDto(contaEntity));
-            }
+
+		if (listEntity != null) {
+			listContaRespDto = new ArrayList<ContaRespDto>();
+			for (ContaEntity contaEntity : listEntity) {
+				listContaRespDto.add(toDto(contaEntity));
+			}
 		}
-		
+
 		return listContaRespDto;
 	}
-	
-	public PageableRespDto<ContaListDto> pesquisar(ContaFiltroDto filtro) throws ApplicationException{
+
+	public PageableRespDto<ContaListDto> pesquisar(ContaFiltroDto filtro) throws ApplicationException {
 
 		DynamicParameters parameters = DynamicParameters.get();
-		parameters.appendLike("nome", filtro.getNomeUsuario() == null ? null : "%" + filtro.getNomeUsuario().toUpperCase() + "%");
+		parameters.appendLike("nome",
+				filtro.getNomeUsuario() == null ? null : "%" + filtro.getNomeUsuario().toUpperCase() + "%");
 		parameters.append("cpf", filtro.getCpf());
-		parameters.append("habilitado",  filtro.getHabilitado() == null ? null : (filtro.getHabilitado() == true ? "S" : "N"));
-		parameters.append("dataInicio",  filtro.getDataInicio() == null ? null : filtro.getDataInicio());
-		parameters.append("dataFim",  filtro.getDataFim() == null ? null : filtro.getDataFim());
+		parameters.append("habilitado",
+				filtro.getHabilitado() == null ? null : (filtro.getHabilitado() == true ? "S" : "N"));
+		parameters.append("dataInicio", filtro.getDataInicio() == null ? null : filtro.getDataInicio());
+		parameters.append("dataFim", filtro.getDataFim() == null ? null : filtro.getDataFim());
 
 		Integer count = contaMapper.toInteger(contaRepository.findOneNative("contas-paginado-count", parameters));
 
-		PageableRespDto<ContaListDto> pageMap = PaginacaoUtils.toPageMap(parameters, count, filtro.getPageNumber(), filtro.getPageSize());
+		PageableRespDto<ContaListDto> pageMap = PaginacaoUtils.toPageMap(parameters, count, filtro.getPageNumber(),
+				filtro.getPageSize());
 
-		List<ContaListDto> itens = contaMapper.toMapNativeConta(contaRepository.findNative("contas-paginado", parameters));
-	
+		List<ContaListDto> itens = contaMapper
+				.toMapNativeConta(contaRepository.findNative("contas-paginado", parameters));
+
 		pageMap.setContent(itens);
 
 		return pageMap;
 	}
-	
+
 	private String incluirUsuarioKeyCloak(ContaReqDto conta) throws ApplicationException {
-		UsuarioKeyCloakDto usuarioDto = new UsuarioKeyCloakDto(); 
+		UsuarioKeyCloakDto usuarioDto = new UsuarioKeyCloakDto();
 		usuarioDto.setUsername(conta.getCpf());
 		usuarioDto.setNome(conta.getNomeUsuario());
 		usuarioDto.setEmail(conta.getEmailUsuario());
 		usuarioDto.setSenha(conta.getSenha());
 		return usuarioKeyCloakService.incluir(usuarioDto);
 	}
-	
+
 	private Boolean alterarUsuarioKeyCloak(ContaReqDto conta, String idKeyCloak) throws ApplicationException {
-		UsuarioKeyCloakDto usuarioDto = new UsuarioKeyCloakDto(); 
+		UsuarioKeyCloakDto usuarioDto = new UsuarioKeyCloakDto();
 		usuarioDto.setId(idKeyCloak);
 		usuarioDto.setUsername(conta.getCpf());
 		usuarioDto.setNome(conta.getNomeUsuario());
@@ -298,62 +302,62 @@ public class ContaService {
 		usuarioDto.setSenha(conta.getSenha());
 		return usuarioKeyCloakService.atualizar(usuarioDto);
 	}
-	
+
 	private ContaRespDto toDto(ContaEntity entity) throws NegocioException {
 		ContaRespDto response = contaMapper.toDto(entity);
 		UsuarioKeyCloakDto usuarioKeyCloakDto = usuarioKeyCloakService.obterUsuario(entity.getIdKeyCloak());
 		response.setHabilitado(usuarioKeyCloakDto.getHabilitado());
 		response.setPerfil(usuarioKeyCloakDto.getPerfil());
-		
+
 		return response;
 	}
-	
+
 	private void removerUsuarioKeyCloak(String idKeyCloak) throws ApplicationException {
-		if(idKeyCloak != null) {
+		if (idKeyCloak != null) {
 			usuarioKeyCloakService.remover(idKeyCloak);
 		}
 	}
 
 	private void validarSenha(String senha) throws ApplicationException {
-        if (senha == null) {
-        	throw new NegocioException(MessageKeyEnum.MSG051);
-        }
-        
-        if (senha.length() > 10) {
-        	throw new NegocioException(MessageKeyEnum.MSG051);
-        }
+		if (senha == null) {
+			throw new NegocioException(MessageKeyEnum.MSG051);
+		}
 
-        String regex = "^(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*()_+\\-={}\\[\\]:;\"'<>,.?/|\\\\]).+$";
+		if (senha.length() > 10) {
+			throw new NegocioException(MessageKeyEnum.MSG051);
+		}
 
-        Pattern pattern = Pattern.compile(regex);
-        Matcher matcher = pattern.matcher(senha);
+		String regex = "^(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*()_+\\-={}\\[\\]:;\"'<>,.?/|\\\\]).+$";
 
-        if(!matcher.matches()){
-        	throw new NegocioException(MessageKeyEnum.MSG051);
-        }
-    }
-	
-    //TODO: falta verificar como fazer a consulta para saber se  o usuário eh um servidor publico.
+		Pattern pattern = Pattern.compile(regex);
+		Matcher matcher = pattern.matcher(senha);
+
+		if (!matcher.matches()) {
+			throw new NegocioException(MessageKeyEnum.MSG051);
+		}
+	}
+
+	// TODO: falta verificar como fazer a consulta para saber se o usuário eh um
+	// servidor publico.
 	private void verificaVinculoComoServidor(String numeroCPF) {
-    	
-    }
-	
-	//TODO: - Colocar na tabela de paramentros
+
+	}
+
+	// TODO: - Colocar na tabela de paramentros
 	private Boolean verificaAprovacaoAutomatica(String idPerfil) {
-		if("27d157dd-99fe-4290-a2dd-f60aa21c9c61".equals(idPerfil)) {
+		if ("27d157dd-99fe-4290-a2dd-f60aa21c9c61".equals(idPerfil)) {
 			return true;
 		}
 		return false;
-		
+
 	}
 
 	public List<ContaRespDto> listaContasPerfisMantenedores() {
 		List<PerfilDto> perfis = perfilKeycloakService.listarPerfis();
-		List<String> perfisAdmInstrutor = perfis.stream().filter(p ->
-								p.getNome().equalsIgnoreCase(UsuarioKeyCloakService.PERFIL_ADMINISTRADOR) ||
-								p.getNome().equalsIgnoreCase(UsuarioKeyCloakService.PERFIL_INSTRUTOR))
-				.toList().stream().map(PerfilDto::getId)
-				.toList();
+		List<String> perfisAdmInstrutor = perfis.stream()
+				.filter(p -> p.getNome().equalsIgnoreCase(UsuarioKeyCloakService.PERFIL_ADMINISTRADOR)
+						|| p.getNome().equalsIgnoreCase(UsuarioKeyCloakService.PERFIL_INSTRUTOR))
+				.toList().stream().map(PerfilDto::getId).toList();
 		List<ContaEntity> contasComPerfisKeycloak = contaRepository.findContasComPerfisKeycloak(perfisAdmInstrutor);
 		return contaMapper.toDtoList(contasComPerfisKeycloak);
 	}
