@@ -35,7 +35,7 @@ public class FeedbackNotaEntity {
     private TipoNotaAvaliacaoEnum tipo;
 
     @Column(name = "VL_NOTA")
-    private Short valorNota;
+    private Integer valorNota;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @OnDelete(action = OnDeleteAction.RESTRICT)

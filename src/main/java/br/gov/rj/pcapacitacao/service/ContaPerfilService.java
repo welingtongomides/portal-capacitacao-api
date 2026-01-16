@@ -15,10 +15,13 @@ import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.ContaPerfilFiltroDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.ContaPerfilListDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.ContaPerfilRejeicaoReqDto;
+import br.gov.rj.pcapacitacao.model.dto.conta.PerfilLogadoReqDto;
 import br.gov.rj.pcapacitacao.model.entity.ContaPerfilEntity;
+import br.gov.rj.pcapacitacao.model.entity.PerfilLogadoEntity;
 import br.gov.rj.pcapacitacao.model.enums.TipoStatusPerfilEnum;
 import br.gov.rj.pcapacitacao.model.mapper.ContaMapper;
 import br.gov.rj.pcapacitacao.repository.ContaPerfilRepository;
+import br.gov.rj.pcapacitacao.repository.PerfilLogadoRepository;
 import br.gov.rj.pcapacitacao.service.utils.PaginacaoUtils;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -27,121 +30,144 @@ import lombok.Data;
 @AllArgsConstructor
 @Data
 public class ContaPerfilService {
-	
+
 	private final ContaPerfilRepository contaPerfilRepository;
 	private final UsuarioKeyCloakService usuarioKeyCloakService;
 	private final PerfilKeycloakService perfilKeycloakService;
 	private final ContaMapper contaMapper;
+	private final UsuarioSessaoService usuarioSessaoService;
+	private final PerfilLogadoRepository perfilLogadoRepository;
 
 	@Transactional(rollbackFor = Exception.class)
 	public void aprovar(Long id) throws ApplicationException {
-		
-		ContaPerfilEntity contaPerfilEntity  = contaPerfilRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
-		
+
+		ContaPerfilEntity contaPerfilEntity = contaPerfilRepository.findById(id)
+				.orElseThrow(() -> new RecursoNaoEncontradoException());
+
 		if (!(contaPerfilEntity.getStatus().getCodigo().equals(TipoStatusPerfilEnum.PENDENTE.getCodigo())
 				|| contaPerfilEntity.getStatus().getCodigo().equals(TipoStatusPerfilEnum.REPROVADO.getCodigo()))) {
 			throw new NegocioException(MessageKeyEnum.MSG058, contaPerfilEntity.getStatus().getDescricao());
 		}
-		
+
 		contaPerfilEntity.setStatus(TipoStatusPerfilEnum.APROVADO);
 		contaPerfilEntity.setHabilitado(true);
 		contaPerfilEntity.setDataAprovacao(LocalDate.now());
 		
 		contaPerfilRepository.save(contaPerfilEntity);
-				
+
 		usuarioKeyCloakService.habilitar(contaPerfilEntity.getConta().getIdKeyCloak(), true);
-		perfilKeycloakService.vincularUsuarioPerfil(contaPerfilEntity.getConta().getIdKeyCloak(), contaPerfilEntity.getIdKeyCloak());
-		
+		perfilKeycloakService.vincularUsuarioPerfil(contaPerfilEntity.getConta().getIdKeyCloak(),
+				contaPerfilEntity.getIdKeyCloak());
+
 	}
-	
+
 	@Transactional(rollbackFor = Exception.class)
 	public void reprovar(Long id, ContaPerfilRejeicaoReqDto dto) throws ApplicationException {
-		
-		ContaPerfilEntity contaPerfilEntity  = contaPerfilRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
+
+		ContaPerfilEntity contaPerfilEntity = contaPerfilRepository.findById(id)
+				.orElseThrow(() -> new RecursoNaoEncontradoException());
 
 		if (!(contaPerfilEntity.getStatus().getCodigo().equals(TipoStatusPerfilEnum.PENDENTE.getCodigo())
 				|| contaPerfilEntity.getStatus().getCodigo().equals(TipoStatusPerfilEnum.APROVADO.getCodigo()))) {
 			throw new NegocioException(MessageKeyEnum.MSG058, contaPerfilEntity.getStatus().getDescricao());
 		}
-		
+
 		contaPerfilEntity.setStatus(TipoStatusPerfilEnum.REPROVADO);
 		contaPerfilEntity.setHabilitado(false);
 		contaPerfilEntity.setDataReprovacao(LocalDate.now());
 		contaPerfilEntity.setMotivoRejeicao(dto.getMotivoRejeicao());
 		contaPerfilRepository.save(contaPerfilEntity);
-			
-		perfilKeycloakService.removerPerfilDoUsuario(contaPerfilEntity.getConta().getIdKeyCloak(), contaPerfilEntity.getIdKeyCloak());
-		
-	}
-	
-	@Transactional(rollbackFor = Exception.class)
-	public void remover(Long id) throws ApplicationException {
-		
-		ContaPerfilEntity contaPerfilEntity  = contaPerfilRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
-		contaPerfilRepository.delete(contaPerfilEntity);
-		perfilKeycloakService.removerPerfilDoUsuario(contaPerfilEntity.getConta().getIdKeyCloak(), contaPerfilEntity.getIdKeyCloak());
+
+		perfilKeycloakService.removerPerfilDoUsuario(contaPerfilEntity.getConta().getIdKeyCloak(),
+				contaPerfilEntity.getIdKeyCloak());
 
 	}
-	
+
+	@Transactional(rollbackFor = Exception.class)
+	public void remover(Long id) throws ApplicationException {
+
+		ContaPerfilEntity contaPerfilEntity = contaPerfilRepository.findById(id)
+				.orElseThrow(() -> new RecursoNaoEncontradoException());
+		contaPerfilRepository.delete(contaPerfilEntity);
+		perfilKeycloakService.removerPerfilDoUsuario(contaPerfilEntity.getConta().getIdKeyCloak(),
+				contaPerfilEntity.getIdKeyCloak());
+
+	}
+
 	@Transactional(rollbackFor = Exception.class)
 	public void habilitar(Long id) throws ApplicationException {
-		ContaPerfilEntity contaPerfilEntity  = contaPerfilRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
-		
+		ContaPerfilEntity contaPerfilEntity = contaPerfilRepository.findById(id)
+				.orElseThrow(() -> new RecursoNaoEncontradoException());
+
 		if (!(contaPerfilEntity.getStatus().getCodigo().equals(TipoStatusPerfilEnum.APROVADO.getCodigo())
 				&& contaPerfilEntity.getHabilitado() == false)) {
 			throw new NegocioException(MessageKeyEnum.MSG058, contaPerfilEntity.getStatus().getDescricao());
 		}
-		
+
 		contaPerfilEntity.setHabilitado(true);
-		contaPerfilRepository.save(contaPerfilEntity);		
-		perfilKeycloakService.vincularUsuarioPerfil(contaPerfilEntity.getConta().getIdKeyCloak(), contaPerfilEntity.getIdKeyCloak());
+		contaPerfilRepository.save(contaPerfilEntity);
+		perfilKeycloakService.vincularUsuarioPerfil(contaPerfilEntity.getConta().getIdKeyCloak(),
+				contaPerfilEntity.getIdKeyCloak());
 
 	}
-	
+
 	@Transactional(rollbackFor = Exception.class)
 	public void desabilitar(Long id) throws ApplicationException {
-		ContaPerfilEntity contaPerfilEntity = contaPerfilRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
-		
+		ContaPerfilEntity contaPerfilEntity = contaPerfilRepository.findById(id)
+				.orElseThrow(() -> new RecursoNaoEncontradoException());
+
 		if (!(contaPerfilEntity.getStatus().getCodigo().equals(TipoStatusPerfilEnum.APROVADO.getCodigo())
 				&& contaPerfilEntity.getHabilitado() == true)) {
 			throw new NegocioException(MessageKeyEnum.MSG058, contaPerfilEntity.getStatus().getDescricao());
 		}
-		
+
 		contaPerfilEntity.setHabilitado(false);
 		contaPerfilRepository.save(contaPerfilEntity);
-				
-		perfilKeycloakService.removerPerfilDoUsuario(contaPerfilEntity.getConta().getIdKeyCloak(), contaPerfilEntity.getIdKeyCloak());
-		
+
+		perfilKeycloakService.removerPerfilDoUsuario(contaPerfilEntity.getConta().getIdKeyCloak(),
+				contaPerfilEntity.getIdKeyCloak());
+
 	}
-	
-	
-	public PageableRespDto<ContaPerfilListDto> pesquisar(ContaPerfilFiltroDto filtro) throws ApplicationException{
+
+	public PageableRespDto<ContaPerfilListDto> pesquisar(ContaPerfilFiltroDto filtro) throws ApplicationException {
 
 		DynamicParameters parameters = DynamicParameters.get();
-		parameters.appendLike("nome", filtro.getNomeUsuario() == null ? null : "%" + filtro.getNomeUsuario().toUpperCase() + "%");
+		parameters.appendLike("nome",
+				filtro.getNomeUsuario() == null ? null : "%" + filtro.getNomeUsuario().toUpperCase() + "%");
 		parameters.append("email", filtro.getEmailUsuario() == null ? null : filtro.getEmailUsuario().toUpperCase());
 		parameters.append("cpf", filtro.getCpf());
-		parameters.append("status",  filtro.getStatus() == null ? null : filtro.getStatus().getId());
+		parameters.append("status", filtro.getStatus() == null ? null : filtro.getStatus().getId());
 		parameters.append("perfil", filtro.getIdPerfil());
 
-		Integer count = contaMapper.toInteger(contaPerfilRepository.findOneNative("contasperfis-paginado-count", parameters));
+		Integer count = contaMapper
+				.toInteger(contaPerfilRepository.findOneNative("contasperfis-paginado-count", parameters));
 
-		PageableRespDto<ContaPerfilListDto> pageMap = PaginacaoUtils.toPageMap(parameters, count, filtro.getPageNumber(), filtro.getPageSize());
+		PageableRespDto<ContaPerfilListDto> pageMap = PaginacaoUtils.toPageMap(parameters, count,
+				filtro.getPageNumber(), filtro.getPageSize());
 
-		List<ContaPerfilListDto> itens = contaMapper.toMapNativeContaPerfil(contaPerfilRepository.findNative("contasperfis-paginado", parameters));
+		List<ContaPerfilListDto> itens = contaMapper
+				.toMapNativeContaPerfil(contaPerfilRepository.findNative("contasperfis-paginado", parameters));
 
-		if(itens != null) {
-			for(ContaPerfilListDto item: itens) {
-				if(item.getIdKeyCloak() != null) {
+		if (itens != null) {
+			for (ContaPerfilListDto item : itens) {
+				if (item.getIdKeyCloak() != null) {
 					item.setPerfil(perfilKeycloakService.consultarNomePerfil(item.getIdKeyCloak()));
 				}
-			};
+			}
+			;
 		}
-		
+
 		pageMap.setContent(itens);
 
 		return pageMap;
 	}
 
-	
+	public void trocarPerfilLogado(PerfilLogadoReqDto requestDto) throws ApplicationException {
+		Long idConta = usuarioSessaoService.obterUsuario().getIdConta();
+		PerfilLogadoEntity entity = perfilLogadoRepository.findById(idConta).orElse(new PerfilLogadoEntity());
+		entity.setIdConta(idConta);
+		entity.setIdPefil(requestDto.getIdPerfil());
+		perfilLogadoRepository.save(entity);
+	}
+
 }

@@ -2,6 +2,7 @@ package br.gov.rj.pcapacitacao.service;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
@@ -257,6 +258,8 @@ public class PerfilKeycloakService {
 	            perfis.add(convertPerfil(grupo));
 	        }
 
+	        perfis.sort(Comparator.comparing(PerfilDto::getNome));
+	        
 	        return perfis;
 
 	    } catch (Exception e) {
