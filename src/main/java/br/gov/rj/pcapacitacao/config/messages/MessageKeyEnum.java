@@ -47,6 +47,12 @@ public enum MessageKeyEnum {
 	 */
 	MSG024("MSG024"),
 
+	
+	/**
+	 * MSG024 – O nome do usuário tem que ter pelo menos um sobrenome.
+	 */
+	MSG025("MSG025"),
+
 	/**
 	 * MSG029 – Erro ao remover permissão ao perfil KeyCloak.
 	 */
