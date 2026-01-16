@@ -847,8 +847,10 @@ public class InscricaoService {
         ap.setNumeroTentativas(avaliacao.getNumeroTentativas());
 
         AvaliacaoCursoEntity avaliacaoCursoEntity = avaliacoesConcluidas.get(avaliacao.getId());
-        ap.setAprovado(avaliacaoCursoEntity.getAprovado());
-        ap.setNotaCalculada(avaliacaoCursoEntity.getValorNota());
+        if(avaliacaoCursoEntity != null) {
+            ap.setAprovado(avaliacaoCursoEntity.getAprovado());
+            ap.setNotaCalculada(avaliacaoCursoEntity.getValorNota());
+        }
 
         return ap;
     }
