@@ -39,6 +39,8 @@ public class TurmaService {
         //precaução para envio deste campo ao salvar
         request.setId(null);
 
+        validarTurmaRequest(request);
+
         if (request.getIdCurso() == null) {
             throw new NegocioException(MessageKeyEnum.ID_INVALIDO);
         }
@@ -49,6 +51,14 @@ public class TurmaService {
         entity.setCurso(cursoEntity);
 
         return mapper.toDto(repository.save(entity));
+    }
+
+    private void validarTurmaRequest(@Valid TurmaReqDto request) throws NegocioException {
+
+        //valida se data de inicio e posterior a data fim
+        if(request.getDataInicioTurma().isAfter(request.getDataFimTurma())){
+            throw new NegocioException(MessageKeyEnum.MSG047);
+        }
     }
 
     public TurmaRespDto obter(Long idTurma) throws RecursoNaoEncontradoException {
@@ -70,6 +80,7 @@ public class TurmaService {
 
     public TurmaRespDto alterar(Long idTurma, @Valid TurmaReqDto request) throws ApplicationException {
         validarIdCursoIdTurmaRequestPath(idTurma, request);
+        validarTurmaRequest(request);
 
         cursoRepository.findById(request.getIdCurso()).orElseThrow(RecursoNaoEncontradoException::new);
         TurmaEntity entityTurma = repository.findById(idTurma).orElseThrow(RecursoNaoEncontradoException::new);

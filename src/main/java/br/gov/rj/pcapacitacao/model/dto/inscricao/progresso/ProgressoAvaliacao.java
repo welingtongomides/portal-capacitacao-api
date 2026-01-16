@@ -5,6 +5,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.math.BigDecimal;
+
 @AllArgsConstructor
 @NoArgsConstructor
 @Getter
@@ -15,4 +17,7 @@ public class ProgressoAvaliacao {
     private String tituloAvaliacao;
     private Integer tempo;
     private Integer numeroTentativas;
+
+    private Boolean aprovado;
+    private BigDecimal notaCalculada;
 }
