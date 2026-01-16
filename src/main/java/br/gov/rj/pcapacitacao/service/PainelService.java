@@ -14,7 +14,9 @@ import lombok.Data;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 @AllArgsConstructor
@@ -28,7 +30,6 @@ public class PainelService {
         PainelAdmDto painelAdmDto = new PainelAdmDto();
         DynamicParameters parameters = getParametros(filtro);
         TotalInscricaoDto inscricoes;
-        DynamicParameters parameter;
         Integer count;
 
         painelAdmDto.setTotalInscricao(new ArrayList<>());
@@ -39,19 +40,22 @@ public class PainelService {
         painelAdmDto.getTotalInscricao().add(inscricoes);
 
         // total de cursos concluídos
-        parameter = parameters.append("status", StatusAndamentoCursoEnum.CONCLUIDO.getCodigo());
+        parameters = getParametros(filtro);
+        parameters = parameters.append("status", StatusAndamentoCursoEnum.CONCLUIDO.getCodigo());
         count = mapper.toInteger(inscricaoCursoRepository.findOneNative("total-inscritos", parameters));
         inscricoes = new TotalInscricaoDto("concluidos", count);
         painelAdmDto.getTotalInscricao().add(inscricoes);
 
         // total de abandonos
-        parameter.getMapParameters().put("status", StatusAndamentoCursoEnum.ABANDONO.getCodigo());
+        parameters = getParametros(filtro);
+        parameters = parameters.append("status", StatusAndamentoCursoEnum.ABANDONO.getCodigo());
         count = mapper.toInteger(inscricaoCursoRepository.findOneNative("total-inscritos", parameters));
         inscricoes = new TotalInscricaoDto("abandonos", count);
         painelAdmDto.getTotalInscricao().add(inscricoes);
 
         // total de cancelados
-        parameter.getMapParameters().put("status", StatusAndamentoCursoEnum.CANCELADO.getCodigo());
+        parameters = getParametros(filtro);
+        parameters = parameters.append("status", StatusAndamentoCursoEnum.CANCELADO.getCodigo());
         count = mapper.toInteger(inscricaoCursoRepository.findOneNative("total-inscritos", parameters));
         inscricoes = new TotalInscricaoDto("cancelados", count);
         painelAdmDto.getTotalInscricao().add(inscricoes);
@@ -96,12 +100,20 @@ public class PainelService {
     public List<AvaliacaoAnoItemDto> pesquisarAvaliacoesAno(PainelAvaliacaoFiltroDto dto) {
         DynamicParameters parameters = DynamicParameters.get();
 
+        Map<Integer, AvaliacaoAnoItemDto> mapa = new HashMap<>();
+        for (int i = 1; i <= 12; i++) {
+            mapa.put(Integer.valueOf(i), new AvaliacaoAnoItemDto(i, 0));
+        }
+
         parameters.append("ano", dto.getAno());
         parameters.append("conta", dto.getConta());
         parameters.append("curso", dto.getCurso());
 
         List<AvaliacaoAnoItemDto> itens = mapper.toAvaliacaoItemList(inscricaoCursoRepository.findNative("total-avaliacao-list", parameters));
+        for (AvaliacaoAnoItemDto item : itens) {
+            mapa.put(item.getNumeroMes(), item);
+        }
 
-        return itens;
+        return new ArrayList<>(mapa.values());
     }
 }

@@ -60,6 +60,7 @@ public class InscricaoService {
     private AulaMapper aulaMapper;
     private AvaliacaoCursoRepository avaliacaoCursoRepository;
     private AvaliacaoQuestaoRepository avaliacaoQuestaoRepository;
+    private FeedbackCursoRepository feedbackCursoRepository;
 
     private String obterTextoConfirmacaoInscricao(String curso, String link) {
         StringBuilder sb = new StringBuilder();
@@ -594,6 +595,14 @@ public class InscricaoService {
             BigDecimal value = new BigDecimal(realizado * 100 / previsto);
             result = value.doubleValue();
         }
+
+        Optional<FeedbackCursoEntity> op = feedbackCursoRepository.findById(idInscricao);
+        dto.setRespondeuAvaliacao(op.isPresent());
+
+        //TODO
+        // BigDecimal notaFinal = obterNotaFinal(idInscricao);
+        // dto.setNotaFinal(notaFinal);
+
         dto.setId(idInscricao);
         dto.setPercentProgresso(result);
         dto.setQuantAvaliacaoRealizada(itens.get(0).getQtAvaliacaoRealizada());
