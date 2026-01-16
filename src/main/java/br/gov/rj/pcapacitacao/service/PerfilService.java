@@ -10,12 +10,12 @@ import org.springframework.transaction.annotation.Transactional;
 import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
 import br.gov.rj.pcapacitacao.exception.ApplicationException;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
-import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
 import br.gov.rj.pcapacitacao.model.dto.perfil.FuncionalidadeDto;
 import br.gov.rj.pcapacitacao.model.dto.perfil.PerfilDto;
 import br.gov.rj.pcapacitacao.model.dto.perfil.PerfilReqDto;
 import br.gov.rj.pcapacitacao.model.dto.perfil.PermissaoDto;
 import br.gov.rj.pcapacitacao.model.entity.ContaPerfilEntity;
+import br.gov.rj.pcapacitacao.model.enums.FuncionalidadeEnum;
 import br.gov.rj.pcapacitacao.repository.ContaPerfilRepository;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -107,11 +107,27 @@ public class PerfilService {
 	
 	@Transactional(rollbackFor = Exception.class)
 	public void removerPerfil(String perfilId) throws NegocioException {
+		
+		verificaPodeExcluir(perfilId);
+		
 		List<ContaPerfilEntity> contaPerfilEntityList  = contaPerfilRepository.findByIdKeyCloak(perfilId);
+		
 		if(contaPerfilEntityList != null) {
 			contaPerfilRepository.deleteAll(contaPerfilEntityList);
 		}
 		perfilKeycloakService.removerPerfil(perfilId);
+	}
+	
+	// TODO: Verificar se vai adicionar na tabela de parametros
+	private void verificaPodeExcluir(String perfilId) throws NegocioException {
+		List<String> listPerfisNaoExcluir = new ArrayList<String>();
+		listPerfisNaoExcluir.add("2f6bd93e-517c-419b-a3c2-689ccd167868");
+		listPerfisNaoExcluir.add("27d157dd-99fe-4290-a2dd-f60aa21c9c61");
+		listPerfisNaoExcluir.add("bd348840-79b4-4579-8949-3a8e868e2493");
+
+		if(listPerfisNaoExcluir.contains(perfilId)) {
+			throw new NegocioException(MessageKeyEnum.MSG024);
+		}
 	}
 	
 	public List<PermissaoDto> listarPermissoesPerfil(String perfilId) throws NegocioException {
@@ -152,7 +168,9 @@ public class PerfilService {
 		if (permissoes != null) {
 			permissoes.forEach(permissao -> {
 				FuncionalidadeDto funcionalidade = new FuncionalidadeDto();
-				funcionalidade.setChave(obterChaveFuncionalidade(permissao));
+				String chave = obterChaveFuncionalidade(permissao);
+				funcionalidade.setChave(chave);
+				funcionalidade.setNome(FuncionalidadeEnum.findByCodigo(chave).get().getDescricao());
 				permissao.setSelecionando(false);
 				
 				if(permissoesPerfil !=  null) {
@@ -175,7 +193,6 @@ public class PerfilService {
 		
 		return funcionalidades;
 	}
-	
 	
 	private String obterChaveFuncionalidade(PermissaoDto permissao) {
 		return permissao.getNome().split("-")[1];
