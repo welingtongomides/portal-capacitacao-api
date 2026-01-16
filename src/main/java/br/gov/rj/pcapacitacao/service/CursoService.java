@@ -6,13 +6,42 @@ import br.gov.rj.pcapacitacao.exception.ApplicationException;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
 import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
 import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
-import br.gov.rj.pcapacitacao.model.dto.curso.*;
+import br.gov.rj.pcapacitacao.model.dto.comentario.ComentarioNotaReqDto;
+import br.gov.rj.pcapacitacao.model.dto.comentario.ComentarioReqDto;
+import br.gov.rj.pcapacitacao.model.dto.curso.CursoFiltroDto;
+import br.gov.rj.pcapacitacao.model.dto.curso.CursoItemRespDto;
+import br.gov.rj.pcapacitacao.model.dto.curso.CursoItemTrilhaRespDto;
+import br.gov.rj.pcapacitacao.model.dto.curso.CursoReqDto;
+import br.gov.rj.pcapacitacao.model.dto.curso.CursoRespDto;
+import br.gov.rj.pcapacitacao.model.dto.curso.CursoTipologiaRespDto;
 import br.gov.rj.pcapacitacao.model.dto.usuario.UsuarioSessaoDto;
-import br.gov.rj.pcapacitacao.model.entity.*;
+import br.gov.rj.pcapacitacao.model.entity.ArquivoEntity;
+import br.gov.rj.pcapacitacao.model.entity.AulaEntity;
+import br.gov.rj.pcapacitacao.model.entity.AvaliacaoQuestaoEntity;
+import br.gov.rj.pcapacitacao.model.entity.ContaEntity;
+import br.gov.rj.pcapacitacao.model.entity.CursoContaEntity;
+import br.gov.rj.pcapacitacao.model.entity.CursoEntity;
+import br.gov.rj.pcapacitacao.model.entity.CursoTipologiaEntity;
+import br.gov.rj.pcapacitacao.model.entity.FeedbackCursoEntity;
+import br.gov.rj.pcapacitacao.model.entity.FeedbackNotaEntity;
+import br.gov.rj.pcapacitacao.model.entity.InscricaoCursoEntity;
+import br.gov.rj.pcapacitacao.model.entity.ModuloEntity;
+import br.gov.rj.pcapacitacao.model.entity.TipologiaTrilhaEntity;
+import br.gov.rj.pcapacitacao.model.entity.TurmaEntity;
 import br.gov.rj.pcapacitacao.model.enums.StatusTurmaEnum;
+import br.gov.rj.pcapacitacao.model.enums.TipoNotaAvaliacaoEnum;
 import br.gov.rj.pcapacitacao.model.mapper.CursoMapper;
 import br.gov.rj.pcapacitacao.model.mapper.CursoTrilhaMapper;
-import br.gov.rj.pcapacitacao.repository.*;
+import br.gov.rj.pcapacitacao.repository.AulaRepository;
+import br.gov.rj.pcapacitacao.repository.AvaliacaoRepository;
+import br.gov.rj.pcapacitacao.repository.ContaRepository;
+import br.gov.rj.pcapacitacao.repository.CursoContaRepository;
+import br.gov.rj.pcapacitacao.repository.CursoRepository;
+import br.gov.rj.pcapacitacao.repository.FeedbackCursoRepository;
+import br.gov.rj.pcapacitacao.repository.InscricaoCursoRepository;
+import br.gov.rj.pcapacitacao.repository.ModuloRepository;
+import br.gov.rj.pcapacitacao.repository.TipologiaTrilhaRepository;
+import br.gov.rj.pcapacitacao.repository.TurmaRepository;
 import br.gov.rj.pcapacitacao.service.utils.PaginacaoUtils;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -20,7 +49,10 @@ import lombok.Data;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -42,6 +74,7 @@ public class CursoService {
     private ArquivoService arquivoService;
     private CursoTrilhaMapper mapperCursoTrilha;
     private final UsuarioSessaoService usuarioSessaoService;
+    private final FeedbackCursoRepository feedbackCursoRepository;
 
     public List<CursoTipologiaRespDto> obterCursoPorTipologia(Long id) {
         DynamicParameters parameters = DynamicParameters.get();
@@ -247,5 +280,32 @@ public class CursoService {
         if (quantidadeInscricoesCurso > 0) {
             throw new NegocioException(errorMessage);
         }
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void gravarAvaliacao(ComentarioReqDto dto) throws RecursoNaoEncontradoException {
+        InscricaoCursoEntity inscricao = inscricaoCursoRepository.findById(dto.getId()).orElseThrow(RecursoNaoEncontradoException::new);
+
+        FeedbackCursoEntity feedbackCurso = new FeedbackCursoEntity();
+        feedbackCurso.setInscricaoCurso(inscricao);
+        feedbackCurso.setDataAvaliacao(LocalDate.now());
+        feedbackCurso.setDescricao(dto.getDescricao());
+        feedbackCurso.setNotas(new ArrayList<>());
+
+        FeedbackNotaEntity feedbackNota;
+        Integer soma = 0;
+
+        for (ComentarioNotaReqDto item : dto.getNotas()) {
+            soma += item.getValorNota();
+            feedbackNota = new FeedbackNotaEntity();
+            feedbackNota.setTipo(TipoNotaAvaliacaoEnum.forValue(item.getCodigo()));
+            feedbackNota.setValorNota(item.getValorNota());
+            feedbackNota.setFeedbackCurso(feedbackCurso);
+            feedbackCurso.getNotas().add(feedbackNota);
+        }
+        BigDecimal notaFinal = new BigDecimal(soma / dto.getNotas().size());
+        feedbackCurso.setValorNota(notaFinal);
+
+        feedbackCursoRepository.save(feedbackCurso);
     }
 }

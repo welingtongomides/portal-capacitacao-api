@@ -2,6 +2,7 @@ package br.gov.rj.pcapacitacao.controller;
 
 import java.util.List;
 
+import br.gov.rj.pcapacitacao.model.dto.comentario.ComentarioReqDto;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -78,4 +79,11 @@ public class CursoController {
     public ResponseEntity<List<CursoItemRespDto>> listar() {
         return ResponseEntity.ok(cursoService.listar());
     }
+
+    @PostMapping(path = "/avaliacao")
+    public ResponseEntity<Void> gravarAvaliacao(@Valid @RequestBody ComentarioReqDto dto) throws RecursoNaoEncontradoException {
+        cursoService.gravarAvaliacao(dto);
+        return ResponseEntity.ok().build();
+    }
+
 }
