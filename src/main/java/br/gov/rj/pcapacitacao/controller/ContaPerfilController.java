@@ -8,6 +8,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -18,12 +19,13 @@ import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.ContaPerfilFiltroDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.ContaPerfilListDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.ContaPerfilRejeicaoReqDto;
+import br.gov.rj.pcapacitacao.model.dto.conta.PerfilLogadoReqDto;
 import br.gov.rj.pcapacitacao.service.ContaPerfilService;
 import jakarta.validation.Valid;
 import lombok.Data;
 
 @RestController
-@RequestMapping("/contaperfil")
+@RequestMapping("/conta-perfil")
 @Data
 public class ContaPerfilController {
 
@@ -66,5 +68,13 @@ public class ContaPerfilController {
 			throws ApplicationException {
 		return ok(service.pesquisar(filtro));
 	}
+	
+	@PostMapping("/trocar-perfil-logado")
+	public ResponseEntity<Void> trocarPerfilLogado(@Valid @RequestBody PerfilLogadoReqDto body)
+			throws ApplicationException {
+		service.trocarPerfilLogado(body);
+		return new ResponseEntity<Void>(HttpStatus.OK);
+	}
+
 
 }

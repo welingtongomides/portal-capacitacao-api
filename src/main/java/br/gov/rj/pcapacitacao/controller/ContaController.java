@@ -22,7 +22,9 @@ import br.gov.rj.pcapacitacao.model.dto.conta.ContaFiltroDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.ContaListDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.ContaReqDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.ContaRespDto;
+import br.gov.rj.pcapacitacao.model.dto.conta.TrocaSenhaReqDto;
 import br.gov.rj.pcapacitacao.service.ContaService;
+import br.gov.rj.pcapacitacao.service.UsuarioSessaoService;
 import jakarta.validation.Valid;
 import lombok.Data;
 
@@ -34,13 +36,17 @@ public class ContaController {
 	@Autowired
 	private final ContaService service;
 
+	@Autowired
+	private final UsuarioSessaoService usuarioSessaoService;
+
 	@PostMapping
 	public ResponseEntity<ContaRespDto> incluir(@Valid @RequestBody ContaReqDto body) throws ApplicationException {
 		return ResponseEntity.ok(service.incluir(body));
 	}
 
 	@PutMapping(path = "/{id}")
-	public ResponseEntity<ContaRespDto> alterar(@PathVariable Long id, @Valid @RequestBody ContaReqDto body) throws ApplicationException {
+	public ResponseEntity<ContaRespDto> alterar(@PathVariable Long id, @Valid @RequestBody ContaReqDto body)
+			throws ApplicationException {
 		return ResponseEntity.ok(service.alterar(id, body));
 	}
 
@@ -49,9 +55,10 @@ public class ContaController {
 		service.habilitar(id, true);
 		return new ResponseEntity<Void>(HttpStatus.OK);
 	}
-	
+
 	@PutMapping(path = "/{id}/perfis")
-	public ResponseEntity<Void> adicionarPerfis(@PathVariable Long id, @RequestBody List<String> idPerfis) throws ApplicationException {
+	public ResponseEntity<Void> adicionarPerfis(@PathVariable Long id, @RequestBody List<String> idPerfis)
+			throws ApplicationException {
 		service.adicionarPerfisConta(id, idPerfis);
 		return new ResponseEntity<Void>(HttpStatus.OK);
 	}
@@ -71,9 +78,10 @@ public class ContaController {
 	public ResponseEntity<ContaRespDto> obterUsuario(@PathVariable String cpf) throws ApplicationException {
 		return ResponseEntity.ok(service.obterConta(cpf));
 	}
-	
+
 	@GetMapping(path = "/nome/{nomeUsuario}")
-	public ResponseEntity<List<ContaRespDto>> consultarContaPorNomeUsuario(@PathVariable String nomeUsuario) throws ApplicationException {
+	public ResponseEntity<List<ContaRespDto>> consultarContaPorNomeUsuario(@PathVariable String nomeUsuario)
+			throws ApplicationException {
 		return ResponseEntity.ok(service.consultarContaPorNomeUsuario(nomeUsuario));
 	}
 
@@ -81,7 +89,7 @@ public class ContaController {
 	public ResponseEntity<List<ContaRespDto>> listaContasPerfisMantenedores() throws ApplicationException {
 		return ResponseEntity.ok(service.listaContasPerfisMantenedores());
 	}
-	
+
 	@DeleteMapping(path = "/{id}")
 	public ResponseEntity<Void> remover(@PathVariable Long id) throws ApplicationException {
 		service.remover(id);
@@ -93,6 +101,13 @@ public class ContaController {
 			throws ApplicationException {
 		return ok(service.pesquisar(filtro));
 	}
-		
+
+	@PutMapping(path = "/alterar-senha-usuario-logado")
+	public ResponseEntity<Void> alterarSenha(@Valid @RequestBody TrocaSenhaReqDto body) throws ApplicationException {
+
+		service.alterarSenha(usuarioSessaoService.obterUsuario(), body);
+
+		return new ResponseEntity<Void>(HttpStatus.OK);
+	}
 
 }
