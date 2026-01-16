@@ -194,7 +194,6 @@ public class PerfilService {
 		return funcionalidades;
 	}
 	
-	
 	private String obterChaveFuncionalidade(PermissaoDto permissao) {
 		return permissao.getNome().split("-")[1];
 	}
