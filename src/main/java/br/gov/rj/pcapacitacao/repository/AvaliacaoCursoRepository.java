@@ -35,5 +35,9 @@ public interface AvaliacaoCursoRepository extends JpaRepository<AvaliacaoCursoEn
     Optional<AvaliacaoCursoEntity> findByInscricaoCursoIdAndAvaliacaoId(Long inscricaoCursoId, Long avaliacaoId);
 
     List<AvaliacaoCursoEntity> findByInscricaoCursoIdAndAvaliacaoId(Long inscricaoCursoId, Long avaliacaoId, Sort sort, Limit limit);
+
+    List<AvaliacaoCursoEntity> findByInscricaoCursoId(Long inscricaoCursoId);
+
+    Long id(Long id);
 }
 

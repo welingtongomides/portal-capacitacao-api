@@ -1,0 +1,2 @@
+Alter table portal_capacitacao.RL_AVALIACAO_CURSO ADD fl_aprovado CHAR(1) DEFAULT 'N' NOT NULL;
+ALTER TABLE portal_capacitacao.RL_AVALIACAO_CURSO ADD CONSTRAINT ck_fl_aprovado_rl_avaliacao_curso_01 CHECK ( fl_aprovado IN ( 'N', 'S' ) );
