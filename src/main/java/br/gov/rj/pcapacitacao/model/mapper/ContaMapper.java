@@ -1,5 +1,16 @@
 package br.gov.rj.pcapacitacao.model.mapper;
 
+import java.util.List;
+
+import org.mapstruct.InheritInverseConfiguration;
+import org.mapstruct.InjectionStrategy;
+import org.mapstruct.IterableMapping;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.MappingTarget;
+import org.mapstruct.Named;
+import org.mapstruct.ReportingPolicy;
+
 import br.gov.rj.pcapacitacao.model.dto.conta.ContaListDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.ContaPerfilListDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.ContaReqDto;
@@ -7,19 +18,17 @@ import br.gov.rj.pcapacitacao.model.dto.conta.ContaRespDto;
 import br.gov.rj.pcapacitacao.model.dto.usuario.UsuarioRespDto;
 import br.gov.rj.pcapacitacao.model.entity.ContaEntity;
 import br.gov.rj.pcapacitacao.model.enums.TipoStatusPerfilEnum;
-import org.mapstruct.InjectionStrategy;
-import org.mapstruct.IterableMapping;
-import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
-import org.mapstruct.Named;
-import org.mapstruct.ReportingPolicy;
-
-import java.util.List;
 
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE, injectionStrategy = InjectionStrategy.FIELD)
 public interface ContaMapper extends BaseGenericObjectMapper {
 
     public abstract ContaEntity toEntity(ContaReqDto dto);
+    
+
+    
+    @InheritInverseConfiguration(name = "toDto")
+    @Mapping(target = "id", ignore = true)
+    void updateEntityFromDto(@MappingTarget ContaEntity entity, ContaReqDto dto);
     
     public abstract ContaRespDto toDto(ContaEntity entity);
     public abstract List<ContaRespDto> toDtoList(List<ContaEntity> entity);
