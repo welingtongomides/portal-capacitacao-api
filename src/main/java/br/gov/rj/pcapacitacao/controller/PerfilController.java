@@ -15,9 +15,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import br.gov.rj.pcapacitacao.exception.ApplicationException;
-import br.gov.rj.pcapacitacao.exception.NegocioException;
-import br.gov.rj.pcapacitacao.model.dto.conta.ContaReqDto;
-import br.gov.rj.pcapacitacao.model.dto.conta.ContaRespDto;
 import br.gov.rj.pcapacitacao.model.dto.perfil.FuncionalidadeDto;
 import br.gov.rj.pcapacitacao.model.dto.perfil.PerfilDto;
 import br.gov.rj.pcapacitacao.model.dto.perfil.PerfilReqDto;

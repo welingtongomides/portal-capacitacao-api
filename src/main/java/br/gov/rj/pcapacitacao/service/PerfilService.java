@@ -107,11 +107,27 @@ public class PerfilService {
 	
 	@Transactional(rollbackFor = Exception.class)
 	public void removerPerfil(String perfilId) throws NegocioException {
+		
+		verificaPodeExcluir(perfilId);
+		
 		List<ContaPerfilEntity> contaPerfilEntityList  = contaPerfilRepository.findByIdKeyCloak(perfilId);
+		
 		if(contaPerfilEntityList != null) {
 			contaPerfilRepository.deleteAll(contaPerfilEntityList);
 		}
 		perfilKeycloakService.removerPerfil(perfilId);
+	}
+	
+	// TODO: Verificar se vai adicionar na tabela de parametros
+	private void verificaPodeExcluir(String perfilId) throws NegocioException {
+		List<String> listPerfisNaoExcluir = new ArrayList<String>();
+		listPerfisNaoExcluir.add("2f6bd93e-517c-419b-a3c2-689ccd167868");
+		listPerfisNaoExcluir.add("27d157dd-99fe-4290-a2dd-f60aa21c9c61");
+		listPerfisNaoExcluir.add("bd348840-79b4-4579-8949-3a8e868e2493");
+
+		if(listPerfisNaoExcluir.contains(perfilId)) {
+			throw new NegocioException(MessageKeyEnum.MSG024);
+		}
 	}
 	
 	public List<PermissaoDto> listarPermissoesPerfil(String perfilId) throws NegocioException {
