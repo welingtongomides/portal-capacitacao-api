@@ -26,6 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
+import java.math.RoundingMode;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -642,8 +643,28 @@ public class InscricaoService {
     }
 
     private BigDecimal obterNotaFinal(Long idInscricao) {
-        List<AvaliacaoCursoEntity> avaliacoes = avaliacaoCursoRepository.findByInscricaoCursoId(idInscricao);
-        return avaliacoes.stream().map(AvaliacaoCursoEntity::getValorNota).reduce(BigDecimal.ZERO, BigDecimal::add);
+        Optional<InscricaoCursoEntity> inscricaoOptional = inscricaoCursoRepository.findById(idInscricao);
+        if(inscricaoOptional.isEmpty()) {
+            return new BigDecimal(BigInteger.ZERO);
+        }
+
+        CursoEntity curso = inscricaoOptional.get().getTurma().getCurso();
+
+        List<ModuloEntity> modulos = moduloRepository.buscarModulosPublicados(curso.getId());
+        List<Long> idsModulos = modulos.stream()
+                .map(ModuloEntity::getId)
+                .toList();
+        //Avaliações dos módulos
+        List<AvaliacaoEntity> avaliacoes =
+                avaliacaoRepository.buscarAvaliacoesPublicadasPorModulos(idsModulos);
+        if(avaliacoes.isEmpty()) {
+            return new BigDecimal(BigInteger.ZERO);
+        }
+
+        List<AvaliacaoCursoEntity> avaliacoesRespondidas = avaliacaoCursoRepository.findByInscricaoCursoId(idInscricao);
+        BigDecimal total = avaliacoesRespondidas.stream().map(AvaliacaoCursoEntity::getValorNota).reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        return total.divide(BigDecimal.valueOf(avaliacoes.size()), 2, RoundingMode.HALF_UP);
     }
 
     public List<AulaCursoRespDto> obterAulas(Long id, Long idModulo) {
