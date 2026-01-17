@@ -21,7 +21,7 @@ select * from (
 							AND ((:cpf is null OR :cpf = '') OR c.NR_CPF LIKE :cpf)
 							AND (:status is null OR cp.TP_STATUS_PERFIL = :status)
 							AND (:perfil is null OR cp.ID_KEYCLOAK = :perfil)
-							ORDER by c.NM_USUARIO
+							ORDER by cp.TP_STATUS_PERFIL  asc,  cp.DT_CADASTRO asc
                        ) t
               )
 where rw >= :rowStart and rw <= :rowEnd

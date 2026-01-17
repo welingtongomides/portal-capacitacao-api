@@ -1,7 +1,10 @@
 package br.gov.rj.pcapacitacao.service;
 
 import java.time.LocalDate;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
+import java.util.Set;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,11 +19,15 @@ import br.gov.rj.pcapacitacao.model.dto.conta.ContaPerfilFiltroDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.ContaPerfilListDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.ContaPerfilRejeicaoReqDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.PerfilLogadoReqDto;
+import br.gov.rj.pcapacitacao.model.dto.conta.PerfilVinculoReqDto;
+import br.gov.rj.pcapacitacao.model.dto.perfil.PerfilDto;
+import br.gov.rj.pcapacitacao.model.entity.ContaEntity;
 import br.gov.rj.pcapacitacao.model.entity.ContaPerfilEntity;
 import br.gov.rj.pcapacitacao.model.entity.PerfilLogadoEntity;
 import br.gov.rj.pcapacitacao.model.enums.TipoStatusPerfilEnum;
 import br.gov.rj.pcapacitacao.model.mapper.ContaMapper;
 import br.gov.rj.pcapacitacao.repository.ContaPerfilRepository;
+import br.gov.rj.pcapacitacao.repository.ContaRepository;
 import br.gov.rj.pcapacitacao.repository.PerfilLogadoRepository;
 import br.gov.rj.pcapacitacao.service.utils.PaginacaoUtils;
 import lombok.AllArgsConstructor;
@@ -31,6 +38,7 @@ import lombok.Data;
 @Data
 public class ContaPerfilService {
 
+	private final ContaRepository contaRepository;
 	private final ContaPerfilRepository contaPerfilRepository;
 	private final UsuarioKeyCloakService usuarioKeyCloakService;
 	private final PerfilKeycloakService perfilKeycloakService;
@@ -52,7 +60,7 @@ public class ContaPerfilService {
 		contaPerfilEntity.setStatus(TipoStatusPerfilEnum.APROVADO);
 		contaPerfilEntity.setHabilitado(true);
 		contaPerfilEntity.setDataAprovacao(LocalDate.now());
-		
+
 		contaPerfilRepository.save(contaPerfilEntity);
 
 		usuarioKeyCloakService.habilitar(contaPerfilEntity.getConta().getIdKeyCloak(), true);
@@ -136,8 +144,8 @@ public class ContaPerfilService {
 				filtro.getNomeUsuario() == null ? null : "%" + filtro.getNomeUsuario().toUpperCase() + "%");
 		parameters.append("email", filtro.getEmailUsuario() == null ? null : filtro.getEmailUsuario().toUpperCase());
 		parameters.append("cpf", filtro.getCpf());
-		parameters.append("status", filtro.getStatus() == null ? null : filtro.getStatus().getId());
-		parameters.append("perfil", filtro.getIdPerfil());
+		parameters.append("status", filtro.getStatus());
+		parameters.append("perfil", filtro.getPerfil());
 
 		Integer count = contaMapper
 				.toInteger(contaPerfilRepository.findOneNative("contasperfis-paginado-count", parameters));
@@ -154,7 +162,7 @@ public class ContaPerfilService {
 					item.setPerfil(perfilKeycloakService.consultarNomePerfil(item.getIdKeyCloak()));
 				}
 			}
-			;
+
 		}
 
 		pageMap.setContent(itens);
@@ -168,6 +176,43 @@ public class ContaPerfilService {
 		entity.setIdConta(idConta);
 		entity.setIdPefil(requestDto.getIdPerfil());
 		perfilLogadoRepository.save(entity);
+	}
+
+	public List<PerfilDto> obterPerfisSemVinculo(Long idConta) throws RecursoNaoEncontradoException {
+		ContaEntity contaEntity = contaRepository.findById(idConta)
+				.orElseThrow(() -> new RecursoNaoEncontradoException());
+
+		List<ContaPerfilEntity> listaContaPerfil = contaPerfilRepository.findByConta(contaEntity);
+
+		List<String> idsKeycloak = listaContaPerfil.stream()
+				.filter(cp -> cp.getStatus() == TipoStatusPerfilEnum.PENDENTE
+						|| cp.getStatus() == TipoStatusPerfilEnum.APROVADO)
+				.map(ContaPerfilEntity::getIdKeyCloak).filter(Objects::nonNull).toList();
+		List<PerfilDto> listarPerfis = perfilKeycloakService.listarPerfis();
+
+		Set<String> idsKeycloakSet = new HashSet<>(idsKeycloak);
+		listarPerfis.removeIf(perfil -> idsKeycloakSet.contains(perfil.getId()));
+		return listarPerfis;
+	}
+
+	public void incluirVinculoPerfil(PerfilVinculoReqDto body) throws ApplicationException {
+		ContaEntity contaEntity = contaRepository.findById(body.getIdConta())
+				.orElseThrow(() -> new RecursoNaoEncontradoException());
+
+		List<PerfilDto> perfisSemVinculo = obterPerfisSemVinculo(body.getIdConta());
+
+		boolean existe = perfisSemVinculo.stream().anyMatch(p -> p.getId().equals(body.getIdPerfil()));
+		if (!existe) {
+			throw new NegocioException(MessageKeyEnum.MSG220);
+		}
+		ContaPerfilEntity contaPerfilEntity = new ContaPerfilEntity();
+		contaPerfilEntity.setConta(contaEntity);
+		contaPerfilEntity.setIdKeyCloak(body.getIdPerfil());
+		contaPerfilEntity.setDataCadastro(LocalDate.now());
+		contaPerfilEntity.setDataStatus(LocalDate.now());
+		contaPerfilEntity.setStatus(TipoStatusPerfilEnum.PENDENTE);
+		contaPerfilEntity.setHabilitado(false);
+		contaPerfilRepository.save(contaPerfilEntity);
 	}
 
 }

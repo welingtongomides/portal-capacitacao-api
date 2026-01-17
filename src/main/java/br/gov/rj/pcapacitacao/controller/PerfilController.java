@@ -31,7 +31,7 @@ public class PerfilController {
 	@Autowired
 	private final PerfilService service;
 
-	@GetMapping
+	@GetMapping(path = "/listar")
 	public ResponseEntity<List<PerfilDto>> listarPerfis() {
 		return ResponseEntity.ok(service.listarPerfis());
 	}
@@ -81,6 +81,5 @@ public class PerfilController {
 		service.removerPerfil(id);
 		return ResponseEntity.ok().build();
 	}
-
 
 }

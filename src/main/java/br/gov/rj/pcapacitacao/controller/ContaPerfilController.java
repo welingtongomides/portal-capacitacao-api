@@ -2,6 +2,8 @@ package br.gov.rj.pcapacitacao.controller;
 
 import static org.springframework.http.ResponseEntity.ok;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -20,6 +22,8 @@ import br.gov.rj.pcapacitacao.model.dto.conta.ContaPerfilFiltroDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.ContaPerfilListDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.ContaPerfilRejeicaoReqDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.PerfilLogadoReqDto;
+import br.gov.rj.pcapacitacao.model.dto.conta.PerfilVinculoReqDto;
+import br.gov.rj.pcapacitacao.model.dto.perfil.PerfilDto;
 import br.gov.rj.pcapacitacao.service.ContaPerfilService;
 import jakarta.validation.Valid;
 import lombok.Data;
@@ -76,5 +80,19 @@ public class ContaPerfilController {
 		return new ResponseEntity<Void>(HttpStatus.OK);
 	}
 
+	
+
+	@GetMapping(path = "/listar-perfis-sem-vinculo/{idConta}")
+	public ResponseEntity<List<PerfilDto>> obterPerfisSemVinculo(@PathVariable("idConta") Long idConta)
+			throws ApplicationException {
+		return ok(service.obterPerfisSemVinculo(idConta));
+	}
+	
+	@PostMapping("/incluir-vinculo")
+	public ResponseEntity<Void> incluirVinculoPerfil(@Valid @RequestBody PerfilVinculoReqDto body)
+			throws ApplicationException {
+		service.incluirVinculoPerfil(body);
+		return new ResponseEntity<Void>(HttpStatus.OK);
+	}
 
 }
