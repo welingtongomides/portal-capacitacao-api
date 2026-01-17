@@ -144,7 +144,7 @@ public class ContaPerfilService {
 				filtro.getNomeUsuario() == null ? null : "%" + filtro.getNomeUsuario().toUpperCase() + "%");
 		parameters.append("email", filtro.getEmailUsuario() == null ? null : filtro.getEmailUsuario().toUpperCase());
 		parameters.append("cpf", filtro.getCpf());
-		parameters.append("status", filtro.getStatus());
+		parameters.append("status", Objects.nonNull(filtro.getStatus()) ? filtro.getStatus().getCodigo() : null);
 		parameters.append("perfil", filtro.getPerfil());
 
 		Integer count = contaMapper
