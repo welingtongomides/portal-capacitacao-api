@@ -27,6 +27,7 @@ public class ContaFiltroDto implements Serializable {
 	
 	private String cpf;
 	private String nomeUsuario;
+	private String emailUsuario;
 	private Boolean habilitado;
 	
 	private LocalDate dataInicio;

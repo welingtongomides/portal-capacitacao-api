@@ -214,25 +214,66 @@ public class ContaPerfilService {
 		ContaEntity contaEntity = contaRepository.findById(body.getIdConta())
 				.orElseThrow(() -> new RecursoNaoEncontradoException());
 
-		List<PerfilDto> perfisSemVinculo = obterPerfisSemVinculo(body.getIdConta());
+	    verificaPerfilExisteNaConta(contaEntity,body.getIdPerfil());
+		
+		Boolean  aprovacaoAutomaticaPerfil = verificaAprovacaoAutomatica(contaEntity, body.getIdPerfil());
 
-		boolean existe = perfisSemVinculo.stream().anyMatch(p -> p.getId().equals(body.getIdPerfil()));
-		if (!existe) {
-			throw new NegocioException(MessageKeyEnum.MSG220);
-		}
 		ContaPerfilEntity contaPerfilEntity = new ContaPerfilEntity();
+
+		if (aprovacaoAutomaticaPerfil) {
+			contaPerfilEntity.setHabilitado(true);
+			contaPerfilEntity.setStatus(TipoStatusPerfilEnum.APROVADO);
+		} else {
+			contaPerfilEntity.setHabilitado(false);
+			contaPerfilEntity.setStatus(TipoStatusPerfilEnum.PENDENTE);
+		}
+
 		contaPerfilEntity.setConta(contaEntity);
 		contaPerfilEntity.setIdKeyCloak(body.getIdPerfil());
-		contaPerfilEntity.setDataCadastro(LocalDate.now());
-		contaPerfilEntity.setDataStatus(LocalDate.now());
-		contaPerfilEntity.setStatus(TipoStatusPerfilEnum.PENDENTE);
-		contaPerfilEntity.setHabilitado(false);
+
 		contaPerfilRepository.save(contaPerfilEntity);
 	}
 
 	public void incluirVinculoPerfilUsuarioLogado(PerfilLogadoReqDto body) throws ApplicationException {
 		Long idConta = usuarioSessaoService.obterUsuario().getIdConta();
 		incluirVinculoPerfil(new PerfilVinculoReqDto(body.getIdPerfil(), idConta));
+	}
+	
+	private void verificaPerfilExisteNaConta(ContaEntity contaEntity, String idPerfil) throws ApplicationException {
+		if (contaEntity.getPerfis() != null) {
+			for (ContaPerfilEntity perfil : contaEntity.getPerfis()) {
+				if (perfil.getIdKeyCloak().equals(idPerfil)) {
+					throw new NegocioException(MessageKeyEnum.MSG059,
+							perfilKeycloakService.consultarNomePerfil(perfil.getIdKeyCloak()));
+				}
+			}
+		}
+	}
+
+	private Boolean verificaAprovacaoAutomatica(ContaEntity contaEntity, String idPerfil) {
+		return perfilPossuiAprovacaoAutomatica(idPerfil) && contaPossuiPerfilHabilitado(contaEntity);
+		
+	}
+
+	//TODO: - Colocar na tabela de paramentros
+	private Boolean perfilPossuiAprovacaoAutomatica(String idPerfil) {
+		if("27d157dd-99fe-4290-a2dd-f60aa21c9c61".equals(idPerfil)) {
+			return true;
+		}
+		return false;
+		
+	}
+
+	private Boolean contaPossuiPerfilHabilitado(ContaEntity contaEntity) {
+		if (contaEntity.getPerfis() != null) {
+			for (ContaPerfilEntity perfil : contaEntity.getPerfis()) {
+				if (perfil.getHabilitado()) {
+					return true;
+				}
+			}
+		} 
+		
+		return false;
 	}
 
 }

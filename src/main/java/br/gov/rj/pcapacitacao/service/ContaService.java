@@ -1,6 +1,5 @@
 package br.gov.rj.pcapacitacao.service;
 
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
@@ -60,7 +59,6 @@ public class ContaService {
 
 	@Transactional(rollbackFor = Exception.class)
 	public ContaRespDto incluir(ContaReqDto requestDto) throws ApplicationException {
-		Boolean aprovacaoAutomaticaPerfil = verificaAprovacaoAutomatica(requestDto.getIdPerfil());
 		ContaEntity entity = null;
 		String idKeyCloak = null;
 
@@ -90,20 +88,15 @@ public class ContaService {
 		requestDto.setNomeUsuario(requestDto.getNomeUsuario().toUpperCase());
 
 		entity = contaMapper.toEntity(requestDto);
-		criaPerfil(entity,requestDto,aprovacaoAutomaticaPerfil); 
-		entity.setHabilitado(true);
+		criaPerfil(entity,requestDto); 
+		entity.setHabilitado(false);
 		contaRepository.save(entity);
 		requestDto.setId(entity.getId());
 
 		idKeyCloak = incluirUsuarioKeyCloak(requestDto);
 		entity.setIdKeyCloak(idKeyCloak);
 		contaRepository.save(entity);
-		
-		if(aprovacaoAutomaticaPerfil) {
-			perfilKeycloakService.vincularUsuarioPerfil(idKeyCloak,requestDto.getIdPerfil());
-			usuarioKeyCloakService.habilitar(entity.getIdKeyCloak(), true);
-		}
-		
+	
 		return toDto(entity);
 
 	}
@@ -152,18 +145,10 @@ public class ContaService {
 		}
 	}
 	
-	private void criaPerfil(ContaEntity entity, ContaReqDto requestDto, Boolean aprovacaoAutomaticaPerfil) {
+	private void criaPerfil(ContaEntity entity, ContaReqDto requestDto) {
 		ContaPerfilEntity contaPerfilEntity = new ContaPerfilEntity();
-
-		if (aprovacaoAutomaticaPerfil) {
-			contaPerfilEntity.setHabilitado(true);
-			contaPerfilEntity.setStatus(TipoStatusPerfilEnum.APROVADO);
-			contaPerfilEntity.setDataAprovacao(LocalDate.now());
-		} else {
-			contaPerfilEntity.setHabilitado(false);
-			contaPerfilEntity.setStatus(TipoStatusPerfilEnum.PENDENTE);
-		}
-
+		contaPerfilEntity.setHabilitado(false);
+		contaPerfilEntity.setStatus(TipoStatusPerfilEnum.PENDENTE);
 		contaPerfilEntity.setConta(entity);
 		contaPerfilEntity.setIdKeyCloak(requestDto.getIdPerfil());
 		
@@ -275,6 +260,7 @@ public class ContaService {
 
 		DynamicParameters parameters = DynamicParameters.get();
 		parameters.appendLike("nome", filtro.getNomeUsuario() == null ? null : "%" + filtro.getNomeUsuario().toUpperCase() + "%");
+		parameters.appendLike("email", filtro.getEmailUsuario() == null ? null : "%" + filtro.getEmailUsuario().toUpperCase() + "%");
 		parameters.append("cpf", filtro.getCpf());
 		parameters.append("habilitado",  filtro.getHabilitado() == null ? null : (filtro.getHabilitado() == true ? "S" : "N"));
 		parameters.append("dataInicio",  filtro.getDataInicio() == null ? null : filtro.getDataInicio());
@@ -286,9 +272,36 @@ public class ContaService {
 
 		List<ContaListDto> itens = contaMapper.toMapNativeConta(contaRepository.findNative("contas-paginado", parameters));
 	
+		verificaPodeHabilitar(itens);
+		
 		pageMap.setContent(itens);
 
 		return pageMap;
+	}
+	
+	private void verificaPodeHabilitar(List<ContaListDto> contas) throws ApplicationException {
+
+		if (contas != null) {
+			for (ContaListDto conta : contas) {
+				conta.setPodeHabilitar(false);
+				ContaEntity entity = contaRepository.findById(conta.getIdConta()).orElseThrow(() -> new RecursoNaoEncontradoException());
+			    if(contaPossuiPerfilHabilitado(entity)) {
+			    	conta.setPodeHabilitar(true);
+			    }
+			}
+		}
+	}
+	
+	private Boolean contaPossuiPerfilHabilitado(ContaEntity contaEntity) {
+		if (contaEntity.getPerfis() != null) {
+			for (ContaPerfilEntity perfil : contaEntity.getPerfis()) {
+				if (perfil.getHabilitado()) {
+					return true;
+				}
+			}
+		} 
+		
+		return false;
 	}
 	
 	private String incluirUsuarioKeyCloak(ContaReqDto conta) throws ApplicationException {
