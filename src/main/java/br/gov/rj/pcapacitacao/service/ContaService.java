@@ -275,6 +275,7 @@ public class ContaService {
 
 		DynamicParameters parameters = DynamicParameters.get();
 		parameters.appendLike("nome", filtro.getNomeUsuario() == null ? null : "%" + filtro.getNomeUsuario().toUpperCase() + "%");
+		parameters.appendLike("email", filtro.getEmailUsuario() == null ? null : "%" + filtro.getEmailUsuario().toUpperCase() + "%");
 		parameters.append("cpf", filtro.getCpf());
 		parameters.append("habilitado",  filtro.getHabilitado() == null ? null : (filtro.getHabilitado() == true ? "S" : "N"));
 		parameters.append("dataInicio",  filtro.getDataInicio() == null ? null : filtro.getDataInicio());
