@@ -23,12 +23,9 @@ public class ContaPerfilFiltroDto implements Serializable {
     @NotNull
     private Integer pageNumber;
     
-
-
 	private String perfil;
 	
-	private String nomePerfil;
-	
+
 	private String cpf;
 	
 	private String nomeUsuario;

@@ -18,6 +18,7 @@ import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.ContaPerfilFiltroDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.ContaPerfilListDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.ContaPerfilRejeicaoReqDto;
+import br.gov.rj.pcapacitacao.model.dto.conta.MeusPerfisFiltroDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.PerfilLogadoReqDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.PerfilVinculoReqDto;
 import br.gov.rj.pcapacitacao.model.dto.perfil.PerfilDto;
@@ -137,8 +138,19 @@ public class ContaPerfilService {
 
 	}
 
-	public PageableRespDto<ContaPerfilListDto> pesquisar(ContaPerfilFiltroDto filtro) throws ApplicationException {
+	public PageableRespDto<ContaPerfilListDto> pesquisarMeusPerfis(MeusPerfisFiltroDto filtro)
+			throws ApplicationException {
 
+		DynamicParameters parameters = DynamicParameters.get();
+		parameters.appendLike("nome", null);
+		parameters.append("email", null);
+		parameters.append("cpf", usuarioSessaoService.obterUsuario().getCpf());
+		parameters.append("status", Objects.nonNull(filtro.getStatus()) ? filtro.getStatus().getCodigo() : null);
+		parameters.append("perfil", filtro.getPerfil());
+		return pesquisar(parameters, filtro.getPageNumber(), filtro.getPageSize());
+	}
+
+	public PageableRespDto<ContaPerfilListDto> pesquisar(ContaPerfilFiltroDto filtro) throws ApplicationException {
 		DynamicParameters parameters = DynamicParameters.get();
 		parameters.appendLike("nome",
 				filtro.getNomeUsuario() == null ? null : "%" + filtro.getNomeUsuario().toUpperCase() + "%");
@@ -147,11 +159,15 @@ public class ContaPerfilService {
 		parameters.append("status", Objects.nonNull(filtro.getStatus()) ? filtro.getStatus().getCodigo() : null);
 		parameters.append("perfil", filtro.getPerfil());
 
+		return pesquisar(parameters, filtro.getPageNumber(), filtro.getPageSize());
+	}
+
+	private PageableRespDto<ContaPerfilListDto> pesquisar(DynamicParameters parameters, Integer pageNumber,
+			Integer pageSize) throws NegocioException {
 		Integer count = contaMapper
 				.toInteger(contaPerfilRepository.findOneNative("contasperfis-paginado-count", parameters));
 
-		PageableRespDto<ContaPerfilListDto> pageMap = PaginacaoUtils.toPageMap(parameters, count,
-				filtro.getPageNumber(), filtro.getPageSize());
+		PageableRespDto<ContaPerfilListDto> pageMap = PaginacaoUtils.toPageMap(parameters, count, pageNumber, pageSize);
 
 		List<ContaPerfilListDto> itens = contaMapper
 				.toMapNativeContaPerfil(contaPerfilRepository.findNative("contasperfis-paginado", parameters));
@@ -166,7 +182,6 @@ public class ContaPerfilService {
 		}
 
 		pageMap.setContent(itens);
-
 		return pageMap;
 	}
 
@@ -213,6 +228,11 @@ public class ContaPerfilService {
 		contaPerfilEntity.setStatus(TipoStatusPerfilEnum.PENDENTE);
 		contaPerfilEntity.setHabilitado(false);
 		contaPerfilRepository.save(contaPerfilEntity);
+	}
+
+	public void incluirVinculoPerfilUsuarioLogado(PerfilLogadoReqDto body) throws ApplicationException {
+		Long idConta = usuarioSessaoService.obterUsuario().getIdConta();
+		incluirVinculoPerfil(new PerfilVinculoReqDto(body.getIdPerfil(), idConta));
 	}
 
 }
