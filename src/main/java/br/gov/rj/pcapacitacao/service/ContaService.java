@@ -1,6 +1,5 @@
 package br.gov.rj.pcapacitacao.service;
 
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
@@ -273,9 +272,36 @@ public class ContaService {
 
 		List<ContaListDto> itens = contaMapper.toMapNativeConta(contaRepository.findNative("contas-paginado", parameters));
 	
+		verificaPodeHabilitar(itens);
+		
 		pageMap.setContent(itens);
 
 		return pageMap;
+	}
+	
+	private void verificaPodeHabilitar(List<ContaListDto> contas) throws ApplicationException {
+
+		if (contas != null) {
+			for (ContaListDto conta : contas) {
+				conta.setPodeHabilitar(false);
+				ContaEntity entity = contaRepository.findById(conta.getIdConta()).orElseThrow(() -> new RecursoNaoEncontradoException());
+			    if(contaPossuiPerfilHabilitado(entity)) {
+			    	conta.setPodeHabilitar(true);
+			    }
+			}
+		}
+	}
+	
+	private Boolean contaPossuiPerfilHabilitado(ContaEntity contaEntity) {
+		if (contaEntity.getPerfis() != null) {
+			for (ContaPerfilEntity perfil : contaEntity.getPerfis()) {
+				if (perfil.getHabilitado()) {
+					return true;
+				}
+			}
+		} 
+		
+		return false;
 	}
 	
 	private String incluirUsuarioKeyCloak(ContaReqDto conta) throws ApplicationException {
