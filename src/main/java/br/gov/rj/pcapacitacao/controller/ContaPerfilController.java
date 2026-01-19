@@ -2,6 +2,8 @@ package br.gov.rj.pcapacitacao.controller;
 
 import static org.springframework.http.ResponseEntity.ok;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -19,7 +21,10 @@ import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.ContaPerfilFiltroDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.ContaPerfilListDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.ContaPerfilRejeicaoReqDto;
+import br.gov.rj.pcapacitacao.model.dto.conta.MeusPerfisFiltroDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.PerfilLogadoReqDto;
+import br.gov.rj.pcapacitacao.model.dto.conta.PerfilVinculoReqDto;
+import br.gov.rj.pcapacitacao.model.dto.perfil.PerfilDto;
 import br.gov.rj.pcapacitacao.service.ContaPerfilService;
 import jakarta.validation.Valid;
 import lombok.Data;
@@ -68,7 +73,7 @@ public class ContaPerfilController {
 			throws ApplicationException {
 		return ok(service.pesquisar(filtro));
 	}
-	
+
 	@PostMapping("/trocar-perfil-logado")
 	public ResponseEntity<Void> trocarPerfilLogado(@Valid @RequestBody PerfilLogadoReqDto body)
 			throws ApplicationException {
@@ -76,5 +81,30 @@ public class ContaPerfilController {
 		return new ResponseEntity<Void>(HttpStatus.OK);
 	}
 
+	@GetMapping(path = "/listar-perfis-sem-vinculo/{idConta}")
+	public ResponseEntity<List<PerfilDto>> obterPerfisSemVinculo(@PathVariable("idConta") Long idConta)
+			throws ApplicationException {
+		return ok(service.obterPerfisSemVinculo(idConta));
+	}
+
+	@GetMapping(path = "/pesquisar-meus-perfis")
+	public ResponseEntity<PageableRespDto<ContaPerfilListDto>> pesquisarMeusPerfis(@Valid MeusPerfisFiltroDto filtro)
+			throws ApplicationException {
+		return ok(service.pesquisarMeusPerfis(filtro));
+	}
+
+	@PostMapping("/incluir-vinculo-perfil")
+	public ResponseEntity<Void> incluirVinculoPerfil(@Valid @RequestBody PerfilVinculoReqDto body)
+			throws ApplicationException {
+		service.incluirVinculoPerfil(body);
+		return new ResponseEntity<Void>(HttpStatus.OK);
+	}
+
+	@PostMapping("/incluir-vinculo-perfil-usuario-logado")
+	public ResponseEntity<Void> incluirVinculoPerfilUsuarioLogado(@Valid @RequestBody PerfilLogadoReqDto body)
+			throws ApplicationException {
+		service.incluirVinculoPerfilUsuarioLogado(body);
+		return new ResponseEntity<Void>(HttpStatus.OK);
+	}
 
 }

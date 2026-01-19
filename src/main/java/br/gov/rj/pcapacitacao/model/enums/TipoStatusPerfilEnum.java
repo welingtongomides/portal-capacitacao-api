@@ -28,35 +28,13 @@ public enum TipoStatusPerfilEnum implements  BaseEnum,  Serializable {
 	private String descricao;
 
 	@JsonCreator
-	public static TipoStatusPerfilEnum forValue(final String value) {
-		if (value == null) {
-			return null;
-		}
-		try {
-			Optional<TipoStatusPerfilEnum> enumValue = findByCodigo(Integer.valueOf(value));
-			if (enumValue.isPresent()) {
-				return enumValue.get();
-			}
-		} catch (Exception e) {
-			//
-		}
-		return null;
-	}
-
-	@JsonCreator
 	public static TipoStatusPerfilEnum forValue(final Integer value) {
-		if (value == null) {
-			return null;
-		}
-		try {
-			Optional<TipoStatusPerfilEnum> enumValue = findByCodigo(value);
-			if (enumValue.isPresent()) {
-				return enumValue.get();
-			}
-		} catch (Exception e) {
-			throw new DominioException(MessageKeyEnum.ID_DOMINIO_INVALIDO, "TIPO_STATUS_PERFIL");
-		}
-		return null;
+	    if (value == null) {
+	        return null;
+	    }
+	    return findByCodigo(value)
+	        .orElseThrow(() -> new DominioException(
+	            MessageKeyEnum.ID_DOMINIO_INVALIDO, "TIPO_STATUS_PERFIL"));
 	}
 
 	public static Optional<TipoStatusPerfilEnum> findByCodigo(final Integer codigo) {
