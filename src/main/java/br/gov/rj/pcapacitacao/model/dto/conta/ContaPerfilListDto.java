@@ -1,6 +1,7 @@
 package br.gov.rj.pcapacitacao.model.dto.conta;
 
 import java.io.Serializable;
+import java.time.LocalDate;
 
 import br.gov.rj.pcapacitacao.model.enums.TipoStatusPerfilEnum;
 import lombok.AllArgsConstructor;
@@ -31,6 +32,12 @@ public class ContaPerfilListDto implements Serializable {
 
 	private Boolean habilitado;
 
+	private LocalDate dataCadastro;
+
+	private LocalDate dataAprovacao;
+	
+	private LocalDate dataReprovacao;
+	
 	private TipoStatusPerfilEnum status;
 	
 	public Boolean getPodeAprovar() {

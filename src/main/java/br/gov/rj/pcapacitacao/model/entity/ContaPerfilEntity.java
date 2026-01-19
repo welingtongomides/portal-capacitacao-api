@@ -16,6 +16,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.PrePersist;
 import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotNull;
@@ -68,5 +69,19 @@ public class ContaPerfilEntity {
 
 	@Column(name = "DS_MOTIVO_REJEICAO")
 	private String motivoRejeicao;
+	
+	@Column(name = "DT_APROVACAO")
+	private LocalDate dataAprovacao;
+
+	@Column(name = "DT_REPROVACAO")
+	private LocalDate dataReprovacao;
+	
+	@Column(name = "DT_CADASTRO", updatable = false)
+	private LocalDate dataCadastro;
+	
+    @PrePersist
+    public void preInsert() {
+    	setDataCadastro(LocalDate.now());
+    }
 
 }

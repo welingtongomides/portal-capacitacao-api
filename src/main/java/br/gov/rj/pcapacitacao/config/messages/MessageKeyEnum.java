@@ -275,6 +275,11 @@ public enum MessageKeyEnum {
 	 * MSG213 - Ao menos uma tipologia deve ser informada.
 	 */
 	MSG213("MSG213"),
+	
+	/**
+	 * MSG220 - Já existe um vínculo ativo entre a conta e o perfil solicitado.
+	 */
+	MSG220("MSG220"),
     /**
 	 * ENTITY_NOTFOUND – Valor para {0} inválido ou inexistente.
 	 */

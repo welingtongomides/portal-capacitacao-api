@@ -31,7 +31,7 @@ public class ResourceServerConfig {
 						"/actuator/**",
 						"/conta/**",
 						"/perfil/**",
-						"/contaperfil/**",
+						"/conta-perfil/**",
 						"/usuario/**",
 						"/dominio/**",
 						"/perfis-keycloak/**",

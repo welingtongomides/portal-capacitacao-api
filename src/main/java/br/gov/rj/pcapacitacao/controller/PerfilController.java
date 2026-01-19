@@ -31,7 +31,7 @@ public class PerfilController {
 	@Autowired
 	private final PerfilService service;
 
-	@GetMapping
+	@GetMapping(path = "/listar")
 	public ResponseEntity<List<PerfilDto>> listarPerfis() {
 		return ResponseEntity.ok(service.listarPerfis());
 	}
@@ -62,7 +62,7 @@ public class PerfilController {
 	public ResponseEntity<List<PerfilDto>> listarPerfis(@PathVariable String nome) {
 		return ResponseEntity.ok(service.listarPerfis(nome));
 	}
-	
+
 	@PostMapping
 	public ResponseEntity<Void> incluir(@Valid @RequestBody PerfilReqDto body) throws ApplicationException {
 		service.incluir(body);
@@ -70,7 +70,8 @@ public class PerfilController {
 	}
 
 	@PutMapping(path = "/{id}")
-	public ResponseEntity<Void> alterar(@PathVariable String id, @Valid @RequestBody PerfilReqDto body) throws ApplicationException {
+	public ResponseEntity<Void> alterar(@PathVariable String id, @Valid @RequestBody PerfilReqDto body)
+			throws ApplicationException {
 		service.alterar(id, body);
 		return new ResponseEntity<Void>(HttpStatus.OK);
 	}
@@ -80,6 +81,5 @@ public class PerfilController {
 		service.removerPerfil(id);
 		return ResponseEntity.ok().build();
 	}
-
 
 }
