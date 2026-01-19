@@ -23,3 +23,4 @@ COPY --from=build /opt/app-root/src/target/*.jar /deployments/
 USER 1001
 
 EXPOSE 8080
+
