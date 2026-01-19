@@ -60,7 +60,6 @@ public class ContaService {
 
 	@Transactional(rollbackFor = Exception.class)
 	public ContaRespDto incluir(ContaReqDto requestDto) throws ApplicationException {
-		Boolean aprovacaoAutomaticaPerfil = verificaAprovacaoAutomatica(requestDto.getIdPerfil());
 		ContaEntity entity = null;
 		String idKeyCloak = null;
 
@@ -90,20 +89,15 @@ public class ContaService {
 		requestDto.setNomeUsuario(requestDto.getNomeUsuario().toUpperCase());
 
 		entity = contaMapper.toEntity(requestDto);
-		criaPerfil(entity,requestDto,aprovacaoAutomaticaPerfil); 
-		entity.setHabilitado(true);
+		criaPerfil(entity,requestDto); 
+		entity.setHabilitado(false);
 		contaRepository.save(entity);
 		requestDto.setId(entity.getId());
 
 		idKeyCloak = incluirUsuarioKeyCloak(requestDto);
 		entity.setIdKeyCloak(idKeyCloak);
 		contaRepository.save(entity);
-		
-		if(aprovacaoAutomaticaPerfil) {
-			perfilKeycloakService.vincularUsuarioPerfil(idKeyCloak,requestDto.getIdPerfil());
-			usuarioKeyCloakService.habilitar(entity.getIdKeyCloak(), true);
-		}
-		
+	
 		return toDto(entity);
 
 	}
@@ -152,18 +146,10 @@ public class ContaService {
 		}
 	}
 	
-	private void criaPerfil(ContaEntity entity, ContaReqDto requestDto, Boolean aprovacaoAutomaticaPerfil) {
+	private void criaPerfil(ContaEntity entity, ContaReqDto requestDto) {
 		ContaPerfilEntity contaPerfilEntity = new ContaPerfilEntity();
-
-		if (aprovacaoAutomaticaPerfil) {
-			contaPerfilEntity.setHabilitado(true);
-			contaPerfilEntity.setStatus(TipoStatusPerfilEnum.APROVADO);
-			contaPerfilEntity.setDataAprovacao(LocalDate.now());
-		} else {
-			contaPerfilEntity.setHabilitado(false);
-			contaPerfilEntity.setStatus(TipoStatusPerfilEnum.PENDENTE);
-		}
-
+		contaPerfilEntity.setHabilitado(false);
+		contaPerfilEntity.setStatus(TipoStatusPerfilEnum.PENDENTE);
 		contaPerfilEntity.setConta(entity);
 		contaPerfilEntity.setIdKeyCloak(requestDto.getIdPerfil());
 		
