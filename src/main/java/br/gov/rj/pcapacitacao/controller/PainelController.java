@@ -49,6 +49,11 @@ public class PainelController {
         return ok(inscricaoService.pesquisarCancelado(filtro));
     }
 
+    @GetMapping(path = "/admin/canceladoslist")
+    public ResponseEntity<List<CancelamentoRespDto>> pesquisarCanceladosList() {
+        return ok(inscricaoService.pesquisarCanceladoList());
+    }
+
     @GetMapping(path = "/admin/comentarios")
     public ResponseEntity<PageableRespDto<ComentarioRespDto>> pesquisarComentarios(ComentarioFiltroDto filtro) {
         return ok(comentarioService.pesquisar(filtro));
