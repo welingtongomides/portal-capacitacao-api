@@ -920,4 +920,18 @@ public class InscricaoService {
         return pageMap;
     }
 
+    public List<CancelamentoRespDto> pesquisarCanceladoList() {
+        DynamicParameters parameters = DynamicParameters.get();
+
+        List<CancelamentoRespDto> itens = mapper.toCanceladoItemList(inscricaoCursoRepository.findNative("cancelados-list", parameters));
+
+        for (CancelamentoRespDto dto : itens) {
+            dto.setDescricaoCancelamento(MotivoCancelamentoEnum.forValue(dto.getMotivoCancelamento()).getDescricao());
+        }
+
+
+        return itens;
+    }
+
+
 }
