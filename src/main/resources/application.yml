@@ -1,14 +1,14 @@
 server:
   port: ${SERVER_PORT:8080}
   servlet:
-    context-path: ${APP_BASE_CONTEXT:/portal-capacitacao-api}
+    context-path: ${APP_BASE_CONTEXT}
 
 keycloak:
   integracao:
     host: http://deli.tarea.lan:8080
-    realm: pcapacitacao-realm
-    username: pcapacitacao-adm-user
-    password: kaaLX03a1vGX2YM97JhxBbLU6BhjRkw2
+    realm: ${KEYCLOAK_INTEGRACAO_REALM}
+    username: ${KEYCLOAK_INTEGRACAO_USERNAME}
+    password: ${KEYCLOAK_INTEGRACAO_PASSWORD}
 
 spring:
   application:
@@ -47,8 +47,8 @@ spring:
     oauth2:
       resourceserver:
         jwt:
-          jwk-set-uri: ${keycloak.integracao.host}/realms/${keycloak.integracao.realm}/protocol/openid-connect/certs
-          issuer-uri: ${keycloak.integracao.host}/realms/${keycloak.integracao.realm}
+          jwk-set-uri: ${KEYCLOAK_INTEGRACAO_HOST}/realms/${KEYCLOAK_INTEGRACAO_REALM}/protocol/openid-connect/certs
+          issuer-uri: ${KEYCLOAK_INTEGRACAO_HOST}/realms/${KEYCLOAK_INTEGRACAO_REALM}
 
   mail:
     server: ${MAIL_SERVER:mascate.tarea.lan}
