@@ -1,5 +1,6 @@
 package br.gov.rj.pcapacitacao.controller;
 
+import br.gov.rj.pcapacitacao.exception.ApplicationException;
 import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
 import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
 import br.gov.rj.pcapacitacao.model.dto.comentario.ComentarioFiltroDto;
@@ -50,8 +51,8 @@ public class PainelController {
     }
 
     @GetMapping(path = "/admin/canceladoslist")
-    public ResponseEntity<List<CancelamentoRespDto>> pesquisarCanceladosList() {
-        return ok(inscricaoService.pesquisarCanceladoList());
+    public ResponseEntity<List<CancelamentoRespDto>> pesquisarCanceladosList(CanceladoFiltroDto filtro) throws ApplicationException {
+        return ok(inscricaoService.pesquisarCanceladoList(filtro));
     }
 
     @GetMapping(path = "/admin/comentarios")
