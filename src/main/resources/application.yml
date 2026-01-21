@@ -16,9 +16,9 @@ spring:
 
     timezone: 'America/Sao_Paulo'
   datasource:
-    url: ${DATASOURCE_URL:jdbc:oracle:thin:@//172.16.1.10:1521/silep.tarea.lan}
-    username: ${DATASOURCE_USERNAME:portal_capacitacao}
-    password: ${DATASOURCE_PASSWORD:PortRd5tytOR71D4}
+    url: ${DATASOURCE_URL}
+    username: ${DATASOURCE_USERNAME}
+    password: ${DATASOURCE_PASSWORD}
     hikari:
       transaction-isolation: TRANSACTION_READ_COMMITTED
       minimum-idle: 1
