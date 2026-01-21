@@ -16,10 +16,10 @@ where 1 = 1
   and ((:idade is null or trunc(months_between(sysdate, c.dt_nascimento) /12) = :idade))
   and c.id_conta in (
     select id_conta from TB_INSCRICAO_CURSO ic
-                             inner join tb_turma t on t.id_turma = ic.ID_TURMA
-                             inner join tb_curso c on c.id_curso = t.id_curso
-                             inner join rl_curso_tipologia ct on ct.id_curso = c.id_curso
-                             inner join rl_trilha_aprendiz_tipologia tt on tt.id_tipologia_curso = ct.id_tipologia_curso
+         inner join tb_turma t on t.id_turma = ic.ID_TURMA
+         inner join tb_curso c on c.id_curso = t.id_curso
+         inner join rl_curso_tipologia ct on ct.id_curso = c.id_curso
+         inner join rl_trilha_aprendiz_tipologia tt on tt.id_tipologia_curso = ct.id_tipologia_curso
     where 1 = 1
       and ((:status is null or ic.st_andamento = :status))
       and ((:trilha is null or tt.id_trilha_aprendizagem = :trilha))
@@ -27,4 +27,8 @@ where 1 = 1
       and ((:curso is null or c.id_curso = :curso))
       and ((:data_inicio is null or trunc(t.dt_inicio_turma) >= :data_inicio))
       and ((:data_fim is null or trunc(t.dt_fim_turma) <= :data_fim))
+      and ((:idInstrutor is null or c.id_curso in (
+                select cc.id_curso from rl_curso_conta cc where cc.id_conta = :idInstrutor
+            )
+        ))
 )

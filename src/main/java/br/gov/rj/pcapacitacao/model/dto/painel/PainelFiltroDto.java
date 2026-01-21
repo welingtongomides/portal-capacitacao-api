@@ -16,6 +16,7 @@ public class PainelFiltroDto {
     private Long curso;
     private Long trilha;
     private Long conta;
+    private Long idInstrutor;
     private Integer idade;
     private Integer genero;
     private String orgao;

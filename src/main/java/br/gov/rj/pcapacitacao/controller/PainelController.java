@@ -19,6 +19,7 @@ import br.gov.rj.pcapacitacao.service.PainelService;
 import jakarta.validation.Valid;
 import lombok.Data;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.repository.query.Param;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -41,8 +42,8 @@ public class PainelController {
     ComentarioService comentarioService;
 
     @GetMapping("/admin/inscricoes")
-    public ResponseEntity<PainelAdmDto> obterPainelAdmin(PainelFiltroDto filtro) {
-        return ResponseEntity.ok(painelService.obterDadosPainelAdmin(filtro));
+    public ResponseEntity<PainelAdmDto> obterInscricoesPainel(PainelFiltroDto filtro) {
+        return ResponseEntity.ok(painelService.obterInscricoesPainel(filtro));
     }
 
     @GetMapping(path = "/admin/cancelados")
@@ -60,9 +61,19 @@ public class PainelController {
         return ok(comentarioService.pesquisar(filtro));
     }
 
+    @GetMapping(path = "/admin/comentarios/instrutor")
+    public ResponseEntity<PageableRespDto<ComentarioRespDto>> pesquisarComentariosInstrutor(ComentarioFiltroDto filtro) {
+        return ok(comentarioService.pesquisarComentariosInstrutor(filtro));
+    }
+
     @GetMapping(path = "/admin/totalcomentarios")
     public ResponseEntity<TotalComentarioRespDto> pesquisarTotalComentarios() {
         return ok(comentarioService.pesquisarTotalComentarios());
+    }
+
+    @GetMapping(path = "/admin/totalcomentarios/instrutor/{id}")
+    public ResponseEntity<TotalComentarioRespDto> pesquisarTotalComentariosInstrutor(@PathVariable("id") Long id) throws ApplicationException {
+        return ok(comentarioService.pesquisarTotalComentariosInstrutor(id));
     }
 
     @GetMapping(path = "/admin/resumocomentarios")
@@ -77,6 +88,11 @@ public class PainelController {
 
     @GetMapping(path = "/feedback/{id}")
     public ResponseEntity<ComentarioRespDto> obter(@PathVariable("id") Long id) throws RecursoNaoEncontradoException {
-        return ResponseEntity.ok(comentarioService.obter(id));
+        return ResponseEntity.ok(comentarioService.obter(id, false));
+    }
+
+    @GetMapping(path = "/feedbackanonimo/{id}")
+    public ResponseEntity<ComentarioRespDto> obterAnonimo(@PathVariable("id") Long id) throws RecursoNaoEncontradoException {
+        return ResponseEntity.ok(comentarioService.obter(id, true));
     }
  }

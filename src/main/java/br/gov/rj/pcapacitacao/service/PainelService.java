@@ -26,7 +26,7 @@ public class PainelService {
     private InscricaoCursoRepository inscricaoCursoRepository;
 
 
-    public PainelAdmDto obterDadosPainelAdmin(PainelFiltroDto filtro) {
+    public PainelAdmDto obterInscricoesPainel(PainelFiltroDto filtro) {
         PainelAdmDto painelAdmDto = new PainelAdmDto();
         DynamicParameters parameters = getParametros(filtro);
         TotalInscricaoDto inscricoes;
@@ -89,6 +89,7 @@ public class PainelService {
         parameters.appendLike("funcaoComissionada", filtro.getFuncaoComissionada() == null ? null : filtro.getFuncaoComissionada().toUpperCase());
         parameters.append("dataInicioCurso", filtro.getDataInicioCurso());
         parameters.append("dataFimCurso", filtro.getDataFimCurso());
+        parameters.append("idInstrutor", filtro.getIdInstrutor());
 
         return parameters;
     }
@@ -108,6 +109,7 @@ public class PainelService {
         parameters.append("ano", dto.getAno());
         parameters.append("conta", dto.getConta());
         parameters.append("curso", dto.getCurso());
+        parameters.append("idInstrutor", dto.getIdInstrutor());
 
         List<AvaliacaoAnoItemDto> itens = mapper.toAvaliacaoItemList(inscricaoCursoRepository.findNative("total-avaliacao-list", parameters));
         for (AvaliacaoAnoItemDto item : itens) {

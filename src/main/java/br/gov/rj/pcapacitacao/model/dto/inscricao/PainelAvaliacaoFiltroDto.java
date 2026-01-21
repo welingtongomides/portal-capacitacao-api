@@ -15,4 +15,5 @@ public class PainelAvaliacaoFiltroDto {
     private Integer ano;
     private Long conta;
     private Long curso;
+    private Long idInstrutor;
 }
