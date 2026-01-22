@@ -275,6 +275,10 @@ public enum MessageKeyEnum {
 	 * MSG213 - Ao menos uma tipologia deve ser informada.
 	 */
 	MSG213("MSG213"),
+	/**
+	 * MSG214 - Usuário ou perfil inválidoS.
+	 */
+	MSG214("MSG214"),
 	
 	/**
 	 * MSG220 - Já existe um vínculo ativo entre a conta e o perfil solicitado.

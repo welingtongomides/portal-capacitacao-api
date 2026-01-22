@@ -7,4 +7,8 @@ where 1 = 1
   and ((extract(year from fc.dt_avaliacao) = :ano))
   and ((:conta is null or ic.id_conta = :conta))
   and ((:curso is null or t.id_curso = :curso))
+  and ((:idInstrutor is null or t.id_curso in (
+        select cc.id_curso from portal_capacitacao.rl_curso_conta cc where cc.id_conta = :idInstrutor
+      )
+    ))
 group by extract(month from fc.dt_avaliacao)
