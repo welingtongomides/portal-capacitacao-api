@@ -16,6 +16,7 @@ public class CanceladoFiltroDto {
     private LocalDate dtInicio;
     private LocalDate dtFim;
     private Integer motivo;
+    private Integer ano;
     @NotNull
     private Integer pageSize;
     @NotNull

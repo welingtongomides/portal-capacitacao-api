@@ -920,8 +920,25 @@ public class InscricaoService {
         return pageMap;
     }
 
-    public List<CancelamentoRespDto> pesquisarCanceladoList() {
+    public List<CancelamentoRespDto> pesquisarCanceladoList(CanceladoFiltroDto filtro) throws ApplicationException {
+        UsuarioSessaoDto user = usuarioSessaoService.obterUsuario();
+
+        if (user == null || !user.isAdministrador() || !user.isInstrutor()) {
+            throw new NegocioException(MessageKeyEnum.MSG214);
+        }
+
         DynamicParameters parameters = DynamicParameters.get();
+
+        parameters.append("dtInicio", filtro.getDtInicio());
+        parameters.append("dtFim", filtro.getDtFim());
+        parameters.append("curso", filtro.getIdCurso());
+        parameters.append("motivo", filtro.getMotivo());
+        parameters.append("conta", filtro.getIdConta());
+        parameters.append("ano", filtro.getAno());
+
+        if (user.isInstrutor()) {
+            parameters.append("idInstrutor", user.getIdConta());
+        }
 
         List<CancelamentoRespDto> itens = mapper.toCanceladoItemList(inscricaoCursoRepository.findNative("cancelados-list", parameters));
 
