@@ -91,7 +91,7 @@ public class ContaPerfilService {
 				contaPerfilEntity.getIdKeyCloak());
 
 	}
-
+		
 	@Transactional(rollbackFor = Exception.class)
 	public void remover(Long id) throws ApplicationException {
 
@@ -133,6 +133,15 @@ public class ContaPerfilService {
 		contaPerfilEntity.setHabilitado(false);
 		contaPerfilRepository.save(contaPerfilEntity);
 
+		ContaEntity contaEntity =  contaPerfilEntity.getConta();
+		
+		if (!contaPossuiPerfilHabilitado(contaEntity)){
+			contaEntity.setHabilitado(false);
+			contaRepository.save(contaEntity); 
+			
+			usuarioKeyCloakService.habilitar(contaEntity.getIdKeyCloak(), false);
+		}
+		
 		perfilKeycloakService.removerPerfilDoUsuario(contaPerfilEntity.getConta().getIdKeyCloak(),
 				contaPerfilEntity.getIdKeyCloak());
 
