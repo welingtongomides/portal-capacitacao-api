@@ -90,6 +90,11 @@ public class ProgressoController {
         return ResponseEntity.ok(inscricaoService.obterCancelamentoHabilitado(id));
     }
 
+    @GetMapping("/{id}/avaliacaohabilitado")
+    public ResponseEntity<Boolean> obterAvaliacaoHabilitado(@PathVariable("id") Long id) throws RecursoNaoEncontradoException {
+        return ResponseEntity.ok(inscricaoService.obterAvaliacaoHabilitado(id));
+    }
+
     @GetMapping("/{id}/andamentocorrente")
     public ResponseEntity<AndamentoItemRespDto> obterAndamentoCorrente(@PathVariable("id") Long id) {
         return ResponseEntity.ok(inscricaoService.obterAndamentoCorrente(id));
