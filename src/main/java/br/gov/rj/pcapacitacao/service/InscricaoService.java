@@ -42,6 +42,8 @@ import static org.apache.commons.lang3.math.NumberUtils.INTEGER_ONE;
 @AllArgsConstructor
 @Data
 public class InscricaoService {
+    public static final double PROGRESSO_CEM_POR_CENTO = 100.0;
+    public static final double PROGRESSO_SETENTA_POR_CENTO = 70.0;
     private final ModuloRepository moduloRepository;
     private final AulaRepository aulaRepository;
     private final AulaConteudoRepository aulaConteudoRepository;
@@ -582,7 +584,7 @@ public class InscricaoService {
 
     public Boolean obterCertificadoHabilitado(Long idInscricao) throws RecursoNaoEncontradoException {
         ProgressoCursoRespDto dto = obterProgressoCurso(idInscricao);
-        return dto.getPercentProgresso() >= 70.0;
+        return dto.getPercentProgresso() >= PROGRESSO_SETENTA_POR_CENTO;
     }
 
     public Boolean obterCancelamentoHabilitado(Long idInscricao) throws RecursoNaoEncontradoException {
@@ -591,6 +593,12 @@ public class InscricaoService {
         return (!dto.getStatusCurso().equals(StatusAndamentoCursoEnum.CONCLUIDO))
                 && (diferencaDias >= 5)
                 && (dto.getQuantAvaliacaoRealizada() == 0);
+    }
+
+    public Boolean obterAvaliacaoHabilitado(Long idInscricao) throws RecursoNaoEncontradoException {
+        ProgressoCursoRespDto dto = obterProgressoCurso(idInscricao);
+        return  dto.getPercentProgresso() >= PROGRESSO_CEM_POR_CENTO &&
+                dto.getQtAvaliacaoPrevista() >= dto.getQuantAvaliacaoRealizada();
     }
 
     public Boolean obterCursoAbandonado(Long id) throws RecursoNaoEncontradoException {
@@ -910,6 +918,36 @@ public class InscricaoService {
         pageMap.setContent(itens);
 
         return pageMap;
+    }
+
+    public List<CancelamentoRespDto> pesquisarCanceladoList(CanceladoFiltroDto filtro) throws ApplicationException {
+        UsuarioSessaoDto user = usuarioSessaoService.obterUsuario();
+
+        if (user == null || !user.isAdministrador() || !user.isInstrutor()) {
+            throw new NegocioException(MessageKeyEnum.MSG214);
+        }
+
+        DynamicParameters parameters = DynamicParameters.get();
+
+        parameters.append("dtInicio", filtro.getDtInicio());
+        parameters.append("dtFim", filtro.getDtFim());
+        parameters.append("curso", filtro.getIdCurso());
+        parameters.append("motivo", filtro.getMotivo());
+        parameters.append("conta", filtro.getIdConta());
+        parameters.append("ano", filtro.getAno());
+
+        if (user.isInstrutor()) {
+            parameters.append("idInstrutor", user.getIdConta());
+        }
+
+        List<CancelamentoRespDto> itens = mapper.toCanceladoItemList(inscricaoCursoRepository.findNative("cancelados-list", parameters));
+
+        for (CancelamentoRespDto dto : itens) {
+            dto.setDescricaoCancelamento(MotivoCancelamentoEnum.forValue(dto.getMotivoCancelamento()).getDescricao());
+        }
+
+
+        return itens;
     }
 
 

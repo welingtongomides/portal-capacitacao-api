@@ -8,9 +8,11 @@ from (select t.*, rownum rw
             where 1 = 1
               and ic.dt_cancelamento is not null
               and ((:dtInicio is null or trunc(ic.dt_cancelamento) >= trunc(:dtInicio)))
+              and ((:ano is null or extract(year from ic.dt_cancelamento) = :ano))
               and ((:dtFim is null or trunc(ic.dt_cancelamento) <= trunc(:dtFim)))
               and ((:curso is null or t.id_curso = :curso))
               and ((:motivo is null or ic.st_motivo_cancelamento = :motivo))
               and ((:conta is null or ic.id_conta = :conta))
+              and ((:idInstrutor is null or :idInstrutor in (select cc.id_conta from rl_curso_conta cc where cc.id_curso = cur.id_curso)))
             order by c.nm_usuario) t)
 where rw >= :rowStart and rw <= :rowEnd
