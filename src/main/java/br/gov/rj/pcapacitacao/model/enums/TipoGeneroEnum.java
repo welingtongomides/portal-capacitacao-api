@@ -20,10 +20,10 @@ import br.gov.rj.pcapacitacao.model.dto.dominio.DominioDto;
 public enum TipoGeneroEnum implements  BaseEnum,  Serializable {
 
 	MASCULINO(1, "Masculino"), 
-	FEMININO(2, "Feminino");
-	//TRANSGENERO(3, "Transgênero"),
-	//NAO_BINARIO(4, "Não binário"),
-	//OUTRO(5, "Outro");
+	FEMININO(2, "Feminino"),
+	TRANSGENERO(3, "Transgênero"),
+	NAO_BINARIO(4, "Não binário"),
+	OUTRO(5, "Outro");
 
 	private Integer codigo;
 

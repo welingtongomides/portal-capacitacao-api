@@ -87,11 +87,20 @@ public class ContaPerfilService {
 		contaPerfilEntity.setMotivoRejeicao(dto.getMotivoRejeicao());
 		contaPerfilRepository.save(contaPerfilEntity);
 
+		ContaEntity contaEntity =  contaPerfilEntity.getConta();
+		
+		if (!contaPossuiPerfilAprovado(contaEntity)){
+			contaEntity.setHabilitado(false);
+			contaRepository.save(contaEntity); 
+			
+			usuarioKeyCloakService.habilitar(contaEntity.getIdKeyCloak(), false);
+		}
+		
 		perfilKeycloakService.removerPerfilDoUsuario(contaPerfilEntity.getConta().getIdKeyCloak(),
 				contaPerfilEntity.getIdKeyCloak());
 
 	}
-
+		
 	@Transactional(rollbackFor = Exception.class)
 	public void remover(Long id) throws ApplicationException {
 
@@ -133,6 +142,15 @@ public class ContaPerfilService {
 		contaPerfilEntity.setHabilitado(false);
 		contaPerfilRepository.save(contaPerfilEntity);
 
+		ContaEntity contaEntity =  contaPerfilEntity.getConta();
+		
+		if (!contaPossuiPerfilHabilitado(contaEntity)){
+			contaEntity.setHabilitado(false);
+			contaRepository.save(contaEntity); 
+			
+			usuarioKeyCloakService.habilitar(contaEntity.getIdKeyCloak(), false);
+		}
+		
 		perfilKeycloakService.removerPerfilDoUsuario(contaPerfilEntity.getConta().getIdKeyCloak(),
 				contaPerfilEntity.getIdKeyCloak());
 
@@ -272,8 +290,18 @@ public class ContaPerfilService {
 				}
 			}
 		} 
-		
 		return false;
 	}
 
+	private Boolean contaPossuiPerfilAprovado(ContaEntity contaEntity) {
+		if (contaEntity.getPerfis() != null) {
+			for (ContaPerfilEntity perfil : contaEntity.getPerfis()) {
+				if (perfil.getStatus() == TipoStatusPerfilEnum.APROVADO) {
+					return true;
+				}
+			}
+		} 
+		return false;
+	}
+	
 }
