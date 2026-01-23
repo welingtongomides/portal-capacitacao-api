@@ -2,6 +2,7 @@ package br.gov.rj.pcapacitacao.service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -14,21 +15,31 @@ import br.gov.rj.pcapacitacao.exception.ApplicationException;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
 import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
 import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
+import br.gov.rj.pcapacitacao.model.dto.conta.ContaCursoFavoritoFiltroDto;
+import br.gov.rj.pcapacitacao.model.dto.conta.ContaCursoFavoritoReqDto;
+import br.gov.rj.pcapacitacao.model.dto.conta.ContaCursoFavoritoRespDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.ContaFiltroDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.ContaListDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.ContaReqDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.ContaRespDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.TrocaSenhaReqDto;
+import br.gov.rj.pcapacitacao.model.dto.curso.CursoCatalogoDto;
+import br.gov.rj.pcapacitacao.model.dto.curso.CursoRespDto;
 import br.gov.rj.pcapacitacao.model.dto.perfil.PerfilDto;
 import br.gov.rj.pcapacitacao.model.dto.usuario.UsuarioKeyCloakDto;
 import br.gov.rj.pcapacitacao.model.dto.usuario.UsuarioSessaoDto;
+import br.gov.rj.pcapacitacao.model.entity.ContaCursoFavoritoEntity;
 import br.gov.rj.pcapacitacao.model.entity.ContaEntity;
 import br.gov.rj.pcapacitacao.model.entity.ContaPerfilEntity;
+import br.gov.rj.pcapacitacao.model.entity.CursoEntity;
 import br.gov.rj.pcapacitacao.model.entity.InscricaoCursoEntity;
 import br.gov.rj.pcapacitacao.model.enums.TipoStatusPerfilEnum;
 import br.gov.rj.pcapacitacao.model.mapper.ContaMapper;
+import br.gov.rj.pcapacitacao.model.mapper.CursoMapper;
+import br.gov.rj.pcapacitacao.repository.ContaCursoFavoritoRepository;
 import br.gov.rj.pcapacitacao.repository.ContaPerfilRepository;
 import br.gov.rj.pcapacitacao.repository.ContaRepository;
+import br.gov.rj.pcapacitacao.repository.CursoRepository;
 import br.gov.rj.pcapacitacao.repository.InscricaoCursoRepository;
 import br.gov.rj.pcapacitacao.repository.PerfilLogadoRepository;
 import br.gov.rj.pcapacitacao.service.utils.PaginacaoUtils;
@@ -55,6 +66,12 @@ public class ContaService {
 	private final PerfilLogadoRepository perfilLogadoRepository;
 
 	private final UsuarioSessaoService usuarioSessaoService;
+	
+	private final CursoRepository cursoRepository;
+	
+	private final ContaCursoFavoritoRepository contaCursoFavoritoRepository;
+	
+	private final CursoMapper cursoMapper;
 
 
 	@Transactional(rollbackFor = Exception.class)
@@ -394,4 +411,65 @@ public class ContaService {
 		validarSenha(requestDto.getSenha());
 		usuarioKeyCloakService.alterarSenha(usuario.getIdKeycloak(), requestDto.getSenha());
 	}
+	
+	@Transactional(rollbackFor = Exception.class)
+	public void incluirCursoFavorito(ContaCursoFavoritoReqDto requestDto) throws ApplicationException {
+		
+		Optional<ContaCursoFavoritoEntity> existeFavorito = contaCursoFavoritoRepository.findByConta_IdAndCurso_Id(requestDto.getIdConta(), requestDto.getIdCurso());
+		
+		if(!existeFavorito.isEmpty()) {
+			throw new NegocioException(MessageKeyEnum.MSG215, existeFavorito.get().getCurso().getTituloCurso());
+		}
+		
+		ContaEntity contaEntinty = contaRepository.findById(requestDto.getIdConta()).orElseThrow(() -> new RecursoNaoEncontradoException());
+		CursoEntity cursoEntity = cursoRepository.findById(requestDto.getIdCurso()).orElseThrow(() -> new RecursoNaoEncontradoException());
+
+		ContaCursoFavoritoEntity contaCursoFavorito = new ContaCursoFavoritoEntity();
+		contaCursoFavorito.setConta(contaEntinty);
+		contaCursoFavorito.setCurso(cursoEntity);
+		
+		contaCursoFavoritoRepository.save(contaCursoFavorito).getId();
+
+	}
+	
+	@Transactional(rollbackFor = Exception.class)
+	public void removerCursoFavorito(Long idConta, Long idCurso) throws ApplicationException {
+		
+		long removidos = contaCursoFavoritoRepository.deleteByConta_IdAndCurso_Id(idConta, idCurso);
+
+		if(removidos == 0) {
+			throw new RecursoNaoEncontradoException();
+		}
+		
+	}
+	
+	public PageableRespDto<CursoCatalogoDto> listarCursoFavorito(ContaCursoFavoritoFiltroDto filtro) throws ApplicationException{
+
+		DynamicParameters parameters = DynamicParameters.get();
+		parameters.append("idConta", filtro.getIdConta());
+		parameters.appendSimNao("publicado", true);
+		
+		Integer count = cursoMapper.toInteger(cursoRepository.findOneNative("cursos-pesquisa-paginado-count", parameters));
+
+        PageableRespDto<CursoCatalogoDto> pageMap = PaginacaoUtils.toPageMap(parameters, count, filtro.getPageNumber(), filtro.getPageSize());
+
+        List<CursoCatalogoDto> itens = cursoMapper.toMapNativeCursoCatalogo(cursoRepository.findNative("cursos-pesquisa-paginado", parameters));
+
+        pageMap.setContent(itens);
+
+        return pageMap;
+        
+	}
+	
+	public ContaCursoFavoritoRespDto obterContaCursoFavorito(Long idConta, Long idCurso) throws ApplicationException {
+		
+		ContaCursoFavoritoEntity entity = contaCursoFavoritoRepository.findByConta_IdAndCurso_Id(idConta, idCurso)
+				.orElseThrow(() -> new RecursoNaoEncontradoException());
+		
+		return contaMapper.toDto(entity);
+		
+	}
+	
+	
+	
 }

@@ -11,11 +11,13 @@ import org.mapstruct.MappingTarget;
 import org.mapstruct.Named;
 import org.mapstruct.ReportingPolicy;
 
+import br.gov.rj.pcapacitacao.model.dto.conta.ContaCursoFavoritoRespDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.ContaListDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.ContaPerfilListDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.ContaReqDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.ContaRespDto;
 import br.gov.rj.pcapacitacao.model.dto.usuario.UsuarioRespDto;
+import br.gov.rj.pcapacitacao.model.entity.ContaCursoFavoritoEntity;
 import br.gov.rj.pcapacitacao.model.entity.ContaEntity;
 import br.gov.rj.pcapacitacao.model.enums.TipoStatusPerfilEnum;
 
@@ -77,6 +79,8 @@ public interface ContaMapper extends BaseGenericObjectMapper {
         final Object obj = toObject(codigo, pos);
         return TipoStatusPerfilEnum.forValue((Integer) obj);
     }
+    
+    public abstract ContaCursoFavoritoRespDto toDto(ContaCursoFavoritoEntity entity);
 
     
 }

@@ -23,5 +23,6 @@ public class CursoCatalogoFiltroDto {
     private Integer modalidade;
     private Integer tipoInscricao;
     private Integer cargaHoraria;
+    private Long idConta;
     
 }
