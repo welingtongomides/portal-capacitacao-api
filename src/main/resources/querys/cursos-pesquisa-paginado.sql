@@ -11,10 +11,26 @@ SELECT * FROM (
                                c.IN_MODALIDADE,
                                c.ST_CURSO,
                                c.ID_ARQUIVO_IMAGEM_CAPA,
-                               5.0 AS NOTA
+                               5.0 AS NOTA,
+                               CASE
+                               	WHEN (:idConta IS NOT NULL AND :idConta > 0) THEN
+                               		CASE WHEN 
+                               			( SELECT COUNT(*)
+                               			  FROM PORTAL_CAPACITACAO.RL_CONTA_CURSO_FAVORITO r
+                               			  WHERE r.ID_CURSO = c.ID_CURSO 
+                               			  AND r.ID_CONTA = :idConta
+                               			  ) > 0 THEN
+                               			  'S'
+                               		ELSE
+                               			  'N'
+                               		END
+                               	ELSE
+                               		'N'
+                                END AS FAVORITADO
                            FROM PORTAL_CAPACITACAO.TB_CURSO c
                            INNER JOIN PORTAL_CAPACITACAO.RL_CURSO_TIPOLOGIA rct ON rct.ID_CURSO = c.ID_CURSO
                            INNER JOIN PORTAL_CAPACITACAO.RL_TRILHA_APRENDIZ_TIPOLOGIA rtat ON rtat.ID_TIPOLOGIA_CURSO = rct.ID_TIPOLOGIA_CURSO
+                           LEFT JOIN PORTAL_CAPACITACAO.RL_CONTA_CURSO_FAVORITO rccf ON rccf.ID_CURSO = c.ID_CURSO
                            WHERE 1 = 1
                              AND (
               						CONTAINS(c.DS_CURSO, :textoLivreContains) > 0
@@ -31,6 +47,7 @@ SELECT * FROM (
                              	   ( c.QT_CARGA_HORARIA <= :cargaHoraria )
                              	 )
                              AND ( c.FL_PUBLICADO = :publicado )
+                             AND ( :idConta > 0 AND rccf.ID_CONTA = :idConta )
                            ORDER BY c.ID_CURSO DESC
                        ) t
               )
