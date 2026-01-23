@@ -646,6 +646,7 @@ public class InscricaoService {
         dto.setDataInscricao(entity.getDataInscricao().toLocalDate());
         dto.setDataTerminoCurso(entity.getTurma().getDataFimTurma());
         dto.setQtAvaliacaoPrevista(itens.get(0).getQtAvaliacaoPrevista());
+        dto.setRespondeuAvaliacao(dto.getQtAvaliacaoRealizada().equals(dto.getQtAvaliacaoPrevista()));
 
         return dto;
     }
