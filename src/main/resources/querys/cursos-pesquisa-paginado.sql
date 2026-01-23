@@ -30,7 +30,6 @@ SELECT * FROM (
                            FROM PORTAL_CAPACITACAO.TB_CURSO c
                            INNER JOIN PORTAL_CAPACITACAO.RL_CURSO_TIPOLOGIA rct ON rct.ID_CURSO = c.ID_CURSO
                            INNER JOIN PORTAL_CAPACITACAO.RL_TRILHA_APRENDIZ_TIPOLOGIA rtat ON rtat.ID_TIPOLOGIA_CURSO = rct.ID_TIPOLOGIA_CURSO
-                           LEFT JOIN PORTAL_CAPACITACAO.RL_CONTA_CURSO_FAVORITO rccf ON rccf.ID_CURSO = c.ID_CURSO
                            WHERE 1 = 1
                              AND (
               						CONTAINS(c.DS_CURSO, :textoLivreContains) > 0
@@ -47,7 +46,6 @@ SELECT * FROM (
                              	   ( c.QT_CARGA_HORARIA <= :cargaHoraria )
                              	 )
                              AND ( c.FL_PUBLICADO = :publicado )
-                             AND ( :idConta > 0 AND rccf.ID_CONTA = :idConta )
                            ORDER BY c.ID_CURSO DESC
                        ) t
               )
