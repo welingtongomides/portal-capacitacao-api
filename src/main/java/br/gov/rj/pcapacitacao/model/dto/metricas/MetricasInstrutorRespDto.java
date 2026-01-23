@@ -11,9 +11,9 @@ import lombok.NoArgsConstructor;
 @Builder
 public class MetricasInstrutorRespDto {
 
-    private Integer qtdAlunosAtivos;
-    private Integer qtdCursosEmAndamento;
-    private Integer qtdCursosConcluidos;
-    private Integer qtdCargaHorariaRealizada;
+    private Long qtdAlunosAtivos;
+    private Long qtdCursosEmAndamento;
+    private Long qtdCursosConcluidos;
+    private Long qtdCargaHorariaRealizada;
 
 }
