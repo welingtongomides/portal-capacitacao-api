@@ -42,4 +42,72 @@ public interface InscricaoCursoRepository extends JpaRepository<InscricaoCursoEn
     @Query(value = "select count(*) from PORTAL_CAPACITACAO.TB_INSCRICAO_CURSO where id_turma in(?1)",  nativeQuery = true)
     long obterQuantidadeInscricoesCurso(List<Long> turmasId);
 
+
+
+    //---------- METRICAS ALUNO ----------
+    @Query(value = "SELECT count(*) FROM PORTAL_CAPACITACAO.TB_INSCRICAO_CURSO WHERE ID_CONTA  = ?1",  nativeQuery = true)
+    Long qtdInscricoesRealizadas_metricaAluno(Long idConta);
+
+    @Query(value = "SELECT count(*) FROM PORTAL_CAPACITACAO.TB_INSCRICAO_CURSO WHERE ST_ANDAMENTO = ?1 AND ID_CONTA  = ?2",  nativeQuery = true)
+    Long qtdCursosEmAndamento_metricaAluno(Integer idStAndamento, Long idConta);
+
+    @Query(value = "SELECT count(*) FROM PORTAL_CAPACITACAO.TB_INSCRICAO_CURSO WHERE ST_ANDAMENTO = ?1 AND ID_CONTA  = ?2",  nativeQuery = true)
+    Long qtdCursosConcluidos_metricaAluno(Integer idStAndamento, Long idConta);
+
+    @Query(value = "" +
+            "   SELECT sum(curso.QT_CARGA_HORARIA)                                                                      " +
+            "           FROM        PORTAL_CAPACITACAO.TB_INSCRICAO_CURSO   ic                                          " +
+            "           INNER JOIN  PORTAL_CAPACITACAO.TB_TURMA             turma ON turma.ID_TURMA  = ic.ID_TURMA      " +
+            "           INNER JOIN  PORTAL_CAPACITACAO.TB_CURSO             curso ON curso.ID_CURSO  = turma.ID_CURSO   " +
+            "   WHERE   1=1                                                                                             " +
+            "           AND         ic.ST_INSCRICAO = ?1                                                                " +
+            "           AND         ic.ST_ANDAMENTO = ?2                                                                " +
+            "           AND         ic.ID_CONTA     = ?3                                                                ",
+            nativeQuery = true)
+    Long qtdCargaHorariaRealizada_metricaAluno(Integer idStInscricao, Integer idStAndamento, Long idConta);
+    //----------------------------------------
+
+
+
+    //----------  METRICAS INSTRUTOR ----------
+    @Query(value = "SELECT count(*) from (SELECT id_conta FROM PORTAL_CAPACITACAO.TB_INSCRICAO_CURSO GROUP BY id_conta)",  nativeQuery = true)
+    Long qtdAlunosAtivos_metricaInstrutor();
+
+    @Query(value = "SELECT count(*) FROM PORTAL_CAPACITACAO.TB_INSCRICAO_CURSO WHERE ST_ANDAMENTO = ?1",  nativeQuery = true)
+    Long qtdCursosEmAndamento_metricaInstrutor(Integer idStAndamento);
+
+    @Query(value = "SELECT count(*) FROM PORTAL_CAPACITACAO.TB_INSCRICAO_CURSO WHERE ST_ANDAMENTO = ?1",  nativeQuery = true)
+    Long qtdCursosConcluidos_metricaInstrutor(Integer idStAndamento);
+
+    @Query(value = "" +
+            "   SELECT sum(curso.QT_CARGA_HORARIA)                                                                      " +
+            "           FROM        PORTAL_CAPACITACAO.TB_INSCRICAO_CURSO   ic                                          " +
+            "           INNER JOIN  PORTAL_CAPACITACAO.TB_TURMA             turma ON turma.ID_TURMA  = ic.ID_TURMA      " +
+            "           INNER JOIN  PORTAL_CAPACITACAO.TB_CURSO             curso ON curso.ID_CURSO  = turma.ID_CURSO   " +
+            "   WHERE   1=1                                                                                             " +
+            "           AND         ic.ST_INSCRICAO = ?1                                                                " +
+            "           AND         ic.ST_ANDAMENTO = ?2                                                                ",
+            nativeQuery = true)
+    Long qtdCargaHorariaRealizada_metricaInstrutor(Integer idStInscricao, Integer idStAndamento);
+    //----------------------------------------
+
+
+
+    // ---------- METRICAS ADM ----------
+    @Query(value = "SELECT count(*) FROM PORTAL_CAPACITACAO.tb_conta",  nativeQuery = true)
+    Long qtdUsuariosCadastrados_metricasAdm();
+
+    @Query(value = "SELECT count(*) from(SELECT id_conta FROM PORTAL_CAPACITACAO.TB_INSCRICAO_CURSO GROUP BY id_conta)",  nativeQuery = true)
+    Long qtdAlunosAtivos_metricasAdm();
+
+    @Query(value = "SELECT count(*) FROM PORTAL_CAPACITACAO.TB_CURSO WHERE FL_PUBLICADO = 'S'",  nativeQuery = true)
+    Long qtdCursosCriados_metricasAdm();
+
+    //TODO: ainda não temos a tabela que guarda os certificados para fazer a consulta
+    @Query(value = "SELECT 0 FROM dual",  nativeQuery = true)
+    Long qtdCertificadosEmitidos_metricasAdm();
+    //----------------------------------------
+
+
+
 }

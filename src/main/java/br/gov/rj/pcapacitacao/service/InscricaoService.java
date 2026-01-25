@@ -592,13 +592,13 @@ public class InscricaoService {
         long diferencaDias = Math.abs(ChronoUnit.DAYS.between(dto.getDataInscricao(), LocalDateTime.now()));
         return (!dto.getStatusCurso().equals(StatusAndamentoCursoEnum.CONCLUIDO))
                 && (diferencaDias >= 5)
-                && (dto.getQuantAvaliacaoRealizada() == 0);
+                && (dto.getQtAvaliacaoRealizada() == 0);
     }
 
     public Boolean obterAvaliacaoHabilitado(Long idInscricao) throws RecursoNaoEncontradoException {
         ProgressoCursoRespDto dto = obterProgressoCurso(idInscricao);
         return  dto.getPercentProgresso() >= PROGRESSO_CEM_POR_CENTO &&
-                dto.getQtAvaliacaoPrevista() >= dto.getQuantAvaliacaoRealizada();
+                dto.getQtAvaliacaoPrevista() >= dto.getQtAvaliacaoRealizada();
     }
 
     public Boolean obterCursoAbandonado(Long id) throws RecursoNaoEncontradoException {
@@ -641,7 +641,7 @@ public class InscricaoService {
 
         dto.setId(idInscricao);
         dto.setPercentProgresso(result);
-        dto.setQuantAvaliacaoRealizada(itens.get(0).getQtAvaliacaoRealizada());
+        dto.setQtAvaliacaoRealizada(itens.get(0).getQtAvaliacaoRealizada());
         dto.setStatusCurso(entity.getStatusAndamento());
         dto.setDataInscricao(entity.getDataInscricao().toLocalDate());
         dto.setDataTerminoCurso(entity.getTurma().getDataFimTurma());
