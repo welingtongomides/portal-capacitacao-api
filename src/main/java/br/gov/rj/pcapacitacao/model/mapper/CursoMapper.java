@@ -40,6 +40,7 @@ public interface CursoMapper extends BaseGenericObjectMapper {
 
     @Mapping(target = "tipologias", ignore = true)
     @Mapping(target = "mantenedores", ignore = true)
+    @Mapping(target = "idContaCriador", ignore = true)
     void updateEntityFromDto(@MappingTarget CursoEntity entity, CursoReqDto dto);
 
     @Mapping(target = "mantenedores", source = "mantenedores")
