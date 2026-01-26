@@ -1,20 +1,18 @@
 package br.gov.rj.pcapacitacao.service;
 
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.io.ByteArrayOutputStream;
-import org.openpdf.text.DocumentException;
+import java.io.InputStreamReader;
+import java.io.Reader;
+
 import org.springframework.core.io.ByteArrayResource;
-import org.springframework.stereotype.Service;
-import org.springframework.ui.freemarker.FreeMarkerTemplateUtils;
-import org.xhtmlrenderer.pdf.ITextRenderer;
-import freemarker.template.Template;
-import freemarker.template.TemplateException;
+import org.springframework.core.io.DefaultResourceLoader;
 import org.springframework.core.io.Resource;
-import org.springframework.util.FileCopyUtils;
 import org.springframework.core.io.ResourceLoader;
+import org.springframework.stereotype.Service;
+import org.springframework.util.FileCopyUtils;
+import org.xhtmlrenderer.pdf.ITextRenderer;
 
-
+import br.gov.rj.pcapacitacao.repository.InscricaoCursoRepository;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
@@ -23,22 +21,28 @@ import lombok.Data;
 @Data
 public class CertificadoService {
     
-	private final ResourceLoader resourceLoader;
+	public static final String TEMPLATE_CERTIFICADO_FRENTE = "template/frente.html"; 
+	public static final String TEMPLATE_CERTIFICADO_VERSO = "template/verso.html"; 
 	
-	public ByteArrayResource gerar(Long id) throws Exception {
-        String htmlFrente = lerArquivoHtml("classpath:template/frente.html");
-        String htmlVerso = lerArquivoHtml("classpath:template/verso.html");
+	private final ResourceLoader resourceLoader;
+	private final InscricaoCursoRepository inscricaoCursoRepository;
+	
+	public ByteArrayResource gerarCertificado(Long idInscricao) throws Exception {
+        String htmlFrente = templateToString(TEMPLATE_CERTIFICADO_FRENTE);
+        String htmlVerso = templateToString(TEMPLATE_CERTIFICADO_VERSO);
 
-        String baseUrl = resourceLoader.getResource("classpath:template/").getURL().toString();
-
+        //Consulta conta
+        //Inscricao
+        //Modulos
+        
         try (ByteArrayOutputStream outputStream = new ByteArrayOutputStream()) {
             ITextRenderer renderer = new ITextRenderer();
 
-            renderer.setDocumentFromString(htmlFrente, baseUrl);
+            renderer.setDocumentFromString(htmlFrente, null);
             renderer.layout();
             renderer.createPDF(outputStream, false); 
 
-            renderer.setDocumentFromString(htmlVerso, baseUrl);
+            renderer.setDocumentFromString(htmlVerso, null);
             renderer.layout();
             renderer.writeNextDocument(); 
 
@@ -48,11 +52,20 @@ public class CertificadoService {
         }
     }  
   
-    private String lerArquivoHtml(String path) throws Exception {
-        Resource resource = resourceLoader.getResource(path);
-        byte[] bdata = FileCopyUtils.copyToByteArray(resource.getInputStream());
-        return new String(bdata, StandardCharsets.UTF_8);
-    }   
+    private String templateToString(String template) throws Exception {
+
+        ResourceLoader resourceLoader = new DefaultResourceLoader();
+        Resource resource = resourceLoader.getResource(template);
+
+        return resourceToString(resource);
+    }
+   
+    private static String resourceToString(Resource resource) throws Exception {
+        Reader reader = new InputStreamReader(resource.getInputStream());
+        return FileCopyUtils.copyToString(reader);
+
+    }
+ 
        
     public ByteArrayResource obter(Long id) {
         return null;

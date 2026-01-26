@@ -22,17 +22,16 @@ public class CertitificadoController {
     CertificadoService certificadoService;
 
     @PostMapping("/gerar/{id}")
-    public ResponseEntity<Resource> gerar(@PathVariable("id") Long id) throws Exception {
-        return montarResource(certificadoService.gerar(id));
+    public ResponseEntity<Resource> gerar(@PathVariable Long id) throws Exception {
+        return montarResource(certificadoService.gerarCertificado(id));
     }
 
     @GetMapping("/obter/{id}")
-    public ResponseEntity<Resource> obter(@PathVariable("id") Long id) {
+    public ResponseEntity<Resource> obter(@PathVariable Long id) {
         return montarResource(certificadoService.obter(id));
     }
 
     private ResponseEntity<Resource> montarResource(ByteArrayResource byteArrayResource) {
-       // ByteArrayResource byteArrayResource = new ByteArrayResource(bytes);
 
         return ResponseEntity
                 .ok()
