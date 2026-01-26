@@ -583,10 +583,15 @@ public class InscricaoService {
     }
 
     public Boolean obterCertificadoHabilitado(Long idInscricao) throws RecursoNaoEncontradoException {
+        InscricaoCursoEntity inscricao = inscricaoCursoRepository.findById(idInscricao).orElseThrow(RecursoNaoEncontradoException::new);
+        if (inscricao.getStatusAndamento().equals(StatusAndamentoCursoEnum.CANCELADO)
+                || inscricao.getStatusAndamento().equals(StatusAndamentoCursoEnum.ABANDONO)) {
+            return Boolean.FALSE;
+        }
+
         ProgressoCursoRespDto dto = obterProgressoCurso(idInscricao);
         boolean progressoOk = dto.getPercentProgresso() >= PROGRESSO_CEM_POR_CENTO;
-        AvaliacaoCursoEntity avaliacao = avaliacaoCursoRepository.findById(idInscricao).orElse(null);
-        boolean notaOk = avaliacao != null && avaliacao.getValorNota().compareTo(BigDecimal.valueOf(7L)) >= 0;
+        boolean notaOk = inscricao.getValorNotaFinal().compareTo(new BigDecimal(PROGRESSO_SETENTA_POR_CENTO)) >= 0;
         FeedbackCursoEntity feedback = feedbackCursoRepository.findById(idInscricao).orElse(null);
         boolean feedbackOk = feedback != null;
 
