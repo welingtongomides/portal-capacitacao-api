@@ -102,6 +102,7 @@ public class CursoService {
         entity.setArquivoImagemCapa(arquivoEntity);
 
         vinculaTipologias(request, entity);
+        vinculaCursoAContaLogadaNaSessao(entity);
         vinculaMantenedoresCurso(request, entity);
         CursoEntity saved = cursoRepository.save(entity);
 
@@ -134,9 +135,6 @@ public class CursoService {
     }
 
     private void vinculaMantenedoresCurso(CursoReqDto request, CursoEntity entity) throws ApplicationException {
-        //vincula o curso a conta logada na sessão
-        CursoContaEntity cursoContaUsuarioSessao = vinculaCursoContaUsuarioSessao(entity);
-        entity.getMantenedores().add(cursoContaUsuarioSessao);
 
         if (request.getMantenedores() != null) {
             List<ContaEntity> contas = contaRepository.findAllById(request.getMantenedores());
@@ -150,6 +148,16 @@ public class CursoService {
 
             entity.getMantenedores().addAll(contasMantenedoras);
         }
+    }
+
+    private void vinculaCursoAContaLogadaNaSessao(CursoEntity entity) throws ApplicationException {
+        //vincula o curso a conta logada na sessão
+        UsuarioSessaoDto usuarioSessao = usuarioSessaoService.obterUsuario();
+        if (usuarioSessao.getIdConta() == null) {
+            throw new NegocioException(MessageKeyEnum.MSG061);
+        }
+        ContaEntity conta = contaRepository.findById(usuarioSessao.getIdConta()).orElseThrow(() -> new NegocioException(MessageKeyEnum.MSG061));
+        entity.setIdContaCriador(conta.getId());
     }
 
     public CursoContaEntity vinculaCursoContaUsuarioSessao(CursoEntity curso) throws ApplicationException {
