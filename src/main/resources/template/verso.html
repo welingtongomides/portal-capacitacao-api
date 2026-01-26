@@ -58,17 +58,17 @@
       line-height: 1.4;
     }
 
-    /* Rodapé com QR Code e Texto de Validação */
     .footer-validacao {
       position: absolute;
       bottom: 40mm;
       left: 20mm;
       right: 20mm;
-      display: table; /* Melhor compatibilidade com ITextRenderer que o Flexbox */
+      display: flex;
       width: 100%;
+	  gap: 5px;
     }
 
-    .qrcode-container {
+	.qrcode-container {
       display: table-cell;
       vertical-align: top;
       width: 50px;
