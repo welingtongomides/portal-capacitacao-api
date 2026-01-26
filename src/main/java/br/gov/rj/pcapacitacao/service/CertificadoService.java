@@ -4,6 +4,7 @@ import br.gov.rj.pcapacitacao.PortalCapacitacaoApiApplication;
 import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
 import br.gov.rj.pcapacitacao.exception.ApplicationException;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
+import br.gov.rj.pcapacitacao.model.dto.certificado.CertificadoValidadoRespDto;
 import br.gov.rj.pcapacitacao.model.entity.InscricaoCursoEntity;
 import br.gov.rj.pcapacitacao.repository.ContaRepository;
 import br.gov.rj.pcapacitacao.repository.InscricaoCursoRepository;
@@ -55,12 +56,9 @@ public class CertificadoService {
         String enderecoValidacao;
 
         try {
-            enderecoValidacao = String.format("%s:%s//%s%s", InetAddress.getLocalHost().getHostAddress(),
-                    env.getProperty("server.port"),
-                    (env.getProperty("server.servlet.context-path") != null
-                            && !env.getProperty("server.servlet.context-path").equals("/")
-                            ? env.getProperty("server.servlet.context-path")
-                            : ""),
+            enderecoValidacao = String.format("%s%s%s",
+                    env.getProperty("server.web.app-url"),
+                    env.getProperty("server.web.app-context"),
                     "/documento/validar");
         } catch (Exception e) {
             throw new ApplicationException("Falha ao gerar certificado");
@@ -75,14 +73,25 @@ public class CertificadoService {
         return null;
     }
 
-    public String validar(String controle) {
-        String docInvalido = "Documento invalido";
+    public CertificadoValidadoRespDto validar(String controle) {
+        String docInvalido = "Documento invalido ou não encontrado";
+        CertificadoValidadoRespDto dto = new CertificadoValidadoRespDto();
 
         InscricaoCursoEntity inscricao = inscricaoCursoRepository.findByNuControle(controle);
+
         if (inscricao == null) {
-            return docInvalido;
+            dto.setResult(docInvalido);
+            return dto;
         }
 
-        return "Documento válido";
+        try {
+            dto.setCertificado(obter(inscricao.getId()));
+        } catch (Exception e) {
+            dto.setResult("Falha ao obter certificado");
+            return dto;
+        }
+
+        dto.setResult("Documento válido");
+        return dto;
     }
 }

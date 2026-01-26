@@ -3,6 +3,10 @@ server:
   servlet: 
     context-path: ${APP_BASE_CONTEXT:/portal-capacitacao-api}
 
+web:
+  app-url: ${WEB_APP_URL:http://172.16.1.71:4200}
+  app-context: ${WEB_APP_CONTEXT:/portalcapacitacao}
+
 keycloak:
   integracao:
     host: http://deli.tarea.lan:8080
