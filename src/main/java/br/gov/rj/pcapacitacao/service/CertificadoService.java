@@ -43,21 +43,21 @@ public class CertificadoService {
             renderer.writeNextDocument(); 
 
             renderer.finishPDF();
-
+  
             return new ByteArrayResource(outputStream.toByteArray());
         }
     }
-
+ 
     private String lerArquivoHtml(String path) throws Exception {
         Resource resource = resourceLoader.getResource(path);
         byte[] bdata = FileCopyUtils.copyToByteArray(resource.getInputStream());
         return new String(bdata, StandardCharsets.UTF_8);
     }
-
+ 
     public ByteArrayResource obter(Long id) {
         return null;
     }
-
+ 
     public String validar(String cpf, String controle) {
         return null;
     }
