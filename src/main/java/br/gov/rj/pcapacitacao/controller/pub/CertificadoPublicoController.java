@@ -16,8 +16,8 @@ public class CertificadoPublicoController {
     @Autowired
     CertificadoService certificadoService;
 
-    @GetMapping("/validar/{cpf}/{controle}")
-    public ResponseEntity<String> validar(@PathVariable("cpf") String cpf, @PathVariable("cpf") String controle) {
-        return ResponseEntity.ok(certificadoService.validar(cpf, controle));
+    @GetMapping("/validar/{controle}")
+    public ResponseEntity<String> validar(@PathVariable("controle") String controle) {
+        return ResponseEntity.ok(certificadoService.validar(controle));
     }
 }
