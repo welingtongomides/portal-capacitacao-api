@@ -5,9 +5,12 @@ import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
 import br.gov.rj.pcapacitacao.exception.ApplicationException;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
 import br.gov.rj.pcapacitacao.model.dto.certificado.CertificadoValidadoRespDto;
+import br.gov.rj.pcapacitacao.model.entity.CursoEntity;
 import br.gov.rj.pcapacitacao.model.entity.InscricaoCursoEntity;
+import br.gov.rj.pcapacitacao.model.entity.ModuloEntity;
 import br.gov.rj.pcapacitacao.repository.ContaRepository;
 import br.gov.rj.pcapacitacao.repository.InscricaoCursoRepository;
+import br.gov.rj.pcapacitacao.repository.ModuloRepository;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,6 +21,7 @@ import org.springframework.stereotype.Service;
 
 import java.net.InetAddress;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 @AllArgsConstructor
@@ -27,15 +31,24 @@ public class CertificadoService {
     InscricaoService inscricaoService;
     @Autowired
     QrCodeService qrCodeService;
+    @Autowired
+    ModuloRepository moduloRepository;
 
     InscricaoCursoRepository inscricaoCursoRepository;
     ContaRepository contaRepository;
 
     public byte[] gerar(Long id) throws NegocioException, ApplicationException {
         InscricaoCursoEntity inscricao = inscricaoCursoRepository.findById(id).orElseThrow(() -> new NegocioException(MessageKeyEnum.MSG061));
+
+        if (!inscricaoService.obterCertificadoHabilitado(id)) {
+            throw new ApplicationException("Certificado nao pode ser emitido");
+        }
+
         String enderecoValidacao = getEnderecoValidacao();
         String codigoControle = "RORORORORZLFADLLADLDLSLÇ";
 
+        CursoEntity curso = inscricao.getTurma().getCurso();
+        List<ModuloEntity> modulos = moduloRepository.buscarModulosPublicados(curso.getId());
 
         try {
             byte[] qrCodeBytes = qrCodeService.generateQrCode(enderecoValidacao, 150, 150);
