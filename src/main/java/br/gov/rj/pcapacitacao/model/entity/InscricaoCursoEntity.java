@@ -83,12 +83,18 @@ public class InscricaoCursoEntity {
     @Column(name = "DT_INICIO")
     private LocalDateTime dataInicio;
 
+    @Column(name = "DT_CONCLUSAO")
+    private LocalDateTime dataConclusao;
+
     @Column(name = "ST_MOTIVO_CANCELAMENTO")
     @Convert(converter = MotivoCancelamentoEnumConverter.class)
     private MotivoCancelamentoEnum motivoCancelamento;
 
     @Column(name = "NU_INSCRICAO")
     private String numeroInscricao;
+
+    @Column(name = "NR_CONTROLE")
+    private String numeroControle;
 
     @Column(name = "ST_CANCELAMENTO_ADM")
     @Convert(converter = SimNaoBooleanConverter.class)

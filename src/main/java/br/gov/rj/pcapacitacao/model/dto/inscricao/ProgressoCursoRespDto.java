@@ -16,7 +16,6 @@ import lombok.Setter;
 public class ProgressoCursoRespDto {
     private Long id;
     private Double percentProgresso;
-    private Integer quantAvaliacaoRealizada;
     private StatusAndamentoCursoEnum statusCurso;
     private LocalDate dataInscricao;
     private LocalDate dataTerminoCurso;

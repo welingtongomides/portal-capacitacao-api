@@ -584,7 +584,13 @@ public class InscricaoService {
 
     public Boolean obterCertificadoHabilitado(Long idInscricao) throws RecursoNaoEncontradoException {
         ProgressoCursoRespDto dto = obterProgressoCurso(idInscricao);
-        return dto.getPercentProgresso() >= PROGRESSO_SETENTA_POR_CENTO;
+        boolean progressoOk = dto.getPercentProgresso() >= PROGRESSO_CEM_POR_CENTO;
+        AvaliacaoCursoEntity avaliacao = avaliacaoCursoRepository.findById(idInscricao).orElse(null);
+        boolean notaOk = avaliacao != null && avaliacao.getValorNota().compareTo(BigDecimal.valueOf(7L)) >= 0;
+        FeedbackCursoEntity feedback = feedbackCursoRepository.findById(idInscricao).orElse(null);
+        boolean feedbackOk = feedback != null;
+
+        return progressoOk && notaOk && feedbackOk;
     }
 
     public Boolean obterCancelamentoHabilitado(Long idInscricao) throws RecursoNaoEncontradoException {
@@ -592,13 +598,13 @@ public class InscricaoService {
         long diferencaDias = Math.abs(ChronoUnit.DAYS.between(dto.getDataInscricao(), LocalDateTime.now()));
         return (!dto.getStatusCurso().equals(StatusAndamentoCursoEnum.CONCLUIDO))
                 && (diferencaDias >= 5)
-                && (dto.getQuantAvaliacaoRealizada() == 0);
+                && (dto.getQtAvaliacaoRealizada() == 0);
     }
 
     public Boolean obterAvaliacaoHabilitado(Long idInscricao) throws RecursoNaoEncontradoException {
         ProgressoCursoRespDto dto = obterProgressoCurso(idInscricao);
         return  dto.getPercentProgresso() >= PROGRESSO_CEM_POR_CENTO &&
-                dto.getQtAvaliacaoPrevista() >= dto.getQuantAvaliacaoRealizada();
+                dto.getQtAvaliacaoPrevista().equals(dto.getQtAvaliacaoRealizada());
     }
 
     public Boolean obterCursoAbandonado(Long id) throws RecursoNaoEncontradoException {
@@ -641,11 +647,11 @@ public class InscricaoService {
 
         dto.setId(idInscricao);
         dto.setPercentProgresso(result);
-        dto.setQuantAvaliacaoRealizada(itens.get(0).getQtAvaliacaoRealizada());
+        dto.setQtAvaliacaoRealizada(prgs.getQtAvaliacaoRealizada());
         dto.setStatusCurso(entity.getStatusAndamento());
         dto.setDataInscricao(entity.getDataInscricao().toLocalDate());
         dto.setDataTerminoCurso(entity.getTurma().getDataFimTurma());
-        dto.setQtAvaliacaoPrevista(itens.get(0).getQtAvaliacaoPrevista());
+        dto.setQtAvaliacaoPrevista(prgs.getQtAvaliacaoPrevista());
         dto.setRespondeuAvaliacao(dto.getQtAvaliacaoRealizada().equals(dto.getQtAvaliacaoPrevista()));
 
         return dto;

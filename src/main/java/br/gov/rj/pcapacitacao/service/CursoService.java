@@ -28,6 +28,7 @@ import br.gov.rj.pcapacitacao.model.entity.InscricaoCursoEntity;
 import br.gov.rj.pcapacitacao.model.entity.ModuloEntity;
 import br.gov.rj.pcapacitacao.model.entity.TipologiaTrilhaEntity;
 import br.gov.rj.pcapacitacao.model.entity.TurmaEntity;
+import br.gov.rj.pcapacitacao.model.enums.StatusAndamentoCursoEnum;
 import br.gov.rj.pcapacitacao.model.enums.StatusTurmaEnum;
 import br.gov.rj.pcapacitacao.model.enums.TipoNotaAvaliacaoEnum;
 import br.gov.rj.pcapacitacao.model.mapper.CursoMapper;
@@ -50,6 +51,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -285,6 +287,10 @@ public class CursoService {
     @Transactional(rollbackFor = Exception.class)
     public void gravarAvaliacao(ComentarioReqDto dto) throws RecursoNaoEncontradoException {
         InscricaoCursoEntity inscricao = inscricaoCursoRepository.findById(dto.getId()).orElseThrow(RecursoNaoEncontradoException::new);
+        inscricao.setDataConclusao(LocalDateTime.now());
+        inscricao.setStatusAndamento(StatusAndamentoCursoEnum.CONCLUIDO);
+
+        inscricaoCursoRepository.save(inscricao);
 
         FeedbackCursoEntity feedbackCurso = new FeedbackCursoEntity();
         feedbackCurso.setInscricaoCurso(inscricao);
@@ -303,8 +309,9 @@ public class CursoService {
             feedbackNota.setFeedbackCurso(feedbackCurso);
             feedbackCurso.getNotas().add(feedbackNota);
         }
+
         BigDecimal notaFinal = new BigDecimal(soma / dto.getNotas().size());
-        feedbackCurso.setValorNota(notaFinal);
+        feedbackCurso.setValorNota(notaFinal.setScale(1, RoundingMode.HALF_UP));
 
         feedbackCursoRepository.save(feedbackCurso);
     }

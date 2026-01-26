@@ -1,5 +1,7 @@
 package br.gov.rj.pcapacitacao.controller;
 
+import br.gov.rj.pcapacitacao.exception.ApplicationException;
+import br.gov.rj.pcapacitacao.exception.NegocioException;
 import br.gov.rj.pcapacitacao.service.CertificadoService;
 import lombok.Data;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,17 +19,17 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/certificado")
 @Data
-public class CertitificadoController {
+public class CertificadoController {
     @Autowired
     CertificadoService certificadoService;
 
     @PostMapping("/gerar/{id}")
-    public ResponseEntity<Resource> gerar(@PathVariable("id") Long id) {
+    public ResponseEntity<Resource> gerar(@PathVariable("id") Long id) throws NegocioException, ApplicationException {
         return montarResource(certificadoService.gerar(id));
     }
 
     @GetMapping("/obter/{id}")
-    public ResponseEntity<Resource> obter(@PathVariable("id") Long id) {
+    public ResponseEntity<Resource> obter(@PathVariable("id") Long id) throws NegocioException {
         return montarResource(certificadoService.obter(id));
     }
 
