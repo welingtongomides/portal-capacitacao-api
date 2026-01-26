@@ -604,7 +604,7 @@ public class InscricaoService {
     public Boolean obterAvaliacaoHabilitado(Long idInscricao) throws RecursoNaoEncontradoException {
         ProgressoCursoRespDto dto = obterProgressoCurso(idInscricao);
         return  dto.getPercentProgresso() >= PROGRESSO_CEM_POR_CENTO &&
-                dto.getQtAvaliacaoPrevista().equals(dto.getQtAvaliacaoRealizada());
+                dto.getQtAvaliacaoPrevista() >= dto.getQtAvaliacaoRealizada();
     }
 
     public Boolean obterCursoAbandonado(Long id) throws RecursoNaoEncontradoException {

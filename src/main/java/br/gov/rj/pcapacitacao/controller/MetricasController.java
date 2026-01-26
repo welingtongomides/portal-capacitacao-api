@@ -37,5 +37,4 @@ public class MetricasController {
         return ResponseEntity.ok(service.obterMetricasAdmin());
     }
 
-
 }
