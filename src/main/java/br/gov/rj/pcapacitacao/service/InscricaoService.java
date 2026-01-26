@@ -170,7 +170,7 @@ public class InscricaoService {
 
         //Regra para aluno já aprovado na avaliação
         if (avaliacaoCursoEntityOptional.isPresent()) {
-            if (avaliacaoCursoEntityOptional.get().getAprovado()) {
+            if (avaliacaoCursoEntityOptional.get().getConcluido()) {
                 throw new NegocioException(MessageKeyEnum.MSG063);
             }
         }
@@ -260,7 +260,7 @@ public class InscricaoService {
 
             //verifica se o aluno atingiu o percentual minimo de aprovação
             boolean aprovado = aprovadoAvalicao(notaFinal, avaliacao);
-            avaliacaoCursoEntity.setAprovado(aprovado);
+            avaliacaoCursoEntity.setConcluido(aprovado);
 
             avaliacaoCursoRepository.save(avaliacaoCursoEntity);
         }
@@ -894,7 +894,7 @@ public class InscricaoService {
 
         AvaliacaoCursoEntity avaliacaoCursoEntity = avaliacoesConcluidas.get(avaliacao.getId());
         if (avaliacaoCursoEntity != null) {
-            ap.setAprovado(avaliacaoCursoEntity.getAprovado());
+            ap.setAprovado(avaliacaoCursoEntity.getConcluido());
             ap.setNotaCalculada(avaliacaoCursoEntity.getValorNota());
         }
 
