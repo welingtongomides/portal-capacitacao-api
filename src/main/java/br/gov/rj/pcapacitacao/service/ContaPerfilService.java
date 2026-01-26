@@ -241,6 +241,8 @@ public class ContaPerfilService {
 		if (aprovacaoAutomaticaPerfil) {
 			contaPerfilEntity.setHabilitado(true);
 			contaPerfilEntity.setStatus(TipoStatusPerfilEnum.APROVADO);
+			perfilKeycloakService.vincularUsuarioPerfil(contaEntity.getIdKeyCloak(),body.getIdPerfil());
+			
 		} else {
 			contaPerfilEntity.setHabilitado(false);
 			contaPerfilEntity.setStatus(TipoStatusPerfilEnum.PENDENTE);
