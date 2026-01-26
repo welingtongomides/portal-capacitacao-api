@@ -3,7 +3,10 @@ package br.gov.rj.pcapacitacao.service;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStreamReader;
 import java.io.Reader;
+import java.net.InetAddress;
 
+import org.springframework.boot.SpringApplication;
+import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.DefaultResourceLoader;
 import org.springframework.core.io.Resource;
@@ -12,9 +15,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.FileCopyUtils;
 import org.xhtmlrenderer.pdf.ITextRenderer;
 
+import br.gov.rj.pcapacitacao.PortalCapacitacaoApiApplication;
+import br.gov.rj.pcapacitacao.exception.ApplicationException;
+import br.gov.rj.pcapacitacao.model.entity.InscricaoCursoEntity;
 import br.gov.rj.pcapacitacao.repository.InscricaoCursoRepository;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import org.springframework.core.env.Environment;
 
 @Service
 @AllArgsConstructor
@@ -52,6 +59,27 @@ public class CertificadoService {
         }
     }  
   
+	 private String getEnderecoValidacao() throws ApplicationException {
+	        ConfigurableApplicationContext ctx = SpringApplication.run(PortalCapacitacaoApiApplication.class, null);
+	        Environment env = ctx.getEnvironment();
+	        String enderecoValidacao;
+
+	        try {
+	            enderecoValidacao = String.format("%s:%s//%s%s", InetAddress.getLocalHost().getHostAddress(),
+	                    env.getProperty("server.port"),
+	                    (env.getProperty("server.servlet.context-path") != null
+	                            && !env.getProperty("server.servlet.context-path").equals("/")
+	                            ? env.getProperty("server.servlet.context-path")
+	                            : ""),
+	                    "/documento/validar");
+	        } catch (Exception e) {
+	            throw new ApplicationException("Falha ao gerar certificado");
+	        }
+
+	        return enderecoValidacao;
+	    }
+
+	
     private String templateToString(String template) throws Exception {
 
         ResourceLoader resourceLoader = new DefaultResourceLoader();
@@ -65,13 +93,20 @@ public class CertificadoService {
         return FileCopyUtils.copyToString(reader);
 
     }
- 
        
     public ByteArrayResource obter(Long id) {
         return null;
     } 
-     
-    public String validar(String cpf, String controle) {
-        return null;
+    
+    public String validar(String controle) {
+        String docInvalido = "Documento invalido";
+
+        InscricaoCursoEntity inscricao = inscricaoCursoRepository.findByNuControle(controle);
+        if (inscricao == null) {
+            return docInvalido;
+        }
+
+        return "Documento válido";
     }
+
 }    
