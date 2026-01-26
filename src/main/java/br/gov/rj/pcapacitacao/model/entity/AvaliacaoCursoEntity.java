@@ -1,7 +1,7 @@
 package br.gov.rj.pcapacitacao.model.entity;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
+
 import java.time.LocalDateTime;
 
 import br.gov.rj.pcapacitacao.model.converter.SimNaoBooleanConverter;
@@ -42,9 +42,9 @@ public class AvaliacaoCursoEntity {
     @Column(name = "VL_NOTA", precision = 4, scale = 2)
     private BigDecimal valorNota;
 
-    @Column(name = "FL_APROVADO")
+    @Column(name = "FL_CONCLUIDO")
     @Convert(converter = SimNaoBooleanConverter.class)
-    private Boolean aprovado = false;
+    private Boolean concluido = false;
 
 
 }

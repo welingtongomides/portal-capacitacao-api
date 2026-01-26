@@ -40,6 +40,7 @@ public interface CursoMapper extends BaseGenericObjectMapper {
 
     @Mapping(target = "tipologias", ignore = true)
     @Mapping(target = "mantenedores", ignore = true)
+    @Mapping(target = "idContaCriador", ignore = true)
     void updateEntityFromDto(@MappingTarget CursoEntity entity, CursoReqDto dto);
 
     @Mapping(target = "mantenedores", source = "mantenedores")
@@ -160,5 +161,6 @@ public interface CursoMapper extends BaseGenericObjectMapper {
     @Mapping(target = "statusCurso", expression = "java(mapStatusCurso(value, 7))")
     @Mapping(target = "idArquivoImagemCapa", expression = "java(toLong(value, 8))")
     @Mapping(target = "nota", expression = "java(toBigDecimal(value, 9))")
+    @Mapping(target = "favoritado", expression = "java(toBooleanFromSimNao(value, 10))")
     CursoCatalogoDto toMapNativeCursoCatalogo(Object value);
 }

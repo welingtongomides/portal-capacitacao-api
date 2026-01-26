@@ -67,6 +67,13 @@ public class CatalogoCursoService {
         parameters.append("trilha", filtro.getTrilha());
         parameters.append("tipoInscricao", filtro.getTipoInscricao());
         parameters.append("cargaHoraria", filtro.getCargaHoraria());
+        if(filtro.getIdConta() != null && filtro.getIdConta() > 0) {
+        	parameters.append("idConta", filtro.getIdConta());
+        }
+        else {
+        	parameters.append("idConta", 0);
+        }
+        	
 
         Integer count = cursoMapper.toInteger(cursoRepository.findOneNative("cursos-pesquisa-paginado-count", parameters));
 

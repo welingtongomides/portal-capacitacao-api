@@ -26,5 +26,6 @@ public class CursoCatalogoDto {
     private StatusCursoEnum statusCurso;
     private Long idArquivoImagemCapa;
     private BigDecimal nota;
+    private Boolean favoritado;
  
 }

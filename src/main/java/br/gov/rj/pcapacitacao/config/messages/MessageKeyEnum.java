@@ -281,6 +281,11 @@ public enum MessageKeyEnum {
 	MSG214("MSG214"),
 	
 	/**
+	 * MSG215 - O curso já faz parte da sua lista de favoritos
+	 */
+	MSG215("MSG215"),
+	
+	/**
 	 * MSG220 - Já existe um vínculo ativo entre a conta e o perfil solicitado.
 	 */
 	MSG220("MSG220"),

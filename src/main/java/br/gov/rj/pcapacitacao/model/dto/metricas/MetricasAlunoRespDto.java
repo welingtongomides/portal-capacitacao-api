@@ -8,9 +8,9 @@ import lombok.*;
 @Builder
 public class MetricasAlunoRespDto {
 
-    private Integer qtdInscricoesRealizadas;
-    private Integer qtdCursosEmAndamento;
-    private Integer qtdCursosConcluidos;
-    private Integer qtdCargaHorariaRealizada;
+    private Long qtdInscricoesRealizadas;
+    private Long qtdCursosEmAndamento;
+    private Long qtdCursosConcluidos;
+    private Long qtdCargaHorariaRealizada;
 
 }
