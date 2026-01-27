@@ -40,7 +40,8 @@ public class ResourceServerConfig {
 						"/catalogo-curso/**",
 						"/tipologias/listar/**",
 						"/arquivo/preview/**",
-						"/turmas/curso/**"
+						"/turmas/curso/**",
+						"/parametros/sigla/**"
 						)
 						.permitAll().anyRequest().authenticated())
 
