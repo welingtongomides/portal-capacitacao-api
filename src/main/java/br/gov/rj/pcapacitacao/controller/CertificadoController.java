@@ -17,8 +17,9 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/certificado")
 @Data
-public class CertitificadoController {
-    @Autowired
+public class CertificadoController {
+    
+	@Autowired
     CertificadoService certificadoService;
 
     @PostMapping("/gerar/{id}")
