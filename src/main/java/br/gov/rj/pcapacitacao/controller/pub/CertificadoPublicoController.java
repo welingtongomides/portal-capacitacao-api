@@ -1,5 +1,6 @@
 package br.gov.rj.pcapacitacao.controller.pub;
 
+import br.gov.rj.pcapacitacao.model.dto.certificado.CertificadoValidadoRespDto;
 import br.gov.rj.pcapacitacao.service.CertificadoService;
 import lombok.Data;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,7 +18,7 @@ public class CertificadoPublicoController {
     CertificadoService certificadoService;
 
     @GetMapping("/validar/{controle}")
-    public ResponseEntity<String> validar(@PathVariable("controle") String controle) {
+    public ResponseEntity<CertificadoValidadoRespDto> validar(@PathVariable("controle") String controle) {
         return ResponseEntity.ok(certificadoService.validar(controle));
     }
 }
