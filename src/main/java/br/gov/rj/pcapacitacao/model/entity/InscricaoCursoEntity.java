@@ -1,5 +1,6 @@
 package br.gov.rj.pcapacitacao.model.entity;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 import org.hibernate.annotations.OnDelete;
@@ -83,6 +84,9 @@ public class InscricaoCursoEntity {
     @Column(name = "DT_INICIO")
     private LocalDateTime dataInicio;
 
+    @Column(name = "DT_CONCLUSAO")
+    private LocalDateTime dataConclusao;
+
     @Column(name = "ST_MOTIVO_CANCELAMENTO")
     @Convert(converter = MotivoCancelamentoEnumConverter.class)
     private MotivoCancelamentoEnum motivoCancelamento;
@@ -90,9 +94,15 @@ public class InscricaoCursoEntity {
     @Column(name = "NU_INSCRICAO")
     private String numeroInscricao;
 
+    @Column(name = "NR_CONTROLE")
+    private String numeroControle;
+
     @Column(name = "ST_CANCELAMENTO_ADM")
     @Convert(converter = SimNaoBooleanConverter.class)
     private Boolean cancelamentoAdm;
+
+    @Column(name = "VL_NOTA_FINAL", precision = 4, scale = 2)
+    private BigDecimal valorNotaFinal;
 
     @PrePersist
     public void addDataCriacao() {

@@ -42,6 +42,8 @@ public interface InscricaoCursoRepository extends JpaRepository<InscricaoCursoEn
     @Query(value = "select count(*) from PORTAL_CAPACITACAO.TB_INSCRICAO_CURSO where id_turma in(?1)",  nativeQuery = true)
     long obterQuantidadeInscricoesCurso(List<Long> turmasId);
 
+    @Query("select ic from InscricaoCursoEntity ic where ic.numeroControle = ?1")
+    InscricaoCursoEntity findByNuControle(String nuControle);
 
 
     //---------- METRICAS ALUNO ----------

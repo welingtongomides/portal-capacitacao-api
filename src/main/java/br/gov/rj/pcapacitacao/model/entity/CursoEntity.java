@@ -8,8 +8,11 @@ import br.gov.rj.pcapacitacao.model.enums.ModalidadeCursoEnum;
 import br.gov.rj.pcapacitacao.model.enums.StatusCursoEnum;
 import br.gov.rj.pcapacitacao.model.enums.TipoInscricaoCursoEnum;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotNull;
 import lombok.*;
 import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 
 import java.sql.Types;
 import java.time.LocalDateTime;
@@ -93,6 +96,9 @@ public class CursoEntity {
 
     @OneToMany(mappedBy = "curso", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<CursoContaEntity> mantenedores;
+
+    @Column(name = "ID_CONTA_CRIADOR")
+    private Long idContaCriador;
 
     @PrePersist
     public void addDataCriacao() {
