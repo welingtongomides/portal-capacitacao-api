@@ -14,6 +14,6 @@ public class PermissaoDto {
 	private String id;
 	private String nome;
 	private String descricao;
-	private Boolean selecionando;
+
 
 }
