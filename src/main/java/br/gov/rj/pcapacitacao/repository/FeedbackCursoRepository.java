@@ -24,4 +24,6 @@ public interface FeedbackCursoRepository extends JpaRepository<FeedbackCursoEnti
                 select cc.id_curso from portal_capacitacao.rl_curso_conta cc where cc.id_conta = ?1)
         """, nativeQuery = true)
     Optional<Long> getCountComentarioByInstrutor(Long id);
+
+    Optional<FeedbackCursoEntity> findByInscricaoCursoId(Long inscricaoCursoId);
 }
