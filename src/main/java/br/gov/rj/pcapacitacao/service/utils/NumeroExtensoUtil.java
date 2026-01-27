@@ -12,7 +12,7 @@ public class NumeroExtensoUtil {
 	private static final String[] CENTENAS = { "", "cento", "duzentos", "trezentos", "quatrocentos", "quinhentos",
 			"seiscentos", "setecentos", "oitocentos", "novecentos" };
 
-	public static String formatarPorExtenso(Integer numero) {
+	public static String formatarNumeroPorExtenso(Integer numero) {
 		if (numero == null)
 			return "";
 		if (numero < 0 || numero > 10000)
