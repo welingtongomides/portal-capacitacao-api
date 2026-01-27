@@ -17,7 +17,6 @@ import br.gov.rj.pcapacitacao.model.dto.curso.CursoTipologiaRespDto;
 import br.gov.rj.pcapacitacao.model.dto.usuario.UsuarioSessaoDto;
 import br.gov.rj.pcapacitacao.model.entity.ArquivoEntity;
 import br.gov.rj.pcapacitacao.model.entity.AulaEntity;
-import br.gov.rj.pcapacitacao.model.entity.AvaliacaoQuestaoEntity;
 import br.gov.rj.pcapacitacao.model.entity.ContaEntity;
 import br.gov.rj.pcapacitacao.model.entity.CursoContaEntity;
 import br.gov.rj.pcapacitacao.model.entity.CursoEntity;
@@ -322,5 +321,9 @@ public class CursoService {
         feedbackCurso.setValorNota(notaFinal.setScale(1, RoundingMode.HALF_UP));
 
         feedbackCursoRepository.save(feedbackCurso);
+    }
+
+    public List<CursoItemRespDto> obterMeusCursos(Long id) throws ApplicationException {
+        return mapper.toMapCursoItemList(cursoRepository.obterMeusCursos(id));
     }
 }

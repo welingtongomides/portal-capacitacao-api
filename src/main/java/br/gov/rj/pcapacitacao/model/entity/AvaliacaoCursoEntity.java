@@ -41,10 +41,4 @@ public class AvaliacaoCursoEntity {
 
     @Column(name = "VL_NOTA", precision = 4, scale = 2)
     private BigDecimal valorNota;
-
-    @Column(name = "FL_CONCLUIDO")
-    @Convert(converter = SimNaoBooleanConverter.class)
-    private Boolean concluido = false;
-
-
 }

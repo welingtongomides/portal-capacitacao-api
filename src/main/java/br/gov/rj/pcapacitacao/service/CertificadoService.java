@@ -1,16 +1,24 @@
 package br.gov.rj.pcapacitacao.service;
 
+import br.com.devsuite.spring.dynamicquery.parameters.DynamicParameters;
 import br.gov.rj.pcapacitacao.PortalCapacitacaoApiApplication;
 import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
 import br.gov.rj.pcapacitacao.exception.ApplicationException;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
+import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
 import br.gov.rj.pcapacitacao.model.dto.certificado.CertificadoValidadoRespDto;
+import br.gov.rj.pcapacitacao.model.dto.curso.MeusCertificadosReqDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricaoItemListRespDto;
+import br.gov.rj.pcapacitacao.model.dto.usuario.UsuarioSessaoDto;
 import br.gov.rj.pcapacitacao.model.entity.CursoEntity;
 import br.gov.rj.pcapacitacao.model.entity.InscricaoCursoEntity;
 import br.gov.rj.pcapacitacao.model.entity.ModuloEntity;
+import br.gov.rj.pcapacitacao.model.enums.StatusAndamentoCursoEnum;
+import br.gov.rj.pcapacitacao.model.mapper.InscricaoCursoMapper;
 import br.gov.rj.pcapacitacao.repository.ContaRepository;
 import br.gov.rj.pcapacitacao.repository.InscricaoCursoRepository;
 import br.gov.rj.pcapacitacao.repository.ModuloRepository;
+import br.gov.rj.pcapacitacao.service.utils.PaginacaoUtils;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,12 +35,10 @@ import java.util.List;
 @AllArgsConstructor
 @Data
 public class CertificadoService {
-    @Autowired
-    InscricaoService inscricaoService;
-    @Autowired
-    QrCodeService qrCodeService;
-    @Autowired
-    ModuloRepository moduloRepository;
+    private InscricaoService inscricaoService;
+    private QrCodeService qrCodeService;
+    private ModuloRepository moduloRepository;
+    private InscricaoCursoMapper mapper;
 
     InscricaoCursoRepository inscricaoCursoRepository;
     ContaRepository contaRepository;
@@ -106,5 +112,16 @@ public class CertificadoService {
 
         dto.setResult("Documento válido");
         return dto;
+    }
+
+    public List<InscricaoItemListRespDto> obterMeusCertificados(MeusCertificadosReqDto dto) {
+        DynamicParameters parameters = DynamicParameters.get();
+
+        parameters.append("idConta", dto.getIdConta());
+        parameters.append("idCurso", dto.getIdCurso());
+
+        List<InscricaoItemListRespDto> itens = mapper.toMapItemList(inscricaoCursoRepository.findNative("meus-certificados", parameters));
+
+        return itens;
     }
 }

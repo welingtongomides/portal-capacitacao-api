@@ -7,13 +7,7 @@ from TB_INSCRICAO_CURSO ic
          inner join tb_turma t on t.ID_TURMA = ic.ID_TURMA
          inner join tb_curso c on c.ID_CURSO = t.ID_CURSO
          inner join tb_conta co on co.id_conta = ic.id_conta
-where 1 = 1
-  and ((:nomeCurso is null or :nomeCurso = '' or upper(c.NM_TITULO_CURSO) like :nomeCurso))
-  and ((:nomeConta is null or :nomeConta = '' or upper(co.nm_usuario) like :nomeConta))
-  and ((:cpf is null or trim(co.nr_cpf) = :cpf))
-  and ((:status is null or ic.st_inscricao = :status))
-  and ((:andamento is null or ic.st_andamento = :andamento))
-  and ((:numandamento = 4 and      ( ic.ST_ANDAMENTO = 4 or ic.ST_INSCRICAO = 3)))
-  and ((:percentual is null or cast(portal_capacitacao.get_progresso(ic.id_inscricao_curso, c.id_curso) as integer) = :percentual))
+where ic.NR_CONTROLE is not null
+  and ((:curso is null or c.id_curso = :curso))
   and ((:conta is null or ic.id_conta = :conta))
-order by co.nm_usuario
+order by ic.DT_CONCLUSAO desc

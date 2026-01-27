@@ -2,7 +2,10 @@ package br.gov.rj.pcapacitacao.controller;
 
 import br.gov.rj.pcapacitacao.exception.ApplicationException;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
+import br.gov.rj.pcapacitacao.model.dto.curso.MeusCertificadosReqDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricaoItemListRespDto;
 import br.gov.rj.pcapacitacao.service.CertificadoService;
+import jakarta.validation.Valid;
 import lombok.Data;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ByteArrayResource;
@@ -15,6 +18,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/certificado")
@@ -31,6 +36,11 @@ public class CertificadoController {
     @GetMapping("/obter/{id}")
     public ResponseEntity<Resource> obter(@PathVariable("id") Long id) throws NegocioException {
         return montarResource(certificadoService.obter(id));
+    }
+
+    @GetMapping("/meus-certificados")
+    public ResponseEntity<List<InscricaoItemListRespDto>> obterMeusCertificados(@Valid MeusCertificadosReqDto dto) throws NegocioException {
+        return ResponseEntity.ok(certificadoService.obterMeusCertificados(dto));
     }
 
     private ResponseEntity<Resource> montarResource(byte[] bytes) {
