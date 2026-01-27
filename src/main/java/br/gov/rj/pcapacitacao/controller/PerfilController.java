@@ -1,5 +1,7 @@
 package br.gov.rj.pcapacitacao.controller;
 
+import static org.springframework.http.ResponseEntity.ok;
+
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,8 +17,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import br.gov.rj.pcapacitacao.exception.ApplicationException;
+import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
 import br.gov.rj.pcapacitacao.model.dto.perfil.FuncionalidadeDto;
 import br.gov.rj.pcapacitacao.model.dto.perfil.PerfilDto;
+import br.gov.rj.pcapacitacao.model.dto.perfil.PerfilFiltroDto;
 import br.gov.rj.pcapacitacao.model.dto.perfil.PerfilReqDto;
 import br.gov.rj.pcapacitacao.model.dto.perfil.PermissaoDto;
 import br.gov.rj.pcapacitacao.service.PerfilService;
@@ -36,12 +40,23 @@ public class PerfilController {
 		return ResponseEntity.ok(service.listarPerfis());
 	}
 
+	@GetMapping(path = "/{id}")
+	public ResponseEntity<PerfilDto> obter(@PathVariable String id) {
+		return ResponseEntity.ok(service.obter(id));
+	}
+	
+	@GetMapping(path = "/pesquisar")
+	public ResponseEntity<PageableRespDto<PerfilDto>> pesquisar(@Valid PerfilFiltroDto filtro)
+			throws ApplicationException {
+		return ok(service.pesquisar(filtro));
+	}
+	
 	@GetMapping(path = "/funcionalidades")
 	public ResponseEntity<List<FuncionalidadeDto>> listarFuncionalidades() {
 		return ResponseEntity.ok(service.listarFuncionalidades());
 	}
 
-	@GetMapping(path = "{id}/funcionalidades")
+	@GetMapping(path = "/{id}/funcionalidades")
 	public ResponseEntity<List<FuncionalidadeDto>> listarFuncionalidadesPerfil(@PathVariable String id)
 			throws ApplicationException {
 		return ResponseEntity.ok(service.listarFuncionalidadesPerfil(id));
