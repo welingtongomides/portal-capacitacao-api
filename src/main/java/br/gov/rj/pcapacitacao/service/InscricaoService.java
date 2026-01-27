@@ -208,6 +208,26 @@ public class InscricaoService {
         return response;
     }
 
+    public BigDecimal somaNotaMaximaDeUmCurso(Long cursoId){
+        //Módulos do curso
+        List<ModuloEntity> modulos = moduloRepository.buscarModulosPublicados(cursoId);
+        List<Long> idsModulos = modulos.stream()
+                .map(ModuloEntity::getId)
+                .toList();
+
+        //Avaliações dos módulos
+        List<AvaliacaoEntity> todasAsAvaliacoesDoCurso =
+                avaliacaoRepository.buscarAvaliacoesPublicadasPorModulos(idsModulos);
+        List<QuestaoEntity> questoes = new ArrayList<>();
+        for (AvaliacaoEntity ava : todasAsAvaliacoesDoCurso){
+            questoes.addAll(ava.getQuestoes());
+        }
+
+        return questoes.stream()
+                .map(QuestaoEntity::getValorNota)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
     private void verificaSeConcluiuTodasAsAvaliacoes(InscricaoCursoEntity inscricao) {
         CursoEntity curso = inscricao.getTurma().getCurso();
 
@@ -221,6 +241,8 @@ public class InscricaoService {
         List<AvaliacaoEntity> todasAsAvaliacoesDoCurso =
                 avaliacaoRepository.buscarAvaliacoesPublicadasPorModulos(idsModulos);
 
+        BigDecimal notaMaximaCurso = somaNotaMaximaDeUmCurso(curso.getId());
+
         List<AvaliacaoCursoEntity> avaliacoesRealizadas = avaliacaoCursoRepository.findByInscricaoCursoId(inscricao.getId());
 
         //se ele fez todas as avaliações do curso, então atualiza a nota em inscricao_curso
@@ -230,7 +252,11 @@ public class InscricaoService {
                     .map(AvaliacaoCursoEntity::getValorNota)
                     .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-            inscricao.setValorNotaFinal(somaDeTodasAsNotasQueOAlunoRealizou);
+            BigDecimal result = somaDeTodasAsNotasQueOAlunoRealizou.divide(notaMaximaCurso, 2, RoundingMode.HALF_UP);
+            BigDecimal mediaFinal = result.multiply(new BigDecimal(100));
+
+            inscricao.setValorNotaFinal(mediaFinal);
+            inscricaoCursoRepository.save(inscricao);
         }
 
     }
@@ -574,7 +600,7 @@ public class InscricaoService {
         ProgressoCursoRespDto dto = obterProgressoCurso(idInscricao);
         boolean progressoOk = dto.getPercentProgresso() >= PROGRESSO_CEM_POR_CENTO;
         boolean notaOk = inscricao.getValorNotaFinal() != null && inscricao.getValorNotaFinal().compareTo(new BigDecimal(PROGRESSO_SETENTA_POR_CENTO)) >= 0;
-        FeedbackCursoEntity feedback = feedbackCursoRepository.findById(idInscricao).orElse(null);
+        FeedbackCursoEntity feedback = feedbackCursoRepository.findByInscricaoCursoId(idInscricao).orElse(null);
         boolean feedbackOk = feedback != null;
 
         return progressoOk && notaOk && feedbackOk;
