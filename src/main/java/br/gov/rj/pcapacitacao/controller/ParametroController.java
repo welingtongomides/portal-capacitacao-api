@@ -29,8 +29,7 @@ public class ParametroController {
 	@Autowired
 	private final ParametroService parametroService;
 
-	@GetMapping(path = "/{sigla}")
-	@Secured("role-configuracoes-view")
+	@GetMapping(path = "/sigla/{sigla}")
 	public ResponseEntity<ParametroRespDto> obter(@PathVariable("sigla") String sigla) throws ApplicationException {
 		return ok(parametroService.obter(sigla));
 	}
