@@ -61,12 +61,12 @@
 <body>
   <div class="pagina">
       <div class="content">
-        <div class="nome">Denise Neves Nunes</div>
+        <div class="nome">${(certificado.nomeUsuario)!'-'}</div>
         <br />
         <p class="descricao">
-          concluiu o curso <strong>Conhecimentos Básicos em Gestão de Pessoas</strong>,
+          concluiu o curso <strong>${(certificado.tituloCurso)}</strong>,
           atendendo ao Decreto nº 47.686, de 15 de julho de 2021, com carga horária total
-          de <strong>20 (vinte) horas</strong>, em 24 de abril de 2025.
+          de <strong>${(certificado.cargaHorariaPorExtenso)!'0'} horas</strong>, em 24 de abril de 2025.
         </p>
       </div>
   </div>

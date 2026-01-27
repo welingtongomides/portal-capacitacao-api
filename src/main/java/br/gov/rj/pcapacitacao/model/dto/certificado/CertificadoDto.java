@@ -5,6 +5,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import br.gov.rj.pcapacitacao.service.utils.NumeroExtensoUtil;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -32,5 +33,13 @@ public class CertificadoDto implements Serializable{
 			return nomeUsuario.toUpperCase();
 		}
 		return null;
-	}
+	} 
+	 
+	public String getCargaHorariaPorExtenso() {
+		if(cargaHoraria != null) {
+			return NumeroExtensoUtil.formatarPorExtenso(cargaHoraria);
+		}
+		
+		return null;
+	} 
 }
