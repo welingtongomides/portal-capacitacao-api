@@ -301,7 +301,7 @@ public class CursoService {
 
         FeedbackCursoEntity feedbackCurso = new FeedbackCursoEntity();
         feedbackCurso.setInscricaoCurso(inscricao);
-        feedbackCurso.setDataAvaliacao(LocalDate.now());
+        feedbackCurso.setDataAvaliacao(LocalDateTime.now());
         feedbackCurso.setDescricao(dto.getDescricao());
         feedbackCurso.setNotas(new ArrayList<>());
 
