@@ -21,6 +21,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 @Service
@@ -105,14 +106,20 @@ public class TurmaService {
         }
     }
 
-    public List<TurmaRespDto> obterTurmasAbertas(Long idCurso) throws RecursoNaoEncontradoException {
+    public List<TurmaRespDto> obterTurmas(Long idCurso, Integer statusTurma) throws RecursoNaoEncontradoException {
         if (idCurso == null) {
             throw new RecursoNaoEncontradoException();
         }
 
         cursoRepository.findById(idCurso).orElseThrow(RecursoNaoEncontradoException::new);
 
-        List<TurmaEntity> allByCursoId = repository.findAllByCursoId(idCurso, StatusTurmaEnum.ABERTO);
+        List<TurmaEntity> allByCursoId = null;
+
+        if (Objects.isNull(statusTurma)) {
+            allByCursoId = repository.findAllByCursoId(idCurso);
+        } else {
+            allByCursoId = repository.findAllByCursoIdAndStatusTurma(idCurso, StatusTurmaEnum.forValue(statusTurma));
+        }
 
         return mapper.toDtoList(allByCursoId);
     }

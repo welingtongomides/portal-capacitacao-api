@@ -284,7 +284,7 @@ public class CursoService {
     }
 
     public void validaCursoContemAlunosInscritos(Long cursoId, MessageKeyEnum errorMessage) throws NegocioException {
-        List<TurmaEntity> turmasAbertas = turmaRepository.findAllByCursoId(cursoId, StatusTurmaEnum.ABERTO);
+        List<TurmaEntity> turmasAbertas = turmaRepository.findAllByCursoIdAndStatusTurma(cursoId, StatusTurmaEnum.ABERTO);
         long quantidadeInscricoesCurso = inscricaoCursoRepository.obterQuantidadeInscricoesCurso(turmasAbertas.stream().map(TurmaEntity::getIdTurma).collect(Collectors.toList()));
         if (quantidadeInscricoesCurso > 0) {
             throw new NegocioException(errorMessage);
