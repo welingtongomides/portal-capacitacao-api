@@ -23,7 +23,7 @@ import org.hibernate.annotations.OnDeleteAction;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Getter
@@ -45,7 +45,7 @@ public class FeedbackCursoEntity {
 
     @NotNull
     @Column(name = "DT_AVALIACAO", nullable = false)
-    private LocalDate dataAvaliacao;
+    private LocalDateTime dataAvaliacao;
 
     @Size(max = 1000)
     @Column(name = "DS_AVALIACAO", length = 1000)
