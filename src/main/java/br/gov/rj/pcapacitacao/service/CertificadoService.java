@@ -3,15 +3,12 @@ package br.gov.rj.pcapacitacao.service;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStreamReader;
 import java.io.Reader;
-import java.net.InetAddress;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.springframework.boot.SpringApplication;
-import org.springframework.context.ConfigurableApplicationContext;
-import org.springframework.core.env.Environment;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.DefaultResourceLoader;
 import org.springframework.core.io.Resource;
@@ -21,7 +18,6 @@ import org.springframework.ui.freemarker.FreeMarkerTemplateUtils;
 import org.springframework.util.FileCopyUtils;
 import org.xhtmlrenderer.pdf.ITextRenderer;
 
-import br.gov.rj.pcapacitacao.PortalCapacitacaoApiApplication;
 import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
 import br.gov.rj.pcapacitacao.exception.ApplicationException;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
@@ -34,19 +30,24 @@ import br.gov.rj.pcapacitacao.repository.InscricaoCursoRepository;
 import br.gov.rj.pcapacitacao.repository.ModuloRepository;
 import freemarker.template.Configuration;
 import freemarker.template.Template;
-import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.RequiredArgsConstructor;
 
 @Service
-@AllArgsConstructor
+@RequiredArgsConstructor
 @Data
 public class CertificadoService {
     
+	@Value("${web.app-url}")
+	private String appUrl;
+
+	@Value("${web.app-context}")
+	private String appContext;
+	
 	private final Configuration freemarkerConfig;
 	private final ResourceLoader resourceLoader;
 	private final InscricaoCursoRepository inscricaoCursoRepository;
 	private final ModuloRepository moduloRepository;
-	
 
 	public static final String TEMPLATE_CERTIFICADO_FRENTE = "template/frente.html"; 
 	public static final String TEMPLATE_CERTIFICADO_VERSO = "template/verso.html"; 
@@ -85,6 +86,8 @@ public class CertificadoService {
 	private CertificadoDto gerarCertificadoDto(Long idInscricao) throws ApplicationException {
 		CertificadoDto certificadoDto = new CertificadoDto();
 
+		String enderecoValidacao = getEnderecoValidacao();
+		
 		InscricaoCursoEntity inscricao = inscricaoCursoRepository.findById(idInscricao).orElseThrow(() -> new NegocioException(MessageKeyEnum.MSG061));
 		ContaEntity conta = inscricao.getConta(); 
 		CursoEntity curso = inscricao.getTurma().getCurso();
@@ -105,36 +108,16 @@ public class CertificadoService {
 			});
 		}
 		
- 	
 		return certificadoDto;
 	}
 
-	 private String getEnderecoValidacao() throws ApplicationException {
-	        ConfigurableApplicationContext ctx = SpringApplication.run(PortalCapacitacaoApiApplication.class, null);
-	        Environment env = ctx.getEnvironment();
-	        String enderecoValidacao;
+	private String getEnderecoValidacao() {
+	    String base = (appUrl + "/" + appContext).replaceAll("(?<!http:)/{2,}", "/");
+	    return base + "/documento/validar";
+	}
 
-	        try {
-	            enderecoValidacao = String.format("%s:%s//%s%s", InetAddress.getLocalHost().getHostAddress(),
-	                    env.getProperty("server.port"),
-	                    (env.getProperty("server.servlet.context-path") != null
-	                            && !env.getProperty("server.servlet.context-path").equals("/")
-	                            ? env.getProperty("server.servlet.context-path")
-	                            : ""),
-	                    "/documento/validar");
-	        } catch (Exception e) {
-	            throw new ApplicationException("Falha ao gerar certificado");
-	        }
-
-	        return enderecoValidacao;
-	    }
-
-	
     private String templateToString(String template) throws Exception {
-
-        ResourceLoader resourceLoader = new DefaultResourceLoader();
-        Resource resource = resourceLoader.getResource(template);
-
+    	Resource resource = resourceLoader.getResource("classpath:" + template);
         return resourceToString(resource);
     }
    
