@@ -7,6 +7,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.annotation.Secured;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -46,6 +47,7 @@ public class PerfilController {
 	}
 	
 	@GetMapping(path = "/pesquisar")
+	@Secured("role_perfil_consultar")
 	public ResponseEntity<PageableRespDto<PerfilDto>> pesquisar(@Valid PerfilFiltroDto filtro)
 			throws ApplicationException {
 		return ok(service.pesquisar(filtro));
@@ -62,10 +64,10 @@ public class PerfilController {
 		return ResponseEntity.ok(service.listarFuncionalidadesPerfil(id));
 	}
 
-	@GetMapping(path = "/permissoes")
-	public ResponseEntity<List<PermissaoDto>> listarTodasPermissoes() {
-		return ResponseEntity.ok(service.listarTodasPermissoes());
-	}
+//	@GetMapping(path = "/permissoes")
+//	public ResponseEntity<List<PermissaoDto>> listarTodasPermissoes() {
+//		return ResponseEntity.ok(service.listarTodasPermissoes());
+//	}
 
 	@GetMapping("/{id}/permissoes")
 	public ResponseEntity<List<PermissaoDto>> listarPermissoesPerfil(@PathVariable String id)
@@ -73,18 +75,21 @@ public class PerfilController {
 		return ResponseEntity.ok(service.listarPermissoesPerfil(id));
 	}
 
-	@GetMapping(path = "/nome/{nome}")
-	public ResponseEntity<List<PerfilDto>> listarPerfis(@PathVariable String nome) {
-		return ResponseEntity.ok(service.listarPerfis(nome));
-	}
+//	@GetMapping(path = "/nome/{nome}")
+//	public ResponseEntity<List<PerfilDto>> listarPerfis(@PathVariable String nome) {
+//		return ResponseEntity.ok(service.listarPerfis(nome));
+//	}
+
 
 	@PostMapping
+	@Secured("role_perfil_incluir")
 	public ResponseEntity<Void> incluir(@Valid @RequestBody PerfilReqDto body) throws ApplicationException {
 		service.incluir(body);
 		return new ResponseEntity<Void>(HttpStatus.OK);
 	}
 
 	@PutMapping(path = "/{id}")
+	@Secured("role_perfil_alterar")
 	public ResponseEntity<Void> alterar(@PathVariable String id, @Valid @RequestBody PerfilReqDto body)
 			throws ApplicationException {
 		service.alterar(id, body);
@@ -92,6 +97,7 @@ public class PerfilController {
 	}
 
 	@DeleteMapping("/{id}")
+	@Secured("role_perfil_excluir")
 	public ResponseEntity<Void> removerPerfil(@PathVariable String id) throws ApplicationException {
 		service.removerPerfil(id);
 		return ResponseEntity.ok().build();
