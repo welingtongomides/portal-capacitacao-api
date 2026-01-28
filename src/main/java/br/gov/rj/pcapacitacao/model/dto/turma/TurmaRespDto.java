@@ -22,5 +22,6 @@ public class TurmaRespDto {
     private StatusTurmaEnum statusInscricaoTurma;
     private String nomeCurso;
     private Long idCurso;
+    private Integer quantidadeVagas;
 
 }
