@@ -3,6 +3,7 @@ package br.gov.rj.pcapacitacao.service;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
@@ -209,30 +210,49 @@ public class PerfilService {
 		List<PermissaoDto> permissoes = listarTodasPermissoes();
 		if (permissoes != null) {
 			permissoes.forEach(permissao -> {
-				FuncionalidadeDto funcionalidade = new FuncionalidadeDto();
-				String chave = obterChaveFuncionalidade(permissao);
-				funcionalidade.setChave(chave);
-				funcionalidade.setNome(FuncionalidadeEnum.findByCodigo(chave).get().getDescricao());
 
-				if (funcionalidades.contains(funcionalidade)) {
-					int index = funcionalidades.indexOf(funcionalidade);
-					funcionalidade = funcionalidades.get(index);
-					funcionalidade.getPermissoes().add(permissao);
-				} else {
-					funcionalidade.setPermissoes(new ArrayList<PermissaoDto>());
-					funcionalidade.getPermissoes().add(permissao);
-					funcionalidades.add(funcionalidade);
+				String chave = obterChaveFuncionalidade(permissao);
+
+				if (Objects.nonNull(chave)) {
+
+					FuncionalidadeDto funcionalidade = new FuncionalidadeDto();
+
+					funcionalidade.setChave(chave);
+
+					if (FuncionalidadeEnum.startWith(chave).isPresent()) {
+
+						funcionalidade.setNome(FuncionalidadeEnum.startWith(chave).get().getDescricao());
+					} else {
+						funcionalidade.setNome("Outros");
+					}
+
+					if (funcionalidades.contains(funcionalidade)) {
+						int index = funcionalidades.indexOf(funcionalidade);
+						funcionalidade = funcionalidades.get(index);
+						funcionalidade.getPermissoes().add(permissao);
+					} else {
+						funcionalidade.setPermissoes(new ArrayList<PermissaoDto>());
+						funcionalidade.getPermissoes().add(permissao);
+						funcionalidades.add(funcionalidade);
+					}
+					
+					funcionalidade.getPermissoes().sort(Comparator.comparing(PermissaoDto::getNome));
 				}
 			});
 
-			funcionalidades.sort(Comparator.comparing(FuncionalidadeDto::getChave));
+			funcionalidades.sort(Comparator.comparing(FuncionalidadeDto::getNome));
 		}
 
 		return funcionalidades;
 	}
 
 	private String obterChaveFuncionalidade(PermissaoDto permissao) {
-		return permissao.getNome().split("-")[1];
+
+		if (permissao.getNome().contains("_")) {
+			return permissao.getNome().split("_")[1];
+		}
+
+		return null;
 	}
 
 }
