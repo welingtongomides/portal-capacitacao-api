@@ -2,17 +2,11 @@ package br.gov.rj.pcapacitacao.controller;
 
 import java.util.List;
 
+import br.gov.rj.pcapacitacao.model.enums.StatusTurmaEnum;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import br.gov.rj.pcapacitacao.exception.ApplicationException;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
@@ -39,8 +33,9 @@ public class TurmaController {
     }
 
     @GetMapping("/curso/{idCurso}")
-    public ResponseEntity<List<TurmaRespDto>> obterTurmasCursos(@PathVariable("idCurso") Long idCurso) throws RecursoNaoEncontradoException {
-        return ResponseEntity.ok(service.obterTurmasAbertas(idCurso));
+    public ResponseEntity<List<TurmaRespDto>> obterTurmasCursos(@PathVariable("idCurso") Long idCurso,
+                                                                @RequestParam(required = false) Integer statusTurma) throws RecursoNaoEncontradoException {
+        return ResponseEntity.ok(service.obterTurmas(idCurso, statusTurma));
     }
 
     @PostMapping
