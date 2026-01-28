@@ -617,7 +617,7 @@ public class InscricaoService {
     public Boolean obterAvaliacaoHabilitado(Long idInscricao) throws RecursoNaoEncontradoException {
         ProgressoCursoRespDto dto = obterProgressoCurso(idInscricao);
         return dto.getPercentProgresso() >= PROGRESSO_CEM_POR_CENTO &&
-                dto.getQtAvaliacaoPrevista() >= dto.getQtAvaliacaoRealizada();
+                dto.getQtAvaliacaoPrevista() >= dto.getQtAvaliacaoRealizada() && !dto.getRespondeuAvaliacao();
     }
 
     public Boolean obterCursoAbandonado(Long id) throws RecursoNaoEncontradoException {
@@ -652,7 +652,7 @@ public class InscricaoService {
             result = value.doubleValue();
         }
 
-        Optional<FeedbackCursoEntity> op = feedbackCursoRepository.findById(idInscricao);
+        Optional<FeedbackCursoEntity> op = feedbackCursoRepository.findByInscricaoCursoId(idInscricao);
         dto.setRespondeuAvaliacao(op.isPresent());
 
         BigDecimal notaFinal = obterNotaFinal(idInscricao);
@@ -665,7 +665,6 @@ public class InscricaoService {
         dto.setDataInscricao(entity.getDataInscricao().toLocalDate());
         dto.setDataTerminoCurso(entity.getTurma().getDataFimTurma());
         dto.setQtAvaliacaoPrevista(prgs.getQtAvaliacaoPrevista());
-        dto.setRespondeuAvaliacao(dto.getQtAvaliacaoRealizada().equals(dto.getQtAvaliacaoPrevista()));
 
         return dto;
     }
