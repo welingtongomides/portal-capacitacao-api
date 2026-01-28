@@ -11,11 +11,15 @@ public class DataExtensoUtil {
             return "Data inválida";
         }
 
-        // Definimos o padrão de formatação e o Locale para garantir que o mês venha em português
         DateTimeFormatter formatador = DateTimeFormatter
             .ofPattern("dd 'de' MMMM 'de' yyyy")
             .withLocale(new Locale("pt", "BR"));
 
         return data.format(formatador);
     }
+	
+	public static String dataToString(LocalDateTime data) {
+		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+		return  data != null ? 	data.format(formatter) : "-";
+	}
 }

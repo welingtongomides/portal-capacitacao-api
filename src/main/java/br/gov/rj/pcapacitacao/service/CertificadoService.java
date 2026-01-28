@@ -8,6 +8,7 @@ import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ByteArrayResource;
@@ -111,8 +112,10 @@ public class CertificadoService {
 		}
 		
 		String enderecoValidacao = getEnderecoValidacao();
-		String qrCode = gerarQRCodeBase64(enderecoValidacao);
+		String numeroControle = gerarNumeroControle();
+		String qrCode = gerarQRCodeBase64(enderecoValidacao+ "/" + numeroControle);
 		certificadoDto.setQrCode(qrCode);
+		certificadoDto.setNumeroControle(numeroControle);
 		
 		return certificadoDto;
 	}
@@ -126,6 +129,10 @@ public class CertificadoService {
 	        byte[] pngData = outputStream.toByteArray();
 	        return "data:image/png;base64," + Base64.getEncoder().encodeToString(pngData);
 	    }
+	}
+	
+	private String gerarNumeroControle() {
+	    return UUID.randomUUID().toString().replace("-", "").substring(0, 16).toUpperCase();
 	}
 	
 	private String getEnderecoValidacao() {
@@ -143,7 +150,6 @@ public class CertificadoService {
         return FileCopyUtils.copyToString(reader);
 
     }
-       
     public ByteArrayResource obter(Long id) {
         return null;
     } 

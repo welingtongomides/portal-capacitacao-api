@@ -105,15 +105,17 @@
     <div class="secao">
       <span class="titulo-secao">Dados Gerais</span>
       <div class="dados-linha">
-        <div><strong>ALUNO (A):</strong> DENISE NEVES NUNES</div>
+        <div><strong>ALUNO (A):</strong>&nbsp;${(certificado.nomeUsuarioMaiusculo)}</div>
       </div>
       <div class="dados-linha">
-        <div><strong>INÍCIO:</strong> 01/04/2025 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <strong>TÉRMINO:</strong> 24/04/2025</div>
+        <div><strong>INÍCIO:</strong>&nbsp;${(certificado.dataInicioString)}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 
+			<strong>TÉRMINO:</strong>&nbsp;${(certificado.dataConclusaoString)}
+		</div>
       </div>
       <div class="dados-linha">
-        <div><strong>NOTA FINAL:</strong> 10,0 DE 10,0</div>
+        <div><strong>NOTA FINAL:</strong>&nbsp;${(certificado.valorNotaFinal)} DE 10,0</div>
       </div>
-    </div>
+    </div> 
 
     <div class="secao">
       <span class="titulo-secao">Conteúdo do Curso:</span>
@@ -139,7 +141,7 @@
       </div>
 	  <div class="texto-validacao">
 	      Certificadoa registrado na Escola de Gestão de Pessoas do Estado do Rio de Janeiro sob o código:<br />
-	      <strong>XXXXXXXXXXXXXXXXXXXX</strong><br />
+	      <strong>${(certificado.numeroControle)}</strong><br />
 	      Este certificado foi gerado em xx/xx/xxxx e pode ter a sua validade comprovada através do QRCode<br />
 	      à esquerda ou informando o código acima na opção Validação de Documentos no endereço<br />
 	      https://www.rj.gov.br/egesperj.

@@ -26,6 +26,7 @@ public class CertificadoDto implements Serializable{
 	private BigDecimal valorNotaFinal;
 	private LocalDateTime dataConclusao;
 	private LocalDateTime dataInicio;
+	private String numeroControle;
 	private String qrCode;
 	
 	private List<String> modulos;
@@ -44,6 +45,14 @@ public class CertificadoDto implements Serializable{
 		return null;
 	}
 	
+	public String getDataInicioString() {
+		return  DataExtensoUtil.dataToString(dataInicio);
+	}
+	
+	public String getDataConclusaoString() {
+		return  DataExtensoUtil.dataToString(dataConclusao);
+	}
+		
 	public String getDataConclusaoPorExtenso() {
 		if(dataConclusao != null) {
 			return DataExtensoUtil.formatarDataPorExtenso(dataConclusao);
