@@ -49,6 +49,10 @@ public class CertificadoDto implements Serializable{
 		return  DataExtensoUtil.dataToString(dataInicio);
 	}
 	
+	public String getDataAtualString() {
+		return  DataExtensoUtil.dataToString(LocalDateTime.now());
+	}
+	
 	public String getDataConclusaoString() {
 		return  DataExtensoUtil.dataToString(dataConclusao);
 	}
@@ -59,4 +63,6 @@ public class CertificadoDto implements Serializable{
 		}
 		return null;
 	} 
+	
+	
 } 
