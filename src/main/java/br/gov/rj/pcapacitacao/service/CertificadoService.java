@@ -4,6 +4,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -17,8 +18,12 @@ import org.springframework.ui.freemarker.FreeMarkerTemplateUtils;
 import org.springframework.util.FileCopyUtils;
 import org.xhtmlrenderer.pdf.ITextRenderer;
 
+import com.google.zxing.BarcodeFormat;
+import com.google.zxing.client.j2se.MatrixToImageWriter;
+import com.google.zxing.common.BitMatrix;
+import com.google.zxing.qrcode.QRCodeWriter;
+
 import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
-import br.gov.rj.pcapacitacao.exception.ApplicationException;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
 import br.gov.rj.pcapacitacao.model.dto.certificado.CertificadoDto;
 import br.gov.rj.pcapacitacao.model.entity.ContaEntity;
@@ -82,11 +87,9 @@ public class CertificadoService {
         }
     }  
   
-	private CertificadoDto gerarCertificadoDto(Long idInscricao) throws ApplicationException {
+	private CertificadoDto gerarCertificadoDto(Long idInscricao) throws Exception {
 		CertificadoDto certificadoDto = new CertificadoDto();
 
-		String enderecoValidacao = getEnderecoValidacao();
-		
 		InscricaoCursoEntity inscricao = inscricaoCursoRepository.findById(idInscricao).orElseThrow(() -> new NegocioException(MessageKeyEnum.MSG061));
 		ContaEntity conta = inscricao.getConta(); 
 		CursoEntity curso = inscricao.getTurma().getCurso();
@@ -107,9 +110,24 @@ public class CertificadoService {
 			});
 		}
 		
+		String enderecoValidacao = getEnderecoValidacao();
+		String qrCode = gerarQRCodeBase64(enderecoValidacao);
+		certificadoDto.setQrCode(qrCode);
+		
 		return certificadoDto;
 	}
-
+ 
+	private String gerarQRCodeBase64(String texto) throws Exception {
+	    QRCodeWriter qrCodeWriter = new QRCodeWriter();
+	    BitMatrix bitMatrix = qrCodeWriter.encode(texto, BarcodeFormat.QR_CODE, 200, 200);
+	    
+	    try (ByteArrayOutputStream outputStream = new ByteArrayOutputStream()) {
+	        MatrixToImageWriter.writeToStream(bitMatrix, "PNG", outputStream);
+	        byte[] pngData = outputStream.toByteArray();
+	        return "data:image/png;base64," + Base64.getEncoder().encodeToString(pngData);
+	    }
+	}
+	
 	private String getEnderecoValidacao() {
 	    String base = (appUrl + "/" + appContext).replaceAll("(?<!http:)/{2,}", "/");
 	    return base + "/documento/validar";

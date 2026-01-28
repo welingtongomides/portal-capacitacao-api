@@ -26,6 +26,7 @@ public class CertificadoDto implements Serializable{
 	private BigDecimal valorNotaFinal;
 	private LocalDateTime dataConclusao;
 	private LocalDateTime dataInicio;
+	private String qrCode;
 	
 	private List<String> modulos;
 
