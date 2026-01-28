@@ -84,8 +84,9 @@ public class PerfilKeycloakService {
 			return rep.getName();
 
 		} catch (Exception e) {
-			log.error("Erro ao consultar perfil", e);
-			throw new NegocioException(MessageKeyEnum.MSG022);
+//			log.error("Erro ao consultar perfil", e);
+//			throw new NegocioException(MessageKeyEnum.MSG022);
+			return null;
 		}
 	}
 
