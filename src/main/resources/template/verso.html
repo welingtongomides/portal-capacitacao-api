@@ -116,19 +116,16 @@
         <div><strong>NOTA FINAL:</strong>&nbsp;${(certificado.valorNotaFinal)} DE 10,0</div>
       </div>
     </div> 
-
     <div class="secao">
       <span class="titulo-secao">Conteúdo do Curso:</span>
       <ul class="lista-modulos">
-        <li>MÓDULO I: AGENTES PÚBLICOS</li>
-        <li>MÓDULO II: PROVIMENTO</li>
-        <li>MÓDULO III: VACÂNCIA</li>
-        <li>MÓDULO IV: DIREITOS E VANTAGENS</li>
-        <li>MÓDULO V: DEVERES E PROIBIÇÕES</li>
-        <li>MÓDULO VI: INFORMAÇÕES COMPLEMENTARES</li>
+		<#if certificado.modulos??>
+			<#list certificado.modulos as modulo>
+			  <li>${(modulo)}</li>
+			</#list>
+		</#if>
       </ul>
     </div> 
-
     <div class="footer-validacao">
       <div class="qrcode-container">
        <img src="${(certificado.qrCode)}"
