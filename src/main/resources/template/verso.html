@@ -58,37 +58,33 @@
       line-height: 1.4;
     }
 
-    .footer-validacao {
-      position: absolute;
-      bottom: 40mm;
-      left: 20mm;
-      right: 20mm;
-      display: flex;
-      width: 100%;
-	  gap: 5px;
-    }
-
+	.footer-validacao {
+	    margin-top: 20px; /* Ajuste conforme necessário para descer o bloco todo */
+	    width: 100%;
+	    display: table; /* Força o comportamento de tabela para alinhar lado a lado */
+	}
+	
 	.qrcode-container {
-      display: table-cell;
-      vertical-align: top;
-      width: 50px;
-    }
-
+	    display: table-cell;
+	    vertical-align: middle;
+	    width: 50px; /* Largura fixa para o QR Code */
+	    padding-right: 0px; /* Espaço pequeno entre a imagem e o texto */
+	}
+	
     .qrcode-img {
-      width: 50px;
-      height: 50px;
+      width: 100px;
+      height: 100px;
 	  max-width: 100%;
     }
 
-    .texto-validacao {
-      display: table-cell;
-      vertical-align: top;
-      padding-left: 15px;
-      font-size: 12px;
-      color: #333;
-      line-height: 1.3;
-    }
-
+	.texto-validacao {
+	    display: table-cell;
+	    vertical-align: middle; /* Alinha o texto no meio da altura do QR Code */
+	    font-size: 11px;
+	    line-height: 1.4;
+	    text-align: left;
+	}
+	
     .nome-escola {
       text-align: left;
       font-weight: bold;
@@ -126,24 +122,21 @@
 		</#if>
       </ul>
     </div> 
-    <div class="footer-validacao">
-      <div class="qrcode-container">
-       <img src="${(certificado.qrCode)}"
-	        title="qrcode" 
-			alt="QR Code" 
-            class="qrcode-img" 
-            style="width: 110px; height: 110px;" 
-            width="110" 
-            height="110"/>
-      </div>
-	  <div class="texto-validacao">
-	      Certificadoa registrado na Escola de Gestão de Pessoas do Estado do Rio de Janeiro sob o código:<br />
-	      <strong>${(certificado.numeroControle)}</strong><br />
-	      Este certificado foi gerado em xx/xx/xxxx e pode ter a sua validade comprovada através do QRCode<br />
-	      à esquerda ou informando o código acima na opção Validação de Documentos no endereço<br />
-	      https://www.rj.gov.br/egesperj.
-	  </div> 
-    </div>
+	<div class="footer-validacao">
+	    <div class="qrcode-container">
+	        <img src="${(certificado.qrCode)}" 
+	             alt="QR Code" 
+	             style="width: 110px; height: 110px; display: block;" />
+	    </div>
+	    <div class="texto-validacao">
+	        Certificado registrado na Escola de Gestão de Pessoas do Estado do Rio de Janeiro sob o código:<br />
+	        <strong>${(certificado.numeroControle)}</strong><br />
+	        Este certificado foi gerado em 
+	        28/01/2025 e pode ter a sua validade comprovada através do QRCode<br />
+	        à esquerda ou informando o código acima na opção Validação de Documentos no endereço<br />
+	        <strong>https://www.rj.gov.br/egesperj</strong>.
+	    </div> 
+	</div>
 
     <div style="font-family: Arial, sans-serif; text-align: center; padding-left:5px; font-weight: bold; text-transform: uppercase; position: absolute; bottom: 10mm; width: 80%; left: 10%;">
         <p class="nome-escola">EGESPERJ - ESCOLA DE GESTÃO DE PESSOAS DO ESTADO DO RIO DE JANEIRO</p>
