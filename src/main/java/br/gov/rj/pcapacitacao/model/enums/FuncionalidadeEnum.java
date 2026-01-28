@@ -26,7 +26,7 @@ public enum FuncionalidadeEnum implements  BaseEnum, Serializable {
 	PARAMETROS("parametros","Configurações e parâmetros"),
 	PERGUNTAS_FREQUENTES("perguntas_frequentes","Perguntas frequentes"),
 	GERENCIAR_CONTA("gerenciar_conta","Gerenciar conta"),
-	PERFIL("quem_somos","Perfil"),
+	PERFIL("perfil","Perfil"),
 	MODERACAO_PERFIL("moderacao_perfil","Moderação de perfil");
 	
     private String codigo;
@@ -51,6 +51,11 @@ public enum FuncionalidadeEnum implements  BaseEnum, Serializable {
     public static Optional<FuncionalidadeEnum> findByCodigo(final String codigo) {
         return stream().filter(e -> e.getCodigo().equalsIgnoreCase(codigo)).findFirst();
     }
+    
+    public static Optional<FuncionalidadeEnum> startWith(final String codigo) {
+        return stream().filter(e -> e.getCodigo().toUpperCase().startsWith(codigo.toUpperCase())).findFirst();
+    }
+
 
     public static Stream<FuncionalidadeEnum> stream() {
         return Stream.of(FuncionalidadeEnum.values());
