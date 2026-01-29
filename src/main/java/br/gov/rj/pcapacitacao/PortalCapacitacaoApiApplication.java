@@ -39,8 +39,6 @@ public class PortalCapacitacaoApiApplication {
                     		+ "\tExterno: http://{}:{}\n" 
                             + "\tSwagger Url: http://{}:{}\n"
                             + "\n *** \n\n",
-              
-
                     InetAddress.getLoopbackAddress().getHostAddress(), env.getProperty("server.port"),
                     InetAddress.getLocalHost().getHostAddress(), env.getProperty("server.port"),
                     InetAddress.getLocalHost().getHostAddress(),
