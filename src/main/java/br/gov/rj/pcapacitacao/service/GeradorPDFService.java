@@ -10,6 +10,8 @@ import org.springframework.core.io.ResourceLoader;
 import org.springframework.stereotype.Service;
 import org.springframework.util.FileCopyUtils;
 
+import br.gov.rj.pcapacitacao.exception.NegocioException;
+import br.gov.rj.pcapacitacao.model.dto.parametros.ParametroRespDto;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
 
@@ -25,6 +27,10 @@ public class GeradorPDFService {
 	private String appContext;
 
 	private final ResourceLoader resourceLoader;
+	private final ParametroService parametroService;
+	
+	public static final String PARAMETRO_SUBSECRETARIO = "SUBSECRETARIO"; 
+	public static final String PARAMETRO_SUPERITENDENTE = "SUPERITENDENTE"; 
 	
 	public String getEnderecoBase() {
 	    return (appUrl + "/" + appContext).replaceAll("(?<!http:)/{2,}", "/");
@@ -52,9 +58,30 @@ public class GeradorPDFService {
 		return UUID.randomUUID().toString().replace("-", "").substring(0, tamanho).toUpperCase();
 	}
 	
+    public String obterNomeSubsecretario() {
+    	ParametroRespDto  parametroRespDto = null;
+    	try {
+			parametroRespDto =  parametroService.obter(PARAMETRO_SUBSECRETARIO);
+		} catch (NegocioException e) {
+			return " ";
+		}
+    	return parametroRespDto.getValor().toUpperCase();
+    }
+    
+    public String obterNomeSuperintendente() {
+    	ParametroRespDto  parametroRespDto = null;
+    	try {
+			parametroRespDto =  parametroService.obter(PARAMETRO_SUPERITENDENTE);
+		} catch (NegocioException e) {
+			return " ";
+		}
+    	return parametroRespDto.getValor().toUpperCase();
+    	
+    }
+    
     private static String resourceToString(Resource resource) throws Exception {
-        Reader reader = new InputStreamReader(resource.getInputStream());
-        return FileCopyUtils.copyToString(reader);
+    	Reader reader = new InputStreamReader(resource.getInputStream());
+    	return FileCopyUtils.copyToString(reader);
     }
     
 }
