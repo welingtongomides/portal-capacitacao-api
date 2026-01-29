@@ -86,4 +86,9 @@ public class CursoController {
         return ResponseEntity.ok().build();
     }
 
+    @GetMapping(path = "/meus-cursos/{id}")
+    public ResponseEntity<List<CursoItemRespDto>> obterMeusCursos(@PathVariable Long id) throws ApplicationException {
+        return ResponseEntity.ok(cursoService.obterMeusCursos(id));
+    }
+
 }

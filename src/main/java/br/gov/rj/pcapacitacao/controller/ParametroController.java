@@ -6,6 +6,7 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.annotation.Secured;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -24,23 +25,26 @@ import lombok.Data;
 @RequestMapping("/parametros")
 @Data
 public class ParametroController {
-	
+
 	@Autowired
 	private final ParametroService parametroService;
-	
-	@GetMapping(path = "/{sigla}")
-    public ResponseEntity<ParametroRespDto> obter(@PathVariable("sigla") String sigla) throws ApplicationException {
-        return ok(parametroService.obter(sigla));
-    }
-	
+
+	@GetMapping(path = "/sigla/{sigla}")
+	public ResponseEntity<ParametroRespDto> obter(@PathVariable("sigla") String sigla) throws ApplicationException {
+		return ok(parametroService.obter(sigla));
+	}
+
 	@PutMapping
-    public ResponseEntity<List<ParametroRespDto>> salvar(@Valid @RequestBody List<ParametroReqDto> dtos) throws ApplicationException {
-        return ResponseEntity.ok(parametroService.salvar(dtos));
-    }
-	
+	@Secured("role_parametros_cadastro")
+	public ResponseEntity<List<ParametroRespDto>> salvar(@Valid @RequestBody List<ParametroReqDto> dtos)
+			throws ApplicationException {
+		return ResponseEntity.ok(parametroService.salvar(dtos));
+	}
+
 	@GetMapping(path = "/listar")
-    public ResponseEntity<List<ParametroRespDto>> listar() {
-        return ok(parametroService.listar());
-    }
+	@Secured("role_parametros_cadastro")
+	public ResponseEntity<List<ParametroRespDto>> listar() {
+		return ok(parametroService.listar());
+	}
 
 }

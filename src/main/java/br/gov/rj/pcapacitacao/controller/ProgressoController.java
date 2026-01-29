@@ -52,13 +52,6 @@ public class ProgressoController {
         return ResponseEntity.ok(resultado);
     }
 
-    @PostMapping("/{id}/registrar-tentativa-avaliacao")
-    public ResponseEntity<Boolean> registrarTentativaAvaliacao(@PathVariable("id") Long id,
-                                                               @Valid @RequestBody RegistrarTentativaAvaliacaoReqDto request) throws RecursoNaoEncontradoException, NegocioException {
-        inscricaoService.registrarTentativaAvaliacao(id, request);
-        return ResponseEntity.ok(Boolean.TRUE);
-    }
-
     @PostMapping("/{id}/registrar-avaliacao")
     public ResponseEntity<RegistrarAvaliacaoRespDto> registrarAvaliacao(@PathVariable("id") Long id,
                                                                         @Valid @RequestBody RegistrarAvaliacaoReqDto request) throws RecursoNaoEncontradoException, NegocioException {

@@ -15,7 +15,10 @@ import br.gov.rj.pcapacitacao.model.enums.StatusTurmaEnum;
 @Repository
 public interface TurmaRepository extends JpaRepository<TurmaEntity, Long>, DynamicQueryRepository, DynamicNativeQueryRepository {
     @Query("select o from TurmaEntity o where o.curso.id = :cursoId and (:status is null or o.statusInscricaoTurma = :status) order by o.curso.id desc")
-    List<TurmaEntity> findAllByCursoId(@Param(value = "cursoId") Long cursoId, @Param(value = "status") StatusTurmaEnum status);
+    List<TurmaEntity> findAllByCursoIdAndStatusTurma(@Param(value = "cursoId") Long cursoId, @Param(value = "status") StatusTurmaEnum status);
+
+    @Query("select o from TurmaEntity o where o.curso.id = :cursoId order by o.curso.id desc")
+    List<TurmaEntity> findAllByCursoId(@Param(value = "cursoId") Long cursoId);
 
     void deleteAllByCursoId(Long cursoId);
 

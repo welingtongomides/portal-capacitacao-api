@@ -17,7 +17,6 @@ import br.gov.rj.pcapacitacao.model.dto.curso.CursoTipologiaRespDto;
 import br.gov.rj.pcapacitacao.model.dto.usuario.UsuarioSessaoDto;
 import br.gov.rj.pcapacitacao.model.entity.ArquivoEntity;
 import br.gov.rj.pcapacitacao.model.entity.AulaEntity;
-import br.gov.rj.pcapacitacao.model.entity.AvaliacaoQuestaoEntity;
 import br.gov.rj.pcapacitacao.model.entity.ContaEntity;
 import br.gov.rj.pcapacitacao.model.entity.CursoContaEntity;
 import br.gov.rj.pcapacitacao.model.entity.CursoEntity;
@@ -39,6 +38,7 @@ import br.gov.rj.pcapacitacao.repository.ContaRepository;
 import br.gov.rj.pcapacitacao.repository.CursoContaRepository;
 import br.gov.rj.pcapacitacao.repository.CursoRepository;
 import br.gov.rj.pcapacitacao.repository.FeedbackCursoRepository;
+import br.gov.rj.pcapacitacao.repository.FeedbackNotaRepository;
 import br.gov.rj.pcapacitacao.repository.InscricaoCursoRepository;
 import br.gov.rj.pcapacitacao.repository.ModuloRepository;
 import br.gov.rj.pcapacitacao.repository.TipologiaTrilhaRepository;
@@ -52,7 +52,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -77,6 +76,7 @@ public class CursoService {
     private CursoTrilhaMapper mapperCursoTrilha;
     private final UsuarioSessaoService usuarioSessaoService;
     private final FeedbackCursoRepository feedbackCursoRepository;
+    private final FeedbackNotaRepository feedbackNotaRepository;
 
     public List<CursoTipologiaRespDto> obterCursoPorTipologia(Long id) {
         DynamicParameters parameters = DynamicParameters.get();
@@ -285,7 +285,7 @@ public class CursoService {
     }
 
     public void validaCursoContemAlunosInscritos(Long cursoId, MessageKeyEnum errorMessage) throws NegocioException {
-        List<TurmaEntity> turmasAbertas = turmaRepository.findAllByCursoId(cursoId, StatusTurmaEnum.ABERTO);
+        List<TurmaEntity> turmasAbertas = turmaRepository.findAllByCursoIdAndStatusTurma(cursoId, StatusTurmaEnum.ABERTO);
         long quantidadeInscricoesCurso = inscricaoCursoRepository.obterQuantidadeInscricoesCurso(turmasAbertas.stream().map(TurmaEntity::getIdTurma).collect(Collectors.toList()));
         if (quantidadeInscricoesCurso > 0) {
             throw new NegocioException(errorMessage);
@@ -300,9 +300,16 @@ public class CursoService {
 
         inscricaoCursoRepository.save(inscricao);
 
-        FeedbackCursoEntity feedbackCurso = new FeedbackCursoEntity();
+        FeedbackCursoEntity feedbackCurso = feedbackCursoRepository.findById(inscricao.getId()).orElse(null);
+
+        if (feedbackCurso == null) {
+            feedbackCurso = new FeedbackCursoEntity();
+        } else {
+            feedbackNotaRepository.removerNotasByIdNota(feedbackCurso.getId());
+        }
+
         feedbackCurso.setInscricaoCurso(inscricao);
-        feedbackCurso.setDataAvaliacao(LocalDate.now());
+        feedbackCurso.setDataAvaliacao(LocalDateTime.now());
         feedbackCurso.setDescricao(dto.getDescricao());
         feedbackCurso.setNotas(new ArrayList<>());
 
@@ -322,5 +329,9 @@ public class CursoService {
         feedbackCurso.setValorNota(notaFinal.setScale(1, RoundingMode.HALF_UP));
 
         feedbackCursoRepository.save(feedbackCurso);
+    }
+
+    public List<CursoItemRespDto> obterMeusCursos(Long id) throws ApplicationException {
+        return mapper.toMapCursoItemList(cursoRepository.obterMeusCursos(id));
     }
 }

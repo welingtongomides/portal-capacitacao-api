@@ -1,6 +1,11 @@
 package br.gov.rj.pcapacitacao.controller;
 
+import br.gov.rj.pcapacitacao.exception.ApplicationException;
+import br.gov.rj.pcapacitacao.exception.NegocioException;
+import br.gov.rj.pcapacitacao.model.dto.curso.MeusCertificadosReqDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricaoItemListRespDto;
 import br.gov.rj.pcapacitacao.service.CertificadoService;
+import jakarta.validation.Valid;
 import lombok.Data;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ByteArrayResource;
@@ -14,25 +19,32 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/certificado")
 @Data
 public class CertificadoController {
-    
-	@Autowired
+    @Autowired
     CertificadoService certificadoService;
 
     @PostMapping("/gerar/{id}")
-    public ResponseEntity<Resource> gerar(@PathVariable Long id) throws Exception {
-        return montarResource(certificadoService.gerarCertificado(id));
+    public ResponseEntity<Resource> gerar(@PathVariable("id") Long id) throws NegocioException, ApplicationException {
+        return montarResource(certificadoService.gerar(id));
     }
 
     @GetMapping("/obter/{id}")
-    public ResponseEntity<Resource> obter(@PathVariable Long id) {
+    public ResponseEntity<Resource> obter(@PathVariable("id") Long id) throws NegocioException {
         return montarResource(certificadoService.obter(id));
     }
 
-    private ResponseEntity<Resource> montarResource(ByteArrayResource byteArrayResource) {
+    @GetMapping("/meus-certificados")
+    public ResponseEntity<List<InscricaoItemListRespDto>> obterMeusCertificados(@Valid MeusCertificadosReqDto dto) throws NegocioException {
+        return ResponseEntity.ok(certificadoService.obterMeusCertificados(dto));
+    }
+
+    private ResponseEntity<Resource> montarResource(byte[] bytes) {
+        ByteArrayResource byteArrayResource = new ByteArrayResource(bytes);
 
         return ResponseEntity
                 .ok()

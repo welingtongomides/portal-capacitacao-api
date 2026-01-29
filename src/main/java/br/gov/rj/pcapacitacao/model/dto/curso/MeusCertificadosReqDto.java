@@ -1,4 +1,4 @@
-package br.gov.rj.pcapacitacao.model.dto.inscricao;
+package br.gov.rj.pcapacitacao.model.dto.curso;
 
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -10,9 +10,8 @@ import lombok.Setter;
 @NoArgsConstructor
 @Getter
 @Setter
-public class RegistrarTentativaAvaliacaoReqDto {
+public class MeusCertificadosReqDto {
     @NotNull
-    private Long idInscricao;
-    @NotNull
-    private Long idAvaliacao;
+    private Long idConta;
+    private Long idCurso;
 }

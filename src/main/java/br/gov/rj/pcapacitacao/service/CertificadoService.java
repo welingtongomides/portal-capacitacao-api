@@ -5,7 +5,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.ResourceLoader;
@@ -13,14 +12,18 @@ import org.springframework.stereotype.Service;
 import org.springframework.ui.freemarker.FreeMarkerTemplateUtils;
 import org.xhtmlrenderer.pdf.ITextRenderer;
 
+import br.com.devsuite.spring.dynamicquery.parameters.DynamicParameters;
 import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
 import br.gov.rj.pcapacitacao.model.dto.certificado.CertificadoDto;
+import br.gov.rj.pcapacitacao.model.dto.curso.MeusCertificadosReqDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricaoItemListRespDto;
 import br.gov.rj.pcapacitacao.model.dto.parametros.ParametroRespDto;
 import br.gov.rj.pcapacitacao.model.entity.ContaEntity;
 import br.gov.rj.pcapacitacao.model.entity.CursoEntity;
 import br.gov.rj.pcapacitacao.model.entity.InscricaoCursoEntity;
 import br.gov.rj.pcapacitacao.model.entity.ModuloEntity;
+import br.gov.rj.pcapacitacao.model.mapper.InscricaoCursoMapper;
 import br.gov.rj.pcapacitacao.repository.InscricaoCursoRepository;
 import br.gov.rj.pcapacitacao.repository.ModuloRepository;
 import br.gov.rj.pcapacitacao.service.utils.GeradorQRCodeUtil;
@@ -35,11 +38,11 @@ import lombok.RequiredArgsConstructor;
 public class CertificadoService {
     
 	private final Configuration freemarkerConfig;
-	private final ResourceLoader resourceLoader;
 	private final InscricaoCursoRepository inscricaoCursoRepository;
 	private final ModuloRepository moduloRepository;
 	private final ParametroService parametroService;
 	private final GeradorPDFService geradorPDFService;
+	private final InscricaoCursoMapper mapper;
 	
 	public static final String TEMPLATE_CERTIFICADO_FRENTE = "template/certificaoFrente.html"; 
 	public static final String TEMPLATE_CERTIFICADO_VERSO = "template/certificaoVerso.html"; 
@@ -148,4 +151,17 @@ public class CertificadoService {
         return "Documento válido";
     }
 
+    
+    public List<InscricaoItemListRespDto> obterMeusCertificados(MeusCertificadosReqDto dto) {
+        DynamicParameters parameters = DynamicParameters.get();
+
+        parameters.append("idConta", dto.getIdConta());
+        parameters.append("idCurso", dto.getIdCurso());
+
+        List<InscricaoItemListRespDto> itens = mapper.toMapItemList(inscricaoCursoRepository.findNative("meus-certificados", parameters));
+
+        return itens;
+    }
+
+    
 }    
