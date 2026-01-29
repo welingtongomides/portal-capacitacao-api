@@ -1,5 +1,12 @@
 package br.gov.rj.pcapacitacao.service;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.springframework.stereotype.Service;
+
 import br.com.devsuite.spring.dynamicquery.parameters.DynamicParameters;
 import br.gov.rj.pcapacitacao.model.dto.inscricao.AvaliacaoAnoItemDto;
 import br.gov.rj.pcapacitacao.model.dto.inscricao.PainelAvaliacaoFiltroDto;
@@ -11,12 +18,6 @@ import br.gov.rj.pcapacitacao.model.mapper.PainelMapper;
 import br.gov.rj.pcapacitacao.repository.InscricaoCursoRepository;
 import lombok.AllArgsConstructor;
 import lombok.Data;
-import org.springframework.stereotype.Service;
-
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
 
 @Service
 @AllArgsConstructor

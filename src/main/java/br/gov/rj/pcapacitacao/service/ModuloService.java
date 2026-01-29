@@ -2,10 +2,14 @@ package br.gov.rj.pcapacitacao.service;
 
 import static br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum.MSG042;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
-import br.gov.rj.pcapacitacao.model.entity.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
@@ -25,6 +29,12 @@ import br.gov.rj.pcapacitacao.model.dto.modulo.ModuloFiltroDto;
 import br.gov.rj.pcapacitacao.model.dto.modulo.ModuloItemRespDto;
 import br.gov.rj.pcapacitacao.model.dto.modulo.ModuloReqDto;
 import br.gov.rj.pcapacitacao.model.dto.modulo.ModuloRespDto;
+import br.gov.rj.pcapacitacao.model.entity.ArquivoEntity;
+import br.gov.rj.pcapacitacao.model.entity.CursoEntity;
+import br.gov.rj.pcapacitacao.model.entity.ModuloConteudoEntity;
+import br.gov.rj.pcapacitacao.model.entity.ModuloEntity;
+import br.gov.rj.pcapacitacao.model.entity.ModuloLinksConteudoEntity;
+import br.gov.rj.pcapacitacao.model.entity.ModuloLinksMaterialApoioEntity;
 import br.gov.rj.pcapacitacao.model.mapper.ModuloConteudoMapper;
 import br.gov.rj.pcapacitacao.model.mapper.ModuloLinksConteudoMapper;
 import br.gov.rj.pcapacitacao.model.mapper.ModuloLinksMaterialApoioMapper;

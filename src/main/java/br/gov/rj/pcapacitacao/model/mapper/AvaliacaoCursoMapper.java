@@ -1,12 +1,13 @@
 package br.gov.rj.pcapacitacao.model.mapper;
 
-import br.gov.rj.pcapacitacao.model.dto.inscricao.ResultadoAvaliacaoRespDto;
-import br.gov.rj.pcapacitacao.model.entity.AvaliacaoCursoEntity;
+import java.util.List;
+
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.ReportingPolicy;
 
-import java.util.List;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.ResultadoAvaliacaoRespDto;
+import br.gov.rj.pcapacitacao.model.entity.AvaliacaoCursoEntity;
 
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface AvaliacaoCursoMapper extends BaseGenericObjectMapper {

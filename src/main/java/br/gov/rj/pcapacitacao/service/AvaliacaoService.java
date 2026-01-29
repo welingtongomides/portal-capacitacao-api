@@ -1,12 +1,30 @@
 package br.gov.rj.pcapacitacao.service;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import br.com.devsuite.spring.dynamicquery.parameters.DynamicParameters;
 import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
 import br.gov.rj.pcapacitacao.exception.ApplicationException;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
 import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
 import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
-import br.gov.rj.pcapacitacao.model.dto.avaliacao.*;
+import br.gov.rj.pcapacitacao.model.dto.avaliacao.AvaliacaoReqDto;
+import br.gov.rj.pcapacitacao.model.dto.avaliacao.AvaliacaoRespDto;
+import br.gov.rj.pcapacitacao.model.dto.avaliacao.AvalicaoesFiltroDto;
+import br.gov.rj.pcapacitacao.model.dto.avaliacao.QuestaoReqDto;
+import br.gov.rj.pcapacitacao.model.dto.avaliacao.QuestaoRespDto;
+import br.gov.rj.pcapacitacao.model.dto.avaliacao.QuestaoSemRespostaRespDto;
 import br.gov.rj.pcapacitacao.model.entity.AvaliacaoEntity;
 import br.gov.rj.pcapacitacao.model.entity.ModuloEntity;
 import br.gov.rj.pcapacitacao.model.entity.QuestaoEntity;
@@ -17,14 +35,6 @@ import br.gov.rj.pcapacitacao.repository.ModuloRepository;
 import br.gov.rj.pcapacitacao.service.utils.PaginacaoUtils;
 import lombok.AllArgsConstructor;
 import lombok.Data;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
-import java.util.*;
-import java.util.stream.Collectors;
 
 @Service
 @AllArgsConstructor

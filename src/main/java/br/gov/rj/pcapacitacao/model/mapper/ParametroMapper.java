@@ -1,12 +1,13 @@
 package br.gov.rj.pcapacitacao.model.mapper;
 
-import br.gov.rj.pcapacitacao.model.dto.parametros.ParametroRespDto;
-import br.gov.rj.pcapacitacao.model.entity.ParametroEntity;
+import java.util.List;
+
 import org.mapstruct.InjectionStrategy;
 import org.mapstruct.Mapper;
 import org.mapstruct.ReportingPolicy;
 
-import java.util.List;
+import br.gov.rj.pcapacitacao.model.dto.parametros.ParametroRespDto;
+import br.gov.rj.pcapacitacao.model.entity.ParametroEntity;
 
 @Mapper(componentModel = "spring", 
 		unmappedTargetPolicy = ReportingPolicy.IGNORE, 

@@ -1,9 +1,7 @@
 package br.gov.rj.pcapacitacao.model.dto.conta;
 
 import java.io.Serializable;
-import java.time.LocalDate;
 
-import br.gov.rj.pcapacitacao.model.enums.TipoStatusPerfilEnum;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;

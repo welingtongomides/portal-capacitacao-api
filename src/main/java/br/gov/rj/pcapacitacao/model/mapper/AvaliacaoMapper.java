@@ -1,16 +1,17 @@
 package br.gov.rj.pcapacitacao.model.mapper;
 
-import br.gov.rj.pcapacitacao.model.dto.avaliacao.AvaliacaoReqDto;
-import br.gov.rj.pcapacitacao.model.dto.avaliacao.AvaliacaoRespDto;
-import br.gov.rj.pcapacitacao.model.dto.avaliacao.QuestaoRespDto;
-import br.gov.rj.pcapacitacao.model.dto.avaliacao.QuestaoSemRespostaRespDto;
-import br.gov.rj.pcapacitacao.model.entity.AvaliacaoEntity;
+import java.util.List;
+
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 import org.mapstruct.ReportingPolicy;
 
-import java.util.List;
+import br.gov.rj.pcapacitacao.model.dto.avaliacao.AvaliacaoReqDto;
+import br.gov.rj.pcapacitacao.model.dto.avaliacao.AvaliacaoRespDto;
+import br.gov.rj.pcapacitacao.model.dto.avaliacao.QuestaoRespDto;
+import br.gov.rj.pcapacitacao.model.dto.avaliacao.QuestaoSemRespostaRespDto;
+import br.gov.rj.pcapacitacao.model.entity.AvaliacaoEntity;
 
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE, uses = QuestaoMapper.class)
 public interface AvaliacaoMapper {
