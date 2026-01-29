@@ -537,12 +537,8 @@ public class InscricaoService {
 
         ContaEntity conta = contaRepository.findById(usuario.getIdConta()).orElseThrow(RecursoNaoEncontradoException::new);
 
-        if (dto.getContas() == null || dto.getContas().isEmpty()) {
-            throw new NegocioException(MessageKeyEnum.PARAM_INVALIDO);
-        }
-
-        for (Long id : dto.getContas()) {
-            incluir(id, dto.getIdTurma(), conta);
+        for (ContaTurmaReqDto contaTurma : dto.getContas()) {
+            incluir(contaTurma.getIdConta(), contaTurma.getIdTurma(), conta);
         }
     }
 
