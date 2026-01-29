@@ -1,6 +1,5 @@
 package br.gov.rj.pcapacitacao.controller;
 
-import br.gov.rj.pcapacitacao.exception.ApplicationException;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
 import br.gov.rj.pcapacitacao.model.dto.curso.MeusCertificadosReqDto;
 import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricaoItemListRespDto;
@@ -29,12 +28,12 @@ public class CertificadoController {
     CertificadoService certificadoService;
 
     @PostMapping("/gerar/{id}")
-    public ResponseEntity<Resource> gerar(@PathVariable("id") Long id) throws NegocioException, ApplicationException {
-        return montarResource(certificadoService.gerar(id));
+    public ResponseEntity<Resource> gerar(@PathVariable Long id) throws Exception {
+        return montarResource(certificadoService.gerarCertificado(id));
     }
 
     @GetMapping("/obter/{id}")
-    public ResponseEntity<Resource> obter(@PathVariable("id") Long id) throws NegocioException {
+    public ResponseEntity<Resource> obter(@PathVariable Long id) throws NegocioException {
         return montarResource(certificadoService.obter(id));
     }
 
@@ -43,9 +42,7 @@ public class CertificadoController {
         return ResponseEntity.ok(certificadoService.obterMeusCertificados(dto));
     }
 
-    private ResponseEntity<Resource> montarResource(byte[] bytes) {
-        ByteArrayResource byteArrayResource = new ByteArrayResource(bytes);
-
+    private ResponseEntity<Resource> montarResource(ByteArrayResource byteArrayResource ) {
         return ResponseEntity
                 .ok()
                 .header(org.springframework.http.HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=certificado.pdf")

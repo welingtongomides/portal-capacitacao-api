@@ -15,7 +15,6 @@ import br.com.devsuite.spring.dynamicquery.parameters.DynamicParameters;
 import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
 import br.gov.rj.pcapacitacao.model.dto.certificado.CertificadoDto;
-import br.gov.rj.pcapacitacao.model.dto.certificado.CertificadoValidadoRespDto;
 import br.gov.rj.pcapacitacao.model.dto.curso.MeusCertificadosReqDto;
 import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricaoItemListRespDto;
 import br.gov.rj.pcapacitacao.model.dto.parametros.ParametroRespDto;
@@ -44,8 +43,8 @@ public class CertificadoService {
 	private final GeradorPDFService geradorPDFService;
 	private final InscricaoCursoMapper mapper;
 	
-	public static final String TEMPLATE_CERTIFICADO_FRENTE = "template/certificaoFrente.html"; 
-	public static final String TEMPLATE_CERTIFICADO_VERSO = "template/certificaoVerso.html"; 
+	public static final String TEMPLATE_CERTIFICADO_FRENTE = "template/certificadoFrente.html"; 
+	public static final String TEMPLATE_CERTIFICADO_VERSO = "template/certificadoVerso.html"; 
 	public static final String ENDERECO_VALIDACAO= "/documento/validar"; 
 	public static final String PARAMETRO_SUBSECRETARIO = "SUBSECRETARIO"; 
 	public static final String PARAMETRO_SUPERITENDENTE = "SUPERITENDENTE"; 
