@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Map;
 
 import org.springframework.core.io.ByteArrayResource;
-import org.springframework.core.io.ResourceLoader;
 import org.springframework.stereotype.Service;
 import org.springframework.ui.freemarker.FreeMarkerTemplateUtils;
 import org.xhtmlrenderer.pdf.ITextRenderer;
@@ -16,6 +15,7 @@ import br.com.devsuite.spring.dynamicquery.parameters.DynamicParameters;
 import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
 import br.gov.rj.pcapacitacao.model.dto.certificado.CertificadoDto;
+import br.gov.rj.pcapacitacao.model.dto.certificado.CertificadoValidadoRespDto;
 import br.gov.rj.pcapacitacao.model.dto.curso.MeusCertificadosReqDto;
 import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricaoItemListRespDto;
 import br.gov.rj.pcapacitacao.model.dto.parametros.ParametroRespDto;
@@ -140,15 +140,13 @@ public class CertificadoService {
     	
     }
     
-    public String validar(String controle) {
-        String docInvalido = "Documento invalido";
-
+    public Boolean validar(String controle) {
         InscricaoCursoEntity inscricao = inscricaoCursoRepository.findByNuControle(controle);
         if (inscricao == null) {
-            return docInvalido;
+            return true;
         }
 
-        return "Documento válido";
+        return false;
     }
 
     
