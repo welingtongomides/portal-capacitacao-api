@@ -102,7 +102,9 @@ public class CertificadoService {
 
 		certificadoDto.setDataConclusao(inscricao.getDataConclusao());
 		certificadoDto.setDataInicio(inscricao.getDataInicio());
-		certificadoDto.setValorNotaFinal(inscricao.getValorNotaFinal());;
+		certificadoDto.setValorNotaFinal(inscricao.getValorNotaFinal());
+		certificadoDto.setSubsecretario(obterNomeSubsecretario());
+		certificadoDto.setSuperintendente(obterNomeSuperintendente());
 		
 		if(modulos != null && !modulos.isEmpty()) {
 			certificadoDto.setModulos(new ArrayList<String>());
@@ -153,6 +155,17 @@ public class CertificadoService {
     public ByteArrayResource obter(Long id) {
         return null;
     } 
+    
+    //TODO: recuperar da tabela de parametros
+    private String obterNomeSubsecretario() {
+    	return "ALEXANDRE MENDES MEYOHAS";
+    }
+    
+  //TODO: recuperar da tabela de parametros
+    private String obterNomeSuperintendente() {
+    	return "VIVIANE ALVES SIMÕES";
+    	
+    }
     
     public String validar(String controle) {
         String docInvalido = "Documento invalido";

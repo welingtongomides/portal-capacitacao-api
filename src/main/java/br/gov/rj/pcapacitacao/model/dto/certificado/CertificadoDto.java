@@ -21,6 +21,8 @@ public class CertificadoDto implements Serializable{
 	private static final long serialVersionUID = 1L;
 	
 	private String nomeUsuario;
+	private String subsecretario;
+	private String superintendente;
 	private String tituloCurso;
 	private Integer cargaHoraria;
 	private BigDecimal valorNotaFinal;
