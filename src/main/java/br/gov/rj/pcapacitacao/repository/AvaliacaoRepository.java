@@ -16,7 +16,7 @@ import java.util.Optional;
 @Repository
 public interface AvaliacaoRepository extends JpaRepository<AvaliacaoEntity, Long>, DynamicQueryRepository, DynamicNativeQueryRepository {
 
-    Optional<AvaliacaoEntity> findFirstByNomeIgnoreCase(String nome);
+    Optional<AvaliacaoEntity> findFirstByNomeIgnoreCaseAndModuloId(String nome, Long moduloId);
 
     Page<AvaliacaoEntity> findAllByModuloIdOrderByOrdenacaoAsc(Long idModulo, Pageable pageable);
 
