@@ -100,6 +100,7 @@ public class CertificadoService {
 		certificadoDto.setValorNotaFinal(inscricao.getValorNotaFinal());
 		certificadoDto.setSubsecretario(geradorPDFService.obterNomeSubsecretario());
 		certificadoDto.setSuperintendente(geradorPDFService.obterNomeSuperintendente());
+		certificadoDto.setUrlValidacao(geradorPDFService.getEnderecoValidacao(ENDERECO_VALIDACAO));
 		
 		if(modulos != null && !modulos.isEmpty()) {
 			certificadoDto.setModulos(new ArrayList<String>());
