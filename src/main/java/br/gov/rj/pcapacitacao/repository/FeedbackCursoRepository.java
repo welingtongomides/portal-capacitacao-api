@@ -1,14 +1,14 @@
 package br.gov.rj.pcapacitacao.repository;
 
-import br.com.devsuite.spring.dynamicquery.repository.DynamicNativeQueryRepository;
-import br.com.devsuite.spring.dynamicquery.repository.DynamicQueryRepository;
-import br.gov.rj.pcapacitacao.model.entity.AvaliacaoCursoEntity;
-import br.gov.rj.pcapacitacao.model.entity.FeedbackCursoEntity;
+import java.util.Optional;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
-import java.util.Optional;
+import br.com.devsuite.spring.dynamicquery.repository.DynamicNativeQueryRepository;
+import br.com.devsuite.spring.dynamicquery.repository.DynamicQueryRepository;
+import br.gov.rj.pcapacitacao.model.entity.FeedbackCursoEntity;
 
 @Repository
 public interface FeedbackCursoRepository extends JpaRepository<FeedbackCursoEntity, Long>, DynamicQueryRepository, DynamicNativeQueryRepository {
@@ -24,4 +24,6 @@ public interface FeedbackCursoRepository extends JpaRepository<FeedbackCursoEnti
                 select cc.id_curso from portal_capacitacao.rl_curso_conta cc where cc.id_conta = ?1)
         """, nativeQuery = true)
     Optional<Long> getCountComentarioByInstrutor(Long id);
+
+    Optional<FeedbackCursoEntity> findByInscricaoCursoId(Long inscricaoCursoId);
 }

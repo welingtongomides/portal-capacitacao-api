@@ -1,12 +1,12 @@
 package br.gov.rj.pcapacitacao.model.dto.avaliacao;
 
+import java.util.List;
+
 import br.gov.rj.pcapacitacao.model.dto.inscricao.AvaliacaoAnoItemDto;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
-import java.util.List;
 
 @AllArgsConstructor
 @NoArgsConstructor

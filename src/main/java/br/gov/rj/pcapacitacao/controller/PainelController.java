@@ -1,15 +1,26 @@
 package br.gov.rj.pcapacitacao.controller;
 
+import static org.springframework.http.ResponseEntity.ok;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
 import br.gov.rj.pcapacitacao.exception.ApplicationException;
 import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
 import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
 import br.gov.rj.pcapacitacao.model.dto.comentario.ComentarioFiltroDto;
+import br.gov.rj.pcapacitacao.model.dto.comentario.ComentarioRespDto;
 import br.gov.rj.pcapacitacao.model.dto.comentario.ResumoComentarioRespDto;
 import br.gov.rj.pcapacitacao.model.dto.comentario.TotalComentarioRespDto;
 import br.gov.rj.pcapacitacao.model.dto.inscricao.AvaliacaoAnoItemDto;
 import br.gov.rj.pcapacitacao.model.dto.inscricao.CanceladoFiltroDto;
 import br.gov.rj.pcapacitacao.model.dto.inscricao.CancelamentoRespDto;
-import br.gov.rj.pcapacitacao.model.dto.comentario.ComentarioRespDto;
 import br.gov.rj.pcapacitacao.model.dto.inscricao.PainelAvaliacaoFiltroDto;
 import br.gov.rj.pcapacitacao.model.dto.painel.PainelAdmDto;
 import br.gov.rj.pcapacitacao.model.dto.painel.PainelFiltroDto;
@@ -18,17 +29,6 @@ import br.gov.rj.pcapacitacao.service.InscricaoService;
 import br.gov.rj.pcapacitacao.service.PainelService;
 import jakarta.validation.Valid;
 import lombok.Data;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.repository.query.Param;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
-import java.util.List;
-
-import static org.springframework.http.ResponseEntity.ok;
 
 @RestController
 @RequestMapping("/painel")

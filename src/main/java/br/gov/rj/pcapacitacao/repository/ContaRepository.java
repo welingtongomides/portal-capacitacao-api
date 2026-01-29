@@ -1,10 +1,8 @@
 package br.gov.rj.pcapacitacao.repository;
 
-import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
-import br.gov.rj.pcapacitacao.model.entity.ContaPerfilEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;

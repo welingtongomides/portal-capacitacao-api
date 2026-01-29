@@ -26,7 +26,7 @@ select * from (
                and ((:publicado is null or t.fl_publicado = :publicado))
                and ((:carga is null or tt.qt_carga_horaria <= :carga))
                and ((:maximo is null or tt.qt_carga_horaria > 300))
-             order by t.ds_titulo
+             order by t.nr_ordenacao
     ) t
 )
 where rw >= :rowStart and rw <= :rowEnd

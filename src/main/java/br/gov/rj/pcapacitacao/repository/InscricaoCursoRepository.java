@@ -27,7 +27,6 @@ public interface InscricaoCursoRepository extends JpaRepository<InscricaoCursoEn
     		+ " where ic.dtCancelamento is null\n")
     long totalInscricoes();
     
-    
 
     @Query("select ic from InscricaoCursoEntity ic\n" +
            " where ic.conta.id = :idConta")

@@ -1,7 +1,5 @@
 package br.gov.rj.pcapacitacao.model.dto.comentario;
 
-import br.gov.rj.pcapacitacao.model.enums.TipoNotaAvaliacaoEnum;
-import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Getter;

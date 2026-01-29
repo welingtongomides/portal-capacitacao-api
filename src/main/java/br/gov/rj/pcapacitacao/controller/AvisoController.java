@@ -1,14 +1,7 @@
 package br.gov.rj.pcapacitacao.controller;
 
-import br.gov.rj.pcapacitacao.exception.ApplicationException;
-import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
-import br.gov.rj.pcapacitacao.model.dto.aviso.AvisoFiltroDto;
-import br.gov.rj.pcapacitacao.model.dto.aviso.AvisoItemRespDto;
-import br.gov.rj.pcapacitacao.model.dto.aviso.AvisoReqDto;
-import br.gov.rj.pcapacitacao.model.dto.aviso.AvisoRespDto;
-import br.gov.rj.pcapacitacao.service.AvisoService;
-import jakarta.validation.Valid;
-import lombok.Data;
+import static org.springframework.http.ResponseEntity.ok;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -21,7 +14,15 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import static org.springframework.http.ResponseEntity.ok;
+import br.gov.rj.pcapacitacao.exception.ApplicationException;
+import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
+import br.gov.rj.pcapacitacao.model.dto.aviso.AvisoFiltroDto;
+import br.gov.rj.pcapacitacao.model.dto.aviso.AvisoItemRespDto;
+import br.gov.rj.pcapacitacao.model.dto.aviso.AvisoReqDto;
+import br.gov.rj.pcapacitacao.model.dto.aviso.AvisoRespDto;
+import br.gov.rj.pcapacitacao.service.AvisoService;
+import jakarta.validation.Valid;
+import lombok.Data;
 
 
 @RestController

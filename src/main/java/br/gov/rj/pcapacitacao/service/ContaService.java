@@ -24,7 +24,6 @@ import br.gov.rj.pcapacitacao.model.dto.conta.ContaReqDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.ContaRespDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.TrocaSenhaReqDto;
 import br.gov.rj.pcapacitacao.model.dto.curso.CursoCatalogoDto;
-import br.gov.rj.pcapacitacao.model.dto.curso.CursoRespDto;
 import br.gov.rj.pcapacitacao.model.dto.perfil.PerfilDto;
 import br.gov.rj.pcapacitacao.model.dto.usuario.UsuarioKeyCloakDto;
 import br.gov.rj.pcapacitacao.model.dto.usuario.UsuarioSessaoDto;

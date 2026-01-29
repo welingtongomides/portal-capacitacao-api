@@ -1,28 +1,6 @@
 package br.gov.rj.pcapacitacao.service;
 
-import br.com.devsuite.spring.dynamicquery.parameters.DynamicParameters;
-import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
-import br.gov.rj.pcapacitacao.exception.ApplicationException;
-import br.gov.rj.pcapacitacao.exception.NegocioException;
-import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
-import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.*;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.progresso.*;
-import br.gov.rj.pcapacitacao.model.dto.usuario.UsuarioSessaoDto;
-import br.gov.rj.pcapacitacao.model.entity.*;
-import br.gov.rj.pcapacitacao.model.enums.*;
-import br.gov.rj.pcapacitacao.model.mapper.AulaMapper;
-import br.gov.rj.pcapacitacao.model.mapper.AvaliacaoCursoMapper;
-import br.gov.rj.pcapacitacao.model.mapper.InscricaoCursoMapper;
-import br.gov.rj.pcapacitacao.model.mapper.ModuloMapper;
-import br.gov.rj.pcapacitacao.repository.*;
-import br.gov.rj.pcapacitacao.service.utils.PaginacaoUtils;
-import jakarta.validation.Valid;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
+import static org.apache.commons.lang3.math.NumberUtils.INTEGER_ONE;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
@@ -33,10 +11,91 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
-import static org.apache.commons.lang3.math.NumberUtils.INTEGER_ONE;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+
+import br.com.devsuite.spring.dynamicquery.parameters.DynamicParameters;
+import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
+import br.gov.rj.pcapacitacao.exception.ApplicationException;
+import br.gov.rj.pcapacitacao.exception.NegocioException;
+import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
+import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.AnaliseInscricaoReqDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.AndamentoItemRespDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.AulaCursoRespDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.AvaliacaoCursoRespDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.CanceladoFiltroDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.CancelamentoInscricaoReqDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.CancelamentoRespDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.ContaTurmaReqDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricaoCursoRespDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricaoFiltroDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricaoItemListRespDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricoesReqDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.ItemAnaliseInscricaoReqDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.ItemProgressoDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.ProgressoCursoRespDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.RegistrarAulaReqDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.RegistrarAvaliacaoQuestaoReqDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.RegistrarAvaliacaoQuestaoRespDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.RegistrarAvaliacaoReqDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.RegistrarAvaliacaoRespDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.ResultadoAvaliacaoRespDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.TurmaContasReqDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.progresso.ProgessoModulo;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.progresso.ProgressoAula;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.progresso.ProgressoAulaMaterialApoio;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.progresso.ProgressoAvaliacao;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.progresso.ProgressoCurso;
+import br.gov.rj.pcapacitacao.model.dto.usuario.UsuarioSessaoDto;
+import br.gov.rj.pcapacitacao.model.entity.AndamentoCursoEntity;
+import br.gov.rj.pcapacitacao.model.entity.AulaConteudoEntity;
+import br.gov.rj.pcapacitacao.model.entity.AulaEntity;
+import br.gov.rj.pcapacitacao.model.entity.AvaliacaoCursoEntity;
+import br.gov.rj.pcapacitacao.model.entity.AvaliacaoEntity;
+import br.gov.rj.pcapacitacao.model.entity.AvaliacaoQuestaoEntity;
+import br.gov.rj.pcapacitacao.model.entity.ContaEntity;
+import br.gov.rj.pcapacitacao.model.entity.CursoEntity;
+import br.gov.rj.pcapacitacao.model.entity.FeedbackCursoEntity;
+import br.gov.rj.pcapacitacao.model.entity.InscricaoCursoEntity;
+import br.gov.rj.pcapacitacao.model.entity.ModuloEntity;
+import br.gov.rj.pcapacitacao.model.entity.NumeroInscricaoEntity;
+import br.gov.rj.pcapacitacao.model.entity.QuestaoEntity;
+import br.gov.rj.pcapacitacao.model.entity.TurmaEntity;
+import br.gov.rj.pcapacitacao.model.enums.MotivoCancelamentoEnum;
+import br.gov.rj.pcapacitacao.model.enums.StatusAndamentoCursoEnum;
+import br.gov.rj.pcapacitacao.model.enums.StatusInscricaoCursoEnum;
+import br.gov.rj.pcapacitacao.model.enums.TipoConteudoAulaEnum;
+import br.gov.rj.pcapacitacao.model.enums.TipoInscricaoCursoEnum;
+import br.gov.rj.pcapacitacao.model.mapper.AulaMapper;
+import br.gov.rj.pcapacitacao.model.mapper.AvaliacaoCursoMapper;
+import br.gov.rj.pcapacitacao.model.mapper.InscricaoCursoMapper;
+import br.gov.rj.pcapacitacao.model.mapper.ModuloMapper;
+import br.gov.rj.pcapacitacao.repository.AndamentoCursoRepository;
+import br.gov.rj.pcapacitacao.repository.AulaConteudoRepository;
+import br.gov.rj.pcapacitacao.repository.AulaRepository;
+import br.gov.rj.pcapacitacao.repository.AvaliacaoCursoRepository;
+import br.gov.rj.pcapacitacao.repository.AvaliacaoQuestaoRepository;
+import br.gov.rj.pcapacitacao.repository.AvaliacaoRepository;
+import br.gov.rj.pcapacitacao.repository.ContaRepository;
+import br.gov.rj.pcapacitacao.repository.CursoRepository;
+import br.gov.rj.pcapacitacao.repository.FeedbackCursoRepository;
+import br.gov.rj.pcapacitacao.repository.InscricaoCursoRepository;
+import br.gov.rj.pcapacitacao.repository.ModuloRepository;
+import br.gov.rj.pcapacitacao.repository.NumeroInscricaoRepository;
+import br.gov.rj.pcapacitacao.repository.TurmaRepository;
+import br.gov.rj.pcapacitacao.service.utils.PaginacaoUtils;
+import jakarta.validation.Valid;
+import lombok.AllArgsConstructor;
+import lombok.Data;
 
 @Service
 @AllArgsConstructor
@@ -114,13 +173,9 @@ public class InscricaoService {
         return avaliacaoCursoMapper.toDto(avaliacaoCursoEntityOptional.get());
     }
 
-    public void registrarTentativaAvaliacao(Long inscricaoId, RegistrarTentativaAvaliacaoReqDto request) throws NegocioException, RecursoNaoEncontradoException {
-        if (!inscricaoId.equals(request.getIdInscricao())) {
-            throw new NegocioException(MessageKeyEnum.ID_INVALIDO_URL);
-        }
-
+    public AvaliacaoCursoEntity registrarTentativaAvaliacao(Long inscricaoId, Long idAvaliacao) throws NegocioException, RecursoNaoEncontradoException {
         InscricaoCursoEntity inscricao = inscricaoCursoRepository.findById(inscricaoId).orElseThrow(RecursoNaoEncontradoException::new);
-        AvaliacaoEntity avaliacao = avaliacaoRepository.findById(request.getIdAvaliacao()).orElseThrow(RecursoNaoEncontradoException::new);
+        AvaliacaoEntity avaliacao = avaliacaoRepository.findById(idAvaliacao).orElseThrow(RecursoNaoEncontradoException::new);
 
         Optional<AvaliacaoCursoEntity> avaliacaoCursoEntityOptional =
                 avaliacaoCursoRepository.findByInscricaoCursoIdAndAvaliacaoId(inscricao.getId(), avaliacao.getId());
@@ -129,6 +184,7 @@ public class InscricaoService {
         if (avaliacaoCursoEntityOptional.isEmpty()) {
             AvaliacaoCursoEntity avaliacaoCursoEntity = buildPrimeiraAvalicaoCursoEntity(avaliacao, inscricao);
             avaliacaoCursoRepository.save(avaliacaoCursoEntity);
+            return avaliacaoCursoEntity;
         } else { //nova tentativa
 
             AvaliacaoCursoEntity avaliacaoCursoEntity = avaliacaoCursoEntityOptional.get();
@@ -143,8 +199,9 @@ public class InscricaoService {
                     avaliacaoCursoEntity.getNumeroTentativas() + 1 : INTEGER_ONE);
             avaliacaoCursoEntity.setValorNota(BigDecimal.ZERO);
             avaliacaoCursoRepository.save(avaliacaoCursoEntity);
-        }
 
+            return avaliacaoCursoEntity;
+        }
     }
 
     private AvaliacaoCursoEntity buildPrimeiraAvalicaoCursoEntity(AvaliacaoEntity avaliacao, InscricaoCursoEntity inscricao) {
@@ -165,15 +222,7 @@ public class InscricaoService {
         AvaliacaoEntity avaliacao = avaliacaoRepository.findById(request.getIdAvaliacao()).orElseThrow(RecursoNaoEncontradoException::new);
         RegistrarAvaliacaoRespDto response = new RegistrarAvaliacaoRespDto(avaliacao.getId(), inscricao.getId());
 
-        Optional<AvaliacaoCursoEntity> avaliacaoCursoEntityOptional =
-                avaliacaoCursoRepository.findByInscricaoCursoIdAndAvaliacaoId(inscricao.getId(), avaliacao.getId());
-
-        //Regra para aluno já aprovado na avaliação
-        if (avaliacaoCursoEntityOptional.isPresent()) {
-            if (avaliacaoCursoEntityOptional.get().getConcluido()) {
-                throw new NegocioException(MessageKeyEnum.MSG063);
-            }
-        }
+        AvaliacaoCursoEntity avaliacaoCursoEntity = registrarTentativaAvaliacao(request.getIdInscricao(), request.getIdAvaliacao());
 
         //cria um mapa com as respostas do aluno
         Map<Long, RegistrarAvaliacaoQuestaoReqDto> respostasDoAluno =
@@ -184,57 +233,91 @@ public class InscricaoService {
                                 r -> r
                         ));
 
-        //primeira avaliação
-        if (avaliacaoCursoEntityOptional.isEmpty()) {
-            AvaliacaoCursoEntity avaliacaoCursoEntity = buildPrimeiraAvalicaoCursoEntity(avaliacao, inscricao);
-            avaliacaoCursoRepository.save(avaliacaoCursoEntity);
+        List<AvaliacaoQuestaoEntity> questoesRespondidas = avaliacaoQuestaoRepository.findAllByAvaliacaoCursoId(avaliacaoCursoEntity.getId());
 
+        //verifica se já tem questões respondidas
+        if (questoesRespondidas.isEmpty()) {//nenhuma questão respondida
             List<QuestaoEntity> questoes = avaliacao.getQuestoes();
             for (QuestaoEntity questao : questoes) {
 
                 RegistrarAvaliacaoQuestaoReqDto respostaAluno = respostasDoAluno.get(questao.getId());
-
                 AvaliacaoQuestaoEntity avaliacaoQuestaoEntity =
                         buildAvaliacaoQuestao(questao, avaliacaoCursoEntity, respostaAluno);
                 buildRespostaRegistrarAvaliacao(avaliacaoQuestaoEntity, response);
                 avaliacaoQuestaoRepository.save(avaliacaoQuestaoEntity);
             }
+        } else {//atualiza as questoes respondidas
+            for (AvaliacaoQuestaoEntity questaoRespondida : questoesRespondidas) {
+                QuestaoEntity questao = questaoRespondida.getQuestao();
+                RegistrarAvaliacaoQuestaoReqDto respostaAluno = respostasDoAluno.get(questao.getId());
 
-        } else { //nova tentativa
-            AvaliacaoCursoEntity avaliacaoCursoEntity = avaliacaoCursoEntityOptional.get();
-            List<AvaliacaoQuestaoEntity> questoesRespondidas = avaliacaoQuestaoRepository.findAllByAvaliacaoCursoId(avaliacaoCursoEntity.getId());
-
-            //verifica se já tem questões respondidas
-            if (questoesRespondidas.isEmpty()) {//nenhuma questão respondida
-                List<QuestaoEntity> questoes = avaliacao.getQuestoes();
-                for (QuestaoEntity questao : questoes) {
-
-                    RegistrarAvaliacaoQuestaoReqDto respostaAluno = respostasDoAluno.get(questao.getId());
-                    AvaliacaoQuestaoEntity avaliacaoQuestaoEntity =
-                            buildAvaliacaoQuestao(questao, avaliacaoCursoEntity, respostaAluno);
-                    buildRespostaRegistrarAvaliacao(avaliacaoQuestaoEntity, response);
-                    avaliacaoQuestaoRepository.save(avaliacaoQuestaoEntity);
+                //verifica se acertou a resposta
+                if (respostaAluno.getResposta().equals(questao.getResposta())) {
+                    questaoRespondida.setValorNota(questao.getValorNota());
+                } else {
+                    questaoRespondida.setValorNota(BigDecimal.ZERO);
                 }
-            } else {//atualiza as questoes respondidas
-                for (AvaliacaoQuestaoEntity questaoRespondida : questoesRespondidas) {
-                    QuestaoEntity questao = questaoRespondida.getQuestao();
-                    RegistrarAvaliacaoQuestaoReqDto respostaAluno = respostasDoAluno.get(questao.getId());
-
-                    //verifica se acertou a resposta
-                    if (respostaAluno.getResposta().equals(questao.getResposta())) {
-                        questaoRespondida.setValorNota(questao.getValorNota());
-                    } else {
-                        questaoRespondida.setValorNota(BigDecimal.ZERO);
-                    }
-                    buildRespostaRegistrarAvaliacao(questaoRespondida, response);
-                    avaliacaoQuestaoRepository.save(questaoRespondida);
-                }
+                buildRespostaRegistrarAvaliacao(questaoRespondida, response);
+                avaliacaoQuestaoRepository.save(questaoRespondida);
             }
         }
 
         registraNotaAvaliacao(inscricao, avaliacao);
-
+        verificaSeConcluiuTodasAsAvaliacoes(inscricao);
         return response;
+    }
+
+    public BigDecimal somaNotaMaximaDeUmCurso(Long cursoId){
+        //Módulos do curso
+        List<ModuloEntity> modulos = moduloRepository.buscarModulosPublicados(cursoId);
+        List<Long> idsModulos = modulos.stream()
+                .map(ModuloEntity::getId)
+                .toList();
+
+        //Avaliações dos módulos
+        List<AvaliacaoEntity> todasAsAvaliacoesDoCurso =
+                avaliacaoRepository.buscarAvaliacoesPublicadasPorModulos(idsModulos);
+        List<QuestaoEntity> questoes = new ArrayList<>();
+        for (AvaliacaoEntity ava : todasAsAvaliacoesDoCurso){
+            questoes.addAll(ava.getQuestoes());
+        }
+
+        return questoes.stream()
+                .map(QuestaoEntity::getValorNota)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    private void verificaSeConcluiuTodasAsAvaliacoes(InscricaoCursoEntity inscricao) {
+        CursoEntity curso = inscricao.getTurma().getCurso();
+
+        //Módulos do curso
+        List<ModuloEntity> modulos = moduloRepository.buscarModulosPublicados(curso.getId());
+        List<Long> idsModulos = modulos.stream()
+                .map(ModuloEntity::getId)
+                .toList();
+
+        //Avaliações dos módulos
+        List<AvaliacaoEntity> todasAsAvaliacoesDoCurso =
+                avaliacaoRepository.buscarAvaliacoesPublicadasPorModulos(idsModulos);
+
+        BigDecimal notaMaximaCurso = somaNotaMaximaDeUmCurso(curso.getId());
+
+        List<AvaliacaoCursoEntity> avaliacoesRealizadas = avaliacaoCursoRepository.findByInscricaoCursoId(inscricao.getId());
+
+        //se ele fez todas as avaliações do curso, então atualiza a nota em inscricao_curso
+        if (todasAsAvaliacoesDoCurso.size() == avaliacoesRealizadas.size()) {
+
+            BigDecimal somaDeTodasAsNotasQueOAlunoRealizou = avaliacoesRealizadas.stream()
+                    .map(AvaliacaoCursoEntity::getValorNota)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+            BigDecimal result = somaDeTodasAsNotasQueOAlunoRealizou.divide(notaMaximaCurso, 2, RoundingMode.HALF_UP);
+            BigDecimal mediaFinal = result.multiply(new BigDecimal(100));
+
+            inscricao.setValorNotaFinal(mediaFinal);
+            inscricaoCursoRepository.save(inscricao);
+        }
+
     }
 
     private void buildRespostaRegistrarAvaliacao(AvaliacaoQuestaoEntity avaliacaoQuestaoEntity,
@@ -258,26 +341,10 @@ public class InscricaoService {
             notaFinal = questoesRespondidas.stream().map(AvaliacaoQuestaoEntity::getValorNota).reduce(BigDecimal.ZERO, BigDecimal::add);
             avaliacaoCursoEntity.setValorNota(notaFinal);
 
-            //verifica se o aluno atingiu o percentual minimo de aprovação
-            boolean aprovado = aprovadoAvalicao(notaFinal, avaliacao);
-            avaliacaoCursoEntity.setConcluido(aprovado);
-
             avaliacaoCursoRepository.save(avaliacaoCursoEntity);
         }
     }
 
-    private boolean aprovadoAvalicao(BigDecimal notaFinal, AvaliacaoEntity avaliacao) {
-
-        List<QuestaoEntity> questoes = avaliacao.getQuestoes();
-
-        BigDecimal valorTotal = questoes.stream()
-                .map(QuestaoEntity::getValorNota)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-
-        BigDecimal notaMinima = valorTotal.multiply(PECENTUAL_MINIMO_DE_APROVACAO_AVALIACAO);
-
-        return notaFinal.compareTo(notaMinima) >= 0;
-    }
 
     private static AvaliacaoQuestaoEntity buildAvaliacaoQuestao(QuestaoEntity questao, AvaliacaoCursoEntity avaliacaoCursoEntity, RegistrarAvaliacaoQuestaoReqDto respostaAluno) {
         AvaliacaoQuestaoEntity avaliacaoQuestaoEntity = new AvaliacaoQuestaoEntity();
@@ -591,8 +658,8 @@ public class InscricaoService {
 
         ProgressoCursoRespDto dto = obterProgressoCurso(idInscricao);
         boolean progressoOk = dto.getPercentProgresso() >= PROGRESSO_CEM_POR_CENTO;
-        boolean notaOk = inscricao.getValorNotaFinal().compareTo(new BigDecimal(PROGRESSO_SETENTA_POR_CENTO)) >= 0;
-        FeedbackCursoEntity feedback = feedbackCursoRepository.findById(idInscricao).orElse(null);
+        boolean notaOk = inscricao.getValorNotaFinal() != null && inscricao.getValorNotaFinal().compareTo(new BigDecimal(PROGRESSO_SETENTA_POR_CENTO)) >= 0;
+        FeedbackCursoEntity feedback = feedbackCursoRepository.findByInscricaoCursoId(idInscricao).orElse(null);
         boolean feedbackOk = feedback != null;
 
         return progressoOk && notaOk && feedbackOk;
@@ -608,8 +675,8 @@ public class InscricaoService {
 
     public Boolean obterAvaliacaoHabilitado(Long idInscricao) throws RecursoNaoEncontradoException {
         ProgressoCursoRespDto dto = obterProgressoCurso(idInscricao);
-        return  dto.getPercentProgresso() >= PROGRESSO_CEM_POR_CENTO &&
-                dto.getQtAvaliacaoPrevista() >= dto.getQtAvaliacaoRealizada();
+        return dto.getPercentProgresso() >= PROGRESSO_CEM_POR_CENTO &&
+                dto.getQtAvaliacaoPrevista() >= dto.getQtAvaliacaoRealizada() && !dto.getRespondeuAvaliacao();
     }
 
     public Boolean obterCursoAbandonado(Long id) throws RecursoNaoEncontradoException {
@@ -644,7 +711,7 @@ public class InscricaoService {
             result = value.doubleValue();
         }
 
-        Optional<FeedbackCursoEntity> op = feedbackCursoRepository.findById(idInscricao);
+        Optional<FeedbackCursoEntity> op = feedbackCursoRepository.findByInscricaoCursoId(idInscricao);
         dto.setRespondeuAvaliacao(op.isPresent());
 
         BigDecimal notaFinal = obterNotaFinal(idInscricao);
@@ -657,14 +724,13 @@ public class InscricaoService {
         dto.setDataInscricao(entity.getDataInscricao().toLocalDate());
         dto.setDataTerminoCurso(entity.getTurma().getDataFimTurma());
         dto.setQtAvaliacaoPrevista(prgs.getQtAvaliacaoPrevista());
-        dto.setRespondeuAvaliacao(dto.getQtAvaliacaoRealizada().equals(dto.getQtAvaliacaoPrevista()));
 
         return dto;
     }
 
     private BigDecimal obterNotaFinal(Long idInscricao) {
         Optional<InscricaoCursoEntity> inscricaoOptional = inscricaoCursoRepository.findById(idInscricao);
-        if(inscricaoOptional.isEmpty()) {
+        if (inscricaoOptional.isEmpty()) {
             return new BigDecimal(BigInteger.ZERO);
         }
 
@@ -674,10 +740,11 @@ public class InscricaoService {
         List<Long> idsModulos = modulos.stream()
                 .map(ModuloEntity::getId)
                 .toList();
+
         //Avaliações dos módulos
         List<AvaliacaoEntity> avaliacoes =
                 avaliacaoRepository.buscarAvaliacoesPublicadasPorModulos(idsModulos);
-        if(avaliacoes.isEmpty()) {
+        if (avaliacoes.isEmpty()) {
             return new BigDecimal(BigInteger.ZERO);
         }
 
@@ -894,7 +961,6 @@ public class InscricaoService {
 
         AvaliacaoCursoEntity avaliacaoCursoEntity = avaliacoesConcluidas.get(avaliacao.getId());
         if (avaliacaoCursoEntity != null) {
-            ap.setAprovado(avaliacaoCursoEntity.getConcluido());
             ap.setNotaCalculada(avaliacaoCursoEntity.getValorNota());
         }
 
