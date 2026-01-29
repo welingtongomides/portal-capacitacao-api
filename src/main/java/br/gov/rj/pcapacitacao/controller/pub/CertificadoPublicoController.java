@@ -15,7 +15,7 @@ import lombok.Data;
 @Data
 public class CertificadoPublicoController {
     @Autowired
-    CertificadoService certificadoService;
+    private CertificadoService certificadoService;
 
     @GetMapping("/validar/{controle}")
     public ResponseEntity<Boolean> validar(@PathVariable("controle") String controle) {

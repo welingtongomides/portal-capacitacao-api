@@ -18,13 +18,11 @@ import br.gov.rj.pcapacitacao.exception.NegocioException;
 import br.gov.rj.pcapacitacao.model.dto.certificado.CertificadoDto;
 import br.gov.rj.pcapacitacao.model.dto.curso.MeusCertificadosReqDto;
 import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricaoItemListRespDto;
-import br.gov.rj.pcapacitacao.model.dto.parametros.ParametroRespDto;
 import br.gov.rj.pcapacitacao.model.entity.ContaEntity;
 import br.gov.rj.pcapacitacao.model.entity.CursoEntity;
 import br.gov.rj.pcapacitacao.model.entity.InscricaoCursoEntity;
 import br.gov.rj.pcapacitacao.model.entity.ModuloEntity;
 import br.gov.rj.pcapacitacao.model.enums.StatusAndamentoCursoEnum;
-import br.gov.rj.pcapacitacao.model.enums.TipoStatusPerfilEnum;
 import br.gov.rj.pcapacitacao.model.mapper.InscricaoCursoMapper;
 import br.gov.rj.pcapacitacao.repository.InscricaoCursoRepository;
 import br.gov.rj.pcapacitacao.repository.ModuloRepository;
@@ -135,11 +133,7 @@ public class CertificadoService {
     		throw new NegocioException(MessageKeyEnum.MSG070);
     	}
     }
-	
-    public ByteArrayResource obter(Long id) {
-        return null;
-    } 
-       
+
     public Boolean validar(String controle) {
         InscricaoCursoEntity inscricao = inscricaoCursoRepository.findByNuControle(controle);
         if (inscricao == null) {

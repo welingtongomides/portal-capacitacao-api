@@ -26,16 +26,11 @@ import lombok.Data;
 @Data
 public class CertificadoController {
     @Autowired
-    CertificadoService certificadoService;
+    private CertificadoService certificadoService;
 
     @PostMapping("/gerar/{id}")
     public ResponseEntity<Resource> gerar(@PathVariable Long id) throws Exception {
         return montarResource(certificadoService.gerarCertificado(id));
-    }
-
-    @GetMapping("/obter/{id}")
-    public ResponseEntity<Resource> obter(@PathVariable Long id) throws NegocioException {
-        return montarResource(certificadoService.obter(id));
     }
 
     @GetMapping("/meus-certificados")
