@@ -80,7 +80,7 @@ public class AvaliacaoService {
 
     private void validaAvaliacaoExisteMesmoNome(AvaliacaoReqDto request) throws NegocioException {
 
-        Optional<AvaliacaoEntity> firstByNomeIgnoreCase = repository.findFirstByNomeIgnoreCase(request.getNome());
+        Optional<AvaliacaoEntity> firstByNomeIgnoreCase = repository.findFirstByNomeIgnoreCaseAndModuloId(request.getNome(), request.getIdModulo());
         if (firstByNomeIgnoreCase.isPresent()) {
             throw new NegocioException(MessageKeyEnum.MSG045);
         }
