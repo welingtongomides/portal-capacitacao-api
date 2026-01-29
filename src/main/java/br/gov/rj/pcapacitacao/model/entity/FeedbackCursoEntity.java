@@ -51,12 +51,11 @@ public class FeedbackCursoEntity {
     @Column(name = "DS_AVALIACAO", length = 1000)
     private String descricao;
 
+    @Column(name = "VL_NOTA")
+    private BigDecimal valorNota;
+
     @OneToMany(cascade = CascadeType.ALL, mappedBy = "feedbackCurso")
     private List<FeedbackNotaEntity> notas;
-
-    @Transient
-    @Getter(AccessLevel.NONE)
-    private BigDecimal valorNota;
 
     public BigDecimal getValorNota() {
         if (notas == null) {
