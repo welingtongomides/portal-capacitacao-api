@@ -1,119 +1,154 @@
 package br.gov.rj.pcapacitacao.service;
 
+import java.io.ByteArrayOutputStream;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.stereotype.Service;
+import org.springframework.ui.freemarker.FreeMarkerTemplateUtils;
+import org.xhtmlrenderer.pdf.ITextRenderer;
+
 import br.com.devsuite.spring.dynamicquery.parameters.DynamicParameters;
-import br.gov.rj.pcapacitacao.PortalCapacitacaoApiApplication;
 import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
-import br.gov.rj.pcapacitacao.exception.ApplicationException;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
-import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
-import br.gov.rj.pcapacitacao.model.dto.certificado.CertificadoValidadoRespDto;
+import br.gov.rj.pcapacitacao.model.dto.certificado.CertificadoDto;
 import br.gov.rj.pcapacitacao.model.dto.curso.MeusCertificadosReqDto;
 import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricaoItemListRespDto;
-import br.gov.rj.pcapacitacao.model.dto.usuario.UsuarioSessaoDto;
+import br.gov.rj.pcapacitacao.model.dto.parametros.ParametroRespDto;
+import br.gov.rj.pcapacitacao.model.entity.ContaEntity;
 import br.gov.rj.pcapacitacao.model.entity.CursoEntity;
 import br.gov.rj.pcapacitacao.model.entity.InscricaoCursoEntity;
 import br.gov.rj.pcapacitacao.model.entity.ModuloEntity;
-import br.gov.rj.pcapacitacao.model.enums.StatusAndamentoCursoEnum;
 import br.gov.rj.pcapacitacao.model.mapper.InscricaoCursoMapper;
-import br.gov.rj.pcapacitacao.repository.ContaRepository;
 import br.gov.rj.pcapacitacao.repository.InscricaoCursoRepository;
 import br.gov.rj.pcapacitacao.repository.ModuloRepository;
-import br.gov.rj.pcapacitacao.service.utils.PaginacaoUtils;
-import lombok.AllArgsConstructor;
+import br.gov.rj.pcapacitacao.service.utils.GeradorQRCodeUtil;
+import freemarker.template.Configuration;
+import freemarker.template.Template;
 import lombok.Data;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.SpringApplication;
-import org.springframework.context.ConfigurableApplicationContext;
-import org.springframework.core.env.Environment;
-import org.springframework.stereotype.Service;
-
-import java.net.InetAddress;
-import java.time.LocalDateTime;
-import java.util.List;
+import lombok.RequiredArgsConstructor;
 
 @Service
-@AllArgsConstructor
+@RequiredArgsConstructor
 @Data
 public class CertificadoService {
-    private InscricaoService inscricaoService;
-    private QrCodeService qrCodeService;
-    private ModuloRepository moduloRepository;
-    private InscricaoCursoMapper mapper;
+    
+	private final Configuration freemarkerConfig;
+	private final InscricaoCursoRepository inscricaoCursoRepository;
+	private final ModuloRepository moduloRepository;
+	private final ParametroService parametroService;
+	private final GeradorPDFService geradorPDFService;
+	private final InscricaoCursoMapper mapper;
+	
+	public static final String TEMPLATE_CERTIFICADO_FRENTE = "template/certificadoFrente.html"; 
+	public static final String TEMPLATE_CERTIFICADO_VERSO = "template/certificadoVerso.html"; 
+	public static final String ENDERECO_VALIDACAO= "/documento/validar"; 
+	public static final String PARAMETRO_SUBSECRETARIO = "SUBSECRETARIO"; 
+	public static final String PARAMETRO_SUPERITENDENTE = "SUPERITENDENTE"; 
+	
+	public ByteArrayResource gerarCertificado(Long idInscricao) throws Exception {
+        String templateHtmlFrente = geradorPDFService.templateToString(TEMPLATE_CERTIFICADO_FRENTE);
+        String templateHtmlVerso = geradorPDFService.templateToString(TEMPLATE_CERTIFICADO_VERSO);
 
-    InscricaoCursoRepository inscricaoCursoRepository;
-    ContaRepository contaRepository;
+        CertificadoDto certificadoDto =  gerarCertificadoDto(idInscricao);
+        Map<String, Object> model = new HashMap<>();
+        model.put("certificado", certificadoDto);
 
-    public byte[] gerar(Long id) throws NegocioException, ApplicationException {
-        InscricaoCursoEntity inscricao = inscricaoCursoRepository.findById(id).orElseThrow(() -> new NegocioException(MessageKeyEnum.MSG061));
+        Template templateFrente = new Template("FrenteCertificado", templateHtmlFrente, freemarkerConfig);
+        String conteudoHtmlFrente = FreeMarkerTemplateUtils.processTemplateIntoString(templateFrente, model);
 
-        if (!inscricaoService.obterCertificadoHabilitado(id)) {
-            throw new ApplicationException("Certificado nao pode ser emitido");
-        }
-
-        String enderecoValidacao = getEnderecoValidacao();
-        String codigoControle = "RORORORORZLFADLLADLDLSLÇ";
-
-        CursoEntity curso = inscricao.getTurma().getCurso();
-        List<ModuloEntity> modulos = moduloRepository.buscarModulosPublicados(curso.getId());
-
-        try {
-            byte[] qrCodeBytes = qrCodeService.generateQrCode(enderecoValidacao, 150, 150);
-        } catch (Exception e) {
-            throw new ApplicationException("Falha ao gerar certificado");
-        }
-
-        inscricao.setNumeroControle(codigoControle);
-
-        inscricao = inscricaoCursoRepository.save(inscricao);
+        Template templateVerso = new Template("VersoCertificado", templateHtmlVerso, freemarkerConfig);
+        String conteudoHtmlVerso = FreeMarkerTemplateUtils.processTemplateIntoString(templateVerso, model);
         
-        return null;
-    }
+        try (ByteArrayOutputStream outputStream = new ByteArrayOutputStream()) {
+            ITextRenderer renderer = new ITextRenderer();
 
-    private String getEnderecoValidacao() throws ApplicationException {
-        ConfigurableApplicationContext ctx = SpringApplication.run(PortalCapacitacaoApiApplication.class, null);
-        Environment env = ctx.getEnvironment();
-        String enderecoValidacao;
+            renderer.setDocumentFromString(conteudoHtmlFrente, null);
+            renderer.layout();
+            renderer.createPDF(outputStream, false); 
 
-        try {
-            enderecoValidacao = String.format("%s%s%s",
-                    env.getProperty("server.web.app-url"),
-                    env.getProperty("server.web.app-context"),
-                    "/documento/validar");
-        } catch (Exception e) {
-            throw new ApplicationException("Falha ao gerar certificado");
+            renderer.setDocumentFromString(conteudoHtmlVerso, null);
+            renderer.layout();
+            renderer.writeNextDocument(); 
+
+            renderer.finishPDF();
+  
+            return new ByteArrayResource(outputStream.toByteArray());
         }
+    }  
+  
+	private CertificadoDto gerarCertificadoDto(Long idInscricao) throws Exception {
+		CertificadoDto certificadoDto = new CertificadoDto();
 
-        return enderecoValidacao;
-    }
+		InscricaoCursoEntity inscricao = inscricaoCursoRepository.findById(idInscricao).orElseThrow(() -> new NegocioException(MessageKeyEnum.MSG061));
+		ContaEntity conta = inscricao.getConta(); 
+		CursoEntity curso = inscricao.getTurma().getCurso();
+		List<ModuloEntity> modulos = moduloRepository.buscarModulosPublicados(curso.getId());
+		
+		certificadoDto.setNomeUsuario(conta.getNomeUsuario());
+		certificadoDto.setCargaHoraria(curso.getCargaHoraria());
+		certificadoDto.setTituloCurso(curso.getTituloCurso());
 
-    public byte[] obter(Long id) throws NegocioException {
-        InscricaoCursoEntity inscricao = inscricaoCursoRepository.findById(id).orElseThrow(() -> new NegocioException(MessageKeyEnum.MSG061));
-
+		certificadoDto.setDataConclusao(inscricao.getDataConclusao());
+		certificadoDto.setDataInicio(inscricao.getDataInicio());
+		certificadoDto.setValorNotaFinal(inscricao.getValorNotaFinal());
+		certificadoDto.setSubsecretario(obterNomeSubsecretario());
+		certificadoDto.setSuperintendente(obterNomeSuperintendente());
+		
+		if(modulos != null && !modulos.isEmpty()) {
+			certificadoDto.setModulos(new ArrayList<String>());
+			modulos.stream().forEach(modulo -> {
+				certificadoDto.getModulos().add(modulo.getTitulo().toUpperCase());
+			});
+		}
+		
+		String numeroControle = geradorPDFService.gerarNumeroControle();
+		String enderecoValidacao = geradorPDFService.getEnderecoValidacaoComNumeroControle(ENDERECO_VALIDACAO,numeroControle);
+		String qrCode = GeradorQRCodeUtil.gerarQRCodeBase64(enderecoValidacao);
+		certificadoDto.setQrCode(qrCode);
+		certificadoDto.setNumeroControle(numeroControle);
+		
+		return certificadoDto;
+	}
+    
+    public ByteArrayResource obter(Long id) {
         return null;
+    } 
+    
+    private String obterNomeSubsecretario() {
+    	ParametroRespDto  parametroRespDto = null;
+    	try {
+			parametroRespDto =  parametroService.obter(PARAMETRO_SUBSECRETARIO);
+		} catch (NegocioException e) {
+			return " ";
+		}
+    	return parametroRespDto.getValor().toUpperCase();
     }
-
-    public CertificadoValidadoRespDto validar(String controle) {
-        String docInvalido = "Documento invalido ou não encontrado";
-        CertificadoValidadoRespDto dto = new CertificadoValidadoRespDto();
-
+    
+    private String obterNomeSuperintendente() {
+    	ParametroRespDto  parametroRespDto = null;
+    	try {
+			parametroRespDto =  parametroService.obter(PARAMETRO_SUPERITENDENTE);
+		} catch (NegocioException e) {
+			return " ";
+		}
+    	return parametroRespDto.getValor().toUpperCase();
+    	
+    }
+    
+    public Boolean validar(String controle) {
         InscricaoCursoEntity inscricao = inscricaoCursoRepository.findByNuControle(controle);
-
         if (inscricao == null) {
-            dto.setResult(docInvalido);
-            return dto;
+            return true;
         }
 
-        try {
-            dto.setCertificado(obter(inscricao.getId()));
-        } catch (Exception e) {
-            dto.setResult("Falha ao obter certificado");
-            return dto;
-        }
-
-        dto.setResult("Documento válido");
-        return dto;
+        return false;
     }
 
+    
     public List<InscricaoItemListRespDto> obterMeusCertificados(MeusCertificadosReqDto dto) {
         DynamicParameters parameters = DynamicParameters.get();
 
@@ -124,4 +159,6 @@ public class CertificadoService {
 
         return itens;
     }
-}
+
+    
+}    

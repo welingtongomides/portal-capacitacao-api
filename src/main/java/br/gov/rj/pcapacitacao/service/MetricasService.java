@@ -1,22 +1,17 @@
 package br.gov.rj.pcapacitacao.service;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+
 import br.gov.rj.pcapacitacao.model.dto.metricas.MetricasAdminRespDto;
 import br.gov.rj.pcapacitacao.model.dto.metricas.MetricasAlunoRespDto;
 import br.gov.rj.pcapacitacao.model.dto.metricas.MetricasInstrutorRespDto;
 import br.gov.rj.pcapacitacao.model.enums.StatusAndamentoCursoEnum;
 import br.gov.rj.pcapacitacao.model.enums.StatusInscricaoCursoEnum;
-import br.gov.rj.pcapacitacao.model.mapper.AulaConteudoMapper;
-import br.gov.rj.pcapacitacao.model.mapper.AulaMapper;
-import br.gov.rj.pcapacitacao.repository.AulaConteudoRepository;
-import br.gov.rj.pcapacitacao.repository.AulaRepository;
 import br.gov.rj.pcapacitacao.repository.InscricaoCursoRepository;
-import br.gov.rj.pcapacitacao.repository.ModuloRepository;
 import lombok.AllArgsConstructor;
 import lombok.Data;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.stereotype.Service;
 
 @Service
 @AllArgsConstructor

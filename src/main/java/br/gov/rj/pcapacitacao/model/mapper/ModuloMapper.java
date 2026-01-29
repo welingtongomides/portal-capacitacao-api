@@ -1,9 +1,7 @@
 package br.gov.rj.pcapacitacao.model.mapper;
 
-import br.gov.rj.pcapacitacao.model.dto.modulo.ModuloItemRespDto;
-import br.gov.rj.pcapacitacao.model.dto.modulo.ModuloReqDto;
-import br.gov.rj.pcapacitacao.model.dto.modulo.ModuloRespDto;
-import br.gov.rj.pcapacitacao.model.entity.ModuloEntity;
+import java.util.List;
+
 import org.mapstruct.IterableMapping;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -11,7 +9,10 @@ import org.mapstruct.MappingTarget;
 import org.mapstruct.Named;
 import org.mapstruct.ReportingPolicy;
 
-import java.util.List;
+import br.gov.rj.pcapacitacao.model.dto.modulo.ModuloItemRespDto;
+import br.gov.rj.pcapacitacao.model.dto.modulo.ModuloReqDto;
+import br.gov.rj.pcapacitacao.model.dto.modulo.ModuloRespDto;
+import br.gov.rj.pcapacitacao.model.entity.ModuloEntity;
 
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface ModuloMapper extends BaseGenericObjectMapper {

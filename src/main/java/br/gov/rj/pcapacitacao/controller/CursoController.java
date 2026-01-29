@@ -2,7 +2,6 @@ package br.gov.rj.pcapacitacao.controller;
 
 import java.util.List;
 
-import br.gov.rj.pcapacitacao.model.dto.comentario.ComentarioReqDto;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -19,6 +18,7 @@ import br.gov.rj.pcapacitacao.exception.ApplicationException;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
 import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
 import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
+import br.gov.rj.pcapacitacao.model.dto.comentario.ComentarioReqDto;
 import br.gov.rj.pcapacitacao.model.dto.curso.CursoFiltroDto;
 import br.gov.rj.pcapacitacao.model.dto.curso.CursoItemRespDto;
 import br.gov.rj.pcapacitacao.model.dto.curso.CursoItemTrilhaRespDto;

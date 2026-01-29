@@ -196,7 +196,6 @@ public class ContaPerfilService {
 					item.setPerfil(perfilKeycloakService.consultarNomePerfil(item.getIdKeyCloak()));
 				}
 			}
-
 		}
 
 		pageMap.setContent(itens);
