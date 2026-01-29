@@ -1,5 +1,6 @@
 package br.gov.rj.pcapacitacao.model.dto.inscricao;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 import lombok.AllArgsConstructor;
@@ -16,6 +17,7 @@ public class InscricaoItemListRespDto {
     private Long idTurma;
     private Long andamento;
     private Integer statusInscricao;
+    private BigDecimal avaliacao;
     private Long idCurso;
     private String tituloCurso;
     private Long cargaHoraria;
