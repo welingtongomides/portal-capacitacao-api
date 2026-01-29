@@ -27,6 +27,7 @@ import com.google.zxing.qrcode.QRCodeWriter;
 import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
 import br.gov.rj.pcapacitacao.model.dto.certificado.CertificadoDto;
+import br.gov.rj.pcapacitacao.model.dto.parametros.ParametroRespDto;
 import br.gov.rj.pcapacitacao.model.entity.ContaEntity;
 import br.gov.rj.pcapacitacao.model.entity.CursoEntity;
 import br.gov.rj.pcapacitacao.model.entity.InscricaoCursoEntity;
@@ -53,9 +54,12 @@ public class CertificadoService {
 	private final ResourceLoader resourceLoader;
 	private final InscricaoCursoRepository inscricaoCursoRepository;
 	private final ModuloRepository moduloRepository;
+	private final ParametroService parametroService;
 
 	public static final String TEMPLATE_CERTIFICADO_FRENTE = "template/frente.html"; 
 	public static final String TEMPLATE_CERTIFICADO_VERSO = "template/verso.html"; 
+	public static final String PARAMETRO_SUBSECRETARIO = "SUBSECRETARIO"; 
+	public static final String PARAMETRO_SUPERITENDENTE = "SUPERITENDENTE"; 
 	
 	public ByteArrayResource gerarCertificado(Long idInscricao) throws Exception {
         String templateHtmlFrente = templateToString(TEMPLATE_CERTIFICADO_FRENTE);
@@ -158,12 +162,24 @@ public class CertificadoService {
     
     //TODO: recuperar da tabela de parametros
     private String obterNomeSubsecretario() {
-    	return "ALEXANDRE MENDES MEYOHAS";
+    	ParametroRespDto  parametroRespDto = null;
+    	try {
+			parametroRespDto =  parametroService.obter(PARAMETRO_SUBSECRETARIO);
+		} catch (NegocioException e) {
+			return "ALEXANDRE MENDES MEYOHAS";
+		}
+    	return parametroRespDto.getValor().toUpperCase();
     }
     
   //TODO: recuperar da tabela de parametros
     private String obterNomeSuperintendente() {
-    	return "VIVIANE ALVES SIMÕES";
+    	ParametroRespDto  parametroRespDto = null;
+    	try {
+			parametroRespDto =  parametroService.obter(PARAMETRO_SUPERITENDENTE);
+		} catch (NegocioException e) {
+			return "VIVIANE ALVES SIMÕES";
+		}
+    	return parametroRespDto.getValor().toUpperCase();
     	
     }
     
