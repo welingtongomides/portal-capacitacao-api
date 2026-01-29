@@ -224,6 +224,11 @@ public enum MessageKeyEnum {
 	MSG064("MSG064"),
 
 	/**
+	 * MSG070 – Para emissão do certificado o curso deve estar concluido.
+	 */
+	MSG070("MSG070"),
+
+	/**
      * MSG201 - J\u00E1 existe uma tipologia com esse título. Informe um título diferente.
      */
     MSG201("MSG201"),

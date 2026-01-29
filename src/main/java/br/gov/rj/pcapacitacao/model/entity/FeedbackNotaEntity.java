@@ -1,6 +1,8 @@
 package br.gov.rj.pcapacitacao.model.entity;
 
-import br.gov.rj.pcapacitacao.model.converter.StatusAndamentoCursoEnumConverter;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
+
 import br.gov.rj.pcapacitacao.model.converter.TipoNotaAvaliacaoEnumConverter;
 import br.gov.rj.pcapacitacao.model.enums.TipoNotaAvaliacaoEnum;
 import jakarta.persistence.Column;
@@ -16,8 +18,6 @@ import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
-import org.hibernate.annotations.OnDelete;
-import org.hibernate.annotations.OnDeleteAction;
 
 @Getter
 @Setter

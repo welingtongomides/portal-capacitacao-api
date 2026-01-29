@@ -1,5 +1,12 @@
 package br.gov.rj.pcapacitacao.model.entity;
 
+import java.sql.Types;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
+import org.hibernate.annotations.JdbcTypeCode;
+
 import br.gov.rj.pcapacitacao.model.converter.ModalidadeCursoEnumConverter;
 import br.gov.rj.pcapacitacao.model.converter.SimNaoBooleanConverter;
 import br.gov.rj.pcapacitacao.model.converter.StatusCursoEnumConverter;
@@ -7,17 +14,28 @@ import br.gov.rj.pcapacitacao.model.converter.TipoInscricaoCursoEnumConverter;
 import br.gov.rj.pcapacitacao.model.enums.ModalidadeCursoEnum;
 import br.gov.rj.pcapacitacao.model.enums.StatusCursoEnum;
 import br.gov.rj.pcapacitacao.model.enums.TipoInscricaoCursoEnum;
-import jakarta.persistence.*;
-import jakarta.validation.constraints.NotNull;
-import lombok.*;
-import org.hibernate.annotations.JdbcTypeCode;
-import org.hibernate.annotations.OnDelete;
-import org.hibernate.annotations.OnDeleteAction;
-
-import java.sql.Types;
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
+import jakarta.persistence.Entity;
+import jakarta.persistence.ForeignKey;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.Lob;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
+import jakarta.persistence.SequenceGenerator;
+import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Entity
 @Table(name = "TB_CURSO", schema = "PORTAL_CAPACITACAO")

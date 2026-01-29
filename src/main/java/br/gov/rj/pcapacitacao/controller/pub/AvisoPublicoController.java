@@ -1,17 +1,18 @@
 package br.gov.rj.pcapacitacao.controller.pub;
 
-import br.gov.rj.pcapacitacao.model.dto.aviso.AvisoItemListRespDto;
-import br.gov.rj.pcapacitacao.service.AvisoService;
-import lombok.Data;
+import static org.springframework.http.ResponseEntity.ok;
+
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
-
-import static org.springframework.http.ResponseEntity.ok;
+import br.gov.rj.pcapacitacao.model.dto.aviso.AvisoItemListRespDto;
+import br.gov.rj.pcapacitacao.service.AvisoService;
+import lombok.Data;
 
 @RestController
 @RequestMapping("/pub/avisos")

@@ -1,12 +1,7 @@
 package br.gov.rj.pcapacitacao.controller;
 
-import br.gov.rj.pcapacitacao.exception.ApplicationException;
-import br.gov.rj.pcapacitacao.exception.NegocioException;
-import br.gov.rj.pcapacitacao.model.dto.curso.MeusCertificadosReqDto;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricaoItemListRespDto;
-import br.gov.rj.pcapacitacao.service.CertificadoService;
-import jakarta.validation.Valid;
-import lombok.Data;
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.Resource;
@@ -19,23 +14,23 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
+import br.gov.rj.pcapacitacao.exception.NegocioException;
+import br.gov.rj.pcapacitacao.model.dto.curso.MeusCertificadosReqDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricaoItemListRespDto;
+import br.gov.rj.pcapacitacao.service.CertificadoService;
+import jakarta.validation.Valid;
+import lombok.Data;
 
 @RestController
 @RequestMapping("/certificado")
 @Data
 public class CertificadoController {
     @Autowired
-    CertificadoService certificadoService;
+    private CertificadoService certificadoService;
 
     @PostMapping("/gerar/{id}")
-    public ResponseEntity<Resource> gerar(@PathVariable("id") Long id) throws NegocioException, ApplicationException {
-        return montarResource(certificadoService.gerar(id));
-    }
-
-    @GetMapping("/obter/{id}")
-    public ResponseEntity<Resource> obter(@PathVariable("id") Long id) throws NegocioException {
-        return montarResource(certificadoService.obter(id));
+    public ResponseEntity<Resource> gerar(@PathVariable Long id) throws Exception {
+        return montarResource(certificadoService.gerarCertificado(id));
     }
 
     @GetMapping("/meus-certificados")
@@ -43,9 +38,7 @@ public class CertificadoController {
         return ResponseEntity.ok(certificadoService.obterMeusCertificados(dto));
     }
 
-    private ResponseEntity<Resource> montarResource(byte[] bytes) {
-        ByteArrayResource byteArrayResource = new ByteArrayResource(bytes);
-
+    private ResponseEntity<Resource> montarResource(ByteArrayResource byteArrayResource ) {
         return ResponseEntity
                 .ok()
                 .header(org.springframework.http.HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=certificado.pdf")

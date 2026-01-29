@@ -1,12 +1,7 @@
 package br.gov.rj.pcapacitacao.controller;
 
-import br.gov.rj.pcapacitacao.exception.NegocioException;
-import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.*;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.progresso.ProgressoCurso;
-import br.gov.rj.pcapacitacao.service.InscricaoService;
-import jakarta.validation.Valid;
-import lombok.Data;
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -17,7 +12,20 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
+import br.gov.rj.pcapacitacao.exception.NegocioException;
+import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.AndamentoItemRespDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.AulaCursoRespDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.AvaliacaoCursoRespDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.ProgressoCursoRespDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.RegistrarAulaReqDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.RegistrarAvaliacaoReqDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.RegistrarAvaliacaoRespDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.ResultadoAvaliacaoRespDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.progresso.ProgressoCurso;
+import br.gov.rj.pcapacitacao.service.InscricaoService;
+import jakarta.validation.Valid;
+import lombok.Data;
 
 @RestController
 @RequestMapping("/progresso")
