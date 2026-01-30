@@ -101,7 +101,7 @@ public class ContaService {
 
 		verificaVinculoComoServidor(requestDto.getCpf());
 
-		requestDto.setNomeUsuario(requestDto.getNomeUsuario().toUpperCase());
+		requestDto.setNomeUsuario(requestDto.getNomeUsuario());
 
 		entity = contaMapper.toEntity(requestDto);
 		criaPerfil(entity,requestDto); 
@@ -208,7 +208,7 @@ public class ContaService {
 		} 
 
 		requestDto.setCpf(entity.getCpf()); 
-		requestDto.setNomeUsuario(requestDto.getNomeUsuario().toUpperCase());
+		requestDto.setNomeUsuario(requestDto.getNomeUsuario());
 
 		contaMapper.updateEntityFromDto(entity, requestDto);
 		entity.setIdKeyCloak(idKeyCloak);
@@ -259,7 +259,7 @@ public class ContaService {
 	}
 	
 	public List<ContaRespDto> consultarContaPorNomeUsuario(String nomeUsuario) throws ApplicationException {
-		List<ContaEntity> listEntity = contaRepository.consultarContaPorNomeUsuario(nomeUsuario.toUpperCase());
+		List<ContaEntity> listEntity = contaRepository.consultarContaPorNomeUsuario(nomeUsuario);
 		List<ContaRespDto> listContaRespDto = null;
 		
 		if(listEntity != null) {
