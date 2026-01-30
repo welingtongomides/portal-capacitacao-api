@@ -30,6 +30,7 @@ public class CertificadoDto implements Serializable{
 	private LocalDateTime dataInicio;
 	private String numeroControle;
 	private String qrCode;
+	private String urlValidacao;
 	
 	private List<String> modulos;
 
