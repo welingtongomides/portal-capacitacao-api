@@ -26,5 +26,6 @@ public interface CursoTrilhaMapper extends BaseGenericObjectMapper {
     @Mapping(target = "descricao", expression = "java(fromClobToString(value, 6))")
     @Mapping(target = "prazoConclusao", expression = "java(toInteger(value, 7))")
     @Mapping(target = "imagem", expression = "java(toByteArray(value, 8))")
+    @Mapping(target = "favoritado", expression = "java(toBooleanFromSimNao(value, 9))")
     CursoItemTrilhaRespDto toMapItemList(Object value);
 }
