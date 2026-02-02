@@ -12,7 +12,7 @@ keycloak:
     host: http://deli.tarea.lan:8080
     realm: pcapacitacao-realm
     username: pcapacitacao-adm-user
-    password: kaaLX03a1vGX2YM97JhxBbLU6BhjRkw2
+    password: mqj6LIuARI8nQCirqi731y6ASzQFlErQ
 
 spring:
   application:
