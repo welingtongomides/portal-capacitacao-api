@@ -29,6 +29,9 @@ import lombok.Data;
 @Data
 public class PerfilService {
 	private static final String PERMISSAO_ADMINISTRADOR = "default-roles-pcapacitacao-realm";
+	private static final String PERFIL_ALUNO = "Aluno";
+	private static final String PERFIL_ADMINISTRADOR = "Administrador";
+	private static final String PERFIL_INSTRUTOR= "Instrutor";
 
 	private final PerfilKeycloakService perfilKeycloakService;
 	private final ContaPerfilRepository contaPerfilRepository;
@@ -133,6 +136,12 @@ public class PerfilService {
 			throw new NegocioException(MessageKeyEnum.MSG023);
 		}
 
+		String nomePerfilAtual =  perfilKeycloakService.consultarNomePerfil(id);
+		
+		if(!requestDto.getNome().equalsIgnoreCase(nomePerfilAtual)) {
+			verificaPodeAlterarNome(id);
+		}
+		
 		perfilKeycloakService.alterarPerfil(id, requestDto.getNome());
 
 		for (String idPermissao : requestDto.getPermissoes()) {
@@ -155,21 +164,37 @@ public class PerfilService {
 
 		List<ContaPerfilEntity> contaPerfilEntityList = contaPerfilRepository.findByIdKeyCloak(perfilId);
 
-		if (contaPerfilEntityList != null) {
-			contaPerfilRepository.deleteAll(contaPerfilEntityList);
+		if (contaPerfilEntityList != null && !contaPerfilEntityList.isEmpty()) {
+			throw new NegocioException(MessageKeyEnum.MSG026);
 		}
+		
 		perfilKeycloakService.removerPerfil(perfilId);
 	}
 
-	// TODO: Verificar se vai adicionar na tabela de parametros
-	private void verificaPodeExcluir(String perfilId) throws NegocioException {
-		List<String> listPerfisNaoExcluir = new ArrayList<String>();
-		listPerfisNaoExcluir.add("2f6bd93e-517c-419b-a3c2-689ccd167868");
-		listPerfisNaoExcluir.add("27d157dd-99fe-4290-a2dd-f60aa21c9c61");
-		listPerfisNaoExcluir.add("bd348840-79b4-4579-8949-3a8e868e2493");
 
-		if (listPerfisNaoExcluir.contains(perfilId)) {
+	private void verificaPodeExcluir(String perfilId) throws NegocioException {
+		
+		String nomePerfil =  perfilKeycloakService.consultarNomePerfil(perfilId);
+		List<String> listPerfisNaoExcluir = new ArrayList<String>();
+		listPerfisNaoExcluir.add(PERFIL_ADMINISTRADOR.toUpperCase());
+		listPerfisNaoExcluir.add(PERFIL_ALUNO.toUpperCase());
+		listPerfisNaoExcluir.add(PERFIL_INSTRUTOR.toUpperCase());
+
+		if (listPerfisNaoExcluir.contains(nomePerfil.toUpperCase())) {
 			throw new NegocioException(MessageKeyEnum.MSG024);
+		}
+	}
+
+	private void verificaPodeAlterarNome(String perfilId) throws NegocioException {
+		
+		String nomePerfil =  perfilKeycloakService.consultarNomePerfil(perfilId);
+		List<String> listPerfisNaoExcluir = new ArrayList<String>();
+		listPerfisNaoExcluir.add(PERFIL_ADMINISTRADOR.toUpperCase());
+		listPerfisNaoExcluir.add(PERFIL_ALUNO.toUpperCase());
+		listPerfisNaoExcluir.add(PERFIL_INSTRUTOR.toUpperCase());
+		
+		if (listPerfisNaoExcluir.contains(nomePerfil.toUpperCase())) {
+			throw new NegocioException(MessageKeyEnum.MSG027,nomePerfil);
 		}
 	}
 
