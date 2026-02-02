@@ -18,6 +18,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import br.gov.rj.pcapacitacao.model.enums.StatusTurmaEnum;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -396,6 +397,11 @@ public class InscricaoService {
         // verifica número de vagas
         Integer vagas = turma.getQuantidadeVagas();
         if (vagas == null || vagas == 0) {
+            throw new NegocioException(MessageKeyEnum.MSG206);
+        }
+
+        // Verifica se a turma está aberta
+        if (turma.getStatusInscricaoTurma() == StatusTurmaEnum.EM_BREVE) {
             throw new NegocioException(MessageKeyEnum.MSG206);
         }
 

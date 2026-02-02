@@ -1,11 +1,12 @@
 select c.id_curso, c.NM_TITULO_CURSO, c.qt_carga_horaria, c.in_tipo_inscricao,
        c.in_modalidade, c.st_curso, c.ds_curso, qt_prazo_conclusao, a.ds_arquivo_blob
 from tb_curso c
-         inner join (
+inner join (
     select distinct ct.id_curso as id_curso
     from RL_TRILHA_APRENDIZ_TIPOLOGIA at
              inner join RL_CURSO_TIPOLOGIA ct on ct.ID_TIPOLOGIA_CURSO = at.ID_TIPOLOGIA_CURSO
     where at.ID_TRILHA_APRENDIZAGEM = :trilha
 ) cc on cc.id_curso = c.id_curso
-         left outer join tb_arquivo a on a.id_arquivo = c.id_arquivo_imagem_capa
+left outer join tb_arquivo a on a.id_arquivo = c.id_arquivo_imagem_capa
+where c.FL_PUBLICADO = 'S'
 order by c.nm_titulo_curso
