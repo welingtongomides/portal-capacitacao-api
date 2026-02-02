@@ -132,16 +132,16 @@ public class PerfilService {
 			throw new NegocioException(MessageKeyEnum.ID_INVALIDO_URL);
 		}
 
-		if (listaPerfis.size() > 1 || !listaPerfis.get(0).getId().equals(id)) {
-			throw new NegocioException(MessageKeyEnum.MSG023);
-		}
-
-		String nomePerfilAtual =  perfilKeycloakService.consultarNomePerfil(id);
+	    String nomePerfilAtual =  perfilKeycloakService.consultarNomePerfil(id);
 		
-		if(!requestDto.getNome().equalsIgnoreCase(nomePerfilAtual)) {
+		if(!requestDto.getNome().trim().equalsIgnoreCase(nomePerfilAtual)) {
+			if (!listaPerfis.isEmpty()) {
+				throw new NegocioException(MessageKeyEnum.MSG023, listaPerfis.get(0).getNome());
+			}
 			verificaPodeAlterarNome(id);
-		}
-		
+			
+		} 
+			
 		perfilKeycloakService.alterarPerfil(id, requestDto.getNome());
 
 		for (String idPermissao : requestDto.getPermissoes()) {

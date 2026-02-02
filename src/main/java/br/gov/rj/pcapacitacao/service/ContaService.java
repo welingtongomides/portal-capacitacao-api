@@ -51,26 +51,17 @@ import lombok.Data;
 public class ContaService {
 
 	private final ContaRepository contaRepository;
-
 	private final ContaPerfilRepository contaPerfilRepository;
-
 	private final InscricaoCursoRepository inscricaoCursoRepository;
-	
 	private final ContaMapper contaMapper;
-	
 	private final UsuarioKeyCloakService usuarioKeyCloakService;
-	
 	private final PerfilKeycloakService perfilKeycloakService;
-	
 	private final PerfilLogadoRepository perfilLogadoRepository;
-
 	private final UsuarioSessaoService usuarioSessaoService;
-	
 	private final CursoRepository cursoRepository;
-	
 	private final ContaCursoFavoritoRepository contaCursoFavoritoRepository;
-	
 	private final CursoMapper cursoMapper;
+	private static final String PERFIL_ALUNO = "Aluno";
 
 
 	@Transactional(rollbackFor = Exception.class)
@@ -386,9 +377,10 @@ public class ContaService {
     	
     }
 	
-	//TODO: - Colocar na tabela de paramentros
-	private Boolean verificaAprovacaoAutomatica(String idPerfil) {
-		if("27d157dd-99fe-4290-a2dd-f60aa21c9c61".equals(idPerfil)) {
+	private Boolean verificaAprovacaoAutomatica(String idPerfil) throws NegocioException {
+		String nomePerfil = perfilKeycloakService.consultarNomePerfil(idPerfil);
+		
+		if(PERFIL_ALUNO.equals(nomePerfil)) {
 			return true;
 		}
 		return false;
