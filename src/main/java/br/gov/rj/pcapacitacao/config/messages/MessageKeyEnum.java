@@ -54,6 +54,16 @@ public enum MessageKeyEnum {
 	MSG025("MSG025"),
 
 	/**
+	 * MSG026=Perfil vinculado a uma conta. Não pode ser excluído.
+	 */
+	MSG026("MSG026"),
+
+	/**
+	 * MSG027=O nome do perfil {0} não pode ser alterado. 
+	 */
+	MSG027("MSG027"),
+
+	/**
 	 * MSG029 – Erro ao remover permissão ao perfil KeyCloak.
 	 */
 	MSG029("MSG029"),
