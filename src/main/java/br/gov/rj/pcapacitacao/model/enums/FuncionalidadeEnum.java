@@ -28,7 +28,9 @@ public enum FuncionalidadeEnum implements  BaseEnum, Serializable {
 	PERGUNTAS_FREQUENTES("perguntas_frequentes","Perguntas frequentes"),
 	GERENCIAR_CONTA("gerenciar_conta","Gerenciar conta"),
 	PERFIL("perfil","Perfil"),
-	MODERACAO_PERFIL("moderacao_perfil","Moderação de perfil");
+	MODERACAO_PERFIL("moderacao_perfil","Moderação de perfil"),
+	PAINEL_ADMINISTRATIVO("painel_admin","Painel Administrativo"),
+	AVISOS("avisos","Avisos");
 	
     private String codigo;
     private String descricao;
