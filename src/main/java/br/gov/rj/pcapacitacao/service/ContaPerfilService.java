@@ -46,6 +46,8 @@ public class ContaPerfilService {
 	private final ContaMapper contaMapper;
 	private final UsuarioSessaoService usuarioSessaoService;
 	private final PerfilLogadoRepository perfilLogadoRepository;
+	
+	private static final String PERFIL_ALUNO = "Aluno";
 
 	@Transactional(rollbackFor = Exception.class)
 	public void aprovar(Long id) throws ApplicationException {
@@ -269,14 +271,16 @@ public class ContaPerfilService {
 		}
 	}
 
-	private Boolean verificaAprovacaoAutomatica(ContaEntity contaEntity, String idPerfil) {
+	private Boolean verificaAprovacaoAutomatica(ContaEntity contaEntity, String idPerfil) throws NegocioException {
 		return perfilPossuiAprovacaoAutomatica(idPerfil) && contaPossuiPerfilHabilitado(contaEntity);
 		
 	}
 
-	//TODO: - Colocar na tabela de paramentros
-	private Boolean perfilPossuiAprovacaoAutomatica(String idPerfil) {
-		if("27d157dd-99fe-4290-a2dd-f60aa21c9c61".equals(idPerfil)) {
+	private Boolean perfilPossuiAprovacaoAutomatica(String idPerfil) throws NegocioException {
+		
+		String nomePerfil = perfilKeycloakService.consultarNomePerfil(idPerfil);
+		
+		if(PERFIL_ALUNO.equals(nomePerfil)) {
 			return true;
 		}
 		return false;
