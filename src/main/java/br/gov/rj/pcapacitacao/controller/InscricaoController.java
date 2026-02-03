@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.annotation.Secured;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -47,30 +48,35 @@ public class InscricaoController {
     }
 
     @PostMapping("/{id}/cancelar")
+    @Secured("role_cursos_cancelar_inscricao_no_curso")
     public ResponseEntity<Void> cancelar(@PathVariable("id") Long id, @Valid @RequestBody CancelamentoInscricaoReqDto cancelamento) throws ApplicationException {
         inscricaoService.cancelar(id, cancelamento);
         return ResponseEntity.ok().build();
     }
 
     @PostMapping("/{id}/cancelaradm")
+    @Secured("role_cursos_cancelar_inscricao_no_curso")
     public ResponseEntity<Void> cancelar(@PathVariable("id") Long id) throws ApplicationException {
         inscricaoService.cancelarPeloAdm(id);
         return ResponseEntity.ok().build();
     }
 
     @PostMapping("/aprovar")
+    @Secured("role_cursos_inscricao_aprovar")
     public ResponseEntity<Void> aprovar(@Valid @RequestBody AnaliseInscricaoReqDto dto) throws NegocioException, RecursoNaoEncontradoException {
         inscricaoService.aprovarInscricao(dto);
         return ResponseEntity.ok().build();
     }
 
     @PostMapping("/reprovar")
+    @Secured("role_cursos_inscricao_reaprovar")
     public ResponseEntity<Void> reprovar(@Valid @RequestBody AnaliseInscricaoReqDto dto) throws NegocioException, RecursoNaoEncontradoException, ApplicationException {
         inscricaoService.reprovarInscricao(dto);
         return ResponseEntity.ok().build();
     }
 
     @GetMapping(path = "/pesquisar")
+    @Secured({"role_cursos_gerenciar_inscricoes_dos_alunos", "role_cursos_inscricoes_realizadas_consultar"})
     public ResponseEntity<PageableRespDto<InscricaoItemListRespDto>> pesquisar(@Valid InscricaoFiltroDto filtro) throws ApplicationException {
         return ResponseEntity.ok(inscricaoService.pesquisar(filtro));
     }

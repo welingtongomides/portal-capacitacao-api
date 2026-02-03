@@ -85,10 +85,18 @@ public class CursoService {
         return mapper.toCursoTipologiaList(cursoRepository.findNative("cursos-tipologia-list", parameters));
     }
 
-    public List<CursoItemTrilhaRespDto> obterCursoPorTrilha(Long id) {
+    public List<CursoItemTrilhaRespDto> obterCursoPorTrilha(Long id) throws ApplicationException {
         DynamicParameters parameters = DynamicParameters.get();
         parameters.append("trilha", id);
-        return mapperCursoTrilha.toMapItemList(cursoRepository.findNative("cursos-trilha-list", parameters));
+
+        if (usuarioSessaoService.obterUsuario() != null) {
+            if (usuarioSessaoService.obterUsuario().isAluno()) {
+                parameters.append("idConta", usuarioSessaoService.obterUsuario().getIdConta());
+            }
+        }
+
+        List<CursoItemTrilhaRespDto> itens = mapperCursoTrilha.toMapItemList(cursoRepository.findNative("cursos-trilha-list", parameters));
+        return itens;
     }
 
     @Transactional(rollbackFor = Exception.class)

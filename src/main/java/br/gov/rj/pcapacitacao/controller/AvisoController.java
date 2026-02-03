@@ -5,6 +5,7 @@ import static org.springframework.http.ResponseEntity.ok;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.annotation.Secured;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -33,11 +34,13 @@ public class AvisoController {
     private final AvisoService avisoService;
 
     @PostMapping
+    @Secured("role_avisos_incluir")
     public ResponseEntity<AvisoRespDto> incluir(@Valid @RequestBody AvisoReqDto dto) throws ApplicationException {
         return ResponseEntity.status(HttpStatus.OK).body(avisoService.incluir(dto));
     }
 
     @PutMapping("{id}")
+    @Secured("role_avisos_alterar")
     public ResponseEntity<AvisoRespDto> alterar(@PathVariable("id") Long id, @Valid @RequestBody AvisoReqDto dto) throws ApplicationException {
         return ResponseEntity.status(HttpStatus.OK).body(avisoService.alterar(id, dto));
     }
@@ -48,16 +51,19 @@ public class AvisoController {
     }
 
     @GetMapping(path = "/pesquisar")
+    @Secured("role_avisos_consultar")
     public ResponseEntity<PageableRespDto<AvisoItemRespDto>> pesquisar(@Valid AvisoFiltroDto filtro) {
         return ok(avisoService.pesquisar(filtro));
     }
 
     @GetMapping("/ultima-ordem")
+    @Secured({"role_avisos_incluir", "role_avisos_alterar"})
     public ResponseEntity<Long> ultimaOrdem() {
         return ok(avisoService.ultimaOrdem());
     }
 
     @DeleteMapping(path = "/{id}")
+    @Secured("role_avisos_excluir")
     public ResponseEntity<Void> remover(@PathVariable("id") Long id) throws ApplicationException {
         avisoService.excluir(id);
         return ResponseEntity.ok().build();

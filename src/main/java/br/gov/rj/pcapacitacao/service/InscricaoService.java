@@ -18,6 +18,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import br.gov.rj.pcapacitacao.model.enums.StatusTurmaEnum;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -383,6 +384,7 @@ public class InscricaoService {
     @Transactional
     public InscricaoCursoRespDto incluir(Long idConta, Long idTurma, ContaEntity contaadm) throws RecursoNaoEncontradoException, NegocioException {
         TurmaEntity turma = turmaRepository.findById(idTurma).orElseThrow(() -> new RecursoNaoEncontradoException());
+        CursoEntity curso = turma.getCurso();
         ContaEntity conta = contaRepository.findById(idConta).orElseThrow(() -> new RecursoNaoEncontradoException());
 
         // não permite inscrição se já está inscrito no curso
@@ -393,16 +395,20 @@ public class InscricaoService {
         }
 
         // verifica número de vagas
-        Integer vagas = turma.getCurso().getQuantidadeVagas();
+        Integer vagas = turma.getQuantidadeVagas();
         if (vagas == null || vagas == 0) {
+            throw new NegocioException(MessageKeyEnum.MSG206);
+        }
+
+        // Verifica se a turma está aberta
+        if (turma.getStatusInscricaoTurma() == StatusTurmaEnum.EM_BREVE) {
             throw new NegocioException(MessageKeyEnum.MSG206);
         }
 
         // diminui o número de vagas disponíveis
         vagas--;
-        CursoEntity curso = turma.getCurso();
-        curso.setQuantidadeVagas(vagas);
-        curso = cursoRepository.save(curso);
+        turma.setQuantidadeVagas(vagas);
+        turma = turmaRepository.save(turma);
 
         InscricaoCursoEntity inscricao = new InscricaoCursoEntity();
 
@@ -596,12 +602,8 @@ public class InscricaoService {
 
         ContaEntity conta = contaRepository.findById(usuario.getIdConta()).orElseThrow(RecursoNaoEncontradoException::new);
 
-        if (dto.getContas() == null || dto.getContas().isEmpty()) {
-            throw new NegocioException(MessageKeyEnum.PARAM_INVALIDO);
-        }
-
-        for (Long id : dto.getContas()) {
-            incluir(id, dto.getIdTurma(), conta);
+        for (ContaTurmaReqDto contaTurma : dto.getContas()) {
+            incluir(contaTurma.getIdConta(), contaTurma.getIdTurma(), conta);
         }
     }
 
