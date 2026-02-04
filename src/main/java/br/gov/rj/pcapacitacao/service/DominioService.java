@@ -13,6 +13,7 @@ import java.util.stream.Collectors;
 import org.apache.commons.lang3.StringUtils;
 import org.reflections.Reflections;
 import org.springframework.beans.BeanUtils;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Component;
 
 import br.gov.rj.pcapacitacao.config.annotations.Dominio;
@@ -26,6 +27,7 @@ import lombok.extern.slf4j.Slf4j;
 @Component
 public class DominioService {
 
+	@Cacheable(cacheNames = "dominios")
 	public List<String> listarTodosDominios() {
 
 		final Set<Class<?>> annotatedEnums = getEnums();
@@ -38,6 +40,7 @@ public class DominioService {
 	return  dominios.stream().sorted().toList();
 	}
 
+	@Cacheable(cacheNames = "dominios", key = "#chave")
 	public List<DominioDto> getDominioPorChave(String chave) throws RecursoNaoEncontradoException {
 
 		final Set<Class<?>> annotatedEnums = getEnums();
@@ -73,6 +76,7 @@ public class DominioService {
 
 	}
 
+	@Cacheable(cacheNames = "dominios", key="{chave, #codigo}")
 	public DominioDto getDominioPorCodigo(String chave, String codigo) throws RecursoNaoEncontradoException {
 		List<DominioDto> dominios = getDominioPorChave(chave);
 		return dominios.stream()
@@ -81,6 +85,7 @@ public class DominioService {
 						"CHAVE: " + chave + " - VALOR: " + codigo));
 	}
 
+	
 	private String getIdProperty(final Dominio dominioAnnotation) {
 		return (nonNull(dominioAnnotation) && StringUtils.isNotBlank(dominioAnnotation.codigo()))
 				? dominioAnnotation.codigo()
