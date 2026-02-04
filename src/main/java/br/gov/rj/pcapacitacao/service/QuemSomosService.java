@@ -14,6 +14,9 @@ import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -55,6 +58,7 @@ public class QuemSomosService {
 
     private static final Logger logger = LoggerFactory.getLogger(QuemSomosService.class);
 
+    @Cacheable(cacheNames = "quem-somos")
     public List<QuemSomosRespDto> listarPublico() throws ApplicationException {
         List<QuemSomosRespDto> itens = mapper.toQuemSomosList(repository.findNative("quemsomos-publicado-list", DynamicParameters.get()));
 
@@ -80,6 +84,7 @@ public class QuemSomosService {
         return itens;
     }
 
+    @Cacheable(cacheNames = "quem-somos", key = "#filtro")
     public PageableRespDto<QuemSomosDto> pesquisar(QuemSomosFiltroDto filtro) {
 
         DynamicParameters parameters = DynamicParameters.get();
@@ -101,17 +106,29 @@ public class QuemSomosService {
         return pageMap;
     }
 
+    @Cacheable(cacheNames = "quem-somos", key = "#id")
     public QuemSomosRespDto obter(Long id) throws RecursoNaoEncontradoException {
         QuemSomosEntity quemSomosEntity = repository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
         return mapper.toQuemSomosRespDto(quemSomosEntity);
     }
 
+    @Caching(evict = {
+    	    @CacheEvict(
+    	        cacheNames = "quem-somos",
+    	        allEntries = true
+    	    ),
+    	    @CacheEvict(
+    	        cacheNames = "quem-somos",
+    	        key = "#id"
+    	    )
+    	})
     public void deletar(Long id) throws RecursoNaoEncontradoException {
         QuemSomosEntity quemSomosEntity = repository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
         repository.delete(quemSomosEntity);
     }
 
     @Transactional(rollbackFor = Exception.class)
+    @CacheEvict(cacheNames = "quem-somos", allEntries = true)
     public QuemSomosRespDto salvar(QuemSomosReqDto dto) throws NegocioException {
         //precaução para envio deste campo ao salvar
         dto.setId(null);
@@ -164,12 +181,14 @@ public class QuemSomosService {
         }
     }
 
+    @Cacheable(cacheNames = "quem-somos")
     public List<QuemSomosRespDto> listar() {
         List<QuemSomosEntity> quemSomosPublicados = repository.findAllByPublicadoOrderByOrdenacaoAsc(Boolean.TRUE);
         return mapper.toQuemSomosRespDto(quemSomosPublicados);
     }
 
     @Transactional(rollbackFor = Exception.class)
+    @CacheEvict(cacheNames = "quem-somos", allEntries = true)
     public QuemSomosRespDto alterar(Long id, @Valid QuemSomosReqDto quemSomosReqDto) throws RecursoNaoEncontradoException, NegocioException {
         if (quemSomosReqDto.getId() == null) {
             throw new NegocioException(MessageKeyEnum.ID_INVALIDO);
