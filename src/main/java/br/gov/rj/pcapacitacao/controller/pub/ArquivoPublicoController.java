@@ -25,16 +25,15 @@ public class ArquivoPublicoController {
 
     @GetMapping(path = "/download/{id}")
     public ResponseEntity<Resource> dowloadArquivo(@PathVariable("id") Long id) throws ApplicationException {
-        return getResource(id);
-    }
-
-    private ResponseEntity<Resource> getResource(@PathVariable("id") Long id) throws ApplicationException {
         ArquivoEntity arquivoEntity = service.obterArquivoEntidade(id);
         ByteArrayResource byteArrayResource = new ByteArrayResource(arquivoEntity.getArquivo());
+        return getResource(byteArrayResource, arquivoEntity.getNome());
+    }
 
+    private ResponseEntity<Resource> getResource(ByteArrayResource byteArrayResource, String nome) throws ApplicationException {
         return ResponseEntity
                 .ok()
-                .header(org.springframework.http.HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=" + arquivoEntity.getNome())
+                .header(org.springframework.http.HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=" + nome)
                 .header(org.springframework.http.HttpHeaders.CACHE_CONTROL, "no-cache, no-store, must-revalidate")
                 .header(org.springframework.http.HttpHeaders.PRAGMA, "no-cache")
                 .header(HttpHeaders.EXPIRES, "0")

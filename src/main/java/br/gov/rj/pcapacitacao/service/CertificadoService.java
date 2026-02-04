@@ -6,6 +6,11 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import br.gov.rj.pcapacitacao.config.annotations.Dominio;
+import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
+import br.gov.rj.pcapacitacao.model.dto.certificado.CertificadoRespDto;
+import br.gov.rj.pcapacitacao.model.dto.certificado.ModuloCertificadoRespDto;
+import br.gov.rj.pcapacitacao.model.entity.TurmaEntity;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -154,5 +159,34 @@ public class CertificadoService {
         return itens;
     }
 
-    
-}    
+	public CertificadoRespDto obter(String controle) throws RecursoNaoEncontradoException {
+		InscricaoCursoEntity inscricao = inscricaoCursoRepository.findByNuControle(controle);
+
+		if (inscricao == null) {
+			throw new RecursoNaoEncontradoException();
+		}
+
+		TurmaEntity turma = inscricao.getTurma();
+		CursoEntity curso = inscricao.getTurma().getCurso();
+		ContaEntity conta = inscricao.getConta();
+		ModuloCertificadoRespDto moduloCertificado;
+
+		List<ModuloEntity> modulos = moduloRepository.buscarModulosPublicados(curso.getId());
+		CertificadoRespDto dto = new CertificadoRespDto();
+		dto.setModulos(new ArrayList<>());
+		dto.setIdInscricao(inscricao.getId());
+		dto.setNome(conta.getNomeUsuario());
+		dto.setDataInicio(turma.getDataInicioTurma());
+		dto.setDataFim(turma.getDataFimTurma());
+		dto.setNotaFinal(inscricao.getValorNotaFinal());
+
+		for (ModuloEntity modulo : modulos) {
+			moduloCertificado = new ModuloCertificadoRespDto();
+			moduloCertificado.setId(modulo.getId());
+			moduloCertificado.setNome(modulo.getTitulo());
+			dto.getModulos().add(moduloCertificado);
+		}
+
+		return dto;
+	}
+}

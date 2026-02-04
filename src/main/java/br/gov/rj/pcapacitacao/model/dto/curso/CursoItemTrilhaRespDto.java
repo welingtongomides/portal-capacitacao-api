@@ -19,4 +19,5 @@ public class CursoItemTrilhaRespDto {
     private String descricao;
     private Integer prazoConclusao;
     private byte[] imagem;
+    private Boolean favoritado;
 }

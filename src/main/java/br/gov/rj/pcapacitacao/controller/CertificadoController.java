@@ -8,6 +8,7 @@ import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.annotation.Secured;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -29,11 +30,13 @@ public class CertificadoController {
     private CertificadoService certificadoService;
 
     @PostMapping("/gerar/{id}")
+    @Secured("role_certificados_emitir_certificados")
     public ResponseEntity<Resource> gerar(@PathVariable Long id) throws Exception {
         return montarResource(certificadoService.gerarCertificado(id));
     }
 
     @GetMapping("/meus-certificados")
+    @Secured("role_certificados_consultar_porfolio_de_certificados")
     public ResponseEntity<List<InscricaoItemListRespDto>> obterMeusCertificados(@Valid MeusCertificadosReqDto dto) throws NegocioException {
         return ResponseEntity.ok(certificadoService.obterMeusCertificados(dto));
     }

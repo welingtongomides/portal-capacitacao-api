@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -32,10 +33,12 @@ public class ParametroService {
 	
 	private ParametroMapper parametroMapper;
 	
+	@Cacheable(cacheNames = "parametros")
 	public List<ParametroRespDto> listar() {
 		return parametroMapper.toDtoList(parametroRepository.findAll());
 	}
 	
+	@Cacheable(cacheNames = "parametros", key = "#sigla")
 	public ParametroRespDto obter(String sigla) throws NegocioException {
 		ParametroEntity parametro = parametroRepository.findById(sigla)
 				.orElseThrow(() -> new NegocioException(MessageKeyEnum.ENTITY_NOTFOUND));
