@@ -88,7 +88,7 @@ public class PerfilService {
 		List<PerfilDto> perfisFiltrado = new ArrayList<PerfilDto>();
 		if (perfis != null) {
 			perfis.forEach(perfil -> {
-				if (perfil.getNome().toUpperCase().contains(nome.toUpperCase())) {
+				if (perfil.getNome().toUpperCase().equals(nome.trim().toUpperCase())) {
 					perfisFiltrado.add(perfil);
 				}
 			});
