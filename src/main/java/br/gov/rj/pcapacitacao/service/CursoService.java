@@ -89,8 +89,9 @@ public class CursoService {
         DynamicParameters parameters = DynamicParameters.get();
         parameters.append("trilha", id);
 
-        if (usuarioSessaoService.obterUsuario() != null) {
-            if (usuarioSessaoService.obterUsuario().isAluno()) {
+        UsuarioSessaoDto usuario = usuarioSessaoService.obterUsuario();
+        if (usuario != null) {
+            if (usuario.isAluno()) {
                 parameters.append("idConta", usuarioSessaoService.obterUsuario().getIdConta());
             }
         }
