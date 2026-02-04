@@ -3,6 +3,7 @@ package br.gov.rj.pcapacitacao.service;
 import java.util.List;
 
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import br.com.devsuite.spring.dynamicquery.parameters.DynamicParameters;
@@ -51,6 +52,7 @@ public class CatalogoCursoService {
 		return trilhaAprendizagemRepository.listarTrilhaAprendizagem(Boolean.TRUE);
 	}
 	
+	@Cacheable(cacheNames = "cursos")
 	public PageableRespDto<CursoCatalogoDto> pesquisar(CursoCatalogoFiltroDto filtro) {
 
         DynamicParameters parameters = DynamicParameters.get();
