@@ -46,9 +46,12 @@ public class UsuarioSessaoService {
 
 			}
 		}
-		usuario.setPerfis(perfilKeycloakService.listarPerfisDoUsuario(usuario.getIdKeycloak()));
 
-		if (usuario.getPerfis() != null && usuario.getPerfis().isEmpty()) {
+		if (usuario.getIdKeycloak() != null) {
+			usuario.setPerfis(perfilKeycloakService.listarPerfisDoUsuario(usuario.getIdKeycloak()));
+		}
+
+		if (usuario.getPerfis() == null || usuario.getPerfis().isEmpty()) {
 			usuario.setTemPefilAssociado(false);
 		} else {
 			usuario.setTemPefilAssociado(true);
