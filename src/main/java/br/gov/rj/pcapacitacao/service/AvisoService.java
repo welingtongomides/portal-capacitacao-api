@@ -99,7 +99,7 @@ public class AvisoService {
             }
         }
 
-        AvisoEntity aviso = avisoRepository.findById(avisoDto.getId()).orElseThrow(() -> new RecursoNaoEncontradoException());
+        AvisoEntity aviso = avisoRepository.findById(avisoDto.getId()).orElseThrow(RecursoNaoEncontradoException::new);
         boolean ordemAlterada = avisoDto.getOrdem().compareTo(aviso.getOrdem()) != 0;
 
         aviso.setTitulo(avisoDto.getTitulo());
@@ -148,7 +148,7 @@ public class AvisoService {
 
     @Transactional
     public Boolean excluir(Long id) throws RecursoNaoEncontradoException, NegocioException {
-        AvisoEntity aviso = avisoRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
+        AvisoEntity aviso = avisoRepository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
 
         try {
             avisoArquivoRepository.removerArquivos(id);
@@ -193,7 +193,7 @@ public class AvisoService {
     }
 
     public AvisoRespDto obter(Long id) throws RecursoNaoEncontradoException {
-        AvisoEntity aviso = avisoRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
+        AvisoEntity aviso = avisoRepository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
         return mapper.toDto(aviso);
     }
 

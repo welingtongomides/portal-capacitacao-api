@@ -66,8 +66,8 @@ public class ContaService {
 
 	@Transactional(rollbackFor = Exception.class)
 	public ContaRespDto incluir(ContaReqDto requestDto) throws ApplicationException {
-		ContaEntity entity = null;
-		String idKeyCloak = null;
+		ContaEntity entity;
+		String idKeyCloak;
 
 		if (requestDto.getCpf() == null) {
 			throw new NegocioException(MessageKeyEnum.MSG054);
@@ -110,8 +110,8 @@ public class ContaService {
 
 	@Transactional(rollbackFor = Exception.class)
 	public void adicionarPerfisConta(Long idConta, List<String> idPerfisList) throws ApplicationException {
-		ContaEntity contaEntity = contaRepository.findById(idConta).orElseThrow(() -> new RecursoNaoEncontradoException());
-		Boolean aprovacaoAutomaticaPerfil = null;
+		ContaEntity contaEntity = contaRepository.findById(idConta).orElseThrow(RecursoNaoEncontradoException::new);
+		Boolean aprovacaoAutomaticaPerfil;
 		verificaPerfilExisteNaConta(contaEntity, idPerfisList);
 
 		if (idPerfisList != null) {
@@ -160,7 +160,7 @@ public class ContaService {
 		contaPerfilEntity.setIdKeyCloak(requestDto.getIdPerfil());
 		
 		if (entity.getPerfis() == null) {
-			entity.setPerfis(new ArrayList<ContaPerfilEntity>());
+			entity.setPerfis(new ArrayList<>());
 		}
 		
 		entity.getPerfis().add(contaPerfilEntity);
@@ -168,7 +168,7 @@ public class ContaService {
 	
 	@Transactional(rollbackFor = Exception.class)
 	public void habilitar(Long id, Boolean habilitado) throws ApplicationException {
-		ContaEntity entity = contaRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
+		ContaEntity entity = contaRepository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
 		entity.setHabilitado(habilitado);
 		contaRepository.save(entity); 
 		
@@ -178,7 +178,7 @@ public class ContaService {
 	@Transactional(rollbackFor = Exception.class)
 	public ContaRespDto alterar(Long id, ContaReqDto requestDto) throws ApplicationException{
 
-		ContaEntity entity = contaRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
+		ContaEntity entity = contaRepository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
 		String idKeyCloak = entity.getIdKeyCloak();
 		List<ContaPerfilEntity> perfis = entity.getPerfis();
 		
@@ -215,7 +215,7 @@ public class ContaService {
 	
 	@Transactional(rollbackFor = Exception.class)
 	public void remover(Long id) throws ApplicationException {
-		ContaEntity contaEntity = contaRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
+		ContaEntity contaEntity = contaRepository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
 		List<ContaPerfilEntity> listaContaPerfilEntity = contaPerfilRepository.findByConta(contaEntity);
 		List<InscricaoCursoEntity> listaInscricaoCurso = inscricaoCursoRepository.obterInscricoesByConta(contaEntity.getId());
 		List<InscricaoCursoEntity> listaInscricaoCursoAdm = inscricaoCursoRepository.obterInscricoesByContaAdm(contaEntity.getId());
@@ -238,13 +238,13 @@ public class ContaService {
 	}
 
 	public ContaRespDto obterConta(Long id) throws ApplicationException {
-		ContaEntity entity = contaRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
+		ContaEntity entity = contaRepository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
 		return toDto(entity);
 
 	}
 	
 	public ContaRespDto obterConta(String cpf) throws ApplicationException {
-		ContaEntity entity = contaRepository.findByCpf(cpf).orElseThrow(() -> new RecursoNaoEncontradoException());
+		ContaEntity entity = contaRepository.findByCpf(cpf).orElseThrow(RecursoNaoEncontradoException::new);
 		return toDto(entity);
 
 	}
@@ -254,7 +254,7 @@ public class ContaService {
 		List<ContaRespDto> listContaRespDto = null;
 		
 		if(listEntity != null) {
-			listContaRespDto =  new ArrayList<ContaRespDto>();
+			listContaRespDto =  new ArrayList<>();
             for(ContaEntity contaEntity:listEntity) {
             	listContaRespDto.add(toDto(contaEntity));
             }
@@ -269,7 +269,7 @@ public class ContaService {
 		parameters.appendLike("nome", filtro.getNomeUsuario() == null ? null : "%" + filtro.getNomeUsuario().toUpperCase() + "%");
 		parameters.appendLike("email", filtro.getEmailUsuario() == null ? null : "%" + filtro.getEmailUsuario().toUpperCase() + "%");
 		parameters.append("cpf", filtro.getCpf());
-		parameters.append("habilitado",  filtro.getHabilitado() == null ? null : (filtro.getHabilitado() == true ? "S" : "N"));
+		parameters.append("habilitado",  filtro.getHabilitado() == null ? null : (filtro.getHabilitado() ? "S" : "N"));
 		parameters.append("dataInicio",  filtro.getDataInicio() == null ? null : filtro.getDataInicio());
 		parameters.append("dataFim",  filtro.getDataFim() == null ? null : filtro.getDataFim());
 
@@ -291,7 +291,7 @@ public class ContaService {
 		if (contas != null) {
 			for (ContaListDto conta : contas) {
 				conta.setPodeHabilitar(false);
-				ContaEntity entity = contaRepository.findById(conta.getIdConta()).orElseThrow(() -> new RecursoNaoEncontradoException());
+				ContaEntity entity = contaRepository.findById(conta.getIdConta()).orElseThrow(RecursoNaoEncontradoException::new);
 			    if(contaPossuiPerfilHabilitado(entity)) {
 			    	conta.setPodeHabilitar(true);
 			    }
@@ -379,13 +379,8 @@ public class ContaService {
 	
 	private Boolean verificaAprovacaoAutomatica(String idPerfil) throws NegocioException {
 		String nomePerfil = perfilKeycloakService.consultarNomePerfil(idPerfil);
-		
-		if(PERFIL_ALUNO.equals(nomePerfil)) {
-			return true;
-		}
-		return false;
-		
-	}
+        return PERFIL_ALUNO.equals(nomePerfil);
+    }
 
 	public List<ContaRespDto> listaContasPerfisMantenedores() {
 		List<PerfilDto> perfis = perfilKeycloakService.listarPerfis();
@@ -412,8 +407,8 @@ public class ContaService {
 			throw new NegocioException(MessageKeyEnum.MSG215, existeFavorito.get().getCurso().getTituloCurso());
 		}
 		
-		ContaEntity contaEntinty = contaRepository.findById(requestDto.getIdConta()).orElseThrow(() -> new RecursoNaoEncontradoException());
-		CursoEntity cursoEntity = cursoRepository.findById(requestDto.getIdCurso()).orElseThrow(() -> new RecursoNaoEncontradoException());
+		ContaEntity contaEntinty = contaRepository.findById(requestDto.getIdConta()).orElseThrow(RecursoNaoEncontradoException::new);
+		CursoEntity cursoEntity = cursoRepository.findById(requestDto.getIdCurso()).orElseThrow(RecursoNaoEncontradoException::new);
 
 		ContaCursoFavoritoEntity contaCursoFavorito = new ContaCursoFavoritoEntity();
 		contaCursoFavorito.setConta(contaEntinty);
@@ -455,7 +450,7 @@ public class ContaService {
 	public ContaCursoFavoritoRespDto obterContaCursoFavorito(Long idConta, Long idCurso) throws ApplicationException {
 		
 		ContaCursoFavoritoEntity entity = contaCursoFavoritoRepository.findByConta_IdAndCurso_Id(idConta, idCurso)
-				.orElseThrow(() -> new RecursoNaoEncontradoException());
+				.orElseThrow(RecursoNaoEncontradoException::new);
 		
 		return contaMapper.toDto(entity);
 		

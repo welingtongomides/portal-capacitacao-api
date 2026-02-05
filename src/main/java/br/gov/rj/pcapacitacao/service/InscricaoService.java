@@ -383,9 +383,9 @@ public class InscricaoService {
 
     @Transactional
     public InscricaoCursoRespDto incluir(Long idConta, Long idTurma, ContaEntity contaadm) throws RecursoNaoEncontradoException, NegocioException {
-        TurmaEntity turma = turmaRepository.findById(idTurma).orElseThrow(() -> new RecursoNaoEncontradoException());
+        TurmaEntity turma = turmaRepository.findById(idTurma).orElseThrow(RecursoNaoEncontradoException::new);
         CursoEntity curso = turma.getCurso();
-        ContaEntity conta = contaRepository.findById(idConta).orElseThrow(() -> new RecursoNaoEncontradoException());
+        ContaEntity conta = contaRepository.findById(idConta).orElseThrow(RecursoNaoEncontradoException::new);
 
         // não permite inscrição se já está inscrito no curso
         List<InscricaoCursoEntity> lista = inscricaoCursoRepository.obterInscricoesByContaCurso(idConta, turma.getIdTurma());
@@ -446,7 +446,7 @@ public class InscricaoService {
             throw new NegocioException(MessageKeyEnum.ID_INVALIDO_URL);
         }
 
-        InscricaoCursoEntity inscricao = inscricaoCursoRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
+        InscricaoCursoEntity inscricao = inscricaoCursoRepository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
         UsuarioSessaoDto usuario = usuarioSessaoService.obterUsuario();
 
         inscricao.setDtCancelamento(LocalDateTime.now());
@@ -455,7 +455,7 @@ public class InscricaoService {
         inscricao.setMotivoCancelamento(MotivoCancelamentoEnum.OUTRO);
         inscricao.setCancelamentoAdm(Boolean.TRUE);
 
-        ContaEntity conta = contaRepository.findById(usuario.getIdConta()).orElseThrow(() -> new RecursoNaoEncontradoException());
+        ContaEntity conta = contaRepository.findById(usuario.getIdConta()).orElseThrow(RecursoNaoEncontradoException::new);
         inscricao.setContaAdm(conta);
 
         inscricaoCursoRepository.save(inscricao);
@@ -478,7 +478,7 @@ public class InscricaoService {
             throw new NegocioException(MessageKeyEnum.ID_INVALIDO_URL);
         }
 
-        InscricaoCursoEntity inscricao = inscricaoCursoRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
+        InscricaoCursoEntity inscricao = inscricaoCursoRepository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
 
         LocalDateTime dtInicioCancelamento = inscricao.getDataInscricao().plusDays(5);
         LocalDateTime dtAtual = LocalDateTime.now();
@@ -561,7 +561,7 @@ public class InscricaoService {
     @Transactional
     public void aprovarInscricao(AnaliseInscricaoReqDto dto) throws NegocioException, RecursoNaoEncontradoException {
         for (ItemAnaliseInscricaoReqDto item : dto.getItens()) {
-            InscricaoCursoEntity inscricao = inscricaoCursoRepository.findById(item.getId()).orElseThrow(() -> new RecursoNaoEncontradoException());
+            InscricaoCursoEntity inscricao = inscricaoCursoRepository.findById(item.getId()).orElseThrow(RecursoNaoEncontradoException::new);
             if (!inscricao.getStatusInscricao().equals(StatusInscricaoCursoEnum.PENDENTE)) {
                 throw new NegocioException(MessageKeyEnum.MSG207);
             }
@@ -580,7 +580,7 @@ public class InscricaoService {
     @Transactional
     public void reprovarInscricao(AnaliseInscricaoReqDto dto) throws NegocioException, RecursoNaoEncontradoException {
         for (ItemAnaliseInscricaoReqDto id : dto.getItens()) {
-            InscricaoCursoEntity inscricao = inscricaoCursoRepository.findById(id.getId()).orElseThrow(() -> new RecursoNaoEncontradoException());
+            InscricaoCursoEntity inscricao = inscricaoCursoRepository.findById(id.getId()).orElseThrow(RecursoNaoEncontradoException::new);
             if (!inscricao.getStatusInscricao().equals(StatusInscricaoCursoEnum.PENDENTE)) {
                 throw new NegocioException(MessageKeyEnum.MSG208);
             }

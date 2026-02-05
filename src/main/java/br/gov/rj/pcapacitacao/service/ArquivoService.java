@@ -116,12 +116,12 @@ public class ArquivoService {
     }
 
     public ArquivoRespDto obterArquivo(Long idArquivo) throws ApplicationException {
-        ArquivoEntity entity = repository.findById(idArquivo).orElseThrow(() -> new RecursoNaoEncontradoException());
+        ArquivoEntity entity = repository.findById(idArquivo).orElseThrow(RecursoNaoEncontradoException::new);
         return mapper.toMapArquivoRespDto(entity);
     }
 
     public ArquivoEntity obterArquivoEntidade(Long idArquivo) throws ApplicationException {
-        ArquivoEntity entity = repository.findById(idArquivo).orElseThrow(() -> new RecursoNaoEncontradoException());
+        ArquivoEntity entity = repository.findById(idArquivo).orElseThrow(RecursoNaoEncontradoException::new);
         return entity;
     }
     public List<ArquivoEntity> obterArquivosEntidade(List<Long> idArquivos) throws ApplicationException {

@@ -117,7 +117,7 @@ public class ComentarioService {
     }
 
     public ComentarioRespDto obter(Long id, Boolean isComentarioAnonimo) throws RecursoNaoEncontradoException {
-        FeedbackCursoEntity feedbackCurso = feedbackCursoRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
+        FeedbackCursoEntity feedbackCurso = feedbackCursoRepository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
         CursoEntity curso = feedbackCurso.getInscricaoCurso().getTurma().getCurso();
         ContaEntity conta = feedbackCurso.getInscricaoCurso().getConta();
 
