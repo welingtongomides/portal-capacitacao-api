@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.annotation.Secured;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -48,47 +49,54 @@ public class CursoController {
         return ResponseEntity.ok(cursoService.obterCursoPorTrilha(id));
     }
 
-    @GetMapping(path = "/paginado")
-    public ResponseEntity<PageableRespDto<CursoRespDto>> pesquisar(CursoFiltroDto filtro) {
-        return ResponseEntity.ok(cursoService.pesquisar(filtro));
+    @GetMapping(path = "/meus-cursos/{id}")
+    public ResponseEntity<List<CursoItemRespDto>> obterMeusCursos(@PathVariable Long id) throws ApplicationException {
+        return ResponseEntity.ok(cursoService.obterMeusCursos(id));
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<CursoRespDto> obter(@PathVariable("id") Long id) throws RecursoNaoEncontradoException {
-        return ResponseEntity.ok(cursoService.obter(id));
-    }
-
-    @PostMapping
-    public ResponseEntity<CursoRespDto> incluir(@Valid @RequestBody CursoReqDto request) throws ApplicationException {
-        return ResponseEntity.status(HttpStatus.CREATED).body(cursoService.incluir(request));
-    }
-
-    @PutMapping("/{id}")
-    public ResponseEntity<CursoRespDto> alterar(@PathVariable("id") Long id,
-                                                @Valid @RequestBody CursoReqDto request) throws ApplicationException {
-        return ResponseEntity.status(HttpStatus.OK).body(cursoService.alterar(id, request));
-    }
-
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deletar(@PathVariable("id") Long id) throws RecursoNaoEncontradoException, NegocioException {
-        cursoService.deletar(id);
-        return ResponseEntity.ok().build();
-    }
-
-    @GetMapping(path = "/listar")
-    public ResponseEntity<List<CursoItemRespDto>> listar() {
-        return ResponseEntity.ok(cursoService.listar());
-    }
-
+    @Secured("role_cursos_feedback_visual_e_interativo")
     @PostMapping(path = "/avaliacao")
     public ResponseEntity<Void> gravarAvaliacao(@Valid @RequestBody ComentarioReqDto dto) throws RecursoNaoEncontradoException {
         cursoService.gravarAvaliacao(dto);
         return ResponseEntity.ok().build();
     }
 
-    @GetMapping(path = "/meus-cursos/{id}")
-    public ResponseEntity<List<CursoItemRespDto>> obterMeusCursos(@PathVariable Long id) throws ApplicationException {
-        return ResponseEntity.ok(cursoService.obterMeusCursos(id));
+    @Secured("role_cursos_incluir")
+    @PostMapping
+    public ResponseEntity<CursoRespDto> incluir(@Valid @RequestBody CursoReqDto request) throws ApplicationException {
+        return ResponseEntity.status(HttpStatus.CREATED).body(cursoService.incluir(request));
+    }
+
+    @Secured("role_cursos_alterar")
+    @PutMapping("/{id}")
+    public ResponseEntity<CursoRespDto> alterar(@PathVariable("id") Long id,
+                                                @Valid @RequestBody CursoReqDto request) throws ApplicationException {
+        return ResponseEntity.status(HttpStatus.OK).body(cursoService.alterar(id, request));
+    }
+
+    @Secured("role_cursos_excluir")
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deletar(@PathVariable("id") Long id) throws RecursoNaoEncontradoException, NegocioException {
+        cursoService.deletar(id);
+        return ResponseEntity.ok().build();
+    }
+
+    @Secured("role_cursos_consultar")
+    @GetMapping("/{id}")
+    public ResponseEntity<CursoRespDto> obter(@PathVariable("id") Long id) throws RecursoNaoEncontradoException {
+        return ResponseEntity.ok(cursoService.obter(id));
+    }
+
+    @Secured("role_cursos_consultar")
+    @GetMapping(path = "/listar")
+    public ResponseEntity<List<CursoItemRespDto>> listar() {
+        return ResponseEntity.ok(cursoService.listar());
+    }
+
+    @Secured("role_cursos_consultar")
+    @GetMapping(path = "/paginado")
+    public ResponseEntity<PageableRespDto<CursoRespDto>> pesquisar(CursoFiltroDto filtro) {
+        return ResponseEntity.ok(cursoService.pesquisar(filtro));
     }
 
 }
