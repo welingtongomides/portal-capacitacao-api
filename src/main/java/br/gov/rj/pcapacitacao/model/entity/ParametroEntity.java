@@ -2,6 +2,8 @@ package br.gov.rj.pcapacitacao.model.entity;
 
 import java.time.LocalDateTime;
 
+import org.hibernate.envers.Audited;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -16,6 +18,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
+@Audited
 @Table(name = "TB_PARAMETRO", schema = "PORTAL_CAPACITACAO")
 @Data
 @NoArgsConstructor

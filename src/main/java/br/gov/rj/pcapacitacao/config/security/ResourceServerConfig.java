@@ -31,6 +31,7 @@ public class ResourceServerConfig {
 						"/actuator/**",
 						"/conta/**",
 						"/certificado/**",
+						"/parametros/**",
 						"/perfil/**",
 						"/conta-perfil/**",
 						"/usuario/**",
