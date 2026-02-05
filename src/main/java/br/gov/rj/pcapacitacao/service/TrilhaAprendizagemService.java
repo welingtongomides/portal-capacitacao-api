@@ -130,7 +130,7 @@ public class TrilhaAprendizagemService {
             }
         }
 
-        TrilhaAprendizagemEntity trilhaEntity = trilhaAprendizagemRepository.findById(trilhaDto.getId()).orElseThrow(() -> new RecursoNaoEncontradoException());
+        TrilhaAprendizagemEntity trilhaEntity = trilhaAprendizagemRepository.findById(trilhaDto.getId()).orElseThrow(RecursoNaoEncontradoException::new);
 
         boolean ordemAlterada = trilhaDto.getOrdenacao().compareTo(trilhaEntity.getOrdenacao()) != 0;
 
@@ -211,7 +211,7 @@ public class TrilhaAprendizagemService {
 
     @Transactional
     public Boolean excluir(Long id) throws RecursoNaoEncontradoException, NegocioException {
-        TrilhaAprendizagemEntity trilha = trilhaAprendizagemRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
+        TrilhaAprendizagemEntity trilha = trilhaAprendizagemRepository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
 
         try {
             trilhaAprendizagemArquivoRepository.removerArquivos(id);
@@ -308,12 +308,12 @@ public class TrilhaAprendizagemService {
     }
 
     public TrilhaAprendizagemRespDto obter1(Long id) throws RecursoNaoEncontradoException, NegocioException {
-        TrilhaAprendizagemEntity trilha = trilhaAprendizagemRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
+        TrilhaAprendizagemEntity trilha = trilhaAprendizagemRepository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
         return mapper.toDto(trilha);
     }
 
     public TrilhaAprendizagemRespDto obter(Long id) throws RecursoNaoEncontradoException, ApplicationException {
-        TrilhaAprendizagemEntity trilha = trilhaAprendizagemRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
+        TrilhaAprendizagemEntity trilha = trilhaAprendizagemRepository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
         TrilhaAprendizagemRespDto dto = new TrilhaAprendizagemRespDto();
         dto.setId(trilha.getId());
         dto.setTitulo(trilha.getTitulo());

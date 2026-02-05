@@ -53,7 +53,7 @@ public class ContaPerfilService {
 	public void aprovar(Long id) throws ApplicationException {
 
 		ContaPerfilEntity contaPerfilEntity = contaPerfilRepository.findById(id)
-				.orElseThrow(() -> new RecursoNaoEncontradoException());
+				.orElseThrow(RecursoNaoEncontradoException::new);
 
 		if (!(contaPerfilEntity.getStatus().getCodigo().equals(TipoStatusPerfilEnum.PENDENTE.getCodigo())
 				|| contaPerfilEntity.getStatus().getCodigo().equals(TipoStatusPerfilEnum.REPROVADO.getCodigo()))) {
@@ -76,7 +76,7 @@ public class ContaPerfilService {
 	public void reprovar(Long id, ContaPerfilRejeicaoReqDto dto) throws ApplicationException {
 
 		ContaPerfilEntity contaPerfilEntity = contaPerfilRepository.findById(id)
-				.orElseThrow(() -> new RecursoNaoEncontradoException());
+				.orElseThrow(RecursoNaoEncontradoException::new);
 
 		if (!(contaPerfilEntity.getStatus().getCodigo().equals(TipoStatusPerfilEnum.PENDENTE.getCodigo())
 				|| contaPerfilEntity.getStatus().getCodigo().equals(TipoStatusPerfilEnum.APROVADO.getCodigo()))) {
@@ -107,7 +107,7 @@ public class ContaPerfilService {
 	public void remover(Long id) throws ApplicationException {
 
 		ContaPerfilEntity contaPerfilEntity = contaPerfilRepository.findById(id)
-				.orElseThrow(() -> new RecursoNaoEncontradoException());
+				.orElseThrow(RecursoNaoEncontradoException::new);
 		contaPerfilRepository.delete(contaPerfilEntity);
 		perfilKeycloakService.removerPerfilDoUsuario(contaPerfilEntity.getConta().getIdKeyCloak(),
 				contaPerfilEntity.getIdKeyCloak());
@@ -117,7 +117,7 @@ public class ContaPerfilService {
 	@Transactional(rollbackFor = Exception.class)
 	public void habilitar(Long id) throws ApplicationException {
 		ContaPerfilEntity contaPerfilEntity = contaPerfilRepository.findById(id)
-				.orElseThrow(() -> new RecursoNaoEncontradoException());
+				.orElseThrow(RecursoNaoEncontradoException::new);
 
 		if (!(contaPerfilEntity.getStatus().getCodigo().equals(TipoStatusPerfilEnum.APROVADO.getCodigo())
 				&& contaPerfilEntity.getHabilitado() == false)) {
@@ -134,7 +134,7 @@ public class ContaPerfilService {
 	@Transactional(rollbackFor = Exception.class)
 	public void desabilitar(Long id) throws ApplicationException {
 		ContaPerfilEntity contaPerfilEntity = contaPerfilRepository.findById(id)
-				.orElseThrow(() -> new RecursoNaoEncontradoException());
+				.orElseThrow(RecursoNaoEncontradoException::new);
 
 		if (!(contaPerfilEntity.getStatus().getCodigo().equals(TipoStatusPerfilEnum.APROVADO.getCodigo())
 				&& contaPerfilEntity.getHabilitado() == true)) {
@@ -214,7 +214,7 @@ public class ContaPerfilService {
 
 	public List<PerfilDto> obterPerfisSemVinculo(Long idConta) throws RecursoNaoEncontradoException {
 		ContaEntity contaEntity = contaRepository.findById(idConta)
-				.orElseThrow(() -> new RecursoNaoEncontradoException());
+				.orElseThrow(RecursoNaoEncontradoException::new);
 
 		List<ContaPerfilEntity> listaContaPerfil = contaPerfilRepository.findByConta(contaEntity);
 
@@ -231,7 +231,7 @@ public class ContaPerfilService {
 
 	public void incluirVinculoPerfil(PerfilVinculoReqDto body) throws ApplicationException {
 		ContaEntity contaEntity = contaRepository.findById(body.getIdConta())
-				.orElseThrow(() -> new RecursoNaoEncontradoException());
+				.orElseThrow(RecursoNaoEncontradoException::new);
 
 	    verificaPerfilExisteNaConta(contaEntity,body.getIdPerfil());
 		
