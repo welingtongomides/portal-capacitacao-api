@@ -2,6 +2,7 @@ package br.gov.rj.pcapacitacao.model.dto.trilhaaprendizagem;
 
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -10,6 +11,7 @@ import lombok.Setter;
 @NoArgsConstructor
 @Getter
 @Setter
+@EqualsAndHashCode
 public class TrilhaAprendizagemFiltroDto {
     private String titulo;
     private String descricao;
