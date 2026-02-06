@@ -33,15 +33,15 @@ public class CacheConfig {
     	        new CaffeineCache(
     	            "quem-somos",
     	            Caffeine.newBuilder()
-    	                .expireAfterWrite(3, TimeUnit.MINUTES)
-    	                .expireAfterAccess(10, TimeUnit.MINUTES)
+    	                .expireAfterWrite(60, TimeUnit.MINUTES)
+    	                .expireAfterAccess(60, TimeUnit.MINUTES)
     	                .maximumSize(50)
     	                .build()
     	        ),
     	        new CaffeineCache(
     	            "parametros",
     	            Caffeine.newBuilder()
-    	                .expireAfterWrite(20, TimeUnit.MINUTES)
+    	                .expireAfterWrite(120, TimeUnit.MINUTES)
     	                .maximumSize(10)
     	                .build()
     	        ),
@@ -52,7 +52,71 @@ public class CacheConfig {
     	            	.expireAfterAccess(120, TimeUnit.MINUTES)
     	                .maximumSize(1000)
     	                .build()
-        	    )
+        	    ),
+    	        new CaffeineCache(
+        	            "catalogo-cursos",
+        	            Caffeine.newBuilder()
+        	            	.expireAfterWrite(120, TimeUnit.MINUTES)
+        	            	.expireAfterAccess(120, TimeUnit.MINUTES)
+        	                .maximumSize(1000)
+        	                .build()
+    	        ),
+    	        new CaffeineCache(
+        	            "lista-carga-horaria",
+        	            Caffeine.newBuilder()
+        	            	.expireAfterWrite(120, TimeUnit.MINUTES)
+        	            	.expireAfterAccess(120, TimeUnit.MINUTES)
+        	                .maximumSize(10)
+        	                .build()
+    	        ),
+    	        new CaffeineCache(
+        	            "lista-trilhas-publicadas",
+        	            Caffeine.newBuilder()
+        	            	.expireAfterWrite(120, TimeUnit.MINUTES)
+        	            	.expireAfterAccess(120, TimeUnit.MINUTES)
+        	                .maximumSize(10)
+        	                .build()
+    	        ),
+    	        new CaffeineCache(
+        	            "cursos",
+        	            Caffeine.newBuilder()
+        	            	.expireAfterWrite(120, TimeUnit.MINUTES)
+        	            	.expireAfterAccess(120, TimeUnit.MINUTES)
+        	                .maximumSize(1000)
+        	                .build()
+            	),
+    	        new CaffeineCache(
+        	            "trilha-aprendizagem",
+        	            Caffeine.newBuilder()
+        	            	.expireAfterWrite(120, TimeUnit.MINUTES)
+        	            	.expireAfterAccess(120, TimeUnit.MINUTES)
+        	                .maximumSize(1000)
+        	                .build()
+            	),
+    	        new CaffeineCache(
+        	            "tipologia",
+        	            Caffeine.newBuilder()
+        	            	.expireAfterWrite(120, TimeUnit.MINUTES)
+        	            	.expireAfterAccess(120, TimeUnit.MINUTES)
+        	                .maximumSize(1000)
+        	                .build()
+            	),
+    	        new CaffeineCache(
+        	            "perguntas-frequentes",
+        	            Caffeine.newBuilder()
+        	            	.expireAfterWrite(120, TimeUnit.MINUTES)
+        	            	.expireAfterAccess(120, TimeUnit.MINUTES)
+        	                .maximumSize(1000)
+        	                .build()
+            	),
+    	        new CaffeineCache(
+        	            "quadro-avisos",
+        	            Caffeine.newBuilder()
+        	            	.expireAfterWrite(120, TimeUnit.MINUTES)
+        	            	.expireAfterAccess(120, TimeUnit.MINUTES)
+        	                .maximumSize(1000)
+        	                .build()
+            	)
     	));
         return manager;
     }

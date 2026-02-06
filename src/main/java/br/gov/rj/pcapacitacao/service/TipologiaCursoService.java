@@ -4,6 +4,9 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -37,6 +40,11 @@ public class TipologiaCursoService {
     TipologiaCursoMapper mapper;
 
     @Transactional
+    @CacheEvict(
+  		  cacheNames = "tipologia",
+  		  allEntries = true,
+  		  beforeInvocation = true
+    )
     public TipologiaRespDto incluir(TipologiaReqDto tipologiaDto) throws NegocioException {
         if (tipologiaDto.getId() != null) {
             throw new NegocioException(MessageKeyEnum.ID_INVALIDO);
@@ -64,6 +72,11 @@ public class TipologiaCursoService {
     }
 
     @Transactional
+    @CacheEvict(
+    		  cacheNames = "tipologia",
+    		  allEntries = true,
+    		  beforeInvocation = true
+      )
     public TipologiaRespDto alterar(Long id, TipologiaReqDto tipologiaDto) throws RecursoNaoEncontradoException, NegocioException {
         if (id.compareTo(tipologiaDto.getId()) != 0) {
             throw new NegocioException(MessageKeyEnum.ID_INVALIDO_URL);
@@ -95,6 +108,16 @@ public class TipologiaCursoService {
     }
 
     @Transactional
+    @Caching(evict = {
+    	    @CacheEvict(
+    	        cacheNames = "tipologia",
+    	        allEntries = true
+    	    ),
+    	    @CacheEvict(
+    	        cacheNames = "tipologia",
+    	        key = "#id"
+    	    )
+    	})
     public Boolean excluir(Long id) throws RecursoNaoEncontradoException, NegocioException {
         TipologiaTrilhaEntity tipologiaTrilha = tipologiaRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
 
@@ -117,6 +140,7 @@ public class TipologiaCursoService {
         return Boolean.TRUE;
     }
 
+    @Cacheable(cacheNames = "tipologia", key = "#filtro")
     public PageableRespDto<TipologiaRespDto> pesquisar(TipologiaFiltroDto filtro) {
         DynamicParameters parameters = DynamicParameters.get();
         String titulo = filtro.getTitulo() == null ? null : filtro.getTitulo().toUpperCase();
@@ -146,12 +170,18 @@ public class TipologiaCursoService {
         return ultimaOrdem;
     }
 
+    @Cacheable(cacheNames = "tipologia", key = "#id")
     public TipologiaRespDto obter(Long id) throws RecursoNaoEncontradoException {
         TipologiaTrilhaEntity tipologiaTrilha = tipologiaRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
         return mapper.toDto(tipologiaTrilha);
     }
 
     @Transactional(propagation = Propagation.REQUIRED, readOnly = false)
+    @CacheEvict(
+  		  cacheNames = "tipologia",
+  		  allEntries = true,
+  		  beforeInvocation = true
+    )
     public void realizarOrdenacao(TipologiaTrilhaEntity entity) {
         Long ordem = 1L;
         for (TipologiaTrilhaEntity ordemAtual : tipologiaRepository.findAll(Sort.by("ordenacao"))) {

@@ -8,6 +8,9 @@ import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -100,6 +103,7 @@ public class CursoService {
     }
 
     @Transactional(rollbackFor = Exception.class)
+    @CacheEvict(cacheNames = "cursos", allEntries = true)
     public CursoRespDto incluir(@Valid CursoReqDto request) throws ApplicationException {
         //precaução para envio deste campo ao salvar
         request.setId(null);
@@ -143,6 +147,7 @@ public class CursoService {
         }
     }
 
+
     private void vinculaMantenedoresCurso(CursoReqDto request, CursoEntity entity) throws ApplicationException {
 
         if (request.getMantenedores() != null) {
@@ -159,6 +164,7 @@ public class CursoService {
         }
     }
 
+
     private void vinculaCursoAContaLogadaNaSessao(CursoEntity entity) throws ApplicationException {
         //vincula o curso a conta logada na sessão
         UsuarioSessaoDto usuarioSessao = usuarioSessaoService.obterUsuario();
@@ -168,6 +174,7 @@ public class CursoService {
         ContaEntity conta = contaRepository.findById(usuarioSessao.getIdConta()).orElseThrow(() -> new NegocioException(MessageKeyEnum.MSG061));
         entity.setIdContaCriador(conta.getId());
     }
+
 
     public CursoContaEntity vinculaCursoContaUsuarioSessao(CursoEntity curso) throws ApplicationException {
 
@@ -186,6 +193,7 @@ public class CursoService {
         return cursoContaEntity;
     }
 
+
     private void vinculaTipologias(CursoReqDto request, CursoEntity entity) {
         List<CursoTipologiaEntity> tipologias = request.getTipologias().stream()
                 .map(idTipologia -> tipologiaTrilhaRepository.findById(idTipologia)
@@ -202,6 +210,11 @@ public class CursoService {
     }
 
     @Transactional(rollbackFor = Exception.class)
+    @CacheEvict(
+    		  cacheNames = "cursos",
+    		  key = "#id",
+    		  beforeInvocation = true
+    )
     public CursoRespDto alterar(Long id, @Valid CursoReqDto request) throws ApplicationException {
 
         if (request.getId() == null) {
@@ -246,6 +259,7 @@ public class CursoService {
         return mapper.toDto(cursoRepository.save(entity));
     }
 
+    @Cacheable(cacheNames = "cursos", key = "#filtro")
     public PageableRespDto<CursoRespDto> pesquisar(CursoFiltroDto filtro) {
 
         DynamicParameters parameters = DynamicParameters.get();
@@ -268,6 +282,7 @@ public class CursoService {
         return pageMap;
     }
 
+    @Cacheable(cacheNames = "cursos", key = "#id")
     public CursoRespDto obter(Long id) throws RecursoNaoEncontradoException {
         CursoEntity entity = cursoRepository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
         return mapper.toDto(entity);
@@ -275,6 +290,16 @@ public class CursoService {
 
     //TODO CA 04: O sistema deve registrar quem excluiu o curso e quando
     @Transactional(rollbackFor = Exception.class)
+    @Caching(evict = {
+    	    @CacheEvict(
+    	        cacheNames = "cursos",
+    	        allEntries = true
+    	    ),
+    	    @CacheEvict(
+    	        cacheNames = "cursos",
+    	        key = "#id"
+    	    )
+    	})
     public void deletar(Long id) throws RecursoNaoEncontradoException, NegocioException {
         CursoEntity entity = cursoRepository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
 
