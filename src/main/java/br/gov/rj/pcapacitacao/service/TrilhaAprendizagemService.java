@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -54,6 +56,11 @@ public class TrilhaAprendizagemService {
     private TrilhaAprendizagemTipologiaRepository trilhaAprendizagemTipologiaRepository;
     
     @Transactional
+    @CacheEvict(
+  		  cacheNames = "trilha-aprendizagem",
+  		  allEntries = true,
+  		  beforeInvocation = true
+    )
     public TrilhaAprendizagemRespDto incluir(TrilhaAprendizagemReqDto trilhaDto) throws ApplicationException {
         if (trilhaDto.getId() != null) {
             throw new NegocioException(MessageKeyEnum.ID_INVALIDO);
@@ -114,6 +121,11 @@ public class TrilhaAprendizagemService {
     }
 
     @Transactional
+    @CacheEvict(
+    		  cacheNames = "trilha-aprendizagem",
+    		  key = "#id",
+    		  beforeInvocation = true
+      )
     public TrilhaAprendizagemRespDto alterar(Long id, TrilhaAprendizagemReqDto trilhaDto) throws RecursoNaoEncontradoException, NegocioException, ApplicationException {
         if (id.compareTo(trilhaDto.getId()) != 0) {
             throw new NegocioException(MessageKeyEnum.ID_INVALIDO_URL);
@@ -210,6 +222,11 @@ public class TrilhaAprendizagemService {
     }
 
     @Transactional
+    @CacheEvict(
+  		  cacheNames = "trilha-aprendizagem",
+  		  key = "#id",
+  		  beforeInvocation = true
+    )
     public Boolean excluir(Long id) throws RecursoNaoEncontradoException, NegocioException {
         TrilhaAprendizagemEntity trilha = trilhaAprendizagemRepository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
 
@@ -224,6 +241,7 @@ public class TrilhaAprendizagemService {
         return Boolean.TRUE;
     }
 
+    @Cacheable(cacheNames = "trilha-aprendizagem", key = "#filtro")
     public PageableRespDto<TrilhaAprendizagemItemRespDto> pesquisar(TrilhaAprendizagemFiltroDto filtro) {
         DynamicParameters parameters = DynamicParameters.get();
         String titulo = filtro.getTitulo() == null ? null : filtro.getTitulo().toUpperCase();
@@ -246,6 +264,7 @@ public class TrilhaAprendizagemService {
         return pageMap;
     }
 
+    @Cacheable(cacheNames = "trilha-aprendizagem", key = "#filtro")
     public PageableRespDto<TrilhaAprendizagemItemRespDto> pesquisarExterno(TrilhaAprendizagemFiltroDto filtro) {
         DynamicParameters parameters = DynamicParameters.get();
         String curso = filtro.getCurso() == null ? null : filtro.getCurso().toUpperCase();
@@ -280,6 +299,11 @@ public class TrilhaAprendizagemService {
     }
 
     @Transactional(propagation = Propagation.REQUIRED, readOnly = false)
+    @CacheEvict(
+  		  cacheNames = "trilha-aprendizagem",
+  		  allEntries = true,
+  		  beforeInvocation = true
+    )
     public void realizarOrdenacao(TrilhaAprendizagemEntity entity) {
         Long ordem = 1L;
         for (TrilhaAprendizagemEntity ordemAtual : trilhaAprendizagemRepository.findAll(Sort.by("ordenacao"))) {
@@ -312,6 +336,7 @@ public class TrilhaAprendizagemService {
         return mapper.toDto(trilha);
     }
 
+    @Cacheable(cacheNames = "trilha-aprendizagem", key = "#id")
     public TrilhaAprendizagemRespDto obter(Long id) throws RecursoNaoEncontradoException, ApplicationException {
         TrilhaAprendizagemEntity trilha = trilhaAprendizagemRepository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
         TrilhaAprendizagemRespDto dto = new TrilhaAprendizagemRespDto();
@@ -337,6 +362,7 @@ public class TrilhaAprendizagemService {
         return trilhaAprendizagemRepository.listarTrilhaAprendizagem(null);
     }
     
+    @Cacheable(cacheNames = "trilha-aprendizagem", key = "#idCurso")
     public List<TrilhaAprendizagemItemRespDto> obterTrilhaPorCurso(Long idCurso) {
         DynamicParameters parameters = DynamicParameters.get();
         parameters.append("idCurso", idCurso);

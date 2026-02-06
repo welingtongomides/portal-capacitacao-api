@@ -7,6 +7,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.annotation.Secured;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -37,12 +38,14 @@ public class ContaPerfilController {
 	@Autowired
 	private final ContaPerfilService service;
 
+	@Secured("role_moderacao_perfil_aprovar")
 	@PutMapping(path = "/aprovar/{id}")
 	public ResponseEntity<Void> alterar(@PathVariable Long id) throws ApplicationException {
 		service.aprovar(id);
 		return new ResponseEntity<Void>(HttpStatus.OK);
 	}
 
+	@Secured("role_moderacao_perfil_reprovar")
 	@PutMapping(path = "/reprovar/{id}")
 	public ResponseEntity<Void> reprovar(@PathVariable Long id, @Valid @RequestBody ContaPerfilRejeicaoReqDto body)
 			throws ApplicationException {
@@ -68,6 +71,7 @@ public class ContaPerfilController {
 		return new ResponseEntity<Void>(HttpStatus.OK);
 	}
 
+	@Secured("role_moderacao_perfil_consultar")
 	@GetMapping(path = "/pesquisar")
 	public ResponseEntity<PageableRespDto<ContaPerfilListDto>> pesquisar(@Valid ContaPerfilFiltroDto filtro)
 			throws ApplicationException {
@@ -93,6 +97,7 @@ public class ContaPerfilController {
 		return ok(service.pesquisarMeusPerfis(filtro));
 	}
 
+	@Secured("role_moderacao_perfil_solicitar")
 	@PostMapping("/incluir-vinculo-perfil")
 	public ResponseEntity<Void> incluirVinculoPerfil(@Valid @RequestBody PerfilVinculoReqDto body)
 			throws ApplicationException {
@@ -100,6 +105,7 @@ public class ContaPerfilController {
 		return new ResponseEntity<Void>(HttpStatus.OK);
 	}
 
+	@Secured("role_moderacao_perfil_solicitar")
 	@PostMapping("/incluir-vinculo-perfil-usuario-logado")
 	public ResponseEntity<Void> incluirVinculoPerfilUsuarioLogado(@Valid @RequestBody PerfilLogadoReqDto body)
 			throws ApplicationException {

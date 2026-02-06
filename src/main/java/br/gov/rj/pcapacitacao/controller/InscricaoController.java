@@ -81,6 +81,7 @@ public class InscricaoController {
         return ResponseEntity.ok(inscricaoService.pesquisar(filtro));
     }
 
+    @Secured({"role_cursos_inscricao_visualizar"})
     @GetMapping("{id}")
     public ResponseEntity<InscricaoCursoRespDto> obter(@PathVariable("id") Long id) throws RecursoNaoEncontradoException {
         return ResponseEntity.ok(inscricaoService.obter(id));

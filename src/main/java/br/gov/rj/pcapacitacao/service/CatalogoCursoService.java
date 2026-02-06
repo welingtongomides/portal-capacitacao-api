@@ -44,15 +44,18 @@ public class CatalogoCursoService {
         
     }
 	
+	@Cacheable(cacheNames = "lista-carga-horaria")
 	public List<Integer> listaCargaHoraria(){
 		return cursoRepository.listaCargaHoraria();
 	}
 	
+	@Cacheable(cacheNames = "lista-trilhas-publicadas")
 	public List<TrilhaAprendizagemDto> listaTrilhasPublicadas() {
 		return trilhaAprendizagemRepository.listarTrilhaAprendizagem(Boolean.TRUE);
 	}
 	
-	@Cacheable(cacheNames = "cursos")
+	
+	@Cacheable(cacheNames = "cursos", key = "#filtro")
 	public PageableRespDto<CursoCatalogoDto> pesquisar(CursoCatalogoFiltroDto filtro) {
 
         DynamicParameters parameters = DynamicParameters.get();

@@ -188,7 +188,11 @@ public class QuemSomosService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    @CacheEvict(cacheNames = "quem-somos", allEntries = true)
+    @CacheEvict(
+  		  cacheNames = "quem-somos",
+  		  key = "#id",
+  		  beforeInvocation = true
+    )
     public QuemSomosRespDto alterar(Long id, @Valid QuemSomosReqDto quemSomosReqDto) throws RecursoNaoEncontradoException, NegocioException {
         if (quemSomosReqDto.getId() == null) {
             throw new NegocioException(MessageKeyEnum.ID_INVALIDO);
