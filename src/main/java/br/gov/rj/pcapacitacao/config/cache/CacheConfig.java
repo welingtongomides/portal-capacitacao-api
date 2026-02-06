@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 import org.springframework.cache.CacheManager;
+import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.cache.caffeine.CaffeineCache;
 import org.springframework.cache.support.SimpleCacheManager;
 import org.springframework.context.annotation.Bean;
@@ -12,19 +13,11 @@ import org.springframework.context.annotation.Configuration;
 import com.github.benmanes.caffeine.cache.Caffeine;
 
 @Configuration
+@EnableCaching
 public class CacheConfig {
 
     @Bean
-    public Caffeine<Object, Object> caffeineConfig() {
-        return Caffeine.newBuilder()
-            .initialCapacity(100)
-            .maximumSize(1000)
-            .expireAfterWrite(10, TimeUnit.MINUTES)
-            .recordStats();
-    }
-
-    @Bean
-    public CacheManager cacheManager(Caffeine<Object, Object> caffeine) {
+    public CacheManager cacheManager() {
     	
     	SimpleCacheManager manager = new SimpleCacheManager();
     	
@@ -32,12 +25,11 @@ public class CacheConfig {
 				new CaffeineCache(
 						"cursos",
 						Caffeine.newBuilder()
-								.expireAfterWrite(3, TimeUnit.MINUTES)
-								.expireAfterAccess(10, TimeUnit.MINUTES)
+								.expireAfterWrite(60, TimeUnit.MINUTES)
+								.expireAfterAccess(60, TimeUnit.MINUTES)
 								.maximumSize(50)
 								.build()
 				),
-
     	        new CaffeineCache(
     	            "quem-somos",
     	            Caffeine.newBuilder()
@@ -86,14 +78,6 @@ public class CacheConfig {
         	                .build()
     	        ),
     	        new CaffeineCache(
-        	            "cursos",
-        	            Caffeine.newBuilder()
-        	            	.expireAfterWrite(120, TimeUnit.MINUTES)
-        	            	.expireAfterAccess(120, TimeUnit.MINUTES)
-        	                .maximumSize(1000)
-        	                .build()
-            	),
-    	        new CaffeineCache(
         	            "trilha-aprendizagem",
         	            Caffeine.newBuilder()
         	            	.expireAfterWrite(120, TimeUnit.MINUTES)
@@ -126,6 +110,7 @@ public class CacheConfig {
         	                .build()
             	)
     	));
+    	manager.afterPropertiesSet();
         return manager;
     }
 }
