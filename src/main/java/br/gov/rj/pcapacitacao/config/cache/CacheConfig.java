@@ -108,7 +108,16 @@ public class CacheConfig {
         	            	.expireAfterAccess(120, TimeUnit.MINUTES)
         	                .maximumSize(1000)
         	                .build()
+            	),
+    	        new CaffeineCache(
+        	            "arquivo",
+        	            Caffeine.newBuilder()
+        	            	.expireAfterWrite(120, TimeUnit.MINUTES)
+        	            	.expireAfterAccess(120, TimeUnit.MINUTES)
+        	                .maximumSize(1000)
+        	                .build()
             	)
+    	        
     	));
     	manager.afterPropertiesSet();
         return manager;
