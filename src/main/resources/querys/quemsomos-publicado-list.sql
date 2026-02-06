@@ -1,3 +1,3 @@
 select id_quemsomos, nm_titulo, ds_descricao from tb_quemsomos
-where st_publicado = 'S'
+where FL_PUBLICADO = 'S'
 order by nr_ordenacao

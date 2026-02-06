@@ -34,7 +34,6 @@ public class CertificadoPublicoController {
     }
 
     @GetMapping("/obtercertificado/{id}")
-    @Secured("role_certificados_emitir_certificados")
     public ResponseEntity<Resource> gerar(@PathVariable Long id) throws Exception {
         return montarResource(certificadoService.gerarCertificado(id));
     }

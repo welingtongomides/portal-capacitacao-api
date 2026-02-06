@@ -29,7 +29,15 @@ public class CacheConfig {
     	SimpleCacheManager manager = new SimpleCacheManager();
     	
     	manager.setCaches(List.of(
-    			
+				new CaffeineCache(
+						"cursos",
+						Caffeine.newBuilder()
+								.expireAfterWrite(3, TimeUnit.MINUTES)
+								.expireAfterAccess(10, TimeUnit.MINUTES)
+								.maximumSize(50)
+								.build()
+				),
+
     	        new CaffeineCache(
     	            "quem-somos",
     	            Caffeine.newBuilder()

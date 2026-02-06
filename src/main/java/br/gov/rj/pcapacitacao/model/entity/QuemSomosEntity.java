@@ -40,7 +40,7 @@ public class QuemSomosEntity {
 	@Column(name = "DS_DESCRICAO")
 	private String descricao;
 
-	@Column(name = "ST_PUBLICADO", length = 1)
+	@Column(name = "FL_PUBLICADO", length = 1)
 	@Convert(converter = SimNaoBooleanConverter.class)
 	private Boolean publicado;
 

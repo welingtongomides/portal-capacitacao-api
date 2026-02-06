@@ -93,7 +93,7 @@ public class TipologiaCursoService {
             }
         }
 
-        TipologiaTrilhaEntity tipologia = tipologiaRepository.findById(tipologiaDto.getId()).orElseThrow(() -> new RecursoNaoEncontradoException());
+        TipologiaTrilhaEntity tipologia = tipologiaRepository.findById(tipologiaDto.getId()).orElseThrow(RecursoNaoEncontradoException::new);
         boolean ordemAlterada = tipologiaDto.getOrdenacao().compareTo(tipologia.getOrdenacao()) != 0;
 
         mapper.updateEntityFromDto(tipologia, tipologiaDto);
@@ -119,7 +119,7 @@ public class TipologiaCursoService {
     	    )
     	})
     public Boolean excluir(Long id) throws RecursoNaoEncontradoException, NegocioException {
-        TipologiaTrilhaEntity tipologiaTrilha = tipologiaRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
+        TipologiaTrilhaEntity tipologiaTrilha = tipologiaRepository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
 
         long qtCurso = cursoRepository.obterQtdCursoByTipologia(tipologiaTrilha.getId());
         if (qtCurso > 0) {
@@ -172,7 +172,7 @@ public class TipologiaCursoService {
 
     @Cacheable(cacheNames = "tipologia", key = "#id")
     public TipologiaRespDto obter(Long id) throws RecursoNaoEncontradoException {
-        TipologiaTrilhaEntity tipologiaTrilha = tipologiaRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
+        TipologiaTrilhaEntity tipologiaTrilha = tipologiaRepository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
         return mapper.toDto(tipologiaTrilha);
     }
 

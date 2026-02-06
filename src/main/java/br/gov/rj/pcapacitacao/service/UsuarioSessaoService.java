@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import br.com.devsuite.spring.dynamicquery.parameters.DynamicParameters;
 import br.gov.rj.pcapacitacao.exception.ApplicationException;
 import br.gov.rj.pcapacitacao.model.dto.perfil.PerfilDto;
+import br.gov.rj.pcapacitacao.model.dto.perfil.PermissaoDto;
 import br.gov.rj.pcapacitacao.model.dto.usuario.UsuarioFilterDto;
 import br.gov.rj.pcapacitacao.model.dto.usuario.UsuarioRespDto;
 import br.gov.rj.pcapacitacao.model.dto.usuario.UsuarioSessaoDto;
@@ -46,9 +47,12 @@ public class UsuarioSessaoService {
 
 			}
 		}
-		usuario.setPerfis(perfilKeycloakService.listarPerfisDoUsuario(usuario.getIdKeycloak()));
 
-		if (usuario.getPerfis() != null && usuario.getPerfis().isEmpty()) {
+		if (usuario.getIdKeycloak() != null) {
+			usuario.setPerfis(perfilKeycloakService.listarPerfisDoUsuario(usuario.getIdKeycloak()));
+		}
+
+		if (usuario.getPerfis() == null || usuario.getPerfis().isEmpty()) {
 			usuario.setTemPefilAssociado(false);
 		} else {
 			usuario.setTemPefilAssociado(true);
@@ -72,6 +76,11 @@ public class UsuarioSessaoService {
 
 		}
 
+		if (Objects.nonNull(usuario.getUltimoPerfilLogado())) {
+			usuario.setPermissoes(perfilKeycloakService.listarPermissoesPerfil(usuario.getUltimoPerfilLogado().getId())
+					.stream().map(PermissaoDto::getNome).toList());
+		}
+
 		return usuario;
 	}
 
@@ -86,9 +95,7 @@ public class UsuarioSessaoService {
 			String nome = jwt.getClaimAsString("name");
 			String email = jwt.getClaimAsString("email");
 			String cpf = jwt.getClaimAsString("preferred_username");
-			List<String> permissoes = authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority)
-					.toList();
-			return new UsuarioSessaoDto(id, cpf, nome.trim().split("\\s+")[0], nome, email, permissoes);
+			return new UsuarioSessaoDto(id, cpf, nome.trim().split("\\s+")[0], nome, email, null);
 		}
 		return new UsuarioSessaoDto(null, null, authentication.getName(), authentication.getName(), null,
 				authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList());
