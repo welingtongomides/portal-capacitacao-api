@@ -38,6 +38,7 @@ public class ContaRespDto implements Serializable{
 	private String cidade;
 
 	private String pais;
+	private String codigoPais;
 
 	private String orgao;
 	
