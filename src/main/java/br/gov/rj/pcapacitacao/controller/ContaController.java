@@ -7,6 +7,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.annotation.Secured;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -54,6 +55,7 @@ public class ContaController {
 		return ResponseEntity.ok(service.alterar(id, body));
 	}
 
+	@Secured("role_gerenciar_conta_habilitar_desabilitar")
 	@PutMapping(path = "/habilitar/{id}")
 	public ResponseEntity<Void> habilitar(@PathVariable Long id) throws ApplicationException {
 		service.habilitar(id, true);
@@ -67,12 +69,14 @@ public class ContaController {
 		return new ResponseEntity<Void>(HttpStatus.OK);
 	}
 
+	@Secured("role_gerenciar_conta_habilitar_desabilitar")
 	@PutMapping(path = "/desabilitar/{id}")
 	public ResponseEntity<Void> desabilitar(@PathVariable Long id) throws ApplicationException {
 		service.habilitar(id, false);
 		return new ResponseEntity<Void>(HttpStatus.OK);
 	}
 
+	@Secured("role_gerenciar_conta_detalhes_conta")
 	@GetMapping(path = "/{id}")
 	public ResponseEntity<ContaRespDto> obterUsuario(@PathVariable Long id) throws ApplicationException {
 		return ResponseEntity.ok(service.obterConta(id));
@@ -100,6 +104,7 @@ public class ContaController {
 		return new ResponseEntity<Void>(HttpStatus.OK);
 	}
 
+	@Secured("role_gerenciar_conta_consultar")
 	@GetMapping(path = "/pesquisar")
 	public ResponseEntity<PageableRespDto<ContaListDto>> pesquisar(@Valid ContaFiltroDto filtro)
 			throws ApplicationException {
