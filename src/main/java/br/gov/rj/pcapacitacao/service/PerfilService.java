@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
+import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -44,12 +45,27 @@ public class PerfilService {
 		return perfis;
 	}
 
-	public PerfilDto obter(String id) {
-		Optional<PerfilDto> perfil = listarPerfis().stream().filter(p -> p.getId().equals(id)).findFirst();
-		if (perfil.isPresent()) {
-			return perfil.get();
+	public PerfilDto obter(String id) throws RecursoNaoEncontradoException {
+		List<PerfilDto> perfis = listarPerfis();
+
+		if (perfis == null || perfis.isEmpty()) {
+			throw new RecursoNaoEncontradoException();
 		}
-		return null;
+
+		PerfilDto perfil = null;
+
+		for (PerfilDto p : perfis) {
+			if (p.getId().equals(id)) {
+				perfil = p;
+				break;
+			}
+		}
+
+		if (perfil == null) {
+			throw new RecursoNaoEncontradoException();
+		}
+
+		return perfil;
 	}
 
 	public PageableRespDto<PerfilDto> pesquisar(PerfilFiltroDto filtro) {

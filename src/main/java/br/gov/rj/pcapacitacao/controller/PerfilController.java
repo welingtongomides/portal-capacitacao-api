@@ -4,6 +4,7 @@ import static org.springframework.http.ResponseEntity.ok;
 
 import java.util.List;
 
+import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -42,7 +43,7 @@ public class PerfilController {
 	}
 
 	@GetMapping(path = "/{id}")
-	public ResponseEntity<PerfilDto> obter(@PathVariable String id) {
+	public ResponseEntity<PerfilDto> obter(@PathVariable String id) throws RecursoNaoEncontradoException {
 		return ResponseEntity.ok(service.obter(id));
 	}
 	
