@@ -6,6 +6,7 @@ import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import br.gov.rj.pcapacitacao.model.enums.PaisEnum;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -239,14 +240,19 @@ public class ContaService {
 
 	public ContaRespDto obterConta(Long id) throws ApplicationException {
 		ContaEntity entity = contaRepository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
-		return toDto(entity);
+		ContaRespDto response = toDto(entity);
+		PaisEnum pais = PaisEnum.findByCodigo(entity.getCodigoPais()).orElse(null);
+		response.setPais(pais == null ? null : pais.getDescricao());
+		return response;
 
 	}
 	
 	public ContaRespDto obterConta(String cpf) throws ApplicationException {
 		ContaEntity entity = contaRepository.findByCpf(cpf).orElseThrow(RecursoNaoEncontradoException::new);
-		return toDto(entity);
-
+		ContaRespDto response = toDto(entity);
+		PaisEnum pais = PaisEnum.findByCodigo(entity.getCodigoPais()).orElse(null);
+		response.setPais(pais == null ? null : pais.getDescricao());
+		return response;
 	}
 	
 	public List<ContaRespDto> consultarContaPorNomeUsuario(String nomeUsuario) throws ApplicationException {
