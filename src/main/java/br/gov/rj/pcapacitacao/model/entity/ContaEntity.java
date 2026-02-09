@@ -71,6 +71,9 @@ public class ContaEntity {
 	@Column(name = "DS_PAIS")
 	private String pais;
 
+	@Column(name = "CD_PAIS")
+	private String codigoPais;
+
 	@Column(name = "DS_ORGAO")
 	private String orgao;
 
