@@ -7,7 +7,11 @@ import br.com.devsuite.spring.dynamicquery.repository.DynamicNativeQueryReposito
 import br.com.devsuite.spring.dynamicquery.repository.DynamicQueryRepository;
 import br.gov.rj.pcapacitacao.model.entity.CursoTipologiaEntity;
 
+import java.util.List;
+
 @Repository
 public interface CursoTipologiaRepository extends JpaRepository<CursoTipologiaEntity, Long>, DynamicQueryRepository, DynamicNativeQueryRepository {
+
+    List<CursoTipologiaEntity> findAllByTipologiaId(Long id);
 
 }
