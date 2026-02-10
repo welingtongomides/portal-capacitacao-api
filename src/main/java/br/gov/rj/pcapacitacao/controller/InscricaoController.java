@@ -55,7 +55,7 @@ public class InscricaoController {
     }
 
     @PostMapping("/{id}/cancelaradm")
-    @Secured("role_cursos_cancelar_inscricao_no_curso")
+    @Secured("role_cursos_cancelar_inscricao_em_cursos")
     public ResponseEntity<Void> cancelar(@PathVariable("id") Long id) throws ApplicationException {
         inscricaoService.cancelarPeloAdm(id);
         return ResponseEntity.ok().build();
