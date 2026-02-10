@@ -34,7 +34,7 @@ import jakarta.validation.Valid;
 import lombok.Data;
 
 @RestController
-@RequestMapping("/conta")
+@RequestMapping("conta")
 @Data
 public class ContaController {
 
@@ -43,11 +43,6 @@ public class ContaController {
 
 	@Autowired
 	private final UsuarioSessaoService usuarioSessaoService;
-
-	@PostMapping
-	public ResponseEntity<ContaRespDto> incluir(@Valid @RequestBody ContaReqDto body) throws ApplicationException {
-		return ResponseEntity.ok(service.incluir(body));
-	}
 
 	@PutMapping(path = "/{id}")
 	public ResponseEntity<ContaRespDto> alterar(@PathVariable Long id, @Valid @RequestBody ContaReqDto body)
