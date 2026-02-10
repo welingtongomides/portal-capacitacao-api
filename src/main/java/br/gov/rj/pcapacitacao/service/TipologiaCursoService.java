@@ -115,7 +115,7 @@ public class TipologiaCursoService {
 
     private void validaDespublicacaoTipologiaComCursosVinculados(TipologiaReqDto tipologiaDto, TipologiaTrilhaEntity tipologia) throws NegocioException {
         //se estou despublicando uma tipologia, então verifica se temos cursos vincualados
-        if (tipologiaDto.getPublicado() == false) {
+        if (tipologia.getPublicado() == true && tipologiaDto.getPublicado() == false) {
             List<CursoTipologiaEntity> allByTipologiaId = cursoTipologiaRepository.findAllByTipologiaId(tipologia.getId());
             if (!allByTipologiaId.isEmpty()) {
                 throw new NegocioException(MessageKeyEnum.MSG217);
