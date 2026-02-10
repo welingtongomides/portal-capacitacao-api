@@ -303,7 +303,10 @@ public enum MessageKeyEnum {
 	 * MSG216 - Turma não está aberta
 	 */
 	MSG216("MSG216"),
-	
+	/**
+	 * MSG216 - Não é possível despublicar esta tipologia pois ela está em uso por cursos ativos.
+	 */
+	MSG217("MSG217"),
 	/**
 	 * MSG220 - Já existe um vínculo ativo entre a conta e o perfil solicitado.
 	 */
