@@ -9,7 +9,8 @@ from PORTAL_CAPACITACAO.TB_INSCRICAO_CURSO ic
          inner join PORTAL_CAPACITACAO.tb_curso c on c.ID_CURSO = t.ID_CURSO
          inner join PORTAL_CAPACITACAO.tb_conta co on co.id_conta = ic.id_conta
          left outer join PORTAL_CAPACITACAO.TB_FEEDBACK_CURSO fc on fc.ID_INSCRICAO_CURSO = ic.ID_INSCRICAO_CURSO
-where ic.NR_CONTROLE is not null
-  and ((:curso is null or c.id_curso = :curso))
-  and ((:conta is null or ic.id_conta = :conta))
+where 1 = 1
+  and ((:idCurso is null or c.id_curso = :idCurso))
+  and ((:idConta is null or ic.id_conta = :idConta))
+  and (ic.ST_ANDAMENTO = 3)
 order by ic.DT_CONCLUSAO desc
