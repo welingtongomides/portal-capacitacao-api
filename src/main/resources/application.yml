@@ -20,7 +20,7 @@ spring:
 
     timezone: 'America/Sao_Paulo'
   datasource:
-    url: ${DATASOURCE_URL:jdbc:oracle:thin:@//172.16.1.10:1521/silep.tarea.lan}
+    url: ${DATASOURCE_URL:jdbc:oracle:thin:@//172.16.1.10:1521/silephml.tarea.lan}
     username: ${DATASOURCE_USERNAME:portal_capacitacao}
     password: ${DATASOURCE_PASSWORD:PortRd5tytOR71D4}
     hikari:
