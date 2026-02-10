@@ -49,7 +49,7 @@ public class ContaReqDto implements Serializable{
 	private String cidade;
 
 	@NotBlank
-	private String pais;
+	private String codigoPais;
 
 	@NotBlank
 	private String orgao;
