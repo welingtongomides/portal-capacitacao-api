@@ -3,13 +3,29 @@ select ic.id_inscricao_curso, ic.ID_TURMA, ic.st_andamento, ic.st_inscricao,
        c.in_modalidade, c.st_curso, c.ds_curso, qt_prazo_conclusao, c.id_arquivo_imagem_capa,
        co.nm_usuario, co.em_usuario, co.nr_cpf, t.dt_inicio_turma, t.dt_fim_turma,
        cast(portal_capacitacao.get_progresso(ic.id_inscricao_curso, c.id_curso) as integer)  as progresso,
-       fc.vl_nota
+       fc.vl_nota,
+       CASE
+           WHEN 1 = 1 and ((:idConta IS NOT NULL AND :idConta > 0)) THEN
+               CASE WHEN
+                        ( SELECT COUNT(*)
+                          FROM PORTAL_CAPACITACAO.RL_CONTA_CURSO_FAVORITO r
+                          WHERE 1 = 1 and r.ID_CURSO = c.ID_CURSO
+                            AND ((r.ID_CONTA = :idConta))
+                        ) > 0 THEN
+                        'S'
+                    ELSE
+                        'N'
+                   END
+           ELSE
+               'N'
+           END AS FAVORITADO
 from PORTAL_CAPACITACAO.TB_INSCRICAO_CURSO ic
          inner join PORTAL_CAPACITACAO.tb_turma t on t.ID_TURMA = ic.ID_TURMA
          inner join PORTAL_CAPACITACAO.tb_curso c on c.ID_CURSO = t.ID_CURSO
          inner join PORTAL_CAPACITACAO.tb_conta co on co.id_conta = ic.id_conta
          left outer join PORTAL_CAPACITACAO.TB_FEEDBACK_CURSO fc on fc.ID_INSCRICAO_CURSO = ic.ID_INSCRICAO_CURSO
-where ic.NR_CONTROLE is not null
-  and ((:curso is null or c.id_curso = :curso))
-  and ((:conta is null or ic.id_conta = :conta))
+where 1 = 1
+  and ((:idCurso is null or c.id_curso = :idCurso))
+  and ((:idConta is null or ic.id_conta = :idConta))
+  and (ic.ST_ANDAMENTO = 3)
 order by ic.DT_CONCLUSAO desc

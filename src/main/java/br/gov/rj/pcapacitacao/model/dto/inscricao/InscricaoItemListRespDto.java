@@ -34,4 +34,5 @@ public class InscricaoItemListRespDto {
     private LocalDate dataInicioTurma;
     private LocalDate dataFimTurma;
     private Integer progresso;
+    private Boolean favoritado;
 }

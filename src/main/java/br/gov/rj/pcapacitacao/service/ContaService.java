@@ -180,6 +180,7 @@ public class ContaService {
 	public ContaRespDto alterar(Long id, ContaReqDto requestDto) throws ApplicationException{
 
 		ContaEntity entity = contaRepository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
+
 		String idKeyCloak = entity.getIdKeyCloak();
 		List<ContaPerfilEntity> perfis = entity.getPerfis();
 		
@@ -202,16 +203,32 @@ public class ContaService {
 		requestDto.setCpf(entity.getCpf()); 
 		requestDto.setNomeUsuario(requestDto.getNomeUsuario());
 
-		contaMapper.updateEntityFromDto(entity, requestDto);
+		entity.setCpf(requestDto.getCpf());
+		entity.setNomeUsuario(requestDto.getNomeUsuario());
+		entity.setEmailUsuario(requestDto.getEmailUsuario());
+		entity.setTelefone(requestDto.getTelefone());
+		entity.setCidade(requestDto.getCidade());
+		entity.setCodigoPais(requestDto.getCodigoPais());
+		entity.setOrgao(requestDto.getOrgao());
+		entity.setDataNascimento(requestDto.getDataNascimento());
+		entity.setUfOrgao(requestDto.getUfOrgao());
+		entity.setVinculo(requestDto.getVinculo());
+		entity.setEscolaridade(requestDto.getEscolaridade());
+		entity.setGenero(requestDto.getGenero());
+		entity.setEsfera(requestDto.getEsfera());
+		entity.setPoder(requestDto.getPoder());
+		entity.setTemFuncaoComissionada(requestDto.getTemFuncaoComissionada());
+		entity.setFuncaoComissionada(requestDto.getFuncaoComissionada());
+
 		entity.setIdKeyCloak(idKeyCloak);
 		entity.setHabilitado(true);
 		entity.setPerfis(perfis);
+
 		contaRepository.save(entity);
 		
 		alterarUsuarioKeyCloak(requestDto, idKeyCloak);
 		
 		return toDto(entity);
-
 	}
 	
 	@Transactional(rollbackFor = Exception.class)

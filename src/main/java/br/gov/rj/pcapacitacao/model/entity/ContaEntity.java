@@ -68,9 +68,6 @@ public class ContaEntity {
 	@Column(name = "DS_CIDADE")
 	private String cidade;
 
-	@Column(name = "DS_PAIS")
-	private String pais;
-
 	@Column(name = "CD_PAIS")
 	private String codigoPais;
 
