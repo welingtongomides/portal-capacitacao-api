@@ -1,5 +1,17 @@
 package br.gov.rj.pcapacitacao.service;
 
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+
 import br.com.devsuite.spring.dynamicquery.parameters.DynamicParameters;
 import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
@@ -19,17 +31,6 @@ import br.gov.rj.pcapacitacao.repository.TrilhaAprendizagemRepository;
 import br.gov.rj.pcapacitacao.service.utils.PaginacaoUtils;
 import lombok.AllArgsConstructor;
 import lombok.Data;
-import org.springframework.cache.annotation.CacheEvict;
-import org.springframework.cache.annotation.Cacheable;
-import org.springframework.cache.annotation.Caching;
-import org.springframework.data.domain.Sort;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Optional;
 
 @Service
 @AllArgsConstructor
