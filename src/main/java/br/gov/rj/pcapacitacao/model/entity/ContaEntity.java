@@ -72,7 +72,7 @@ public class ContaEntity {
 
 	@Column(name = "CD_PAIS")
 	@Convert(converter = PaisEnumConverter.class)
-	private PaisEnum codigoPais;
+	private PaisEnum pais;
 
 	@Column(name = "DS_ORGAO")
 	private String orgao;
