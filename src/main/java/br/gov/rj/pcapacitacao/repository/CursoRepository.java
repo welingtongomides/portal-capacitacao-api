@@ -35,10 +35,10 @@ public interface CursoRepository extends JpaRepository<CursoEntity, Long>, Dynam
                select t.id_curso
                from TB_INSCRICAO_CURSO ic
                inner join tb_turma t on t.ID_TURMA = ic.ID_TURMA
-               where ic.id_conta = ?1
+               where ic.id_conta = ?1 and ic.st_andamento = ?2
            )
            order by c.NM_TITULO_CURSO
         """, nativeQuery = true)
-    List obterMeusCursos(Long idConta);
+    List obterMeusCursos(Long idConta, Integer stAndamento);
 
 }

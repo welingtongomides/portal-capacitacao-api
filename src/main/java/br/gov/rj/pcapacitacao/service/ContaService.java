@@ -442,14 +442,8 @@ public class ContaService {
 	}
 	
 	@Transactional(rollbackFor = Exception.class)
-	public void removerCursoFavorito(Long idConta, Long idCurso) throws ApplicationException {
-		
-		long removidos = contaCursoFavoritoRepository.deleteByConta_IdAndCurso_Id(idConta, idCurso);
-
-		if(removidos == 0) {
-			throw new RecursoNaoEncontradoException();
-		}
-		
+	public void removerCursoFavorito(Long idConta, Long idCurso) {
+		contaCursoFavoritoRepository.deleteByConta_IdAndCurso_Id(idConta, idCurso);
 	}
 	
 	public PageableRespDto<CursoCatalogoDto> listarCursoFavorito(ContaCursoFavoritoFiltroDto filtro) throws ApplicationException{
@@ -458,11 +452,11 @@ public class ContaService {
 		parameters.append("idConta", filtro.getIdConta());
 		parameters.appendSimNao("publicado", true);
 		
-		Integer count = cursoMapper.toInteger(cursoRepository.findOneNative("cursos-pesquisa-paginado-count", parameters));
+		Integer count = cursoMapper.toInteger(cursoRepository.findOneNative("cursos-favorito-pesquisa-paginado-count", parameters));
 
         PageableRespDto<CursoCatalogoDto> pageMap = PaginacaoUtils.toPageMap(parameters, count, filtro.getPageNumber(), filtro.getPageSize());
 
-        List<CursoCatalogoDto> itens = cursoMapper.toMapNativeCursoCatalogo(cursoRepository.findNative("cursos-pesquisa-paginado", parameters));
+        List<CursoCatalogoDto> itens = cursoMapper.toMapNativeCursoCatalogo(cursoRepository.findNative("cursos-favorito-pesquisa-paginado", parameters));
 
         pageMap.setContent(itens);
 

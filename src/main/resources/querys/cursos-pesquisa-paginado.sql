@@ -11,7 +11,11 @@ SELECT * FROM (
                                c.IN_MODALIDADE,
                                c.ST_CURSO,
                                c.ID_ARQUIVO_IMAGEM_CAPA,
-                               5.0 AS NOTA,
+                               (select avg(fc.vl_nota)
+                                from TB_FEEDBACK_CURSO fc
+                                         inner join TB_INSCRICAO_CURSO ic on ic.ID_INSCRICAO_CURSO = fc.ID_INSCRICAO_CURSO
+                                         inner join tb_turma t on t.ID_TURMA = ic.ID_TURMA
+                                where t.ID_CURSO = c.id_curso) as NOTA,
                                CASE
                                	WHEN (:idConta IS NOT NULL AND :idConta > 0) THEN
                                		CASE WHEN 
@@ -28,8 +32,8 @@ SELECT * FROM (
                                		'N'
                                 END AS FAVORITADO
                            FROM PORTAL_CAPACITACAO.TB_CURSO c
-                           INNER JOIN PORTAL_CAPACITACAO.RL_CURSO_TIPOLOGIA rct ON rct.ID_CURSO = c.ID_CURSO
-                           INNER JOIN PORTAL_CAPACITACAO.RL_TRILHA_APRENDIZ_TIPOLOGIA rtat ON rtat.ID_TIPOLOGIA_CURSO = rct.ID_TIPOLOGIA_CURSO
+                           left outer JOIN PORTAL_CAPACITACAO.RL_CURSO_TIPOLOGIA rct ON rct.ID_CURSO = c.ID_CURSO
+                           left outer JOIN PORTAL_CAPACITACAO.RL_TRILHA_APRENDIZ_TIPOLOGIA rtat ON rtat.ID_TIPOLOGIA_CURSO = rct.ID_TIPOLOGIA_CURSO
                            WHERE 1 = 1
                              AND (( CONTAINS(c.DS_CURSO, :textoLivreContains) > 0 OR UPPER(c.NM_TITULO_CURSO) LIKE :textoLivre ))
                              AND (( rct.ID_TIPOLOGIA_CURSO = :tipologia ))
