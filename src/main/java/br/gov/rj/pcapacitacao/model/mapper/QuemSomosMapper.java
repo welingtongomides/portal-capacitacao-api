@@ -96,7 +96,7 @@ public abstract class QuemSomosMapper implements BaseGenericObjectMapper {
 
 	@Named("mapTipoConteudoEnum")
 	TipoConteudoEnum mapTipoConteudoEnum(Object value, int index) {
-		String codigo = toString(value, index);
+		Integer codigo = toInteger(value, index);
 		return codigo == null ? null : TipoConteudoEnum.of(codigo).orElse(null);
 	}
 

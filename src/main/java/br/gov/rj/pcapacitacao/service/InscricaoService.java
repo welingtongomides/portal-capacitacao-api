@@ -543,7 +543,7 @@ public class InscricaoService {
         }
         parameters.append("percentual", filtro.getPercentual());
 
-        if (usuario != null && usuario.isAluno()) {
+        if (usuario != null && usuario.isAluno() && !usuario.isAdministrador()) {
             parameters.append("conta", usuario.getIdConta());
         }
 
