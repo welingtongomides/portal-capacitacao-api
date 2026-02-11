@@ -35,4 +35,5 @@ public class InscricaoItemListRespDto {
     private LocalDate dataFimTurma;
     private Integer progresso;
     private Boolean favoritado;
+    private BigDecimal nota;
 }
