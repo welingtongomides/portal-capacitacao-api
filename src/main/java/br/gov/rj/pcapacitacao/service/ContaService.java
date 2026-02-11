@@ -32,7 +32,6 @@ import br.gov.rj.pcapacitacao.model.entity.ContaEntity;
 import br.gov.rj.pcapacitacao.model.entity.ContaPerfilEntity;
 import br.gov.rj.pcapacitacao.model.entity.CursoEntity;
 import br.gov.rj.pcapacitacao.model.entity.InscricaoCursoEntity;
-import br.gov.rj.pcapacitacao.model.enums.PaisEnum;
 import br.gov.rj.pcapacitacao.model.enums.TipoStatusPerfilEnum;
 import br.gov.rj.pcapacitacao.model.mapper.ContaMapper;
 import br.gov.rj.pcapacitacao.model.mapper.CursoMapper;
@@ -258,8 +257,6 @@ public class ContaService {
 	public ContaRespDto obterConta(Long id) throws ApplicationException {
 		ContaEntity entity = contaRepository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
 		ContaRespDto response = toDto(entity);
-		PaisEnum pais = PaisEnum.findByCodigo(entity.getCodigoPais()).orElse(null);
-		response.setPais(pais == null ? null : pais.getDescricao());
 		return response;
 
 	}
@@ -267,8 +264,6 @@ public class ContaService {
 	public ContaRespDto obterConta(String cpf) throws ApplicationException {
 		ContaEntity entity = contaRepository.findByCpf(cpf).orElseThrow(RecursoNaoEncontradoException::new);
 		ContaRespDto response = toDto(entity);
-		PaisEnum pais = PaisEnum.findByCodigo(entity.getCodigoPais()).orElse(null);
-		response.setPais(pais == null ? null : pais.getDescricao());
 		return response;
 	}
 	
