@@ -18,7 +18,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import br.gov.rj.pcapacitacao.model.enums.StatusTurmaEnum;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -74,6 +73,7 @@ import br.gov.rj.pcapacitacao.model.entity.TurmaEntity;
 import br.gov.rj.pcapacitacao.model.enums.MotivoCancelamentoEnum;
 import br.gov.rj.pcapacitacao.model.enums.StatusAndamentoCursoEnum;
 import br.gov.rj.pcapacitacao.model.enums.StatusInscricaoCursoEnum;
+import br.gov.rj.pcapacitacao.model.enums.StatusTurmaEnum;
 import br.gov.rj.pcapacitacao.model.enums.TipoConteudoAulaEnum;
 import br.gov.rj.pcapacitacao.model.enums.TipoInscricaoCursoEnum;
 import br.gov.rj.pcapacitacao.model.mapper.AulaMapper;
@@ -543,7 +543,7 @@ public class InscricaoService {
         }
         parameters.append("percentual", filtro.getPercentual());
 
-        if (usuario != null && usuario.isAluno()) {
+        if (usuario != null && usuario.isAluno() && !usuario.isAdministrador()) {
             parameters.append("conta", usuario.getIdConta());
         }
 
