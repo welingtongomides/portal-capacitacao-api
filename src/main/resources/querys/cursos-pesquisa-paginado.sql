@@ -11,7 +11,11 @@ SELECT * FROM (
                                c.IN_MODALIDADE,
                                c.ST_CURSO,
                                c.ID_ARQUIVO_IMAGEM_CAPA,
-                               5.0 AS NOTA,
+                               (select avg(fc.vl_nota)
+                                from TB_FEEDBACK_CURSO fc
+                                         inner join TB_INSCRICAO_CURSO ic on ic.ID_INSCRICAO_CURSO = fc.ID_INSCRICAO_CURSO
+                                         inner join tb_turma t on t.ID_TURMA = ic.ID_TURMA
+                                where t.ID_CURSO = c.id_curso) as NOTA,
                                CASE
                                	WHEN (:idConta IS NOT NULL AND :idConta > 0) THEN
                                		CASE WHEN 
