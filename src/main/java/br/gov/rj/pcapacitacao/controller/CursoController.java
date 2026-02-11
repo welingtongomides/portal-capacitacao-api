@@ -51,7 +51,7 @@ public class CursoController {
 
     @GetMapping(path = "/meus-cursos/{id}")
     public ResponseEntity<List<CursoItemRespDto>> obterMeusCursos(@PathVariable Long id) throws ApplicationException {
-        return ResponseEntity.ok(cursoService.obterMeusCursos(id));
+        return ResponseEntity.ok(cursoService.obterMeusCursosCertificado(id));
     }
 
     @Secured("role_cursos_feedback_visual_e_interativo")
@@ -81,7 +81,7 @@ public class CursoController {
         return ResponseEntity.ok().build();
     }
 
-    @Secured("role_cursos_consultar")
+    @Secured({"role_cursos_consultar", "role_cursos_consultar_detalhes", "role_cursos_visualizar"})
     @GetMapping("/{id}")
     public ResponseEntity<CursoRespDto> obter(@PathVariable("id") Long id) throws RecursoNaoEncontradoException {
         return ResponseEntity.ok(cursoService.obter(id));
