@@ -207,7 +207,7 @@ public class ContaService {
 		entity.setEmailUsuario(requestDto.getEmailUsuario());
 		entity.setTelefone(requestDto.getTelefone());
 		entity.setCidade(requestDto.getCidade());
-		entity.setCodigoPais(requestDto.getCodigoPais());
+		entity.setPais(requestDto.getPais());
 		entity.setOrgao(requestDto.getOrgao());
 		entity.setDataNascimento(requestDto.getDataNascimento());
 		entity.setUfOrgao(requestDto.getUfOrgao());
