@@ -54,7 +54,7 @@ public class CursoController {
         return ResponseEntity.ok(cursoService.obterMeusCursosCertificado(id));
     }
 
-    @Secured("role_cursos_feedback_visual_e_interativo")
+    @Secured("role_cursos_avaliar_curso")
     @PostMapping(path = "/avaliacao")
     public ResponseEntity<Void> gravarAvaliacao(@Valid @RequestBody ComentarioReqDto dto) throws RecursoNaoEncontradoException {
         cursoService.gravarAvaliacao(dto);
