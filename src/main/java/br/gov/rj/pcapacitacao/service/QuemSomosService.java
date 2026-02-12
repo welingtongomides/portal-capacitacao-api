@@ -112,16 +112,7 @@ public class QuemSomosService {
         return mapper.toQuemSomosRespDto(quemSomosEntity);
     }
 
-    @Caching(evict = {
-    	    @CacheEvict(
-    	        cacheNames = "quem-somos",
-    	        allEntries = true
-    	    ),
-    	    @CacheEvict(
-    	        cacheNames = "quem-somos",
-    	        key = "#id"
-    	    )
-    	})
+    @CacheEvict(cacheNames = "quem-somos", allEntries = true)
     public void deletar(Long id) throws RecursoNaoEncontradoException {
         QuemSomosEntity quemSomosEntity = repository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
         repository.delete(quemSomosEntity);
@@ -188,11 +179,7 @@ public class QuemSomosService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    @CacheEvict(
-  		  cacheNames = "quem-somos",
-  		  key = "#id",
-  		  beforeInvocation = true
-    )
+    @CacheEvict(cacheNames = "quem-somos", allEntries = true)
     public QuemSomosRespDto alterar(Long id, @Valid QuemSomosReqDto quemSomosReqDto) throws RecursoNaoEncontradoException, NegocioException {
         if (quemSomosReqDto.getId() == null) {
             throw new NegocioException(MessageKeyEnum.ID_INVALIDO);
