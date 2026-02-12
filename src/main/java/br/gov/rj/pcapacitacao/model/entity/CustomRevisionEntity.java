@@ -37,6 +37,7 @@ public class CustomRevisionEntity{
 	@RevisionNumber
 	private Long rev;
 
+	@Column(name = "REVTSTMP")
 	@RevisionTimestamp
 	private Long timestamp;
 
@@ -45,7 +46,17 @@ public class CustomRevisionEntity{
 		return new Date( timestamp );
 	}
 
-	@Column(name = "USUARIO")
-    private String usuario;
+	@Column(name = "ID_CONTA")
+	private Long idConta;
+	
+	@Column(name = "ID_KEYCLOAK")
+	private String idKeyCloak;
+
+	@Column(name = "NR_CPF")
+	private String cpf;
+
+	@Column(name = "NM_USUARIO")
+	private String nomeUsuario;
+
 
 }
