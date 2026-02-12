@@ -56,11 +56,7 @@ public class TrilhaAprendizagemService {
     private TrilhaAprendizagemTipologiaRepository trilhaAprendizagemTipologiaRepository;
     
     @Transactional
-    @CacheEvict(
-  		  cacheNames = "trilha-aprendizagem",
-  		  allEntries = true,
-  		  beforeInvocation = true
-    )
+    @CacheEvict(cacheNames = "trilha-aprendizagem", allEntries = true)
     public TrilhaAprendizagemRespDto incluir(TrilhaAprendizagemReqDto trilhaDto) throws ApplicationException {
         if (trilhaDto.getId() != null) {
             throw new NegocioException(MessageKeyEnum.ID_INVALIDO);
@@ -121,11 +117,7 @@ public class TrilhaAprendizagemService {
     }
 
     @Transactional
-    @CacheEvict(
-    		  cacheNames = "trilha-aprendizagem",
-    		  key = "#id",
-    		  beforeInvocation = true
-      )
+    @CacheEvict(cacheNames = "trilha-aprendizagem", allEntries = true)
     public TrilhaAprendizagemRespDto alterar(Long id, TrilhaAprendizagemReqDto trilhaDto) throws RecursoNaoEncontradoException, NegocioException, ApplicationException {
         if (id.compareTo(trilhaDto.getId()) != 0) {
             throw new NegocioException(MessageKeyEnum.ID_INVALIDO_URL);
@@ -222,11 +214,7 @@ public class TrilhaAprendizagemService {
     }
 
     @Transactional
-    @CacheEvict(
-  		  cacheNames = "trilha-aprendizagem",
-  		  key = "#id",
-  		  beforeInvocation = true
-    )
+    @CacheEvict(cacheNames = "trilha-aprendizagem", allEntries = true)
     public Boolean excluir(Long id) throws RecursoNaoEncontradoException, NegocioException {
         TrilhaAprendizagemEntity trilha = trilhaAprendizagemRepository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
 
@@ -299,11 +287,7 @@ public class TrilhaAprendizagemService {
     }
 
     @Transactional(propagation = Propagation.REQUIRED, readOnly = false)
-    @CacheEvict(
-  		  cacheNames = "trilha-aprendizagem",
-  		  allEntries = true,
-  		  beforeInvocation = true
-    )
+    @CacheEvict(cacheNames = "trilha-aprendizagem", allEntries = true)
     public void realizarOrdenacao(TrilhaAprendizagemEntity entity) {
         Long ordem = 1L;
         for (TrilhaAprendizagemEntity ordemAtual : trilhaAprendizagemRepository.findAll(Sort.by("ordenacao"))) {
