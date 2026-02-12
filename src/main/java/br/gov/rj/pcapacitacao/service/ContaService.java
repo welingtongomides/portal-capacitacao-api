@@ -6,7 +6,6 @@ import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import br.gov.rj.pcapacitacao.model.enums.PaisEnum;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -208,7 +207,7 @@ public class ContaService {
 		entity.setEmailUsuario(requestDto.getEmailUsuario());
 		entity.setTelefone(requestDto.getTelefone());
 		entity.setCidade(requestDto.getCidade());
-		entity.setCodigoPais(requestDto.getCodigoPais());
+		entity.setPais(requestDto.getPais());
 		entity.setOrgao(requestDto.getOrgao());
 		entity.setDataNascimento(requestDto.getDataNascimento());
 		entity.setUfOrgao(requestDto.getUfOrgao());
@@ -258,8 +257,6 @@ public class ContaService {
 	public ContaRespDto obterConta(Long id) throws ApplicationException {
 		ContaEntity entity = contaRepository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
 		ContaRespDto response = toDto(entity);
-		PaisEnum pais = PaisEnum.findByCodigo(entity.getCodigoPais()).orElse(null);
-		response.setPais(pais == null ? null : pais.getDescricao());
 		return response;
 
 	}
@@ -267,8 +264,6 @@ public class ContaService {
 	public ContaRespDto obterConta(String cpf) throws ApplicationException {
 		ContaEntity entity = contaRepository.findByCpf(cpf).orElseThrow(RecursoNaoEncontradoException::new);
 		ContaRespDto response = toDto(entity);
-		PaisEnum pais = PaisEnum.findByCodigo(entity.getCodigoPais()).orElse(null);
-		response.setPais(pais == null ? null : pais.getDescricao());
 		return response;
 	}
 	

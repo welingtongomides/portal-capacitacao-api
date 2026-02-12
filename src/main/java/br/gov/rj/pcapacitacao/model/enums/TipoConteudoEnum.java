@@ -32,9 +32,9 @@ public enum TipoConteudoEnum implements BaseEnum, Serializable {
     private final Integer codigo;
     private final String descricao;
 
-    public static Optional<TipoConteudoEnum> of(String valor) {
+    public static Optional<TipoConteudoEnum> of(Integer valor) {
         for (TipoConteudoEnum tipo : values()) {
-            if (tipo.descricao.equalsIgnoreCase(valor)) {
+            if (tipo.codigo.equals(valor)) {
                 return Optional.of(tipo);
             }
         }

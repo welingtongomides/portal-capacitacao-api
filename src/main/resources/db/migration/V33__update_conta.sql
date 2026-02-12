@@ -1,1 +1,0 @@
-alter table tb_conta add FL_HABILITADO  CHAR (1 BYTE) DEFAULT 'S'  NOT NULL; 
