@@ -21,9 +21,11 @@ import br.gov.rj.pcapacitacao.model.dto.tipologia.TipologiaFiltroDto;
 import br.gov.rj.pcapacitacao.model.dto.tipologia.TipologiaItemListRespDto;
 import br.gov.rj.pcapacitacao.model.dto.tipologia.TipologiaReqDto;
 import br.gov.rj.pcapacitacao.model.dto.tipologia.TipologiaRespDto;
+import br.gov.rj.pcapacitacao.model.entity.CursoTipologiaEntity;
 import br.gov.rj.pcapacitacao.model.entity.TipologiaTrilhaEntity;
 import br.gov.rj.pcapacitacao.model.mapper.TipologiaCursoMapper;
 import br.gov.rj.pcapacitacao.repository.CursoRepository;
+import br.gov.rj.pcapacitacao.repository.CursoTipologiaRepository;
 import br.gov.rj.pcapacitacao.repository.TipologiaTrilhaRepository;
 import br.gov.rj.pcapacitacao.repository.TrilhaAprendizagemRepository;
 import br.gov.rj.pcapacitacao.service.utils.PaginacaoUtils;
@@ -38,12 +40,13 @@ public class TipologiaCursoService {
     CursoRepository cursoRepository;
     TrilhaAprendizagemRepository trilhaAprendizagemRepository;
     TipologiaCursoMapper mapper;
+    CursoTipologiaRepository cursoTipologiaRepository;
 
     @Transactional
     @CacheEvict(
-  		  cacheNames = "tipologia",
-  		  allEntries = true,
-  		  beforeInvocation = true
+            cacheNames = "tipologia",
+            allEntries = true,
+            beforeInvocation = true
     )
     public TipologiaRespDto incluir(TipologiaReqDto tipologiaDto) throws NegocioException {
         if (tipologiaDto.getId() != null) {
@@ -73,10 +76,10 @@ public class TipologiaCursoService {
 
     @Transactional
     @CacheEvict(
-    		  cacheNames = "tipologia",
-    		  allEntries = true,
-    		  beforeInvocation = true
-      )
+            cacheNames = "tipologia",
+            allEntries = true,
+            beforeInvocation = true
+    )
     public TipologiaRespDto alterar(Long id, TipologiaReqDto tipologiaDto) throws RecursoNaoEncontradoException, NegocioException {
         if (id.compareTo(tipologiaDto.getId()) != 0) {
             throw new NegocioException(MessageKeyEnum.ID_INVALIDO_URL);
@@ -84,6 +87,7 @@ public class TipologiaCursoService {
 
         // Não permitir títulos repetidos
         List<TipologiaTrilhaEntity> lista = tipologiaRepository.findByTitulo(tipologiaDto.getTitulo());
+
 
         if (!lista.isEmpty()) {
             for (TipologiaTrilhaEntity tipologia : lista) {
@@ -94,6 +98,9 @@ public class TipologiaCursoService {
         }
 
         TipologiaTrilhaEntity tipologia = tipologiaRepository.findById(tipologiaDto.getId()).orElseThrow(RecursoNaoEncontradoException::new);
+
+        validaDespublicacaoTipologiaComCursosVinculados(tipologiaDto, tipologia);
+
         boolean ordemAlterada = tipologiaDto.getOrdenacao().compareTo(tipologia.getOrdenacao()) != 0;
 
         mapper.updateEntityFromDto(tipologia, tipologiaDto);
@@ -107,17 +114,27 @@ public class TipologiaCursoService {
         return mapper.toDto(tipologia);
     }
 
+    private void validaDespublicacaoTipologiaComCursosVinculados(TipologiaReqDto tipologiaDto, TipologiaTrilhaEntity tipologia) throws NegocioException {
+        //se estou despublicando uma tipologia, então verifica se temos cursos vincualados
+        if (tipologia.getPublicado() == true && tipologiaDto.getPublicado() == false) {
+            List<CursoTipologiaEntity> allByTipologiaId = cursoTipologiaRepository.findAllByTipologiaId(tipologia.getId());
+            if (!allByTipologiaId.isEmpty()) {
+                throw new NegocioException(MessageKeyEnum.MSG217);
+            }
+        }
+    }
+
     @Transactional
     @Caching(evict = {
-    	    @CacheEvict(
-    	        cacheNames = "tipologia",
-    	        allEntries = true
-    	    ),
-    	    @CacheEvict(
-    	        cacheNames = "tipologia",
-    	        key = "#id"
-    	    )
-    	})
+            @CacheEvict(
+                    cacheNames = "tipologia",
+                    allEntries = true
+            ),
+            @CacheEvict(
+                    cacheNames = "tipologia",
+                    key = "#id"
+            )
+    })
     public Boolean excluir(Long id) throws RecursoNaoEncontradoException, NegocioException {
         TipologiaTrilhaEntity tipologiaTrilha = tipologiaRepository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
 
@@ -178,9 +195,9 @@ public class TipologiaCursoService {
 
     @Transactional(propagation = Propagation.REQUIRED, readOnly = false)
     @CacheEvict(
-  		  cacheNames = "tipologia",
-  		  allEntries = true,
-  		  beforeInvocation = true
+            cacheNames = "tipologia",
+            allEntries = true,
+            beforeInvocation = true
     )
     public void realizarOrdenacao(TipologiaTrilhaEntity entity) {
         Long ordem = 1L;

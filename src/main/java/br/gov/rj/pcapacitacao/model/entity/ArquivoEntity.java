@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 
 import org.springframework.data.annotation.CreatedDate;
 
+import br.gov.rj.pcapacitacao.model.converter.SimNaoBooleanConverter;
 import br.gov.rj.pcapacitacao.model.converter.TipoArquivoEnumConverter;
 import br.gov.rj.pcapacitacao.model.enums.TipoArquivoEnum;
 import jakarta.persistence.Column;
@@ -57,6 +58,7 @@ public class ArquivoEntity {
 	private TipoArquivoEnum tipo;
 
 	@Column(name = "FL_TEMPORARIO", nullable = false)
+	@Convert(converter = SimNaoBooleanConverter.class)
 	private Boolean isTemporario = false;
 
 

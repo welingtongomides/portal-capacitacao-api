@@ -4,6 +4,7 @@ import java.io.Serializable;
 import java.time.LocalDate;
 import java.util.List;
 
+import br.gov.rj.pcapacitacao.model.enums.PaisEnum;
 import br.gov.rj.pcapacitacao.model.enums.TipoEscolaridadeEnum;
 import br.gov.rj.pcapacitacao.model.enums.TipoEsferaEnum;
 import br.gov.rj.pcapacitacao.model.enums.TipoGeneroEnum;
@@ -37,8 +38,7 @@ public class ContaRespDto implements Serializable{
 
 	private String cidade;
 
-	private String pais;
-	private String codigoPais;
+	private PaisEnum pais;
 
 	private String orgao;
 	

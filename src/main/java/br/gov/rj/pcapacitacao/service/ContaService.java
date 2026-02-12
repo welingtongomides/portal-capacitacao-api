@@ -6,7 +6,6 @@ import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import br.gov.rj.pcapacitacao.model.enums.PaisEnum;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -180,6 +179,7 @@ public class ContaService {
 	public ContaRespDto alterar(Long id, ContaReqDto requestDto) throws ApplicationException{
 
 		ContaEntity entity = contaRepository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
+
 		String idKeyCloak = entity.getIdKeyCloak();
 		List<ContaPerfilEntity> perfis = entity.getPerfis();
 		
@@ -202,16 +202,32 @@ public class ContaService {
 		requestDto.setCpf(entity.getCpf()); 
 		requestDto.setNomeUsuario(requestDto.getNomeUsuario());
 
-		contaMapper.updateEntityFromDto(entity, requestDto);
+		entity.setCpf(requestDto.getCpf());
+		entity.setNomeUsuario(requestDto.getNomeUsuario());
+		entity.setEmailUsuario(requestDto.getEmailUsuario());
+		entity.setTelefone(requestDto.getTelefone());
+		entity.setCidade(requestDto.getCidade());
+		entity.setPais(requestDto.getPais());
+		entity.setOrgao(requestDto.getOrgao());
+		entity.setDataNascimento(requestDto.getDataNascimento());
+		entity.setUfOrgao(requestDto.getUfOrgao());
+		entity.setVinculo(requestDto.getVinculo());
+		entity.setEscolaridade(requestDto.getEscolaridade());
+		entity.setGenero(requestDto.getGenero());
+		entity.setEsfera(requestDto.getEsfera());
+		entity.setPoder(requestDto.getPoder());
+		entity.setTemFuncaoComissionada(requestDto.getTemFuncaoComissionada());
+		entity.setFuncaoComissionada(requestDto.getFuncaoComissionada());
+
 		entity.setIdKeyCloak(idKeyCloak);
 		entity.setHabilitado(true);
 		entity.setPerfis(perfis);
+
 		contaRepository.save(entity);
 		
 		alterarUsuarioKeyCloak(requestDto, idKeyCloak);
 		
 		return toDto(entity);
-
 	}
 	
 	@Transactional(rollbackFor = Exception.class)
@@ -241,8 +257,6 @@ public class ContaService {
 	public ContaRespDto obterConta(Long id) throws ApplicationException {
 		ContaEntity entity = contaRepository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
 		ContaRespDto response = toDto(entity);
-		PaisEnum pais = PaisEnum.findByCodigo(entity.getCodigoPais()).orElse(null);
-		response.setPais(pais == null ? null : pais.getDescricao());
 		return response;
 
 	}
@@ -250,8 +264,6 @@ public class ContaService {
 	public ContaRespDto obterConta(String cpf) throws ApplicationException {
 		ContaEntity entity = contaRepository.findByCpf(cpf).orElseThrow(RecursoNaoEncontradoException::new);
 		ContaRespDto response = toDto(entity);
-		PaisEnum pais = PaisEnum.findByCodigo(entity.getCodigoPais()).orElse(null);
-		response.setPais(pais == null ? null : pais.getDescricao());
 		return response;
 	}
 	
@@ -425,14 +437,8 @@ public class ContaService {
 	}
 	
 	@Transactional(rollbackFor = Exception.class)
-	public void removerCursoFavorito(Long idConta, Long idCurso) throws ApplicationException {
-		
-		long removidos = contaCursoFavoritoRepository.deleteByConta_IdAndCurso_Id(idConta, idCurso);
-
-		if(removidos == 0) {
-			throw new RecursoNaoEncontradoException();
-		}
-		
+	public void removerCursoFavorito(Long idConta, Long idCurso) {
+		contaCursoFavoritoRepository.deleteByConta_IdAndCurso_Id(idConta, idCurso);
 	}
 	
 	public PageableRespDto<CursoCatalogoDto> listarCursoFavorito(ContaCursoFavoritoFiltroDto filtro) throws ApplicationException{
@@ -441,11 +447,11 @@ public class ContaService {
 		parameters.append("idConta", filtro.getIdConta());
 		parameters.appendSimNao("publicado", true);
 		
-		Integer count = cursoMapper.toInteger(cursoRepository.findOneNative("cursos-pesquisa-paginado-count", parameters));
+		Integer count = cursoMapper.toInteger(cursoRepository.findOneNative("cursos-favorito-pesquisa-paginado-count", parameters));
 
         PageableRespDto<CursoCatalogoDto> pageMap = PaginacaoUtils.toPageMap(parameters, count, filtro.getPageNumber(), filtro.getPageSize());
 
-        List<CursoCatalogoDto> itens = cursoMapper.toMapNativeCursoCatalogo(cursoRepository.findNative("cursos-pesquisa-paginado", parameters));
+        List<CursoCatalogoDto> itens = cursoMapper.toMapNativeCursoCatalogo(cursoRepository.findNative("cursos-favorito-pesquisa-paginado", parameters));
 
         pageMap.setContent(itens);
 

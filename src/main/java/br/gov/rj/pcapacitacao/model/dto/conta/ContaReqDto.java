@@ -3,6 +3,7 @@ package br.gov.rj.pcapacitacao.model.dto.conta;
 import java.io.Serializable;
 import java.time.LocalDate;
 
+import br.gov.rj.pcapacitacao.model.enums.PaisEnum;
 import br.gov.rj.pcapacitacao.model.enums.TipoEscolaridadeEnum;
 import br.gov.rj.pcapacitacao.model.enums.TipoEsferaEnum;
 import br.gov.rj.pcapacitacao.model.enums.TipoGeneroEnum;
@@ -48,8 +49,8 @@ public class ContaReqDto implements Serializable{
 	@NotBlank
 	private String cidade;
 
-	@NotBlank
-	private String pais;
+	@NotNull
+	private PaisEnum pais;
 
 	@NotBlank
 	private String orgao;

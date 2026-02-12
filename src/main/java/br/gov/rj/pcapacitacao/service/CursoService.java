@@ -366,7 +366,7 @@ public class CursoService {
         feedbackCursoRepository.save(feedbackCurso);
     }
 
-    public List<CursoItemRespDto> obterMeusCursos(Long id) throws ApplicationException {
-        return mapper.toMapCursoItemList(cursoRepository.obterMeusCursos(id));
+    public List<CursoItemRespDto> obterMeusCursosCertificado(Long id) throws ApplicationException {
+        return mapper.toMapCursoItemList(cursoRepository.obterMeusCursos(id, 3));
     }
 }

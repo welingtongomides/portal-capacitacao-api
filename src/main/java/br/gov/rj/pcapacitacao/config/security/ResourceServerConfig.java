@@ -29,11 +29,6 @@ public class ResourceServerConfig {
 				.authorizeHttpRequests((authz) -> authz.requestMatchers(
 						"/pub/**",
 						"/actuator/**",
-						"/conta/**",
-						"/certificado/**",
-						"/parametros/**",
-						"/perfil/**",
-						"/conta-perfil/**",
 						"/usuario/**",
 						"/dominio/**",
 						"/perfis-keycloak/**",
