@@ -2,6 +2,7 @@ package br.gov.rj.pcapacitacao.model.entity;
 
 import java.time.LocalDateTime;
 
+import org.hibernate.envers.Audited;
 import org.springframework.data.annotation.CreatedDate;
 
 import br.gov.rj.pcapacitacao.model.converter.SimNaoBooleanConverter;
@@ -24,6 +25,7 @@ import lombok.Setter;
 
 @Entity
 @Table(name = "TB_ARQUIVO", schema = "PORTAL_CAPACITACAO")
+@Audited
 @AllArgsConstructor
 @NoArgsConstructor
 @Getter

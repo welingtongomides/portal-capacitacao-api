@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
+import org.hibernate.envers.Audited;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -21,7 +22,8 @@ import lombok.Setter;
 @Getter
 @Setter
 @Entity
-@Table(name = "RL_AVALIACAO_QUESTAO")
+@Table(name = "RL_AVALIACAO_QUESTAO", schema = "PORTAL_CAPACITACAO")
+@Audited
 public class AvaliacaoQuestaoEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "RL_AVALIACAO_QUESTAO_id_gen")

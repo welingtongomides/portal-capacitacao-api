@@ -2,6 +2,7 @@ package br.gov.rj.pcapacitacao.model.entity;
 
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
+import org.hibernate.envers.Audited;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -21,6 +22,7 @@ import lombok.Setter;
 @Setter
 @Entity
 @Table(name = "RL_CONTA_CURSO_FAVORITO", schema = "PORTAL_CAPACITACAO")
+@Audited
 public class ContaCursoFavoritoEntity {
 	@Id
     @SequenceGenerator(name = "CONTACURSOFAVORITO_SEQ_GENERATOR", sequenceName = "SQ_RLCONTACURSOFAVORITO", allocationSize = 1, initialValue = 1, schema = "PORTAL_CAPACITACAO")

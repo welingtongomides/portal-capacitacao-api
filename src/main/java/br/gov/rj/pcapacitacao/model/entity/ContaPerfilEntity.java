@@ -3,6 +3,7 @@ package br.gov.rj.pcapacitacao.model.entity;
 import java.time.LocalDate;
 
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.envers.Audited;
 
 import br.gov.rj.pcapacitacao.model.converter.SimNaoBooleanConverter;
 import br.gov.rj.pcapacitacao.model.converter.TipoStatusPerfilEnumConverter;
@@ -29,6 +30,7 @@ import lombok.Setter;
 
 @Entity
 @Table(name = "TB_CONTA_PERFIL", schema = "PORTAL_CAPACITACAO")
+@Audited
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

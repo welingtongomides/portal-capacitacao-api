@@ -3,6 +3,8 @@ package br.gov.rj.pcapacitacao.model.entity;
 import java.time.LocalDate;
 import java.util.List;
 
+import org.hibernate.envers.Audited;
+
 import br.gov.rj.pcapacitacao.model.converter.PaisEnumConverter;
 import br.gov.rj.pcapacitacao.model.converter.SimNaoBooleanConverter;
 import br.gov.rj.pcapacitacao.model.converter.TipoEscolaridadeEnumConverter;
@@ -38,6 +40,7 @@ import lombok.Setter;
 
 @Entity
 @Table(name = "TB_CONTA", schema = "PORTAL_CAPACITACAO")
+@Audited
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

@@ -35,14 +35,14 @@ public class ParametroController {
 	}
 
 	@PutMapping
-	@Secured("role_parametros_cadastro")
+	//@Secured("role_parametros_cadastro")
 	public ResponseEntity<List<ParametroRespDto>> salvar(@Valid @RequestBody List<ParametroReqDto> dtos)
 			throws ApplicationException {
 		return ResponseEntity.ok(parametroService.salvar(dtos));
 	}
 
 	@GetMapping(path = "/listar")
-	@Secured("role_parametros_cadastro")
+	//@Secured("role_parametros_cadastro")
 	public ResponseEntity<List<ParametroRespDto>> listar() {
 		return ok(parametroService.listar());
 	}
