@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.envers.Audited;
 
 import br.gov.rj.pcapacitacao.model.converter.ModalidadeCursoEnumConverter;
 import br.gov.rj.pcapacitacao.model.converter.SimNaoBooleanConverter;
@@ -39,6 +40,7 @@ import lombok.Setter;
 
 @Entity
 @Table(name = "TB_CURSO", schema = "PORTAL_CAPACITACAO")
+@Audited
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

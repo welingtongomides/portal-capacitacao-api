@@ -5,6 +5,7 @@ import java.time.LocalDateTime;
 
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
+import org.hibernate.envers.Audited;
 
 import br.gov.rj.pcapacitacao.model.converter.MotivoCancelamentoEnumConverter;
 import br.gov.rj.pcapacitacao.model.converter.SimNaoBooleanConverter;
@@ -39,6 +40,7 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 @Table(name = "TB_INSCRICAO_CURSO", schema = "PORTAL_CAPACITACAO")
+@Audited
 public class InscricaoCursoEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "TB_INSCRICAO_CURSO_id_gen")

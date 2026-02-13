@@ -1,5 +1,7 @@
 package br.gov.rj.pcapacitacao.model.entity;
 
+import org.hibernate.envers.Audited;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -17,6 +19,7 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 @Table(name = "TB_NUMERO_INSCRICAO", schema = "PORTAL_CAPACITACAO")
+@Audited
 public class NumeroInscricaoEntity {
     @Id
     @Size(max = 4)

@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
+import org.hibernate.envers.Audited;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -24,6 +25,7 @@ import lombok.Setter;
 @Setter
 @Entity
 @Table(name = "RL_CURSO_CONTA", schema = "PORTAL_CAPACITACAO")
+@Audited
 public class CursoContaEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "SEQ_RL_CURSO_CONTA")

@@ -2,6 +2,7 @@ package br.gov.rj.pcapacitacao.model.entity;
 
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
+import org.hibernate.envers.Audited;
 
 import br.gov.rj.pcapacitacao.model.converter.TipoNotaAvaliacaoEnumConverter;
 import br.gov.rj.pcapacitacao.model.enums.TipoNotaAvaliacaoEnum;
@@ -23,6 +24,7 @@ import lombok.Setter;
 @Setter
 @Entity
 @Table(name = "TB_FEEDBACK_NOTA", schema = "PORTAL_CAPACITACAO")
+@Audited
 public class FeedbackNotaEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "TB_FEEDBACK_NOTA_id_gen")

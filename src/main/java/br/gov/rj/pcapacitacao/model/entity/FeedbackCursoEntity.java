@@ -7,6 +7,7 @@ import java.util.List;
 
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
+import org.hibernate.envers.Audited;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -29,6 +30,7 @@ import lombok.Setter;
 @Setter
 @Entity
 @Table(name = "TB_FEEDBACK_CURSO", schema = "PORTAL_CAPACITACAO")
+@Audited
 public class FeedbackCursoEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "TB_FEEDBACK_CURSO_id_gen")

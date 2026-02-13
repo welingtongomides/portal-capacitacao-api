@@ -2,6 +2,8 @@ package br.gov.rj.pcapacitacao.model.entity;
 
 import java.time.LocalDateTime;
 
+import org.hibernate.envers.Audited;
+
 import br.gov.rj.pcapacitacao.model.converter.SimNaoBooleanConverter;
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
@@ -22,6 +24,7 @@ import lombok.Setter;
 
 @Entity
 @Table(name = "TB_TIPOLOGIA_CURSO", schema = "PORTAL_CAPACITACAO")
+@Audited
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
