@@ -11,7 +11,7 @@ import br.gov.rj.pcapacitacao.service.UsuarioSessaoService;
 
 public class UserRevisionListener implements RevisionListener{
 
-	private static final String USUARIO_PUBLICO = "Público";
+	private static final String USUARIO_PUBLICO = "PÚBLICO";
 	
 	@Override
 	public void newRevision(Object revisionEntity) {
@@ -25,13 +25,17 @@ public class UserRevisionListener implements RevisionListener{
 			try {
 				UsuarioSessaoDto usuarioSessaoDto = usuarioSessaoService.obterUsuario();
 				
-				rev.setIdConta(usuarioSessaoDto.getIdConta());
-				rev.setIdKeyCloak(usuarioSessaoDto.getIdKeycloak());
-				rev.setNomeUsuario(usuarioSessaoDto.getNomeCompleto());
-				rev.setCpf(usuarioSessaoDto.getCpf());
+				if (usuarioSessaoDto.getIdConta() != null) {
+					rev.setIdConta(usuarioSessaoDto.getIdConta());
+					rev.setIdKeyCloak(usuarioSessaoDto.getIdKeycloak());
+					rev.setNomeUsuario(usuarioSessaoDto.getNomeCompleto());
+					rev.setCpf(usuarioSessaoDto.getCpf());
+				} else {
+					rev.setNomeUsuario(USUARIO_PUBLICO);
+				}
 				
 			} catch (ApplicationException e) {
-				rev.setNomeUsuario("Anonymous");
+				rev.setNomeUsuario(USUARIO_PUBLICO);
 			}
 
 		} else {
