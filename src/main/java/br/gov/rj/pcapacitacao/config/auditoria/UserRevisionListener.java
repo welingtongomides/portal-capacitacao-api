@@ -11,7 +11,7 @@ import br.gov.rj.pcapacitacao.service.UsuarioSessaoService;
 
 public class UserRevisionListener implements RevisionListener{
 
-	private static final String USUARIO_PUBLICO = "PÚBLICO";
+	private static final String USUARIO_PUBLICO = "USUARIO_CADASTRO";
 	
 	@Override
 	public void newRevision(Object revisionEntity) {
