@@ -1,5 +1,7 @@
 package br.gov.rj.pcapacitacao.model.entity;
 
+import org.hibernate.envers.Audited;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -18,6 +20,7 @@ import lombok.NoArgsConstructor;
 
 @Entity
 @Table(name = "TB_MODULO_LINKS_CONTEUDO", schema = "PORTAL_CAPACITACAO")
+@Audited
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

@@ -2,6 +2,8 @@ package br.gov.rj.pcapacitacao.model.entity;
 
 import java.time.LocalDateTime;
 
+import org.hibernate.envers.Audited;
+
 import br.gov.rj.pcapacitacao.model.converter.TipoConteudoAulaEnumConverter;
 import br.gov.rj.pcapacitacao.model.enums.TipoConteudoAulaEnum;
 import jakarta.persistence.Column;
@@ -25,6 +27,7 @@ import lombok.NoArgsConstructor;
 
 @Entity
 @Table(name = "TB_AULA_CONTEUDO", schema = "PORTAL_CAPACITACAO")
+@Audited
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

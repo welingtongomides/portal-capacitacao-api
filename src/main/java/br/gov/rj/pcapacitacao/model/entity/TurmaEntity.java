@@ -3,6 +3,8 @@ package br.gov.rj.pcapacitacao.model.entity;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
+import org.hibernate.envers.Audited;
+
 import br.gov.rj.pcapacitacao.model.converter.SimNaoBooleanConverter;
 import br.gov.rj.pcapacitacao.model.converter.StatusTurmaEnumConverter;
 import br.gov.rj.pcapacitacao.model.enums.StatusTurmaEnum;
@@ -27,6 +29,7 @@ import lombok.NoArgsConstructor;
 
 @Entity
 @Table(name = "TB_TURMA", schema = "PORTAL_CAPACITACAO")
+@Audited
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

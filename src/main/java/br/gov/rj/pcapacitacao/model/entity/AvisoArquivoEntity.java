@@ -2,6 +2,7 @@ package br.gov.rj.pcapacitacao.model.entity;
 
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
+import org.hibernate.envers.Audited;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -19,7 +20,8 @@ import lombok.Setter;
 @Getter
 @Setter
 @Entity
-@Table(name = "RL_AVISO_ARQUIVO")
+@Table(name = "RL_AVISO_ARQUIVO", schema = "PORTAL_CAPACITACAO")
+@Audited
 public class AvisoArquivoEntity {
     @Id
     @SequenceGenerator(name = "AVISO_ARQUIVO_SEQ_GENERATOR", sequenceName = "SQ_AVISO_ARQUIVO", allocationSize = 1, initialValue = 1, schema = "PORTAL_CAPACITACAO")
