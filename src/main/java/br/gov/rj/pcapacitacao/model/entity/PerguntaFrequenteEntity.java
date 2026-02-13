@@ -20,7 +20,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
-@Table(name = "TB_PERGUNTA_FREQUENTE")
+@Table(name = "TB_PERGUNTA_FREQUENTE", schema = "PORTAL_CAPACITACAO")
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder

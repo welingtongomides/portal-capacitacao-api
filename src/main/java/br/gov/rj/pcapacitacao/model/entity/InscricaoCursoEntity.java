@@ -38,7 +38,7 @@ import lombok.Setter;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name = "TB_INSCRICAO_CURSO")
+@Table(name = "TB_INSCRICAO_CURSO", schema = "PORTAL_CAPACITACAO")
 public class InscricaoCursoEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "TB_INSCRICAO_CURSO_id_gen")

@@ -19,7 +19,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @Entity
-@Table(name = "RL_TRILHA_APRENDIZ_TIPOLOGIA")
+@Table(name = "RL_TRILHA_APRENDIZ_TIPOLOGIA", schema = "PORTAL_CAPACITACAO")
 public class TrilhaAprendizadoTipologiaEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "RL_TRILHA_APRENDIZ_TIPOLOGIA_id_gen")

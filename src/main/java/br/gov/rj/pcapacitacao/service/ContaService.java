@@ -92,7 +92,7 @@ public class ContaService {
 
 		verificaVinculoComoServidor(requestDto.getCpf());
 
-		requestDto.setNomeUsuario(requestDto.getNomeUsuario());
+		requestDto.setNomeUsuario(requestDto.getNomeUsuario().toUpperCase());
 
 		entity = contaMapper.toEntity(requestDto);
 		criaPerfil(entity,requestDto); 

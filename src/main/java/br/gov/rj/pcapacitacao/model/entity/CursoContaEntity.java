@@ -23,7 +23,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @Entity
-@Table(name = "RL_CURSO_CONTA")
+@Table(name = "RL_CURSO_CONTA", schema = "PORTAL_CAPACITACAO")
 public class CursoContaEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "SEQ_RL_CURSO_CONTA")

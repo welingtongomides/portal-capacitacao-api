@@ -28,7 +28,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @Entity
-@Table(name = "TB_FEEDBACK_CURSO")
+@Table(name = "TB_FEEDBACK_CURSO", schema = "PORTAL_CAPACITACAO")
 public class FeedbackCursoEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "TB_FEEDBACK_CURSO_id_gen")

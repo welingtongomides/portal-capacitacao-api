@@ -22,7 +22,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @Entity
-@Table(name = "TB_FEEDBACK_NOTA")
+@Table(name = "TB_FEEDBACK_NOTA", schema = "PORTAL_CAPACITACAO")
 public class FeedbackNotaEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "TB_FEEDBACK_NOTA_id_gen")

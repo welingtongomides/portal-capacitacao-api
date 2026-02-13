@@ -16,7 +16,7 @@ import lombok.Setter;
 @Entity
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name = "TB_NUMERO_INSCRICAO")
+@Table(name = "TB_NUMERO_INSCRICAO", schema = "PORTAL_CAPACITACAO")
 public class NumeroInscricaoEntity {
     @Id
     @Size(max = 4)
