@@ -43,11 +43,7 @@ public class TipologiaCursoService {
     CursoTipologiaRepository cursoTipologiaRepository;
 
     @Transactional
-    @CacheEvict(
-            cacheNames = "tipologia",
-            allEntries = true,
-            beforeInvocation = true
-    )
+    @CacheEvict(cacheNames = "tipologia", allEntries = true)
     public TipologiaRespDto incluir(TipologiaReqDto tipologiaDto) throws NegocioException {
         if (tipologiaDto.getId() != null) {
             throw new NegocioException(MessageKeyEnum.ID_INVALIDO);
@@ -75,11 +71,7 @@ public class TipologiaCursoService {
     }
 
     @Transactional
-    @CacheEvict(
-            cacheNames = "tipologia",
-            allEntries = true,
-            beforeInvocation = true
-    )
+    @CacheEvict(cacheNames = "tipologia", allEntries = true)
     public TipologiaRespDto alterar(Long id, TipologiaReqDto tipologiaDto) throws RecursoNaoEncontradoException, NegocioException {
         if (id.compareTo(tipologiaDto.getId()) != 0) {
             throw new NegocioException(MessageKeyEnum.ID_INVALIDO_URL);
@@ -125,16 +117,7 @@ public class TipologiaCursoService {
     }
 
     @Transactional
-    @Caching(evict = {
-            @CacheEvict(
-                    cacheNames = "tipologia",
-                    allEntries = true
-            ),
-            @CacheEvict(
-                    cacheNames = "tipologia",
-                    key = "#id"
-            )
-    })
+    @CacheEvict(cacheNames = "tipologia", allEntries = true)
     public Boolean excluir(Long id) throws RecursoNaoEncontradoException, NegocioException {
         TipologiaTrilhaEntity tipologiaTrilha = tipologiaRepository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
 
@@ -194,11 +177,7 @@ public class TipologiaCursoService {
     }
 
     @Transactional(propagation = Propagation.REQUIRED, readOnly = false)
-    @CacheEvict(
-            cacheNames = "tipologia",
-            allEntries = true,
-            beforeInvocation = true
-    )
+    @CacheEvict(cacheNames = "tipologia", allEntries = true)
     public void realizarOrdenacao(TipologiaTrilhaEntity entity) {
         Long ordem = 1L;
         for (TipologiaTrilhaEntity ordemAtual : tipologiaRepository.findAll(Sort.by("ordenacao"))) {

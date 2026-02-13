@@ -176,25 +176,6 @@ public class CursoService {
         entity.setIdContaCriador(conta.getId());
     }
 
-
-    public CursoContaEntity vinculaCursoContaUsuarioSessao(CursoEntity curso) throws ApplicationException {
-
-        UsuarioSessaoDto usuarioSessao = usuarioSessaoService.obterUsuario();
-
-        if (usuarioSessao.getIdConta() == null) {
-            throw new NegocioException(MessageKeyEnum.MSG061);
-        }
-
-        ContaEntity conta = contaRepository.findById(usuarioSessao.getIdConta()).orElseThrow(() -> new NegocioException(MessageKeyEnum.MSG061));
-
-        CursoContaEntity cursoContaEntity = new CursoContaEntity();
-        cursoContaEntity.setCurso(curso);
-        cursoContaEntity.setConta(conta);
-
-        return cursoContaEntity;
-    }
-
-
     private void vinculaTipologias(CursoReqDto request, CursoEntity entity) {
         List<CursoTipologiaEntity> tipologias = request.getTipologias().stream()
                 .map(idTipologia -> tipologiaTrilhaRepository.findById(idTipologia)
@@ -211,11 +192,7 @@ public class CursoService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    @CacheEvict(
-    		  cacheNames = "cursos",
-    		  key = "#id",
-    		  beforeInvocation = true
-    )
+    @CacheEvict(cacheNames = "cursos", allEntries = true)
     public CursoRespDto alterar(Long id, @Valid CursoReqDto request) throws ApplicationException {
 
         if (request.getId() == null) {
@@ -289,18 +266,8 @@ public class CursoService {
         return mapper.toDto(entity);
     }
 
-    //TODO CA 04: O sistema deve registrar quem excluiu o curso e quando
     @Transactional(rollbackFor = Exception.class)
-    @Caching(evict = {
-    	    @CacheEvict(
-    	        cacheNames = "cursos",
-    	        allEntries = true
-    	    ),
-    	    @CacheEvict(
-    	        cacheNames = "cursos",
-    	        key = "#id"
-    	    )
-    	})
+    @CacheEvict(cacheNames = "cursos", allEntries = true)
     public void deletar(Long id) throws RecursoNaoEncontradoException, NegocioException {
         CursoEntity entity = cursoRepository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
 
