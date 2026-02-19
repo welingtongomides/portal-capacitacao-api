@@ -219,6 +219,9 @@ public class InscricaoService {
         if (!inscricaoId.equals(request.getIdInscricao())) {
             throw new NegocioException(MessageKeyEnum.ID_INVALIDO_URL);
         }
+
+        validacaoSegurancaUsuarioLogadoUsuarioRequisicao(request);
+
         InscricaoCursoEntity inscricao = inscricaoCursoRepository.findById(inscricaoId).orElseThrow(RecursoNaoEncontradoException::new);
         AvaliacaoEntity avaliacao = avaliacaoRepository.findById(request.getIdAvaliacao()).orElseThrow(RecursoNaoEncontradoException::new);
         RegistrarAvaliacaoRespDto response = new RegistrarAvaliacaoRespDto(avaliacao.getId(), inscricao.getId());
@@ -266,6 +269,31 @@ public class InscricaoService {
         registraNotaAvaliacao(inscricao, avaliacao);
         verificaSeConcluiuTodasAsAvaliacoes(inscricao);
         return response;
+    }
+
+    private void validacaoSegurancaUsuarioLogadoUsuarioRequisicao(@Valid RegistrarAvaliacaoReqDto request)
+            throws RecursoNaoEncontradoException, NegocioException {
+        UsuarioSessaoDto usuario;
+        try {
+            usuario = usuarioSessaoService.obterUsuario();
+        } catch (ApplicationException e) {
+            throw new NegocioException(MessageKeyEnum.MSG214);
+        }
+
+        if (usuario == null || usuario.getIdConta() == null) {
+            throw new NegocioException(MessageKeyEnum.MSG061);
+        }
+
+        if (!Boolean.TRUE.equals(usuario.isAluno())) {
+            throw new NegocioException(MessageKeyEnum.MSG214);
+        }
+
+        InscricaoCursoEntity inscricao = inscricaoCursoRepository.findById(request.getIdInscricao())
+                .orElseThrow(RecursoNaoEncontradoException::new);
+
+        if (inscricao.getConta() == null || !usuario.getIdConta().equals(inscricao.getConta().getId())) {
+            throw new NegocioException(MessageKeyEnum.MSG214);
+        }
     }
 
     public BigDecimal somaNotaMaximaDeUmCurso(Long cursoId){
