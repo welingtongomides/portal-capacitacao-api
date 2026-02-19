@@ -41,16 +41,6 @@ public class ArquivoService {
 
     private static final Integer QTD_DIAS_ARQUIVOS_TEMPORARIOS_ARMAZENADOS = 1;
 
-    /**
-     * Este SCHEDULE é responsável por limpar os arquivos temporários da tabela de arquivos.
-     * Executa todos os dias à meia-noite (00:00)
-     */
-    @Scheduled(cron = "0 0 0 * * *") // segundo, minuto, hora, dia, mês, dia-da-semana
-    @Transactional
-    public void limpaArquivosTemporarios() {
-        repository.deletaArquivosTemporarios(QTD_DIAS_ARQUIVOS_TEMPORARIOS_ARMAZENADOS);
-    }
-
     public List<ArquivoRespDto> enviaArquivosPreUpload(List<MultipartFile> arquivosMultipart) throws NegocioException {
         List<ArquivoEntity> arquivos = new ArrayList<>();
 

@@ -10,6 +10,13 @@ web:
 cache:
   expirarApos: ${CACHE_DURACAO_EM_MINUTOS:1}
 
+schedule:
+  turma:
+    cron: ${TURMA_CRON:0 */15 * * * *}
+  arquivo:
+    cron: ${LIMPAR_ARQUIVO_TEMP_CRON:0 0 0 * * *}
+
+
 keycloak:
   integracao:
     host: http://deli.tarea.lan:8080
