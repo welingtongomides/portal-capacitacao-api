@@ -126,9 +126,21 @@ public class CertificadoService {
 		 if(inscricao.getNumeroControle() != null) {
 			 return inscricao.getNumeroControle();
 		 }
-		 String numeroControle = geradorPDFService.gerarNumeroControle();
+
+		 String numeroControle;
+		 boolean jaExiste = false;
+		 
+		 do {
+		
+		    numeroControle = geradorPDFService.gerarNumeroControle();
+			jaExiste = inscricaoCursoRepository.findByNuControle(numeroControle) != null;
+		 
+		 } while (jaExiste);
+		 
 		 inscricao.setNumeroControle(numeroControle);
 		 inscricaoCursoRepository.save(inscricao);
+		 
+		 inscricaoCursoRepository.findByNuControle(numeroControle);
 		 
 		 return numeroControle;
 	}
