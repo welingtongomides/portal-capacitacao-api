@@ -2,6 +2,7 @@ package br.gov.rj.pcapacitacao.controller;
 
 import static org.springframework.http.ResponseEntity.ok;
 
+import br.gov.rj.pcapacitacao.model.dto.aviso.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -17,13 +18,11 @@ import org.springframework.web.bind.annotation.RestController;
 
 import br.gov.rj.pcapacitacao.exception.ApplicationException;
 import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
-import br.gov.rj.pcapacitacao.model.dto.aviso.AvisoFiltroDto;
-import br.gov.rj.pcapacitacao.model.dto.aviso.AvisoItemRespDto;
-import br.gov.rj.pcapacitacao.model.dto.aviso.AvisoReqDto;
-import br.gov.rj.pcapacitacao.model.dto.aviso.AvisoRespDto;
 import br.gov.rj.pcapacitacao.service.AvisoService;
 import jakarta.validation.Valid;
 import lombok.Data;
+
+import java.util.List;
 
 
 @RestController
@@ -68,4 +67,11 @@ public class AvisoController {
         avisoService.excluir(id);
         return ResponseEntity.ok().build();
     }
+
+    @GetMapping(path = "/listar")
+    @Secured("role_avisos_visualizar")
+    public ResponseEntity<List<AvisoItemListRespDto>> listar() {
+        return ok(avisoService.listar());
+    }
+
 }
