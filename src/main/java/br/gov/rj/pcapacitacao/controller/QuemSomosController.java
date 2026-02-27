@@ -72,4 +72,16 @@ public class QuemSomosController {
         return ResponseEntity.status(HttpStatus.OK).body(service.alterar(id, quemSomosReqDto));
     }
 
+    @GetMapping("/ultima-ordem")
+    @Secured({"role_quem_somos_incluir", "role_quem_somos_alterar"})
+    public ResponseEntity<Long> ultimaOrdem() {
+        return ResponseEntity.ok(service.ultimaOrdem());
+    }
+
+    @GetMapping("/ultima-ordem/{id}")
+    @Secured({"role_quem_somos_incluir", "role_quem_somos_alterar"})
+    public ResponseEntity<Long> ultimaOrdem(@PathVariable("id") Long id) {
+        return ResponseEntity.ok(service.ultimaOrdemBloco(id));
+    }
+
 }

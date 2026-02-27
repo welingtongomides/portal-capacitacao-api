@@ -20,7 +20,7 @@ public interface QuemSomosRepository extends JpaRepository<QuemSomosEntity, Long
     Optional<QuemSomosEntity> findFirstByTituloEqualsIgnoreCase(String titulo);
     Optional<QuemSomosEntity> findFirstByTituloEqualsIgnoreCaseAndIdNotIn(String titulo, List<Long> ids);
 
-    @Query(value = "SELECT max(t.ordenacao) FROM QuemSomosEntity t")
-    Optional<Integer> maxOrdem();
+    @Query(value = "SELECT count(*) FROM QuemSomosEntity t")
+    Optional<Long> maxOrdem();
 
 }

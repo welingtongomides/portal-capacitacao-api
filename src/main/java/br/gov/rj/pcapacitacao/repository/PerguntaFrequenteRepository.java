@@ -15,6 +15,6 @@ import br.gov.rj.pcapacitacao.model.entity.PerguntaFrequenteEntity;
 public interface PerguntaFrequenteRepository extends JpaRepository<PerguntaFrequenteEntity, Long>, DynamicQueryRepository, DynamicNativeQueryRepository {
     List<PerguntaFrequenteEntity> findByPergunta(String pergunta);
 
-    @Query(value = "SELECT max(t.ordem) FROM PerguntaFrequenteEntity t")
+    @Query(value = "SELECT count(*) FROM PerguntaFrequenteEntity t")
     Optional<Long> maxOrdem();
 }
