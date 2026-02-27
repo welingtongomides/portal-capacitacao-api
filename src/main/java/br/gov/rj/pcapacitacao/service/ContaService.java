@@ -62,6 +62,8 @@ public class ContaService {
 	private final ContaCursoFavoritoRepository contaCursoFavoritoRepository;
 	private final CursoMapper cursoMapper;
 	private static final String PERFIL_ALUNO = "Aluno";
+	private static final String PERFIL_INSTRUTOR = "Instrutor";
+	private static final String PERFIL_ADMINISTRADOR = "Administrador";
 
 
 	@Transactional(rollbackFor = Exception.class)
@@ -76,6 +78,8 @@ public class ContaService {
 		if (requestDto.getIdPerfil() == null) {
 			throw new NegocioException(MessageKeyEnum.MSG057);
 		}
+
+		validarPerfilPublico(requestDto.getIdPerfil());
 		
 		if (contaRepository.cpfJaCadastradado(requestDto.getCpf())) {
 			throw new NegocioException(MessageKeyEnum.MSG050);
@@ -399,6 +403,19 @@ public class ContaService {
 		String nomePerfil = perfilKeycloakService.consultarNomePerfil(idPerfil);
         return PERFIL_ALUNO.equals(nomePerfil);
     }
+
+	private void validarPerfilPublico(String idPerfil) throws NegocioException {
+		String nomePerfil = perfilKeycloakService.consultarNomePerfil(idPerfil);
+		if (nomePerfil == null) {
+			throw new NegocioException(MessageKeyEnum.MSG214);
+		}
+		String nomeNormalizado = nomePerfil.trim();
+		if (!PERFIL_ALUNO.equalsIgnoreCase(nomeNormalizado)
+				&& !PERFIL_INSTRUTOR.equalsIgnoreCase(nomeNormalizado)
+				&& !PERFIL_ADMINISTRADOR.equalsIgnoreCase(nomeNormalizado)) {
+			throw new NegocioException(MessageKeyEnum.MSG214);
+		}
+	}
 
 	public List<ContaRespDto> listaContasPerfisMantenedores() {
 		List<PerfilDto> perfis = perfilKeycloakService.listarPerfis();
