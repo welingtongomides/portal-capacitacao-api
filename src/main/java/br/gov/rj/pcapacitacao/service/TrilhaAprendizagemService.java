@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import br.gov.rj.pcapacitacao.model.entity.*;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Sort;
@@ -25,11 +26,6 @@ import br.gov.rj.pcapacitacao.model.dto.trilhaaprendizagem.TrilhaAprendizagemFil
 import br.gov.rj.pcapacitacao.model.dto.trilhaaprendizagem.TrilhaAprendizagemItemRespDto;
 import br.gov.rj.pcapacitacao.model.dto.trilhaaprendizagem.TrilhaAprendizagemReqDto;
 import br.gov.rj.pcapacitacao.model.dto.trilhaaprendizagem.TrilhaAprendizagemRespDto;
-import br.gov.rj.pcapacitacao.model.entity.ArquivoEntity;
-import br.gov.rj.pcapacitacao.model.entity.TipologiaTrilhaEntity;
-import br.gov.rj.pcapacitacao.model.entity.TrilhaAprendizadoArquivoEntity;
-import br.gov.rj.pcapacitacao.model.entity.TrilhaAprendizadoTipologiaEntity;
-import br.gov.rj.pcapacitacao.model.entity.TrilhaAprendizagemEntity;
 import br.gov.rj.pcapacitacao.model.mapper.TipologiaCursoMapper;
 import br.gov.rj.pcapacitacao.model.mapper.TrilhaAprendizagemMapper;
 import br.gov.rj.pcapacitacao.repository.CursoRepository;
@@ -74,7 +70,7 @@ public class TrilhaAprendizagemService {
         }
 
         Optional<Long> max = trilhaAprendizagemRepository.maxOrdem();
-        Long ultimaOrdem = max.isEmpty() ? null : max.get();
+        Long ultimaOrdem = max.isEmpty() ? 1 : max.get();
 
         //TODO
         // TrilhaAprendizagemEntity trilhaEntity = mapper.toEntity(trilhaDto);
@@ -82,8 +78,9 @@ public class TrilhaAprendizagemService {
         trilhaEntity.setTitulo(trilhaDto.getTitulo());
         trilhaEntity.setDescricao(trilhaDto.getDescricao());
         trilhaEntity.setPublicado(trilhaDto.getPublicado());
-        trilhaEntity.setOrdenacao(trilhaDto.getOrdenacao());
+        trilhaEntity.setOrdenacao(ultimaOrdem + 1);
         trilhaEntity.setImagem(arquivoService.confirmaArquivoUpload(trilhaDto.getIdImagem()));
+
         TrilhaAprendizadoArquivoEntity trilhaArquivo;
 
         List<TrilhaAprendizadoArquivoEntity> arquivos = new ArrayList<>();
@@ -109,9 +106,8 @@ public class TrilhaAprendizagemService {
 
         trilhaEntity = trilhaAprendizagemRepository.save(trilhaEntity);
 
-        if (ultimaOrdem != null && ultimaOrdem.longValue() != trilhaEntity.getOrdenacao().longValue()) {
-            realizarOrdenacao(trilhaEntity);
-        }
+        List<TrilhaAprendizagemEntity> itens = trilhaAprendizagemRepository.findAll(Sort.by(Sort.Direction.ASC, "ordenacao"));
+        realizarOrdenacao(trilhaEntity, itens);
 
         return obter(trilhaEntity.getId());
     }
@@ -207,7 +203,8 @@ public class TrilhaAprendizagemService {
         }
 
         if (ordemAlterada) {
-            realizarOrdenacao(trilhaEntity);
+            List<TrilhaAprendizagemEntity> itens = trilhaAprendizagemRepository.findAll(Sort.by(Sort.Direction.ASC, "ordenacao"));
+            realizarOrdenacao(trilhaEntity, itens);
         }
 
         return obter(trilhaEntity.getId());
@@ -286,23 +283,52 @@ public class TrilhaAprendizagemService {
         return max.isEmpty() ? 0 : max.get();
     }
 
-    @Transactional(propagation = Propagation.REQUIRED, readOnly = false)
-    @CacheEvict(cacheNames = "trilha-aprendizagem", allEntries = true)
-    public void realizarOrdenacao(TrilhaAprendizagemEntity entity) {
+    @Transactional
+    public void reordenar() {
+        List<TrilhaAprendizagemEntity> itens = trilhaAprendizagemRepository.findAll(Sort.by(Sort.Direction.ASC, "ordenacao"));
         Long ordem = 1L;
-        for (TrilhaAprendizagemEntity ordemAtual : trilhaAprendizagemRepository.findAll(Sort.by("ordenacao"))) {
-            if (entity.getId().equals(ordemAtual.getId())) {
-                continue;
-            }
-            if (entity.getOrdenacao().equals(ordem)) {
-                ordem++;
-            }
-            if (!ordemAtual.getOrdenacao().equals(ordem)) {
-                ordemAtual.setOrdenacao(ordem);
-                trilhaAprendizagemRepository.save(ordemAtual);
-            }
-            ordem++;
+        for (TrilhaAprendizagemEntity item : itens) {
+            item.setOrdenacao(ordem++);
         }
+        trilhaAprendizagemRepository.saveAll(itens);
+    }
+
+    @Transactional(propagation = Propagation.REQUIRED, readOnly = false)
+    public List<TrilhaAprendizagemEntity> realizarOrdenacao(TrilhaAprendizagemEntity corrente, List<TrilhaAprendizagemEntity> itens) {
+        // 1. Criar uma cópia para evitar efeitos colaterais na lista original
+        List<TrilhaAprendizagemEntity> lista = new ArrayList<>(itens);
+
+        // 2. Encontrar o índice atual do elemento com o ID especificado
+        int indiceAtual = -1;
+        for (int i = 0; i < lista.size(); i++) {
+            if (lista.get(i).getId() == corrente.getId()) {
+                indiceAtual = i;
+                break;
+            }
+        }
+
+        // Se o ID não for encontrado, retorna a lista como está
+        if (indiceAtual == -1) return lista;
+
+        // 3. Remover o item da posição atual
+        TrilhaAprendizagemEntity itemMovido = lista.remove(indiceAtual);
+
+        // 4. Calcular o novo índice (ordem 1 = índice 0) com proteção de limites
+        int novoIndice = corrente.getOrdenacao().intValue() - 1;
+        if (novoIndice <= 0) novoIndice = 0;
+        if (novoIndice > lista.size() - 1) novoIndice = lista.size();
+
+        // 5. Inserir o item na nova posição
+        lista.add(novoIndice, itemMovido);
+
+        // 6. Renumerar a propriedade 'ordem' de todos os itens (1 a N)
+        for (int i = 0; i < lista.size(); i++) {
+            lista.get(i).setOrdenacao(Long.valueOf(i + 1));
+        }
+
+        trilhaAprendizagemRepository.saveAll(lista);
+
+        return lista;
     }
 
     public TrilhaAprendizagemItemRespDto obterTrilhaSimples(Long id) {

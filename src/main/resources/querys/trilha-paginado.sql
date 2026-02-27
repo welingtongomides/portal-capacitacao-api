@@ -8,7 +8,7 @@ select * from (
                     t.FL_PUBLICADO,
                     crs.ds_curso
              from TB_TRILHA_APRENDIZAGEM t
-                      inner join (
+             left outer join (
                  select tat.ID_TRILHA_APRENDIZAGEM, listagg(c.NM_TITULO_CURSO, ', ')
                                                             within group (order by c.nm_titulo_curso) ds_curso
                  from RL_TRILHA_APRENDIZ_TIPOLOGIA tat
