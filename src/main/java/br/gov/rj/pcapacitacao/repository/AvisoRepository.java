@@ -16,8 +16,8 @@ import br.gov.rj.pcapacitacao.model.entity.AvisoEntity;
 public interface AvisoRepository extends JpaRepository<AvisoEntity, Long>, DynamicQueryRepository, DynamicNativeQueryRepository {
     List<AvisoEntity> findByTitulo(String dsTitulo);
 
-    @Query(value = "SELECT max(t.ordem) FROM AvisoEntity t")
-    Optional<Long> maxOrdem();
+    @Query(value = "SELECT count(*) FROM AvisoEntity t")
+    Optional<Long>  maxOrdem();
 
     @Query("""
             select new br.gov.rj.pcapacitacao.model.dto.aviso.AvisoItemListRespDto(

@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import br.gov.rj.pcapacitacao.model.entity.PerguntaFrequenteEntity;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -54,8 +55,10 @@ public class AvisoService {
         }
 
         Optional<Long> max = avisoRepository.maxOrdem();
-        Long ultimaOrdem = max.isEmpty() ? null : max.get();
+        Long ultimaOrdem = max.isEmpty() ? 1 : max.get();
         AvisoEntity aviso = mapper.toEntity(avisoDto);
+
+        aviso.setOrdem(ultimaOrdem + 1);
 
         if (aviso.getPublicado()) {
             aviso.setDataPublicacao(LocalDateTime.now());
@@ -74,10 +77,6 @@ public class AvisoService {
         }
 
         aviso = avisoRepository.save(aviso);
-
-        if (ultimaOrdem != null && ultimaOrdem.longValue() != aviso.getOrdem().longValue()) {
-            realizarOrdenacao(aviso);
-        }
 
         return mapper.toDto(aviso);
     }
@@ -140,7 +139,8 @@ public class AvisoService {
         aviso = avisoRepository.save(aviso);
 
         if (ordemAlterada) {
-            realizarOrdenacao(aviso);
+            List<AvisoEntity> itens = avisoRepository.findAll(Sort.by(Sort.Direction.ASC, "ordem"));
+            realizarOrdenacao(aviso, itens);
         }
 
         return mapper.toDto(aviso);
@@ -156,6 +156,7 @@ public class AvisoService {
                 arquivoService.remover(arquivo.getArquivo().getId());
             }
             avisoRepository.delete(aviso);
+            reordenar();
         } catch (Exception e) {
             throw new NegocioException(MessageKeyEnum.MSG041);
         }
@@ -197,22 +198,51 @@ public class AvisoService {
         return mapper.toDto(aviso);
     }
 
-    @Transactional(propagation = Propagation.REQUIRED, readOnly = false)
-    public void realizarOrdenacao(AvisoEntity entity) {
+    @Transactional
+    public void reordenar() {
+        List<AvisoEntity> itens = avisoRepository.findAll(Sort.by(Sort.Direction.ASC, "ordem"));
         Long ordem = 1L;
-        for (AvisoEntity ordemAtual : avisoRepository.findAll(Sort.by("ordem"))) {
-            if (entity.getId().equals(ordemAtual.getId())) {
-                continue;
-            }
-            if (entity.getOrdem().equals(ordem)) {
-                ordem++;
-            }
-            if (!ordemAtual.getOrdem().equals(ordem)) {
-                ordemAtual.setOrdem(ordem);
-                avisoRepository.save(ordemAtual);
-            }
-            ordem++;
+        for (AvisoEntity item : itens) {
+            item.setOrdem(ordem++);
         }
+        avisoRepository.saveAll(itens);
+    }
+
+    @Transactional(propagation = Propagation.REQUIRED, readOnly = false)
+    public List<AvisoEntity> realizarOrdenacao(AvisoEntity corrente, List<AvisoEntity> itens) {
+        // 1. Criar uma cópia para evitar efeitos colaterais na lista original
+        List<AvisoEntity> lista = new ArrayList<>(itens);
+
+        // 2. Encontrar o índice atual do elemento com o ID especificado
+        int indiceAtual = -1;
+        for (int i = 0; i < lista.size(); i++) {
+            if (lista.get(i).getId() == corrente.getId()) {
+                indiceAtual = i;
+                break;
+            }
+        }
+
+        // Se o ID não for encontrado, retorna a lista como está
+        if (indiceAtual == -1) return lista;
+
+        // 3. Remover o item da posição atual
+        AvisoEntity itemMovido = lista.remove(indiceAtual);
+
+        // 4. Calcular o novo índice (ordem 1 = índice 0) com proteção de limites
+        int novoIndice = corrente.getOrdem().intValue() - 1;
+        if (novoIndice <= 0) novoIndice = 0;
+        if (novoIndice > lista.size() - 1) novoIndice = lista.size();
+
+        // 5. Inserir o item na nova posição
+        lista.add(novoIndice, itemMovido);
+
+        // 6. Renumerar a propriedade 'ordem' de todos os itens (1 a N)
+        for (int i = 0; i < lista.size(); i++) {
+            lista.get(i).setOrdem(Long.valueOf(i + 1));
+        }
+
+        avisoRepository.saveAll(lista);
+
+        return lista;
     }
 }
-

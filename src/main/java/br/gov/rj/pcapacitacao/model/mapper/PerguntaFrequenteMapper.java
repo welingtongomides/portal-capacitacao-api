@@ -37,6 +37,7 @@ public interface PerguntaFrequenteMapper extends BaseGenericObjectMapper {
 
     PerguntaFrequenteRespDto toDto(PerguntaFrequenteEntity entity);
     PerguntaFrequenteEntity toEntity(PerguntaFrequenteReqDto dto);
+    PerguntaFrequenteEntity toEntity2(PerguntaFrequenteReqDto dto);
 
     List<PerguntaFrequenteRespDto> toDto(List<PerguntaFrequenteEntity> entities);
 
