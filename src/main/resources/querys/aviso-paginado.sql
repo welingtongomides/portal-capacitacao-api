@@ -6,7 +6,7 @@ select * from (
         where 1 = 1
           and ((:titulo is null or :titulo = '' or upper(ds_titulo) like :titulo))
           and ((:publicado is null or fl_publicado = :publicado))
-        order by nr_ordenacao desc
+        order by nr_ordenacao
     ) t
 )
 where rw >= :rowStart and rw <= :rowEnd
