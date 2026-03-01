@@ -54,11 +54,8 @@ public class TipologiaCursoService {
             throw new NegocioException(MessageKeyEnum.MSG201);
         }
 
-        Optional<Long> max = tipologiaRepository.maxOrdem();
-        Long ultimaOrdem = max.isEmpty() ? 1 : max.get();
-
         TipologiaTrilhaEntity tipologiaTrilha = mapper.toEntity(tipologiaDto);
-        tipologiaTrilha.setOrdenacao(ultimaOrdem + 1);
+        tipologiaTrilha.setOrdenacao(tipologiaDto.getOrdenacao());
 
         tipologiaTrilha = tipologiaRepository.save(tipologiaTrilha);
 

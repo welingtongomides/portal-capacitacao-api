@@ -45,13 +45,14 @@ public class PerguntaFrequenteService {
             throw new NegocioException(MessageKeyEnum.MSG043);
         }
 
-        Optional<Long> max = perguntaFrequenteRepository.maxOrdem();
-        Long ultimaOrdem = max.orElse(1L);
-        perguntaDto.setOrdem(ultimaOrdem + 1);
 
         PerguntaFrequenteEntity pergunta = mapper.toEntity(perguntaDto);
+        perguntaDto.setOrdem(perguntaDto.getOrdem());
 
         pergunta = perguntaFrequenteRepository.save(pergunta);
+
+        List<PerguntaFrequenteEntity> itens = perguntaFrequenteRepository.findAll(Sort.by(Sort.Direction.ASC, "ordem"));
+        realizarOrdenacao(pergunta, itens);
 
         return mapper.toDto(pergunta);
     }

@@ -54,11 +54,9 @@ public class AvisoService {
             throw new NegocioException(MessageKeyEnum.MSG040);
         }
 
-        Optional<Long> max = avisoRepository.maxOrdem();
-        Long ultimaOrdem = max.isEmpty() ? 1 : max.get();
         AvisoEntity aviso = mapper.toEntity(avisoDto);
 
-        aviso.setOrdem(ultimaOrdem + 1);
+        aviso.setOrdem(avisoDto.getOrdem());
 
         if (aviso.getPublicado()) {
             aviso.setDataPublicacao(LocalDateTime.now());
@@ -77,6 +75,8 @@ public class AvisoService {
         }
 
         aviso = avisoRepository.save(aviso);
+        List<AvisoEntity> itens = avisoRepository.findAll(Sort.by(Sort.Direction.ASC, "ordem"));
+        realizarOrdenacao(aviso, itens);
 
         return mapper.toDto(aviso);
     }

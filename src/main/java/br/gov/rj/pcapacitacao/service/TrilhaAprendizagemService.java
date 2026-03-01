@@ -69,16 +69,13 @@ public class TrilhaAprendizagemService {
             throw new NegocioException(MessageKeyEnum.MSG202);
         }
 
-        Optional<Long> max = trilhaAprendizagemRepository.maxOrdem();
-        Long ultimaOrdem = max.isEmpty() ? 1 : max.get();
-
         //TODO
         // TrilhaAprendizagemEntity trilhaEntity = mapper.toEntity(trilhaDto);
         TrilhaAprendizagemEntity trilhaEntity = new TrilhaAprendizagemEntity();
         trilhaEntity.setTitulo(trilhaDto.getTitulo());
         trilhaEntity.setDescricao(trilhaDto.getDescricao());
         trilhaEntity.setPublicado(trilhaDto.getPublicado());
-        trilhaEntity.setOrdenacao(ultimaOrdem + 1);
+        trilhaEntity.setOrdenacao(trilhaDto.getOrdenacao());
         trilhaEntity.setImagem(arquivoService.confirmaArquivoUpload(trilhaDto.getIdImagem()));
 
         TrilhaAprendizadoArquivoEntity trilhaArquivo;

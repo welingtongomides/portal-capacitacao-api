@@ -116,9 +116,6 @@ public class QuemSomosService {
 
         validarTituloExistente(dto);
 
-        Optional<Long> max = repository.maxOrdem();
-        Long ultimaOrdem = max.orElse(1L);
-
         // Converte DTO principal para entidade
         QuemSomosEntity entity = mapper.toEntitySemBlocos(dto); // sem os blocos inicialmente
         List<BlocoQuemSomosEntity> blocos = new ArrayList<>();
@@ -145,17 +142,13 @@ public class QuemSomosService {
         }
         entity.setBlocos(blocos);
 
-        if (entity.getId() == null) {
-            entity.setOrdenacao(ultimaOrdem.intValue());
-        }
+            entity.setOrdenacao(dto.getOrdenacao());
 
         // Salva a entidade principal com os blocos e arquivos (via tabela intermediária)
         QuemSomosEntity saved = repository.save(entity);
 
-        if (ultimaOrdem != null && ultimaOrdem.intValue() != entity.getOrdenacao().longValue()) {
-            List<QuemSomosEntity> itens = repository.findAll(Sort.by(Sort.Direction.ASC, "ordenacao"));
-            realizarOrdenacao(entity, itens);
-        }
+        List<QuemSomosEntity> itens = repository.findAll(Sort.by(Sort.Direction.ASC, "ordenacao"));
+        realizarOrdenacao(entity, itens);
 
         return mapper.toQuemSomosRespDto(saved);
     }
