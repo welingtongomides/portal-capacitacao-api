@@ -1,17 +1,5 @@
 package br.gov.rj.pcapacitacao.service;
 
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Optional;
-
-import org.springframework.cache.annotation.CacheEvict;
-import org.springframework.cache.annotation.Cacheable;
-import org.springframework.cache.annotation.Caching;
-import org.springframework.data.domain.Sort;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
-
 import br.com.devsuite.spring.dynamicquery.parameters.DynamicParameters;
 import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
 import br.gov.rj.pcapacitacao.exception.NegocioException;
@@ -31,6 +19,16 @@ import br.gov.rj.pcapacitacao.repository.TrilhaAprendizagemRepository;
 import br.gov.rj.pcapacitacao.service.utils.PaginacaoUtils;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 
 @Service
 @AllArgsConstructor
@@ -56,16 +54,13 @@ public class TipologiaCursoService {
             throw new NegocioException(MessageKeyEnum.MSG201);
         }
 
-        Optional<Long> max = tipologiaRepository.maxOrdem();
-        Long ultimaOrdem = max.isEmpty() ? null : max.get();
-        LocalDateTime dataAtual = LocalDateTime.now();
         TipologiaTrilhaEntity tipologiaTrilha = mapper.toEntity(tipologiaDto);
+        tipologiaTrilha.setOrdenacao(tipologiaDto.getOrdenacao());
 
         tipologiaTrilha = tipologiaRepository.save(tipologiaTrilha);
 
-        if (ultimaOrdem != null && ultimaOrdem.longValue() != tipologiaTrilha.getOrdenacao().longValue()) {
-            realizarOrdenacao(tipologiaTrilha);
-        }
+        List<TipologiaTrilhaEntity> itens = tipologiaRepository.findAll(Sort.by(Sort.Direction.ASC, "ordenacao"));
+        realizarOrdenacao(tipologiaTrilha, itens);
 
         return mapper.toDto(tipologiaTrilha);
     }
@@ -100,7 +95,8 @@ public class TipologiaCursoService {
         tipologia = tipologiaRepository.save(tipologia);
 
         if (ordemAlterada) {
-            realizarOrdenacao(tipologia);
+            List<TipologiaTrilhaEntity> itens = tipologiaRepository.findAll(Sort.by(Sort.Direction.ASC, "ordenacao"));
+            realizarOrdenacao(tipologia, itens);
         }
 
         return mapper.toDto(tipologia);
@@ -133,6 +129,7 @@ public class TipologiaCursoService {
 
         try {
             tipologiaRepository.delete(tipologiaTrilha);
+            reordenar();
         } catch (Exception e) {
             throw new NegocioException(MessageKeyEnum.MSG041);
         }
@@ -176,22 +173,51 @@ public class TipologiaCursoService {
         return mapper.toDto(tipologiaTrilha);
     }
 
-    @Transactional(propagation = Propagation.REQUIRED, readOnly = false)
-    @CacheEvict(cacheNames = "tipologia", allEntries = true)
-    public void realizarOrdenacao(TipologiaTrilhaEntity entity) {
+    @Transactional
+    public void reordenar() {
+        List<TipologiaTrilhaEntity> itens = tipologiaRepository.findAll(Sort.by(Sort.Direction.ASC, "ordenacao"));
         Long ordem = 1L;
-        for (TipologiaTrilhaEntity ordemAtual : tipologiaRepository.findAll(Sort.by("ordenacao"))) {
-            if (entity.getId().equals(ordemAtual.getId())) {
-                continue;
-            }
-            if (entity.getOrdenacao().equals(ordem)) {
-                ordem++;
-            }
-            if (!ordemAtual.getOrdenacao().equals(ordem)) {
-                ordemAtual.setOrdenacao(ordem);
-                tipologiaRepository.save(ordemAtual);
-            }
-            ordem++;
+        for (TipologiaTrilhaEntity item : itens) {
+            item.setOrdenacao(ordem++);
         }
+        tipologiaRepository.saveAll(itens);
+    }
+
+    @Transactional(propagation = Propagation.REQUIRED, readOnly = false)
+    public List<TipologiaTrilhaEntity> realizarOrdenacao(TipologiaTrilhaEntity corrente, List<TipologiaTrilhaEntity> itens) {
+        // 1. Criar uma cópia para evitar efeitos colaterais na lista original
+        List<TipologiaTrilhaEntity> lista = new ArrayList<>(itens);
+
+        // 2. Encontrar o índice atual do elemento com o ID especificado
+        int indiceAtual = -1;
+        for (int i = 0; i < lista.size(); i++) {
+            if (lista.get(i).getId() == corrente.getId()) {
+                indiceAtual = i;
+                break;
+            }
+        }
+
+        // Se o ID não for encontrado, retorna a lista como está
+        if (indiceAtual == -1) return lista;
+
+        // 3. Remover o item da posição atual
+        TipologiaTrilhaEntity itemMovido = lista.remove(indiceAtual);
+
+        // 4. Calcular o novo índice (ordem 1 = índice 0) com proteção de limites
+        int novoIndice = corrente.getOrdenacao().intValue() - 1;
+        if (novoIndice <= 0) novoIndice = 0;
+        if (novoIndice > lista.size() - 1) novoIndice = lista.size();
+
+        // 5. Inserir o item na nova posição
+        lista.add(novoIndice, itemMovido);
+
+        // 6. Renumerar a propriedade 'ordem' de todos os itens (1 a N)
+        for (int i = 0; i < lista.size(); i++) {
+            lista.get(i).setOrdenacao(Long.valueOf(i + 1));
+        }
+
+        tipologiaRepository.saveAll(lista);
+
+        return lista;
     }
 }

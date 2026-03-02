@@ -17,7 +17,7 @@ import br.gov.rj.pcapacitacao.model.entity.TrilhaAprendizagemEntity;
 public interface TrilhaAprendizagemRepository extends JpaRepository<TrilhaAprendizagemEntity, Long>, DynamicQueryRepository, DynamicNativeQueryRepository {
     List<TrilhaAprendizagemEntity> findByTitulo(String dsTitulo);
 
-    @Query(value = "SELECT max(t.ordenacao) FROM TrilhaAprendizagemEntity t")
+    @Query(value = "SELECT count(*) FROM TrilhaAprendizagemEntity t")
     Optional<Long> maxOrdem();
 
     @Query(value = "select count(*) from rl_trilha_aprendiz_tipologia where id_tipologia_curso = ?1",  nativeQuery = true)

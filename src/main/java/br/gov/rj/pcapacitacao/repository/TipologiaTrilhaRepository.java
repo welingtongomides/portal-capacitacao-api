@@ -15,6 +15,6 @@ import br.gov.rj.pcapacitacao.model.entity.TipologiaTrilhaEntity;
 public interface TipologiaTrilhaRepository extends JpaRepository<TipologiaTrilhaEntity, Long>, DynamicQueryRepository, DynamicNativeQueryRepository {
     List<TipologiaTrilhaEntity> findByTitulo(String titulo);
 
-    @Query(value = "SELECT max(t.ordenacao) FROM TipologiaTrilhaEntity t")
+    @Query(value = "SELECT count(*) FROM TipologiaTrilhaEntity t")
     Optional<Long> maxOrdem();
 }
