@@ -20,6 +20,7 @@ import br.gov.rj.pcapacitacao.model.dto.perfil.PerfilReqDto;
 import br.gov.rj.pcapacitacao.model.dto.perfil.PermissaoDto;
 import br.gov.rj.pcapacitacao.model.entity.ContaPerfilEntity;
 import br.gov.rj.pcapacitacao.model.enums.FuncionalidadeEnum;
+import br.gov.rj.pcapacitacao.model.enums.TipoStatusPerfilEnum;
 import br.gov.rj.pcapacitacao.repository.ContaPerfilRepository;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -175,19 +176,14 @@ public class PerfilService {
 	@Transactional(rollbackFor = Exception.class)
 	public void removerPerfil(String perfilId) throws NegocioException {
 
-		verificaPodeExcluir(perfilId);
-
 		List<ContaPerfilEntity> contaPerfilEntityList = contaPerfilRepository.findByIdKeyCloak(perfilId);
+		verificaPodeExcluir(perfilId, contaPerfilEntityList); 
 
-		if (contaPerfilEntityList != null && !contaPerfilEntityList.isEmpty()) {
-			throw new NegocioException(MessageKeyEnum.MSG026);
-		}
-		
 		perfilKeycloakService.removerPerfil(perfilId);
 	}
 
 
-	private void verificaPodeExcluir(String perfilId) throws NegocioException {
+	private void verificaPodeExcluir(String perfilId, List<ContaPerfilEntity> contaPerfilEntityList) throws NegocioException {
 		
 		String nomePerfil =  perfilKeycloakService.consultarNomePerfil(perfilId);
 		List<String> listPerfisNaoExcluir = new ArrayList<String>();
@@ -197,6 +193,12 @@ public class PerfilService {
 
 		if (listPerfisNaoExcluir.contains(nomePerfil.toUpperCase())) {
 			throw new NegocioException(MessageKeyEnum.MSG024);
+		}
+		
+		for(ContaPerfilEntity contaPerfilEntity: contaPerfilEntityList) {
+			if(!contaPerfilEntity.getStatus().getCodigo().equals(TipoStatusPerfilEnum.REPROVADO.getCodigo())) {
+				throw new NegocioException(MessageKeyEnum.MSG026);
+			}
 		}
 	}
 
