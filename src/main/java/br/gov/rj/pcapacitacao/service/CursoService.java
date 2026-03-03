@@ -328,7 +328,7 @@ public class CursoService {
         }
 
         BigDecimal notaFinal = new BigDecimal(soma / dto.getNotas().size());
-        feedbackCurso.setValorNota(notaFinal.setScale(1, RoundingMode.HALF_UP));
+        feedbackCurso.setValorNota(notaFinal.setScale(2, RoundingMode.HALF_UP));
 
         feedbackCursoRepository.save(feedbackCurso);
     }

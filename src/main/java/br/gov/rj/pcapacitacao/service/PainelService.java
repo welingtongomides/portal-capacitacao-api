@@ -91,6 +91,7 @@ public class PainelService {
         parameters.append("dataInicioCurso", filtro.getDataInicioCurso());
         parameters.append("dataFimCurso", filtro.getDataFimCurso());
         parameters.append("idInstrutor", filtro.getIdInstrutor());
+        parameters.append("cargaHoraria", filtro.getCargaHoraria());
 
         return parameters;
     }

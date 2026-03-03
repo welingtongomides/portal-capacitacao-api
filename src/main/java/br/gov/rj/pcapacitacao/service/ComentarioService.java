@@ -123,10 +123,10 @@ public class ComentarioService {
 
         ComentarioRespDto dto = mapper.toDto(feedbackCurso);
 
-        if (!isComentarioAnonimo) {
-            dto.setNome(conta.getNomeUsuario());
+        dto.setNome(conta.getNomeUsuario());
+//        if (!isComentarioAnonimo) {
             dto.setCpf(conta.getCpf());
-        }
+//        }
 
         dto.setNomeCurso(curso.getTituloCurso());
 
@@ -135,6 +135,13 @@ public class ComentarioService {
 
     public ResumoComentarioRespDto pesquisarResumoComentario() {
         ResumoComentarioRespDto dto = mapper.toResumoDto(feedbackCursoRepository.findOneNative("comentario-resumo", DynamicParameters.get()));
+        return dto;
+    }
+
+    public ResumoComentarioRespDto pesquisarResumoComentario(Long idInstrutor) {
+        DynamicParameters parameters = DynamicParameters.get();
+        parameters.append("idInstrutor", idInstrutor);
+        ResumoComentarioRespDto dto = mapper.toResumoDto(feedbackCursoRepository.findOneNative("comentario-resumo", parameters));
         return dto;
     }
 }

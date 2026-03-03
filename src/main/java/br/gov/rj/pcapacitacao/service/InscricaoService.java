@@ -562,6 +562,8 @@ public class InscricaoService {
         parameters.appendLike("nomeConta", nome);
         parameters.append("status", filtro.getStatus());
         parameters.append("cpf", filtro.getCpf());
+        parameters.append("percentual", filtro.getPercentual());
+
         if (filtro.getAndamento() != null) {
             if (filtro.getAndamento().equals(StatusAndamentoCursoEnum.CANCELADO.getCodigo())) {
                 parameters.append("numandamento", 4);
@@ -569,10 +571,14 @@ public class InscricaoService {
                 parameters.append("andamento", filtro.getAndamento());
             }
         }
-        parameters.append("percentual", filtro.getPercentual());
 
-        if (usuario != null && usuario.isAluno() && !usuario.isAdministrador()) {
-            parameters.append("conta", usuario.getIdConta());
+        if (usuario != null) {
+            if (usuario.isAluno() && !usuario.isAdministrador()) {
+                parameters.append("conta", usuario.getIdConta());
+            }
+            if (usuario.isInstrutor() && !usuario.isAdministrador()) {
+                parameters.append("idInstrutor", usuario.getIdConta());
+            }
         }
 
         // TODO categorias, progresso, andamentos

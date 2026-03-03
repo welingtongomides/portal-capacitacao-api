@@ -36,6 +36,9 @@ select * from (
            and ((:numandamento = 4 and      ( ic.ST_ANDAMENTO = 4 or ic.ST_INSCRICAO = 3)))
            and ((:percentual is null or cast(portal_capacitacao.get_progresso(ic.id_inscricao_curso, c.id_curso) as integer) = :percentual))
            and ((:conta is null or ic.id_conta = :conta))
+           and ((:idInstrutor is null or c.id_curso in (select cc.id_curso
+                                                        from rl_curso_conta cc
+                                                        where cc.id_conta = :idInstrutor)))
          order by co.nm_usuario
     ) t
 )
