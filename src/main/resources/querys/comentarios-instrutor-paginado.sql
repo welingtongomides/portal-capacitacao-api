@@ -23,10 +23,13 @@ from (select t.*, rownum rw
             where 1 = 1
               and ((:dataInicio is null or trunc(dt_avaliacao) >= trunc(:dataInicio)))
               and ((:dataFim is null or trunc(dt_avaliacao) <= trunc(:dataFim)))
-              and ((:nota is null or id_feedback_curso in (
-                  select fn.id_feedback_curso from tb_feedback_nota fn where fn.vl_nota = :nota and fn.ID_FEEDBACK_CURSO = ID_FEEDBACK_CURSO
+              and ((
+                (:nota is null)
+                    or
+                id_feedback_curso in (
+                    select fn.id_feedback_curso from tb_feedback_nota fn where fn.vl_nota = :nota and fn.ID_FEEDBACK_CURSO = ID_FEEDBACK_CURSO
                 )
-                  ))
+                ))
             order by dt_avaliacao desc
             ) t)
 where rw >= :rowStart and rw <= :rowEnd
