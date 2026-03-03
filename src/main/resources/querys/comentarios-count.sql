@@ -15,4 +15,7 @@ from (select fc.id_feedback_curso,
             where 1 = 1
               and ((:dataInicio is null or trunc(dt_avaliacao) >= trunc(:dataInicio)))
               and ((:dataFim is null or trunc(dt_avaliacao) <= trunc(:dataFim)))
-              and ((:nota is null or vl_nota = :nota))
+              and ((:nota is null or id_feedback_curso in (
+                        select fn.id_feedback_curso from tb_feedback_nota fn where fn.vl_nota = :nota and fn.ID_FEEDBACK_CURSO = ID_FEEDBACK_CURSO
+                    )
+                )
