@@ -137,4 +137,11 @@ public class ComentarioService {
         ResumoComentarioRespDto dto = mapper.toResumoDto(feedbackCursoRepository.findOneNative("comentario-resumo", DynamicParameters.get()));
         return dto;
     }
+
+    public ResumoComentarioRespDto pesquisarResumoComentario(Long idInstrutor) {
+        DynamicParameters parameters = DynamicParameters.get();
+        parameters.append("idInstrutor", idInstrutor);
+        ResumoComentarioRespDto dto = mapper.toResumoDto(feedbackCursoRepository.findOneNative("comentario-resumo", parameters));
+        return dto;
+    }
 }

@@ -83,6 +83,11 @@ public class PainelController {
         return ok(comentarioService.pesquisarResumoComentario());
     }
 
+    @GetMapping(path = "/admin/resumocomentarios/{id}")
+    public ResponseEntity<ResumoComentarioRespDto> pesquisarResumoComentarios(@PathVariable("id") Long id) {
+        return ok(comentarioService.pesquisarResumoComentario(id));
+    }
+
     @GetMapping(path = "/admin/avaliacoesano")
     public ResponseEntity<List<AvaliacaoAnoItemDto>> pesquisarAvaliacoesAno(@Valid PainelAvaliacaoFiltroDto dto) {
         return ok(painelService.pesquisarAvaliacoesAno(dto));
