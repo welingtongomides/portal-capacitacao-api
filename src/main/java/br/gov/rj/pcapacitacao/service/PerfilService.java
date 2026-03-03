@@ -178,7 +178,8 @@ public class PerfilService {
 
 		List<ContaPerfilEntity> contaPerfilEntityList = contaPerfilRepository.findByIdKeyCloak(perfilId);
 		verificaPodeExcluir(perfilId, contaPerfilEntityList); 
-
+		
+		contaPerfilRepository.deleteAll(contaPerfilEntityList);
 		perfilKeycloakService.removerPerfil(perfilId);
 	}
 
