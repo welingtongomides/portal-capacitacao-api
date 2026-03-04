@@ -198,7 +198,6 @@ public class InscricaoService {
             avaliacaoCursoEntity.setDataAvaliacao(LocalDateTime.now());
             avaliacaoCursoEntity.setNumeroTentativas(avaliacaoCursoEntity.getNumeroTentativas() != null ?
                     avaliacaoCursoEntity.getNumeroTentativas() + 1 : INTEGER_ONE);
-            avaliacaoCursoEntity.setValorNota(BigDecimal.ZERO);
             avaliacaoCursoRepository.save(avaliacaoCursoEntity);
 
             return avaliacaoCursoEntity;
@@ -368,7 +367,8 @@ public class InscricaoService {
             List<AvaliacaoQuestaoEntity> questoesRespondidas = avaliacaoQuestaoRepository.findAllByAvaliacaoCursoId(avaliacaoCursoEntity.getId());
 
             notaFinal = questoesRespondidas.stream().map(AvaliacaoQuestaoEntity::getValorNota).reduce(BigDecimal.ZERO, BigDecimal::add);
-            avaliacaoCursoEntity.setValorNota(notaFinal);
+            BigDecimal notaAnterior = avaliacaoCursoEntity.getValorNota() != null ? avaliacaoCursoEntity.getValorNota() : BigDecimal.ZERO;
+            avaliacaoCursoEntity.setValorNota(notaFinal.max(notaAnterior));
 
             avaliacaoCursoRepository.save(avaliacaoCursoEntity);
         }
