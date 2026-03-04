@@ -78,7 +78,7 @@ public class PainelController {
         return ok(comentarioService.pesquisarTotalComentariosInstrutor(id));
     }
 
-    @GetMapping(path = "/admin/resumocomentarios")
+    @GetMapping(path = "/admin/sumariocomentarios")
     public ResponseEntity<ResumoComentarioRespDto> pesquisarResumoComentarios() {
         return ok(comentarioService.pesquisarResumoComentario());
     }
