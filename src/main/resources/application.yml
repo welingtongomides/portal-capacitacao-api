@@ -34,6 +34,7 @@ spring:
     username: ${DATASOURCE_USERNAME:portal_capacitacao}
     password: ${DATASOURCE_PASSWORD:PortRd5tytOR71D4}
     hikari:
+      connection-init-sql: BEGIN EXECUTE IMMEDIATE 'ALTER SESSION SET NLS_COMP = LINGUISTIC'; EXECUTE IMMEDIATE 'ALTER SESSION SET NLS_SORT = GENERIC_BASELETTER'; END;
       transaction-isolation: TRANSACTION_READ_COMMITTED
       minimum-idle: 1
       maximum-pool-size: 10
