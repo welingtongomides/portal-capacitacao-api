@@ -56,7 +56,6 @@ public class CursoReqDto {
     private String conteudo;
 
     private Integer quantidadeVagas;
-    @NotEmpty
     private List<Long> tipologias;
 
     private List<Long> mantenedores;
