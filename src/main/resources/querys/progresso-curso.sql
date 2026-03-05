@@ -1,7 +1,7 @@
 select
     (
         select count(*)
-        from TB_MODULO m
+        from portal_capacitacao.TB_MODULO m
                  inner join portal_capacitacao.TB_AVALIACAO a on a.ID_MODULO = m.ID_MODULO
         where 1 = 1
           AND ((m.ID_CURSO = :curso))

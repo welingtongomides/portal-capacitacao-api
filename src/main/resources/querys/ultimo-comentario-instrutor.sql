@@ -4,7 +4,7 @@ select * from (
                       c.nr_cpf,
                       fc.dt_avaliacao,
                       (select avg(fn.vl_nota)
-                       from tb_feedback_nota fn
+                       from portal_capacitacao.tb_feedback_nota fn
                        where fn.id_feedback_curso = fc.id_feedback_curso) as vl_nota,
                       fc.ds_avaliacao
                from portal_capacitacao.tb_inscricao_curso ic

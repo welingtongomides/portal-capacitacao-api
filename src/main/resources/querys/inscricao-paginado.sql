@@ -22,10 +22,10 @@ select * from (
                     ELSE
                         'N'
                     END AS FAVORITADO
-         from TB_INSCRICAO_CURSO ic
-         inner join tb_turma t on t.ID_TURMA = ic.ID_TURMA
-         inner join tb_curso c on c.ID_CURSO = t.ID_CURSO
-         inner join tb_conta co on co.id_conta = ic.id_conta
+         from portal_capacitacao.TB_INSCRICAO_CURSO ic
+         inner join portal_capacitacao.tb_turma t on t.ID_TURMA = ic.ID_TURMA
+         inner join portal_capacitacao.tb_curso c on c.ID_CURSO = t.ID_CURSO
+         inner join portal_capacitacao.tb_conta co on co.id_conta = ic.id_conta
          left outer join PORTAL_CAPACITACAO.TB_FEEDBACK_CURSO fc on fc.ID_INSCRICAO_CURSO = ic.ID_INSCRICAO_CURSO
          where 1 = 1
            and ((:nomeCurso is null or :nomeCurso = '' or upper(c.NM_TITULO_CURSO) like :nomeCurso))
@@ -37,7 +37,7 @@ select * from (
            and ((:percentual is null or cast(portal_capacitacao.get_progresso(ic.id_inscricao_curso, c.id_curso) as integer) = :percentual))
            and ((:conta is null or ic.id_conta = :conta))
            and ((:idInstrutor is null or c.id_curso in (select cc.id_curso
-                                                        from rl_curso_conta cc
+                                                        from portal_capacitacao.rl_curso_conta cc
                                                         where cc.id_conta = :idInstrutor)))
          order by co.nm_usuario
     ) t

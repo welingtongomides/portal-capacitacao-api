@@ -6,7 +6,7 @@ from (select t.*, rownum rw
                          c.nr_cpf,
                          fc.dt_avaliacao,
                          (select avg(fn.vl_nota)
-                          from tb_feedback_nota fn
+                          from portal_capacitacao.tb_feedback_nota fn
                           where fn.id_feedback_curso = fc.id_feedback_curso) as vl_nota,
                          fc.ds_avaliacao
                   from portal_capacitacao.tb_feedback_curso fc
@@ -21,7 +21,7 @@ from (select t.*, rownum rw
                 (:nota is null)
                     or
                 id_feedback_curso in (
-                    select fn.id_feedback_curso from tb_feedback_nota fn where fn.vl_nota = :nota and fn.ID_FEEDBACK_CURSO = ID_FEEDBACK_CURSO
+                    select fn.id_feedback_curso from portal_capacitacao.tb_feedback_nota fn where fn.vl_nota = :nota and fn.ID_FEEDBACK_CURSO = ID_FEEDBACK_CURSO
                 )
                 ))
             order by dt_avaliacao desc
