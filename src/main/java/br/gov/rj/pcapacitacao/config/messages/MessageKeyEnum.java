@@ -229,7 +229,7 @@ public enum MessageKeyEnum {
 	MSG063("MSG063"),
 
 	/**
-	 * MSG064 – Antes de publicar o curso, cadastre e publique ao menos um módulo com aulas.
+	 * MSG064 – Antes de publicar o curso, cadastre e publique ao menos um módulo.
 	 */
 	MSG064("MSG064"),
 
