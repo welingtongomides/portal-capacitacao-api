@@ -22,7 +22,7 @@ select * from (
                                a.FL_TEMPORARIO,
                                a.VL_TAMANHO_ARQUIVO
                            from portal_capacitacao.tb_curso c
-                           LEFT JOIN TB_ARQUIVO a ON a.ID_ARQUIVO = c.ID_ARQUIVO_IMAGEM_CAPA
+                           LEFT JOIN portal_capacitacao.TB_ARQUIVO a ON a.ID_ARQUIVO = c.ID_ARQUIVO_IMAGEM_CAPA
                            where 1 = 1
                              and ((:titulo is null or :titulo = '' or upper(NM_TITULO_CURSO) like :titulo))
                              and ((:status is null or ST_CURSO = :status))
