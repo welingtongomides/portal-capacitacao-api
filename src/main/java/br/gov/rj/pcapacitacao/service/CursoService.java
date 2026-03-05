@@ -141,11 +141,6 @@ public class CursoService {
             throw new NegocioException(MessageKeyEnum.MSG064);
         }
 
-        List<AulaEntity> aulas = aulaRepository.buscarAulasPublicadasPorModulos(
-                modulos.stream().map(ModuloEntity::getId).collect(Collectors.toList()));
-        if (aulas.isEmpty()) {
-            throw new NegocioException(MessageKeyEnum.MSG064);
-        }
     }
 
 
