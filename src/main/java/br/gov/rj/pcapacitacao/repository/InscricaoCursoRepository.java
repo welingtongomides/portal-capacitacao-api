@@ -1,5 +1,6 @@
 package br.gov.rj.pcapacitacao.repository;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -110,5 +111,6 @@ public interface InscricaoCursoRepository extends JpaRepository<InscricaoCursoEn
     //----------------------------------------
 
 
-
+    @Query(value = "select min(dt_inscricao) from portal_capacitacao.TB_INSCRICAO_CURSO", nativeQuery = true)
+    LocalDate obterMenorDataInscricao();
 }

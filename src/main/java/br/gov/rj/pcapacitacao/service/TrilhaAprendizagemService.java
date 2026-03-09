@@ -109,7 +109,7 @@ public class TrilhaAprendizagemService {
         return obter(trilhaEntity.getId());
     }
 
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     @CacheEvict(cacheNames = "trilha-aprendizagem", allEntries = true)
     public TrilhaAprendizagemRespDto alterar(Long id, TrilhaAprendizagemReqDto trilhaDto) throws RecursoNaoEncontradoException, NegocioException, ApplicationException {
         if (id.compareTo(trilhaDto.getId()) != 0) {

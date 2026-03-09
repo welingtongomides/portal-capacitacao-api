@@ -49,7 +49,7 @@ public class PainelController {
     }
 
     @GetMapping(path = "/admin/cancelados")
-    public ResponseEntity<PageableRespDto<CancelamentoRespDto>> pesquisarCancelados(@Valid CanceladoFiltroDto filtro) {
+    public ResponseEntity<PageableRespDto<CancelamentoRespDto>> pesquisarCancelados(@Valid PainelFiltroDto filtro) {
         return ok(inscricaoService.pesquisarCancelado(filtro));
     }
 
@@ -101,5 +101,10 @@ public class PainelController {
     @GetMapping(path = "/feedbackanonimo/{id}")
     public ResponseEntity<ComentarioRespDto> obterAnonimo(@PathVariable("id") Long id) throws RecursoNaoEncontradoException {
         return ResponseEntity.ok(comentarioService.obter(id, true));
+    }
+
+    @GetMapping(path = "/anoprimeirainscricao")
+    public ResponseEntity<Integer> obterMenorDataInscricao() {
+        return ResponseEntity.ok(painelService.obterMenorDataInscricao());
     }
  }

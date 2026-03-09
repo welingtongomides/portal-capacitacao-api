@@ -11,13 +11,10 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
+import br.gov.rj.pcapacitacao.model.dto.painel.PainelFiltroDto;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -717,12 +714,14 @@ public class InscricaoService {
 
     public Boolean obterCursoAbandonado(Long id) throws RecursoNaoEncontradoException {
         ProgressoCursoRespDto dto = obterProgressoCurso(id);
-        if (!dto.getStatusCurso().equals(StatusAndamentoCursoEnum.EMANDAMENTO)) {
-            return Boolean.FALSE;
+        if (dto.getStatusCurso().equals(StatusAndamentoCursoEnum.ABANDONO)) {
+            return Boolean.TRUE;
         }
+        StatusAndamentoCursoEnum[] status = {StatusAndamentoCursoEnum.EMANDAMENTO, StatusAndamentoCursoEnum.INICIADO, StatusAndamentoCursoEnum.NAOINICIADO};
+
+        boolean statusAndamento = Arrays.asList(status).contains(dto.getStatusCurso());
         boolean turmaFinalizada = dto.getDataTerminoCurso().isBefore(LocalDate.now());
-        boolean avaliacoesConcluidas = dto.getQtAvaliacaoPrevista().compareTo(dto.getQtAvaliacaoRealizada()) != 0;
-        return turmaFinalizada && avaliacoesConcluidas;
+        return turmaFinalizada && statusAndamento;
     }
 
     public ProgressoCursoRespDto obterProgressoCurso(Long idInscricao) throws RecursoNaoEncontradoException {
@@ -1013,14 +1012,14 @@ public class InscricaoService {
         return ma;
     }
 
-    public PageableRespDto<CancelamentoRespDto> pesquisarCancelado(CanceladoFiltroDto filtro) {
+    public PageableRespDto<CancelamentoRespDto> pesquisarCancelado(PainelFiltroDto filtro) {
         DynamicParameters parameters = DynamicParameters.get();
 
-        parameters.append("dtInicio", filtro.getDtInicio());
-        parameters.append("dtFim", filtro.getDtFim());
-        parameters.append("curso", filtro.getIdCurso());
-        parameters.append("motivo", filtro.getMotivo());
-        parameters.append("conta", filtro.getIdConta());
+        parameters.append("dtInicio", filtro.getDataInicioCurso());
+        parameters.append("dtFim", filtro.getDataFimCurso());
+        parameters.append("curso", filtro.getCurso());
+        parameters.append("motivo", filtro.getMotivoCancelamento());
+        parameters.append("conta", filtro.getConta());
         Integer count = mapper.toInteger(inscricaoCursoRepository.findOneNative("cancelados-count", parameters));
         PageableRespDto<CancelamentoRespDto> pageMap = PaginacaoUtils.toPageMap(parameters, count, filtro.getPageNumber(), filtro.getPageSize());
         List<CancelamentoRespDto> itens = mapper.toCanceladoItemList(inscricaoCursoRepository.findNative("cancelados-paginado", parameters));
