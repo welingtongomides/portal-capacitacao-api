@@ -314,6 +314,7 @@ public enum MessageKeyEnum {
     /**
 	 * ENTITY_NOTFOUND – Valor para {0} inválido ou inexistente.
 	 */
+	MSG221("MSG221"),
 	ENTITY_NOTFOUND("ENTITY_NOTFOUND"),
 
 	/**

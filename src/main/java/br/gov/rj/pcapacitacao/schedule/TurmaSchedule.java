@@ -1,9 +1,6 @@
 package br.gov.rj.pcapacitacao.schedule;
 
-import br.gov.rj.pcapacitacao.model.entity.TurmaEntity;
 import br.gov.rj.pcapacitacao.model.enums.StatusTurmaEnum;
-import br.gov.rj.pcapacitacao.model.mapper.ArquivoMapper;
-import br.gov.rj.pcapacitacao.repository.ArquivoRepository;
 import br.gov.rj.pcapacitacao.repository.TurmaRepository;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -15,8 +12,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.util.List;
 
 @Data
 @Service
@@ -38,12 +33,21 @@ public class TurmaSchedule {
     @Transactional
     public void atualizaStatusTurmas() {
         LocalDate amanha = LocalDate.now().plusDays(1);
-        logger.info("### Atualizando status das turmas a partir da data de inicio");
-        turmaRepository.buscaTurmasAIniciar(
+        logger.info("### Atualizando status das turmas a partir da data de inicio, de em breve para aberto");
+        turmaRepository.atualizarStatusTurmaDeEmbreveParaAberto(
                 StatusTurmaEnum.EM_BREVE,
                 StatusTurmaEnum.ABERTO,
                 amanha
         );
+
+        logger.info("### Atualizando status para encerrado de turmas que atigiram data termino");
+        turmaRepository.atualizarStatusTurmaDeAbertoParaEncerrado(
+                StatusTurmaEnum.ABERTO,
+                StatusTurmaEnum.ENCERRADO,
+                amanha
+        );
+
+
     }
 
 }
