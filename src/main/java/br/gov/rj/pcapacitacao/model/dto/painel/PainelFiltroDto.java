@@ -41,4 +41,6 @@ public class PainelFiltroDto {
     private MotivoCancelamentoEnum motivoCancelamento;
     private Integer pageNumber;
     private Integer pageSize;
+    private Integer ano;
+
 }

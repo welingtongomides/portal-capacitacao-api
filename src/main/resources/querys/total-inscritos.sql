@@ -26,10 +26,10 @@ select count(*) from (
              and ((:trilha is null or tt.id_trilha_aprendizagem = :trilha))
              and ((:prazo is null or c.qt_prazo_conclusao = :prazo))
              and ((:curso is null or c.id_curso = :curso))
-             and ((:anoInscricao is null or extract(year from date ic.dt_inscricao) = :anoInscricao))
-             and ((:anoCancelamento is null or extract(year from date ic.dt_cancelamento) = :anoCancelamento))
-             and ((:anoConclusao is null or extract(year from date ic.dt_conclusao) = :anoConclusao))
-             and ((:anoAbandono is null or (extract(year from date ic.dt_inscricao) = :anoInscricao and ic.st_andamento = 5)))
+             and ((:anoInscricao is null or extract(year from ic.dt_inscricao) = :anoInscricao))
+             and ((:anoCancelamento is null or extract(year from ic.dt_cancelamento) = :anoCancelamento))
+             and ((:anoConclusao is null or extract(year from ic.dt_conclusao) = :anoConclusao))
+             and ((:anoAbandono is null or (extract(year from ic.dt_inscricao) = :anoAbandono)))
              and ((:cargaHoraria is null or c.qt_carga_horaria = :cargaHoraria))
              and ((:idInstrutor is null or c.id_curso in (
                     select cc.id_curso

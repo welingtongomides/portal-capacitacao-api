@@ -58,18 +58,4 @@ public class FeedbackCursoEntity {
     @OneToMany(cascade = CascadeType.ALL, mappedBy = "feedbackCurso")
     private List<FeedbackNotaEntity> notas;
 
-    public BigDecimal getValorNota() {
-        if (notas == null) {
-            return BigDecimal.ZERO;
-        }
-        int soma = 0;
-
-        for (FeedbackNotaEntity item : notas) {
-            soma += item.getValorNota().intValue();
-        }
-
-        BigDecimal result = new BigDecimal(soma / notas.size());
-
-        return result.setScale(2, RoundingMode.HALF_UP);
-    }
 }

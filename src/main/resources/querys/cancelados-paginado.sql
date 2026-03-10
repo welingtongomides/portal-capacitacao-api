@@ -10,9 +10,6 @@ from (select t.*, rownum rw
                      left outer join portal_capacitacao.rl_trilha_aprendiz_tipologia tt on tt.id_tipologia_curso = ct.id_tipologia_curso
             where 1 = 1
               and ic.dt_cancelamento is not null
-              and ((:ano is null or extract(year from ic.dt_cancelamento) = :ano))
-              and ((:dtInicio is null or trunc(ic.dt_cancelamento) >= trunc(:dtInicio)))
-              and ((:dtFim is null or trunc(ic.dt_cancelamento) <= trunc(:dtFim)))
               and ((:curso is null or t.id_curso = :curso))
               and ((:motivo is null or ic.st_motivo_cancelamento = :motivo))
               and ((:conta is null or ic.id_conta = :conta))
@@ -32,7 +29,9 @@ from (select t.*, rownum rw
               and ((:trilha is null or tt.id_trilha_aprendizagem = :trilha))
               and ((:prazo is null or cr.qt_prazo_conclusao = :prazo))
               and ((:curso is null or t.id_curso = :curso))
-              and ((:anoCancelamento is null or extract(year from date ic.dt_cancelamento) = :anoCancelamento))
+              and ((:ano is null or extract(year from ic.dt_cancelamento) = :ano))
               and ((:cargaHoraria is null or cr.qt_carga_horaria = :cargaHoraria))
-            order by c.nm_usuario) t)
-where rw >= :rowStart and rw <= :rowEnd;
+            order by c.nm_usuario
+      ) t
+)
+where rw >= :rowStart and rw <= :rowEnd

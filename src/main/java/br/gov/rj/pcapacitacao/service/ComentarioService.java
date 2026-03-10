@@ -124,10 +124,7 @@ public class ComentarioService {
         ComentarioRespDto dto = mapper.toDto(feedbackCurso);
 
         dto.setNome(conta.getNomeUsuario());
-//        if (!isComentarioAnonimo) {
-            dto.setCpf(conta.getCpf());
-//        }
-
+        dto.setCpf(conta.getCpf());
         dto.setNomeCurso(curso.getTituloCurso());
 
         return dto;

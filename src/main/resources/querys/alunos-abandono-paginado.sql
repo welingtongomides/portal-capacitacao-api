@@ -9,11 +9,8 @@ from (select t.*, rownum rw
                      left outer join portal_capacitacao.rl_curso_tipologia ct on ct.id_curso = t.id_curso
                      left outer join portal_capacitacao.rl_trilha_aprendiz_tipologia tt on tt.id_tipologia_curso = ct.id_tipologia_curso
             where 1 = 1
-              and ((:ano is null or extract(year from ic.dt_inscricao) = :ano))
-              and ((:dtInicio is null or trunc(ic.dt_inscricao) >= trunc(:dtInicio)))
-              and ((:dtFim is null or trunc(ic.dt_inscricao) <= trunc(:dtFim)))
+              and (ic.st_andamento = 5)
               and ((:curso is null or t.id_curso = :curso))
-              and ((:motivo is null or ic.st_motivo_cancelamento = :motivo))
               and ((:conta is null or ic.id_conta = :conta))
               and ((:genero is null or c.tp_genero = :genero))
               and ((:orgao is null or c.ds_orgao like :orgao))
@@ -31,7 +28,8 @@ from (select t.*, rownum rw
               and ((:trilha is null or tt.id_trilha_aprendizagem = :trilha))
               and ((:prazo is null or cr.qt_prazo_conclusao = :prazo))
               and ((:curso is null or t.id_curso = :curso))
-              and ((:anoInscricao is null or extract(year from date ic.dt_inscricao) = :anoInscricao))
+              and ((:ano is null or extract(year from ic.dt_inscricao) = :ano))
               and ((:cargaHoraria is null or cr.qt_carga_horaria = :cargaHoraria))
-            order by c.nm_usuario) t)
-where rw >= :rowStart and rw <= :rowEnd;
+            order by c.nm_usuario) t
+      )
+where rw >= :rowStart and rw <= :rowEnd
