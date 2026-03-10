@@ -311,7 +311,13 @@ public enum MessageKeyEnum {
 	 * MSG220 - Já existe um vínculo ativo entre a conta e o perfil solicitado.
 	 */
 	MSG220("MSG220"),
-    /**
+
+	/**
+	 * MSG221 - Existem turmas vinculadas a este curso que estão com status Aberta ou Em Breve
+	 */
+	MSG221("MSG221"),
+
+	/**
 	 * ENTITY_NOTFOUND – Valor para {0} inválido ou inexistente.
 	 */
 	ENTITY_NOTFOUND("ENTITY_NOTFOUND"),

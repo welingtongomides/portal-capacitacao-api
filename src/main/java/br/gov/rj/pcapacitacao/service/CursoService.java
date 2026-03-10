@@ -42,6 +42,7 @@ import br.gov.rj.pcapacitacao.model.entity.ModuloEntity;
 import br.gov.rj.pcapacitacao.model.entity.TipologiaTrilhaEntity;
 import br.gov.rj.pcapacitacao.model.entity.TurmaEntity;
 import br.gov.rj.pcapacitacao.model.enums.StatusAndamentoCursoEnum;
+import br.gov.rj.pcapacitacao.model.enums.StatusCursoEnum;
 import br.gov.rj.pcapacitacao.model.enums.StatusTurmaEnum;
 import br.gov.rj.pcapacitacao.model.enums.TipoNotaAvaliacaoEnum;
 import br.gov.rj.pcapacitacao.model.mapper.CursoMapper;
@@ -124,6 +125,7 @@ public class CursoService {
     }
 
     private void validacoesRequestCurso(@Valid CursoReqDto request, Long idCurso) throws NegocioException {
+        validarTransicaoCursoParaEncerrado(request, idCurso);
 
         // Se não está tentando publicar, não há o que validar
         if (!Boolean.TRUE.equals(request.getPublicado())) {
@@ -141,6 +143,25 @@ public class CursoService {
             throw new NegocioException(MessageKeyEnum.MSG064);
         }
 
+    }
+
+    private void validarTransicaoCursoParaEncerrado(@Valid CursoReqDto request, Long idCurso) throws NegocioException {
+        if (idCurso == null || request.getStatusCurso() != StatusCursoEnum.ENCERRADO) {
+            return;
+        }
+
+        CursoEntity cursoAtual = cursoRepository.findById(idCurso).orElseThrow(NegocioException::new);
+        if (cursoAtual.getStatusCurso() == StatusCursoEnum.ENCERRADO) {
+            return;
+        }
+
+        boolean possuiTurmasComInscricaoAberta = turmaRepository.findAllByCursoId(idCurso).stream()
+                .map(TurmaEntity::getStatusInscricaoTurma)
+                .anyMatch(status -> status == StatusTurmaEnum.ABERTO || status == StatusTurmaEnum.EM_BREVE);
+
+        if (possuiTurmasComInscricaoAberta) {
+            throw new NegocioException(MessageKeyEnum.MSG221);
+        }
     }
 
 

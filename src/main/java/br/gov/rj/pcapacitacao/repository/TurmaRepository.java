@@ -1,7 +1,6 @@
 package br.gov.rj.pcapacitacao.repository;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -33,8 +32,20 @@ public interface TurmaRepository extends JpaRepository<TurmaEntity, Long>, Dynam
                  where turma.dataInicioTurma < :dataLimite
                    and turma.statusInscricaoTurma = :statusAtual
             """)
-    int buscaTurmasAIniciar(@Param("statusAtual") StatusTurmaEnum statusAtual,
-                            @Param("novoStatus") StatusTurmaEnum novoStatus,
-                            @Param("dataLimite") LocalDate dataLimite);
+    int atualizarStatusTurmaDeEmbreveParaAberto(@Param("statusAtual") StatusTurmaEnum statusAtual,
+                                                @Param("novoStatus") StatusTurmaEnum novoStatus,
+                                                @Param("dataLimite") LocalDate dataLimite);
+
+    @Modifying
+    @Query("""
+                update TurmaEntity turma
+                   set turma.statusInscricaoTurma   = :novoStatus,
+                       turma.dataAtualizacao        = CURRENT_TIMESTAMP
+                 where turma.dataFimTurma           < :dataLimite
+                   and turma.statusInscricaoTurma   = :statusAtual
+            """)
+    int atualizarStatusTurmaDeAbertoParaEncerrado(@Param("statusAtual") StatusTurmaEnum statusAtual,
+                                                @Param("novoStatus") StatusTurmaEnum novoStatus,
+                                                @Param("dataLimite") LocalDate dataLimite);
 
 }
