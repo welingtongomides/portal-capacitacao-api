@@ -31,7 +31,7 @@ import lombok.Data;
 @RequestMapping("/progresso")
 @Data
 public class ProgressoController {
-    @Autowired
+//    @Autowired
     private final InscricaoService inscricaoService;
 
     @GetMapping("/{id}/progresso-curso")
@@ -87,7 +87,7 @@ public class ProgressoController {
     }
 
     @GetMapping("/{id}/cancelamentohabilitado")
-    public ResponseEntity<Boolean> obterCancelamentoHabilitado(@PathVariable("id") Long id) throws RecursoNaoEncontradoException {
+    public ResponseEntity<Boolean> obterCancelamentoHabilitado(@PathVariable("id") Long id) throws RecursoNaoEncontradoException, NegocioException {
         return ResponseEntity.ok(inscricaoService.obterCancelamentoHabilitado(id));
     }
 
