@@ -1,5 +1,6 @@
 package br.gov.rj.pcapacitacao.service;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -25,77 +26,49 @@ import lombok.Data;
 public class PainelService {
     private PainelMapper mapper;
     private InscricaoCursoRepository inscricaoCursoRepository;
-
+    private InscricaoService inscricaoService;
 
     public PainelAdmDto obterInscricoesPainel(PainelFiltroDto filtro) {
         PainelAdmDto painelAdmDto = new PainelAdmDto();
-        DynamicParameters parameters = getParametros(filtro);
+        DynamicParameters parameters = inscricaoService.getParametros(filtro);
         TotalInscricaoDto inscricoes;
         Integer count;
+        String TOTAL_INSCRITOS = "total-inscritos";
 
         painelAdmDto.setTotalInscricao(new ArrayList<>());
 
         // total de inscritos
-        count = mapper.toInteger(inscricaoCursoRepository.findOneNative("total-inscritos", parameters));
+        parameters = parameters.append("anoInscricao", filtro.getAno());
+        count = mapper.toInteger(inscricaoCursoRepository.findOneNative(TOTAL_INSCRITOS, parameters));
         inscricoes = new TotalInscricaoDto("inscritos", count);
         painelAdmDto.getTotalInscricao().add(inscricoes);
 
         // total de cursos concluídos
-        parameters = getParametros(filtro);
+        parameters = inscricaoService.getParametros(filtro);
+        parameters = parameters.append("anoConclusao", filtro.getAno());
         parameters = parameters.append("status", StatusAndamentoCursoEnum.CONCLUIDO.getCodigo());
-        count = mapper.toInteger(inscricaoCursoRepository.findOneNative("total-inscritos", parameters));
+        count = mapper.toInteger(inscricaoCursoRepository.findOneNative(TOTAL_INSCRITOS, parameters));
         inscricoes = new TotalInscricaoDto("concluidos", count);
         painelAdmDto.getTotalInscricao().add(inscricoes);
 
         // total de abandonos
-        parameters = getParametros(filtro);
+        parameters = inscricaoService.getParametros(filtro);
         parameters = parameters.append("status", StatusAndamentoCursoEnum.ABANDONO.getCodigo());
-        count = mapper.toInteger(inscricaoCursoRepository.findOneNative("total-inscritos", parameters));
+        parameters = parameters.append("anoAbandono", filtro.getAno());
+        count = mapper.toInteger(inscricaoCursoRepository.findOneNative(TOTAL_INSCRITOS, parameters));
         inscricoes = new TotalInscricaoDto("abandonos", count);
         painelAdmDto.getTotalInscricao().add(inscricoes);
 
         // total de cancelados
-        parameters = getParametros(filtro);
+        parameters = inscricaoService.getParametros(filtro);
         parameters = parameters.append("status", StatusAndamentoCursoEnum.CANCELADO.getCodigo());
-        count = mapper.toInteger(inscricaoCursoRepository.findOneNative("total-inscritos", parameters));
+        parameters = parameters.append("anoCancelamento", filtro.getAno());
+        count = mapper.toInteger(inscricaoCursoRepository.findOneNative(TOTAL_INSCRITOS, parameters));
         inscricoes = new TotalInscricaoDto("cancelados", count);
         painelAdmDto.getTotalInscricao().add(inscricoes);
 
         return painelAdmDto;
     }
-
-    private DynamicParameters getParametros(PainelFiltroDto filtro) {
-        DynamicParameters parameters = DynamicParameters.get();
-
-        parameters.append("curso", filtro.getCurso());
-        parameters.append("trilha", filtro.getTrilha());
-        parameters.append("conta", filtro.getConta());
-        parameters.append("idade", filtro.getIdade());
-        parameters.append("genero", filtro.getGenero());
-        parameters.appendLike("orgao", filtro.getOrgao() == null ? null : filtro.getOrgao().toUpperCase());
-        parameters.append("esfera", filtro.getEsfera());
-        parameters.append("poder", filtro.getPoder());
-        parameters.append("uf", filtro.getUf());
-        parameters.append("tempoRealizacao", filtro.getTempoRealizacao());
-        parameters.append("status", filtro.getStatus());
-        parameters.appendLike("nomeUsuario", filtro.getNomeUsuario() == null ? null : filtro.getNomeUsuario().toUpperCase());
-        parameters.append("cpf", filtro.getCpf());
-        parameters.append("email", filtro.getEmail());
-        parameters.appendLike("cidade", filtro.getCidade() == null ? null : filtro.getCidade().toUpperCase());
-        parameters.append("codigoPais", filtro.getCodigoPais());
-        parameters.append("sexo", filtro.getSexo());
-        parameters.append("escolaridade", filtro.getEscolaridade());
-        parameters.append("vinculo", filtro.getVinculo());
-        parameters.append("ocupaFuncaoComissionada", filtro.getOcupaFuncaoComissionada());
-        parameters.appendLike("funcaoComissionada", filtro.getFuncaoComissionada() == null ? null : filtro.getFuncaoComissionada().toUpperCase());
-        parameters.append("dataInicioCurso", filtro.getDataInicioCurso());
-        parameters.append("dataFimCurso", filtro.getDataFimCurso());
-        parameters.append("idInstrutor", filtro.getIdInstrutor());
-        parameters.append("cargaHoraria", filtro.getCargaHoraria());
-
-        return parameters;
-    }
-
 
     /**
      * Recupera lista de avaliações do ano baseado em um filtro
@@ -119,5 +92,13 @@ public class PainelService {
         }
 
         return new ArrayList<>(mapa.values());
+    }
+
+    public Integer obterMenorDataInscricao() {
+        LocalDate dtInscricao = inscricaoCursoRepository.obterMenorDataInscricao();
+        if (dtInscricao == null) {
+            return LocalDate.now().getYear();
+        }
+        return dtInscricao.getYear();
     }
 }

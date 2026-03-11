@@ -4,6 +4,7 @@ import static org.springframework.http.ResponseEntity.ok;
 
 import java.util.List;
 
+import br.gov.rj.pcapacitacao.model.dto.inscricao.progresso.AlunoInscricaoRespDto;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.annotation.Secured;
@@ -49,16 +50,36 @@ public class PainelController {
     }
 
     @GetMapping(path = "/admin/cancelados")
-    public ResponseEntity<PageableRespDto<CancelamentoRespDto>> pesquisarCancelados(@Valid CanceladoFiltroDto filtro) {
+    @Secured("role_painel_admin_consultar_cancelados")
+    public ResponseEntity<PageableRespDto<CancelamentoRespDto>> pesquisarCancelados(@Valid PainelFiltroDto filtro) {
         return ok(inscricaoService.pesquisarCancelado(filtro));
     }
 
+    @GetMapping(path = "/admin/alunosinscritos")
+    @Secured("role_painel_admin_consultar_inscritos")
+    public ResponseEntity<PageableRespDto<AlunoInscricaoRespDto>> pesquisarAlunosInscritos(@Valid PainelFiltroDto filtro) {
+        return ok(inscricaoService.pesquisarAlunosInscritos(filtro));
+    }
+
+    @GetMapping(path = "/admin/alunoscursoabandonado")
+    @Secured("role_painel_admin_consultar_abandonados")
+    public ResponseEntity<PageableRespDto<AlunoInscricaoRespDto>> pesquisarAlunosCursoAbandonado(@Valid PainelFiltroDto filtro) {
+        return ok(inscricaoService.pesquisarAlunosCursoAbandonado(filtro));
+    }
+
+    @GetMapping(path = "/admin/alunoscursoconcluido")
+    @Secured("role_painel_admin_consultar_concluidos")
+    public ResponseEntity<PageableRespDto<AlunoInscricaoRespDto>> pesquisarAlunosCursoConcluido(@Valid PainelFiltroDto filtro) {
+        return ok(inscricaoService.pesquisarAlunosCursoConcluido(filtro));
+    }
+
     @GetMapping(path = "/admin/canceladoslist")
-    public ResponseEntity<List<CancelamentoRespDto>> pesquisarCanceladosList(CanceladoFiltroDto filtro) throws ApplicationException {
+    public ResponseEntity<List<CancelamentoRespDto>> pesquisarCanceladosList(@Valid PainelFiltroDto filtro) throws ApplicationException {
         return ok(inscricaoService.pesquisarCanceladoList(filtro));
     }
 
     @GetMapping(path = "/admin/comentarios")
+    @Secured("role_painel_admin_consultar_comentarios")
     public ResponseEntity<PageableRespDto<ComentarioRespDto>> pesquisarComentarios(ComentarioFiltroDto filtro) {
         return ok(comentarioService.pesquisar(filtro));
     }
@@ -79,11 +100,13 @@ public class PainelController {
     }
 
     @GetMapping(path = "/admin/sumariocomentarios")
+    @Secured("role_painel_admin_consultar_comentarios")
     public ResponseEntity<ResumoComentarioRespDto> pesquisarResumoComentarios() {
         return ok(comentarioService.pesquisarResumoComentario());
     }
 
     @GetMapping(path = "/admin/resumocomentarios/{id}")
+    @Secured("role_painel_admin_consultar_comentarios")
     public ResponseEntity<ResumoComentarioRespDto> pesquisarResumoComentarios(@PathVariable("id") Long id) {
         return ok(comentarioService.pesquisarResumoComentario(id));
     }
@@ -94,12 +117,19 @@ public class PainelController {
     }
 
     @GetMapping(path = "/feedback/{id}")
+    @Secured("role_painel_admin_consultar_comentarios")
     public ResponseEntity<ComentarioRespDto> obter(@PathVariable("id") Long id) throws RecursoNaoEncontradoException {
         return ResponseEntity.ok(comentarioService.obter(id, false));
     }
 
     @GetMapping(path = "/feedbackanonimo/{id}")
+    @Secured("role_painel_admin_consultar_comentarios")
     public ResponseEntity<ComentarioRespDto> obterAnonimo(@PathVariable("id") Long id) throws RecursoNaoEncontradoException {
         return ResponseEntity.ok(comentarioService.obter(id, true));
+    }
+
+    @GetMapping(path = "/anoprimeirainscricao")
+    public ResponseEntity<Integer> obterMenorDataInscricao() {
+        return ResponseEntity.ok(painelService.obterMenorDataInscricao());
     }
  }

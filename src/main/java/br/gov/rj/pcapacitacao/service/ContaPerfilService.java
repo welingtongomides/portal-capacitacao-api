@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
+import br.gov.rj.pcapacitacao.model.dto.usuario.UsuarioSessaoDto;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -234,8 +235,9 @@ public class ContaPerfilService {
 				.orElseThrow(RecursoNaoEncontradoException::new);
 
 	    verificaPerfilExisteNaConta(contaEntity,body.getIdPerfil());
-		
-		Boolean  aprovacaoAutomaticaPerfil = verificaAprovacaoAutomatica(contaEntity, body.getIdPerfil());
+		UsuarioSessaoDto usuario = usuarioSessaoService.obterUsuario();
+
+		Boolean  aprovacaoAutomaticaPerfil = (usuario != null && usuario.isAdministrador());
 
 		ContaPerfilEntity contaPerfilEntity = new ContaPerfilEntity();
 

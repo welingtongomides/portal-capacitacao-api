@@ -2,6 +2,7 @@ package br.gov.rj.pcapacitacao.model.dto.painel;
 
 import java.time.LocalDate;
 
+import br.gov.rj.pcapacitacao.model.enums.MotivoCancelamentoEnum;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -37,4 +38,9 @@ public class PainelFiltroDto {
     private String funcaoComissionada;
     private LocalDate dataInicioCurso;
     private LocalDate dataFimCurso;
+    private MotivoCancelamentoEnum motivoCancelamento;
+    private Integer pageNumber;
+    private Integer pageSize;
+    private Integer ano;
+
 }

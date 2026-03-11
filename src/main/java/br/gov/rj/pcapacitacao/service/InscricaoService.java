@@ -11,13 +11,11 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
+import br.gov.rj.pcapacitacao.model.dto.inscricao.progresso.*;
+import br.gov.rj.pcapacitacao.model.dto.painel.PainelFiltroDto;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -50,11 +48,6 @@ import br.gov.rj.pcapacitacao.model.dto.inscricao.RegistrarAvaliacaoReqDto;
 import br.gov.rj.pcapacitacao.model.dto.inscricao.RegistrarAvaliacaoRespDto;
 import br.gov.rj.pcapacitacao.model.dto.inscricao.ResultadoAvaliacaoRespDto;
 import br.gov.rj.pcapacitacao.model.dto.inscricao.TurmaContasReqDto;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.progresso.ProgessoModulo;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.progresso.ProgressoAula;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.progresso.ProgressoAulaMaterialApoio;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.progresso.ProgressoAvaliacao;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.progresso.ProgressoCurso;
 import br.gov.rj.pcapacitacao.model.dto.usuario.UsuarioSessaoDto;
 import br.gov.rj.pcapacitacao.model.entity.AndamentoCursoEntity;
 import br.gov.rj.pcapacitacao.model.entity.AulaConteudoEntity;
@@ -717,12 +710,14 @@ public class InscricaoService {
 
     public Boolean obterCursoAbandonado(Long id) throws RecursoNaoEncontradoException {
         ProgressoCursoRespDto dto = obterProgressoCurso(id);
-        if (!dto.getStatusCurso().equals(StatusAndamentoCursoEnum.EMANDAMENTO)) {
-            return Boolean.FALSE;
+        if (dto.getStatusCurso().equals(StatusAndamentoCursoEnum.ABANDONO)) {
+            return Boolean.TRUE;
         }
+        StatusAndamentoCursoEnum[] status = {StatusAndamentoCursoEnum.EMANDAMENTO, StatusAndamentoCursoEnum.INICIADO, StatusAndamentoCursoEnum.NAOINICIADO};
+
+        boolean statusAndamento = Arrays.asList(status).contains(dto.getStatusCurso());
         boolean turmaFinalizada = dto.getDataTerminoCurso().isBefore(LocalDate.now());
-        boolean avaliacoesConcluidas = dto.getQtAvaliacaoPrevista().compareTo(dto.getQtAvaliacaoRealizada()) != 0;
-        return turmaFinalizada && avaliacoesConcluidas;
+        return turmaFinalizada && statusAndamento;
     }
 
     public ProgressoCursoRespDto obterProgressoCurso(Long idInscricao) throws RecursoNaoEncontradoException {
@@ -1013,14 +1008,38 @@ public class InscricaoService {
         return ma;
     }
 
-    public PageableRespDto<CancelamentoRespDto> pesquisarCancelado(CanceladoFiltroDto filtro) {
-        DynamicParameters parameters = DynamicParameters.get();
+    public PageableRespDto<AlunoInscricaoRespDto> pesquisarAlunosInscritos(PainelFiltroDto filtro) {
+        DynamicParameters parameters = getParametros(filtro);
+        Integer count = mapper.toInteger(inscricaoCursoRepository.findOneNative("alunos-inscritos-count", parameters));
+        PageableRespDto<AlunoInscricaoRespDto> pageMap = PaginacaoUtils.toPageMap(parameters, count, filtro.getPageNumber(), filtro.getPageSize());
+        List<AlunoInscricaoRespDto> itens = mapper.toAlunoInscricaoItemList(inscricaoCursoRepository.findNative("alunos-inscritos-paginado", parameters));
+        pageMap.setContent(itens);
 
-        parameters.append("dtInicio", filtro.getDtInicio());
-        parameters.append("dtFim", filtro.getDtFim());
-        parameters.append("curso", filtro.getIdCurso());
-        parameters.append("motivo", filtro.getMotivo());
-        parameters.append("conta", filtro.getIdConta());
+        return pageMap;
+    }
+
+    public PageableRespDto<AlunoInscricaoRespDto> pesquisarAlunosCursoConcluido(PainelFiltroDto filtro) {
+        DynamicParameters parameters = getParametros(filtro);
+        Integer count = mapper.toInteger(inscricaoCursoRepository.findOneNative("alunos-concluidos-count", parameters));
+        PageableRespDto<AlunoInscricaoRespDto> pageMap = PaginacaoUtils.toPageMap(parameters, count, filtro.getPageNumber(), filtro.getPageSize());
+        List<AlunoInscricaoRespDto> itens = mapper.toAlunoCursoConcluidoItemList(inscricaoCursoRepository.findNative("alunos-concluidos-paginado", parameters));
+        pageMap.setContent(itens);
+
+        return pageMap;
+    }
+
+    public PageableRespDto<AlunoInscricaoRespDto> pesquisarAlunosCursoAbandonado(PainelFiltroDto filtro) {
+        DynamicParameters parameters = getParametros(filtro);
+        Integer count = mapper.toInteger(inscricaoCursoRepository.findOneNative("alunos-abandono-count", parameters));
+        PageableRespDto<AlunoInscricaoRespDto> pageMap = PaginacaoUtils.toPageMap(parameters, count, filtro.getPageNumber(), filtro.getPageSize());
+        List<AlunoInscricaoRespDto> itens = mapper.toAlunoCursoAbandonadoItemList(inscricaoCursoRepository.findNative("alunos-abandono-paginado", parameters));
+        pageMap.setContent(itens);
+
+        return pageMap;
+    }
+
+    public PageableRespDto<CancelamentoRespDto> pesquisarCancelado(PainelFiltroDto filtro) {
+        DynamicParameters parameters = getParametros(filtro);
         Integer count = mapper.toInteger(inscricaoCursoRepository.findOneNative("cancelados-count", parameters));
         PageableRespDto<CancelamentoRespDto> pageMap = PaginacaoUtils.toPageMap(parameters, count, filtro.getPageNumber(), filtro.getPageSize());
         List<CancelamentoRespDto> itens = mapper.toCanceladoItemList(inscricaoCursoRepository.findNative("cancelados-paginado", parameters));
@@ -1034,21 +1053,14 @@ public class InscricaoService {
         return pageMap;
     }
 
-    public List<CancelamentoRespDto> pesquisarCanceladoList(CanceladoFiltroDto filtro) throws ApplicationException {
+    public List<CancelamentoRespDto> pesquisarCanceladoList(PainelFiltroDto filtro) throws ApplicationException {
         UsuarioSessaoDto user = usuarioSessaoService.obterUsuario();
 
         if (user == null || !user.isAdministrador() || !user.isInstrutor()) {
             throw new NegocioException(MessageKeyEnum.MSG214);
         }
 
-        DynamicParameters parameters = DynamicParameters.get();
-
-        parameters.append("dtInicio", filtro.getDtInicio());
-        parameters.append("dtFim", filtro.getDtFim());
-        parameters.append("curso", filtro.getIdCurso());
-        parameters.append("motivo", filtro.getMotivo());
-        parameters.append("conta", filtro.getIdConta());
-        parameters.append("ano", filtro.getAno());
+        DynamicParameters parameters = getParametros(filtro);
 
         if (user.isInstrutor()) {
             parameters.append("idInstrutor", user.getIdConta());
@@ -1060,9 +1072,40 @@ public class InscricaoService {
             dto.setDescricaoCancelamento(MotivoCancelamentoEnum.forValue(dto.getMotivoCancelamento()).getDescricao());
         }
 
-
         return itens;
     }
 
+    public DynamicParameters getParametros(PainelFiltroDto filtro) {
+        DynamicParameters parameters = DynamicParameters.get();
 
+        parameters.append("ano", filtro.getAno());
+        parameters.append("motivo", filtro.getMotivoCancelamento());
+        parameters.append("curso", filtro.getCurso());
+        parameters.append("trilha", filtro.getTrilha());
+        parameters.append("conta", filtro.getConta());
+        parameters.append("idade", filtro.getIdade());
+        parameters.append("genero", filtro.getGenero());
+        parameters.appendLike("orgao", filtro.getOrgao() == null ? null : filtro.getOrgao().toUpperCase());
+        parameters.append("esfera", filtro.getEsfera());
+        parameters.append("poder", filtro.getPoder());
+        parameters.append("uf", filtro.getUf());
+        parameters.append("tempoRealizacao", filtro.getTempoRealizacao());
+        parameters.append("status", filtro.getStatus());
+        parameters.appendLike("nomeUsuario", filtro.getNomeUsuario() == null ? null : filtro.getNomeUsuario().toUpperCase());
+        parameters.append("cpf", filtro.getCpf());
+        parameters.append("email", filtro.getEmail());
+        parameters.appendLike("cidade", filtro.getCidade() == null ? null : filtro.getCidade().toUpperCase());
+        parameters.append("codigoPais", filtro.getCodigoPais());
+        parameters.append("sexo", filtro.getSexo());
+        parameters.append("escolaridade", filtro.getEscolaridade());
+        parameters.append("vinculo", filtro.getVinculo());
+        parameters.append("ocupaFuncaoComissionada", filtro.getOcupaFuncaoComissionada());
+        parameters.appendLike("funcaoComissionada", filtro.getFuncaoComissionada() == null ? null : filtro.getFuncaoComissionada().toUpperCase());
+        parameters.append("dataInicioCurso", filtro.getDataInicioCurso());
+        parameters.append("dataFimCurso", filtro.getDataFimCurso());
+        parameters.append("idInstrutor", filtro.getIdInstrutor());
+        parameters.append("cargaHoraria", filtro.getCargaHoraria());
+
+        return parameters;
+    }
 }
