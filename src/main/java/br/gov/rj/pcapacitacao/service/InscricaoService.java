@@ -46,7 +46,7 @@ public class InscricaoService {
     public static final double PROGRESSO_CEM_POR_CENTO = 100.0;
     public static final double PROGRESSO_SETENTA_POR_CENTO = 70.0;
 
-    private final String DIAS_CANCELAMENTO_INSCRICAO = "DIAS_CANCELAMENTO_INSCRICAO";
+    private final String DIAS_CANCELAMENTO_INSCRICAO = "DIAS_CANCEL_INSCRIC";
     private final ModuloRepository moduloRepository;
     private final AulaRepository aulaRepository;
     private final AulaConteudoRepository aulaConteudoRepository;
@@ -548,6 +548,11 @@ public class InscricaoService {
         PageableRespDto<InscricaoItemListRespDto> pageMap = PaginacaoUtils.toPageMap(parameters, count, filtro.getPageNumber(), filtro.getPageSize());
 
         List<InscricaoItemListRespDto> itens = mapper.toMapItemList(inscricaoCursoRepository.findNative("inscricao-paginado", parameters));
+
+        for (InscricaoItemListRespDto item : itens) {
+            item.setPodeCancelar(isCancelamentoInscricaoHabilitado(item.getId()));
+        }
+
         pageMap.setContent(itens);
 
         return pageMap;
@@ -662,15 +667,21 @@ public class InscricaoService {
         return progressoOk && notaOk && feedbackOk;
     }
 
-    public Boolean obterCancelamentoHabilitado(Long idInscricao) throws RecursoNaoEncontradoException, NegocioException {
+    public Boolean isCancelamentoInscricaoHabilitado(Long idInscricao) throws RecursoNaoEncontradoException, NegocioException {
         ProgressoCursoRespDto dto = obterProgressoCurso(idInscricao);
         ParametroRespDto paramDto = parametroService.obter(DIAS_CANCELAMENTO_INSCRICAO);
         LocalDate dtLimiteCancelamento = dto.getDataInscricao().plusDays(Integer.decode(paramDto.getValor()));
         LocalDate dtAtual = LocalDate.now();
 
-        return (!dto.getStatusCurso().equals(StatusAndamentoCursoEnum.CONCLUIDO))
-                && (dtLimiteCancelamento.isBefore(dtAtual))
-                && (dto.getQtAvaliacaoRealizada() == 0);
+        if (dto.getStatusCurso().equals(StatusAndamentoCursoEnum.CONCLUIDO)) {
+            return Boolean.FALSE;
+        }
+
+        if (dtLimiteCancelamento.isBefore(dtAtual)) {
+            return Boolean.FALSE;
+        }
+
+        return true;
     }
 
     public Boolean obterAvaliacaoHabilitado(Long idInscricao) throws RecursoNaoEncontradoException {

@@ -321,7 +321,7 @@ public enum MessageKeyEnum {
 	 */
 	MSG222("MSG222"),
 	/**
-	 * MSG223=N\u00e3o \u00e9 mais poss\u00edvel cancelar a inscri\u00E7\u00E3o pois o per\u00EDodo de cancelamento foi ultrapassado.
+	 * MSG223=N\u00e3o \u00e9 poss\u00edvel cancelar a inscri\u00E7\u00E3o pois o per\u00EDodo de cancelamento foi ultrapassado.
 	 */
 	MSG223("MSG223"),
 

@@ -2,7 +2,6 @@ package br.gov.rj.pcapacitacao.controller;
 
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -88,7 +87,7 @@ public class ProgressoController {
 
     @GetMapping("/{id}/cancelamentohabilitado")
     public ResponseEntity<Boolean> obterCancelamentoHabilitado(@PathVariable("id") Long id) throws RecursoNaoEncontradoException, NegocioException {
-        return ResponseEntity.ok(inscricaoService.obterCancelamentoHabilitado(id));
+        return ResponseEntity.ok(inscricaoService.isCancelamentoInscricaoHabilitado(id));
     }
 
     @GetMapping("/{id}/avaliacaohabilitado")
