@@ -45,6 +45,7 @@ public interface CursoMapper extends BaseGenericObjectMapper {
     void updateEntityFromDto(@MappingTarget CursoEntity entity, CursoReqDto dto);
 
     @Mapping(target = "mantenedores", source = "mantenedores")
+    @Mapping(target = "numDiasBloqueioInscricao", source = "numDiasBloqueioInscricao")
     CursoRespDto toDto(CursoEntity curso);
 
     TipologiaCursoRespDto toDto(TipologiaTrilhaEntity entity);

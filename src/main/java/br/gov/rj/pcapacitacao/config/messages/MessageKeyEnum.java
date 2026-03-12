@@ -316,6 +316,18 @@ public enum MessageKeyEnum {
 	 * MSG221 - Existem turmas vinculadas a este curso que estão com status Aberta ou Em Breve
 	 */
 	MSG221("MSG221"),
+	/**
+	 * MSG222=N\u00e3o \u00e9 poss\u00edvel cancelar a inscri\u00E7\u00E3o, pois o aluno j\u00E1 concluiu o curso.
+	 */
+	MSG222("MSG222"),
+	/**
+	 * MSG223=N\u00e3o \u00e9 poss\u00edvel cancelar a inscri\u00E7\u00E3o pois o per\u00EDodo de cancelamento foi ultrapassado.
+	 */
+	MSG223("MSG223"),
+	/**
+	 * MSG224=Verificamos que sua matr\u00EDcula encontra-se em status de suspens\u00e3o por abandono, o que, neste momento, impede sua inscri\u00E7\u00E3o no curso desejado. Por favor, aguarde at\u00e9 a data {0} e tente novamente
+	 */
+	MSG224("MSG224"),
 
 	/**
 	 * ENTITY_NOTFOUND – Valor para {0} inválido ou inexistente.

@@ -33,7 +33,11 @@ public class InscricaoItemListRespDto {
     private String cpf;
     private LocalDate dataInicioTurma;
     private LocalDate dataFimTurma;
+    private LocalDate dataInscricao;
     private Integer progresso;
     private Boolean favoritado;
     private BigDecimal nota;
+    private Boolean podeCancelar;
+    private Boolean podeAvaliar;
+    private Boolean podeGerarCertificado;
 }
