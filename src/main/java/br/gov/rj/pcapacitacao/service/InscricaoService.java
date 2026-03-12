@@ -18,6 +18,7 @@ import br.gov.rj.pcapacitacao.model.mapper.AvaliacaoCursoMapper;
 import br.gov.rj.pcapacitacao.model.mapper.InscricaoCursoMapper;
 import br.gov.rj.pcapacitacao.model.mapper.ModuloMapper;
 import br.gov.rj.pcapacitacao.repository.*;
+import br.gov.rj.pcapacitacao.service.utils.DateUtils;
 import br.gov.rj.pcapacitacao.service.utils.PaginacaoUtils;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -358,6 +359,12 @@ public class InscricaoService {
         TurmaEntity turma = turmaRepository.findById(idTurma).orElseThrow(RecursoNaoEncontradoException::new);
         CursoEntity curso = turma.getCurso();
         ContaEntity conta = contaRepository.findById(idConta).orElseThrow(RecursoNaoEncontradoException::new);
+
+        InscricaoCursoEntity ultima = obterUltimaInscricaoSuspensa(idConta, curso.getId());
+        if (ultima != null) {
+            LocalDate novaData = ultima.getDataInscricao().toLocalDate().plusDays(curso.getQuantidadeVagas() + 1);
+            throw new NegocioException(MessageKeyEnum.MSG224, DateUtils.toString(novaData, "dd/MM/yyyy"));
+        }
 
         // não permite inscrição se já está inscrito no curso
         List<InscricaoCursoEntity> lista = inscricaoCursoRepository.obterInscricoesByContaCurso(idConta, turma.getIdTurma());
@@ -1089,5 +1096,14 @@ public class InscricaoService {
         parameters.append("cargaHoraria", filtro.getCargaHoraria());
 
         return parameters;
+    }
+
+    private InscricaoCursoEntity obterUltimaInscricaoSuspensa(Long idConta, Long idCurso) {
+        return null;
+    }
+
+
+    public Boolean temCursoSuspensoPorAbandono(Long idConta, Long idCurso) {
+        return false;
     }
 }
