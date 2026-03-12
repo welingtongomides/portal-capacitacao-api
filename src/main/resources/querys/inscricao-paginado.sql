@@ -21,7 +21,8 @@ select * from (
                             END
                     ELSE
                         'N'
-                    END AS FAVORITADO
+                    END AS FAVORITADO,
+               ic.dt_inscricao
          from portal_capacitacao.TB_INSCRICAO_CURSO ic
          inner join portal_capacitacao.tb_turma t on t.ID_TURMA = ic.ID_TURMA
          inner join portal_capacitacao.tb_curso c on c.ID_CURSO = t.ID_CURSO

@@ -111,6 +111,9 @@ public class CursoEntity {
     @Column(name = "DT_ATUALIZACAO")
     private LocalDateTime dataAtualizacao;
 
+    @Column(name = "NR_DIAS_BLOQUEIO_INSCR")
+    private Integer numDiasBloqueioInscricao;
+
     @OneToMany(mappedBy = "curso", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<CursoTipologiaEntity> tipologias;
 

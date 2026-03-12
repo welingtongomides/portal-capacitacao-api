@@ -249,6 +249,7 @@ public class CursoService {
         }
 
         vinculaMantenedoresCurso(request, entity);
+        entity.setNumDiasBloqueioInscricao(request.getNumDiasBloqueioInscricao());
 
         return mapper.toDto(cursoRepository.save(entity));
     }
