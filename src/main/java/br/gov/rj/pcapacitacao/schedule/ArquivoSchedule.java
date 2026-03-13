@@ -1,11 +1,7 @@
 package br.gov.rj.pcapacitacao.schedule;
 
-import br.gov.rj.pcapacitacao.model.enums.StatusTurmaEnum;
-import br.gov.rj.pcapacitacao.repository.ArquivoRepository;
-import br.gov.rj.pcapacitacao.repository.TurmaRepository;
-import br.gov.rj.pcapacitacao.service.QuemSomosService;
-import lombok.AllArgsConstructor;
-import lombok.Data;
+import java.time.LocalDateTime;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,8 +9,9 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDate;
-import java.time.LocalDateTime;
+import br.gov.rj.pcapacitacao.repository.ArquivoRepository;
+import lombok.AllArgsConstructor;
+import lombok.Data;
 
 @Data
 @Service
