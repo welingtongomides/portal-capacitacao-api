@@ -1,9 +1,7 @@
 package br.gov.rj.pcapacitacao.schedule;
 
-import br.gov.rj.pcapacitacao.model.enums.StatusTurmaEnum;
-import br.gov.rj.pcapacitacao.repository.TurmaRepository;
-import lombok.AllArgsConstructor;
-import lombok.Data;
+import java.time.LocalDate;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,7 +9,10 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDate;
+import br.gov.rj.pcapacitacao.model.enums.StatusTurmaEnum;
+import br.gov.rj.pcapacitacao.repository.TurmaRepository;
+import lombok.AllArgsConstructor;
+import lombok.Data;
 
 @Data
 @Service
@@ -20,8 +21,6 @@ public class TurmaSchedule {
 
     @Autowired
     private TurmaRepository turmaRepository;
-
-    private static final Integer QTD_DIAS_ARQUIVOS_TEMPORARIOS_ARMAZENADOS = 1;
 
     private static final Logger logger = LoggerFactory.getLogger(TurmaSchedule.class);
 
