@@ -19,6 +19,7 @@ public class TurmaRespDto {
     private LocalDate dataFimTurma;
     private String local;
     private Boolean indeterminado;
+    private Boolean ilimitada;
     private StatusTurmaEnum statusInscricaoTurma;
     private String nomeCurso;
     private Long idCurso;

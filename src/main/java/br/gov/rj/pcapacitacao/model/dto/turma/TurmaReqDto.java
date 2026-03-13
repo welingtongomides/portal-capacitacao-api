@@ -27,6 +27,8 @@ public class TurmaReqDto {
     @NotNull
     private Boolean indeterminado;
     @NotNull
+    private Boolean ilimitada;
+    @NotNull
     private StatusTurmaEnum statusInscricaoTurma;
     @NotNull
     private Integer quantidadeVagas;
