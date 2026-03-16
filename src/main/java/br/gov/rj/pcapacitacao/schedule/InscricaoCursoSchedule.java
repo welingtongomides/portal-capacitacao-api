@@ -7,30 +7,31 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import br.gov.rj.pcapacitacao.repository.CursoRepository;
+import br.gov.rj.pcapacitacao.repository.InscricaoCursoRepository;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
 @Data
 @Service
 @AllArgsConstructor
-public class CursoSchedule {
+public class InscricaoCursoSchedule {
 
     @Autowired
-    private CursoRepository cursoRepository;
+    private InscricaoCursoRepository inscricaoCursoRepository;
 
 
-    private static final Logger logger = LoggerFactory.getLogger(CursoSchedule.class);
+    private static final Logger logger = LoggerFactory.getLogger(InscricaoCursoSchedule.class);
 
     /**
-     * Este SCHEDULE é responsável por suspender os cursos que foram abandonados.
+     * Este SCHEDULE é responsável por suspender as incriçoes de cursos que foram abandonados.
+     * Executa todos os dias à meia-noite (00:00) 
      *
      */
-    @Scheduled(cron = "${schedule.curso.cron}")
+    @Scheduled(cron = "${schedule.inscricao.cron}")
     @Transactional
     public void suspendeCursoAbandonado() {
         logger.info("### Suspendendo cursos abandonados");
-        cursoRepository.suspenderCursoAbandonado();
+        inscricaoCursoRepository.suspenderIncricaoCursoAbandonado();
     }
 
 }

@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-import br.gov.rj.pcapacitacao.model.entity.*;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Sort;
@@ -26,6 +25,11 @@ import br.gov.rj.pcapacitacao.model.dto.trilhaaprendizagem.TrilhaAprendizagemFil
 import br.gov.rj.pcapacitacao.model.dto.trilhaaprendizagem.TrilhaAprendizagemItemRespDto;
 import br.gov.rj.pcapacitacao.model.dto.trilhaaprendizagem.TrilhaAprendizagemReqDto;
 import br.gov.rj.pcapacitacao.model.dto.trilhaaprendizagem.TrilhaAprendizagemRespDto;
+import br.gov.rj.pcapacitacao.model.entity.ArquivoEntity;
+import br.gov.rj.pcapacitacao.model.entity.TipologiaTrilhaEntity;
+import br.gov.rj.pcapacitacao.model.entity.TrilhaAprendizadoArquivoEntity;
+import br.gov.rj.pcapacitacao.model.entity.TrilhaAprendizadoTipologiaEntity;
+import br.gov.rj.pcapacitacao.model.entity.TrilhaAprendizagemEntity;
 import br.gov.rj.pcapacitacao.model.mapper.TipologiaCursoMapper;
 import br.gov.rj.pcapacitacao.model.mapper.TrilhaAprendizagemMapper;
 import br.gov.rj.pcapacitacao.repository.CursoRepository;

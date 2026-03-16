@@ -1,11 +1,7 @@
 package br.gov.rj.pcapacitacao.model.mapper;
 
-import java.math.BigDecimal;
 import java.util.List;
 
-import br.gov.rj.pcapacitacao.model.dto.inscricao.progresso.AlunoInscricaoRespDto;
-import br.gov.rj.pcapacitacao.model.enums.StatusAndamentoCursoEnum;
-import br.gov.rj.pcapacitacao.model.enums.TipoStatusPerfilEnum;
 import org.mapstruct.IterableMapping;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -16,7 +12,9 @@ import br.gov.rj.pcapacitacao.model.dto.inscricao.CancelamentoRespDto;
 import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricaoCursoRespDto;
 import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricaoItemListRespDto;
 import br.gov.rj.pcapacitacao.model.dto.inscricao.ItemProgressoDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.progresso.AlunoInscricaoRespDto;
 import br.gov.rj.pcapacitacao.model.entity.InscricaoCursoEntity;
+import br.gov.rj.pcapacitacao.model.enums.StatusAndamentoCursoEnum;
 
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface InscricaoCursoMapper extends BaseGenericObjectMapper {
