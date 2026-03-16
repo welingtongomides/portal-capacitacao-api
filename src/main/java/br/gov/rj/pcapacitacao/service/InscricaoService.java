@@ -135,7 +135,8 @@ public class InscricaoService {
 
     private final BigDecimal PECENTUAL_MINIMO_DE_APROVACAO_AVALIACAO = BigDecimal.valueOf(0.70);
 
-    private String obterTextoConfirmacaoInscricao(String curso, String link) {
+    @SuppressWarnings("unused")
+	private String obterTextoConfirmacaoInscricao(String curso, String link) {
         StringBuilder sb = new StringBuilder();
 
         sb.append("Prezado(a) aluno(a),\n\n");
@@ -149,7 +150,8 @@ public class InscricaoService {
         return result;
     }
 
-    private String obterTextoReprovação(String curso, String link) {
+    @SuppressWarnings("unused")
+	private String obterTextoReprovacao(String curso, String link) {
         StringBuilder sb = new StringBuilder();
 
         sb.append("Prezado(a) aluno(a),\n\n");
@@ -398,7 +400,6 @@ public class InscricaoService {
 
 
     public List<ContaTurmaReqDto> obterInscricaoExistente(InscricoesReqDto contas) {
-        InscricaoCursoEntity entity;
         List<InscricaoCursoEntity> itens;
         List<ContaTurmaReqDto> result = new ArrayList<>();
         ContaTurmaReqDto dto;
