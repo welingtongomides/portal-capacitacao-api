@@ -129,4 +129,33 @@ public interface InscricaoCursoRepository extends JpaRepository<InscricaoCursoEn
             """)
     void suspenderIncricaoCursoAbandonado();
     
+    @Query( nativeQuery = true, value = """
+				select  ic.ID_INSCRICAO_CURSO, 
+		                ic.ID_CONTA, 
+		                ic.ID_CONTA_ADM, 
+		                ic.DT_INSCRICAO, 
+		                ic.DT_ATUALIZACAO, 
+		                ic.DT_CANCELAMENTO, 
+		                ic.ID_TURMA, 
+		                ic.ST_INSCRICAO, 
+		                ic.ST_ANDAMENTO, 
+		                ic.ID_ULTIMO_ANDAMENTO, 
+		                ic.DT_INICIO, 
+		                ic.DT_CONCLUSAO, 
+		                ic.ST_MOTIVO_CANCELAMENTO, 
+		                ic.NU_INSCRICAO, 
+		                ic.NR_CONTROLE, 
+		                ic.ST_CANCELAMENTO_ADM, 
+		                ic.VL_NOTA_FINAL 
+				     from PORTAL_CAPACITACAO.TB_INSCRICAO_CURSO ic
+				     inner join PORTAL_CAPACITACAO.TB_TURMA t on t.ID_turma = ic.id_turma
+				     inner join PORTAL_CAPACITACAO.TB_CURSO c on c.ID_CURSO = t.ID_CURSO
+				where ic.ST_ANDAMENTO = 5
+				  and ic.id_conta = :idConta
+				  and t.id_curso = :idCurso
+				  and ic.DT_INSCRICAO + c.QT_PRAZO_CONCLUSAO + c.NR_DIAS_BLOQUEIO_INSCR >= SYSDATE
+            """)
+    InscricaoCursoEntity temCursoSuspensoPorAbandono(@Param(value = "idConta") Long idConta, 
+    		                                         @Param(value = "idCurso") Long idCurso);
+    
 }

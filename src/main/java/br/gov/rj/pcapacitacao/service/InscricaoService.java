@@ -1,31 +1,6 @@
 package br.gov.rj.pcapacitacao.service;
 
-import br.com.devsuite.spring.dynamicquery.parameters.DynamicParameters;
-import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
-import br.gov.rj.pcapacitacao.exception.ApplicationException;
-import br.gov.rj.pcapacitacao.exception.NegocioException;
-import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
-import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.*;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.progresso.*;
-import br.gov.rj.pcapacitacao.model.dto.painel.PainelFiltroDto;
-import br.gov.rj.pcapacitacao.model.dto.parametros.ParametroRespDto;
-import br.gov.rj.pcapacitacao.model.dto.usuario.UsuarioSessaoDto;
-import br.gov.rj.pcapacitacao.model.entity.*;
-import br.gov.rj.pcapacitacao.model.enums.*;
-import br.gov.rj.pcapacitacao.model.mapper.AulaMapper;
-import br.gov.rj.pcapacitacao.model.mapper.AvaliacaoCursoMapper;
-import br.gov.rj.pcapacitacao.model.mapper.InscricaoCursoMapper;
-import br.gov.rj.pcapacitacao.model.mapper.ModuloMapper;
-import br.gov.rj.pcapacitacao.repository.*;
-import br.gov.rj.pcapacitacao.service.utils.DateUtils;
-import br.gov.rj.pcapacitacao.service.utils.PaginacaoUtils;
-import jakarta.validation.Valid;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
+import static org.apache.commons.lang3.math.NumberUtils.INTEGER_ONE;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
@@ -35,10 +10,96 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
-import static org.apache.commons.lang3.math.NumberUtils.INTEGER_ONE;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+
+import br.com.devsuite.spring.dynamicquery.parameters.DynamicParameters;
+import br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum;
+import br.gov.rj.pcapacitacao.exception.ApplicationException;
+import br.gov.rj.pcapacitacao.exception.NegocioException;
+import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
+import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.AnaliseInscricaoReqDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.AndamentoItemRespDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.AulaCursoRespDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.AvaliacaoCursoRespDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.CancelamentoInscricaoReqDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.CancelamentoRespDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.ContaTurmaReqDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricaoCursoRespDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricaoFiltroDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricaoItemListRespDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricoesReqDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.ItemAnaliseInscricaoReqDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.ItemProgressoDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.ProgressoCursoRespDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.RegistrarAulaReqDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.RegistrarAvaliacaoQuestaoReqDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.RegistrarAvaliacaoQuestaoRespDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.RegistrarAvaliacaoReqDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.RegistrarAvaliacaoRespDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.ResultadoAvaliacaoRespDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.TurmaContasReqDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.progresso.AlunoInscricaoRespDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.progresso.ProgessoModulo;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.progresso.ProgressoAula;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.progresso.ProgressoAulaMaterialApoio;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.progresso.ProgressoAvaliacao;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.progresso.ProgressoCurso;
+import br.gov.rj.pcapacitacao.model.dto.painel.PainelFiltroDto;
+import br.gov.rj.pcapacitacao.model.dto.parametros.ParametroRespDto;
+import br.gov.rj.pcapacitacao.model.dto.usuario.UsuarioSessaoDto;
+import br.gov.rj.pcapacitacao.model.entity.AndamentoCursoEntity;
+import br.gov.rj.pcapacitacao.model.entity.AulaConteudoEntity;
+import br.gov.rj.pcapacitacao.model.entity.AulaEntity;
+import br.gov.rj.pcapacitacao.model.entity.AvaliacaoCursoEntity;
+import br.gov.rj.pcapacitacao.model.entity.AvaliacaoEntity;
+import br.gov.rj.pcapacitacao.model.entity.AvaliacaoQuestaoEntity;
+import br.gov.rj.pcapacitacao.model.entity.ContaEntity;
+import br.gov.rj.pcapacitacao.model.entity.CursoEntity;
+import br.gov.rj.pcapacitacao.model.entity.FeedbackCursoEntity;
+import br.gov.rj.pcapacitacao.model.entity.InscricaoCursoEntity;
+import br.gov.rj.pcapacitacao.model.entity.ModuloEntity;
+import br.gov.rj.pcapacitacao.model.entity.NumeroInscricaoEntity;
+import br.gov.rj.pcapacitacao.model.entity.QuestaoEntity;
+import br.gov.rj.pcapacitacao.model.entity.TurmaEntity;
+import br.gov.rj.pcapacitacao.model.enums.MotivoCancelamentoEnum;
+import br.gov.rj.pcapacitacao.model.enums.StatusAndamentoCursoEnum;
+import br.gov.rj.pcapacitacao.model.enums.StatusInscricaoCursoEnum;
+import br.gov.rj.pcapacitacao.model.enums.StatusTurmaEnum;
+import br.gov.rj.pcapacitacao.model.enums.TipoConteudoAulaEnum;
+import br.gov.rj.pcapacitacao.model.enums.TipoInscricaoCursoEnum;
+import br.gov.rj.pcapacitacao.model.mapper.AulaMapper;
+import br.gov.rj.pcapacitacao.model.mapper.AvaliacaoCursoMapper;
+import br.gov.rj.pcapacitacao.model.mapper.InscricaoCursoMapper;
+import br.gov.rj.pcapacitacao.model.mapper.ModuloMapper;
+import br.gov.rj.pcapacitacao.repository.AndamentoCursoRepository;
+import br.gov.rj.pcapacitacao.repository.AulaConteudoRepository;
+import br.gov.rj.pcapacitacao.repository.AulaRepository;
+import br.gov.rj.pcapacitacao.repository.AvaliacaoCursoRepository;
+import br.gov.rj.pcapacitacao.repository.AvaliacaoQuestaoRepository;
+import br.gov.rj.pcapacitacao.repository.AvaliacaoRepository;
+import br.gov.rj.pcapacitacao.repository.ContaRepository;
+import br.gov.rj.pcapacitacao.repository.CursoRepository;
+import br.gov.rj.pcapacitacao.repository.FeedbackCursoRepository;
+import br.gov.rj.pcapacitacao.repository.InscricaoCursoRepository;
+import br.gov.rj.pcapacitacao.repository.ModuloRepository;
+import br.gov.rj.pcapacitacao.repository.NumeroInscricaoRepository;
+import br.gov.rj.pcapacitacao.repository.TurmaRepository;
+import br.gov.rj.pcapacitacao.service.utils.DateUtils;
+import br.gov.rj.pcapacitacao.service.utils.PaginacaoUtils;
+import jakarta.validation.Valid;
+import lombok.AllArgsConstructor;
+import lombok.Data;
 
 @Service
 @AllArgsConstructor
@@ -48,6 +109,7 @@ public class InscricaoService {
     public static final double PROGRESSO_SETENTA_POR_CENTO = 70.0;
 
     private final String DIAS_CANCELAMENTO_INSCRICAO = "DIAS_CANCEL_INSCRIC";
+    private final String DIAS_BLOQUEIO_INSCR = "DIAS_BLOQUEIO_INSCR";
     private final ModuloRepository moduloRepository;
     private final AulaRepository aulaRepository;
     private final AulaConteudoRepository aulaConteudoRepository;
@@ -363,7 +425,7 @@ public class InscricaoService {
         // não permite inscrição se há suspensão
         InscricaoCursoEntity ultima = obterUltimaInscricaoSuspensa(idConta, curso.getId());
         if (ultima != null) {
-            LocalDate novaData = ultima.getDataInscricao().toLocalDate().plusDays(curso.getQuantidadeVagas() + 1);
+        	LocalDate novaData = ultima.getDataInscricao().toLocalDate().plusDays(curso.getPrazoConclusao() + curso.getNumDiasBloqueioInscricao() + 1);
             throw new NegocioException(MessageKeyEnum.MSG224, DateUtils.toString(novaData, "dd/MM/yyyy"));
         }
 
@@ -501,7 +563,7 @@ public class InscricaoService {
 
     @Transactional
     public String obterNumeroInscricao(Integer nuAno) {
-        Optional op = numeroInscricaoRepository.findById(nuAno.toString());
+        Optional<NumeroInscricaoEntity> op = numeroInscricaoRepository.findById(nuAno.toString());
         Long numero;
 
         NumeroInscricaoEntity inscricao;
@@ -1102,12 +1164,16 @@ public class InscricaoService {
         return parameters;
     }
 
+    public Boolean temCursoSuspensoPorAbandono(Long idConta, Long idCurso) throws NegocioException {
+    	 InscricaoCursoEntity inscricaoCursoEntity = obterUltimaInscricaoSuspensa(idConta, idCurso);
+    	 if(inscricaoCursoEntity != null) {
+    		 return true;
+    	 }
+    	 return false;
+    }
+
     private InscricaoCursoEntity obterUltimaInscricaoSuspensa(Long idConta, Long idCurso) {
-        return null;
+    	return inscricaoCursoRepository.temCursoSuspensoPorAbandono(idConta, idCurso);
     }
 
-
-    public Boolean temCursoSuspensoPorAbandono(Long idConta, Long idCurso) {
-        return false;
-    }
 }

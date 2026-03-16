@@ -16,7 +16,7 @@ schedule:
   arquivo:
     cron: ${LIMPAR_ARQUIVO_TEMP_CRON:0 0 0 * * *}
   inscricao:
-    cron: ${SUSPENDER_INSCRICAO_CRON:0 */1 * * * *}	
+    cron: ${SUSPENDER_INSCRICAO_CRON:0 0 0 * * *}	
 
 keycloak:
   integracao:
