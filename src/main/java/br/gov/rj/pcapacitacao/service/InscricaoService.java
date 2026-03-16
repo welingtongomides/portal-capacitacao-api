@@ -360,6 +360,7 @@ public class InscricaoService {
         CursoEntity curso = turma.getCurso();
         ContaEntity conta = contaRepository.findById(idConta).orElseThrow(RecursoNaoEncontradoException::new);
 
+        // não permite inscrição se há suspensão
         InscricaoCursoEntity ultima = obterUltimaInscricaoSuspensa(idConta, curso.getId());
         if (ultima != null) {
             LocalDate novaData = ultima.getDataInscricao().toLocalDate().plusDays(curso.getQuantidadeVagas() + 1);
@@ -373,21 +374,23 @@ public class InscricaoService {
             throw new NegocioException(MessageKeyEnum.MSG205);
         }
 
-        // verifica número de vagas
-        Integer vagas = turma.getQuantidadeVagas();
-        if (vagas == null || vagas == 0) {
-            throw new NegocioException(MessageKeyEnum.MSG206);
-        }
-
         // Verifica se a turma está aberta
         if (turma.getStatusInscricaoTurma() == StatusTurmaEnum.EM_BREVE) {
             throw new NegocioException(MessageKeyEnum.MSG206);
         }
 
-        // diminui o número de vagas disponíveis
-        vagas--;
-        turma.setQuantidadeVagas(vagas);
-        turma = turmaRepository.save(turma);
+        // verifica número de vagas
+        if (!turma.getIlimitada()) {
+            Integer vagas = turma.getQuantidadeVagas();
+            if (vagas == null || vagas == 0) {
+                throw new NegocioException(MessageKeyEnum.MSG206);
+            }
+
+            // diminui o número de vagas disponíveis
+            vagas--;
+            turma.setQuantidadeVagas(vagas);
+            turma = turmaRepository.save(turma);
+        }
 
         InscricaoCursoEntity inscricao = new InscricaoCursoEntity();
 
@@ -1008,6 +1011,7 @@ public class InscricaoService {
     }
 
     public PageableRespDto<AlunoInscricaoRespDto> pesquisarAlunosCursoConcluido(PainelFiltroDto filtro) {
+        filtro.setStatus(StatusAndamentoCursoEnum.CONCLUIDO.getCodigo());
         DynamicParameters parameters = getParametros(filtro);
         Integer count = mapper.toInteger(inscricaoCursoRepository.findOneNative("alunos-concluidos-count", parameters));
         PageableRespDto<AlunoInscricaoRespDto> pageMap = PaginacaoUtils.toPageMap(parameters, count, filtro.getPageNumber(), filtro.getPageSize());

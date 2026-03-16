@@ -63,6 +63,10 @@ public class TurmaEntity {
     @Convert(converter = SimNaoBooleanConverter.class)
     private Boolean indeterminado;
 
+    @Column(name = "FL_ILIMITADA")
+    @Convert(converter = SimNaoBooleanConverter.class)
+    private Boolean ilimitada;
+
     @Column(name = "ST_INSCRICAO_TURMA", nullable = false)
     @Convert(converter = StatusTurmaEnumConverter.class)
     private StatusTurmaEnum statusInscricaoTurma;
