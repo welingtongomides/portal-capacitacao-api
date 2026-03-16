@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -113,4 +114,19 @@ public interface InscricaoCursoRepository extends JpaRepository<InscricaoCursoEn
 
     @Query(value = "select min(dt_inscricao) from portal_capacitacao.TB_INSCRICAO_CURSO", nativeQuery = true)
     LocalDate obterMenorDataInscricao();
+    
+    @Modifying
+    @Query(nativeQuery = true, value = """
+			update PORTAL_CAPACITACAO.TB_INSCRICAO_CURSO set ST_ANDAMENTO = 5
+			where id_inscricao_curso in (
+			    select ic.id_inscricao_curso
+			    from PORTAL_CAPACITACAO.TB_INSCRICAO_CURSO ic
+			             inner join PORTAL_CAPACITACAO.TB_TURMA t on t.id_turma = ic.id_turma
+			             inner join PORTAL_CAPACITACAO.TB_CURSO c on c.id_curso = t.id_curso
+			    where ic.ST_ANDAMENTO in (0,1,2)
+				  and c.fl_suspencao_abandono = 'S'
+			      and ic.DT_INSCRICAO + c.QT_PRAZO_CONCLUSAO < sysdate)
+            """)
+    void suspenderIncricaoCursoAbandonado();
+    
 }
