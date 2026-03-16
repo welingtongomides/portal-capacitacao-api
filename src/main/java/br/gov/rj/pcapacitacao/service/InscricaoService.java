@@ -1011,6 +1011,7 @@ public class InscricaoService {
     }
 
     public PageableRespDto<AlunoInscricaoRespDto> pesquisarAlunosCursoConcluido(PainelFiltroDto filtro) {
+        filtro.setStatus(StatusAndamentoCursoEnum.CONCLUIDO.getCodigo());
         DynamicParameters parameters = getParametros(filtro);
         Integer count = mapper.toInteger(inscricaoCursoRepository.findOneNative("alunos-concluidos-count", parameters));
         PageableRespDto<AlunoInscricaoRespDto> pageMap = PaginacaoUtils.toPageMap(parameters, count, filtro.getPageNumber(), filtro.getPageSize());
