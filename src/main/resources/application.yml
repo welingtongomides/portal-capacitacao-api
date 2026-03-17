@@ -20,10 +20,10 @@ schedule:
 
 keycloak:
   integracao:
-    host: http://deli.tarea.lan:8080
-    realm: pcapacitacao-realm
-    username: pcapacitacao-adm-user
-    password: mqj6LIuARI8nQCirqi731y6ASzQFlErQ
+    host: https://keycloak-portal-capacitacao-silep.ocp.hml.proderj.rj.gov.br/auth
+    realm: portal-capacitacao-realm
+    username: portal-capacitacao-adm-user
+    password: kaaLX03a1vGX2YM97JhxBbLU6BhjRkw2
 
 spring:
   application:
