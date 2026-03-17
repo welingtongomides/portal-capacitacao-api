@@ -15,15 +15,15 @@ schedule:
     cron: ${TURMA_CRON:0 */15 * * * *}
   arquivo:
     cron: ${LIMPAR_ARQUIVO_TEMP_CRON:0 0 0 * * *}
-  curso:
-    cron: ${CUSRO_CRON:0 0 0 * * *}	
+  inscricao:
+    cron: ${SUSPENDER_INSCRICAO_CRON:0 0 0 * * *}	
 
 keycloak:
   integracao:
-    host: http://deli.tarea.lan:8080
-    realm: pcapacitacao-realm
-    username: pcapacitacao-adm-user
-    password: mqj6LIuARI8nQCirqi731y6ASzQFlErQ
+    host: https://keycloak-portal-capacitacao-silep.ocp.hml.proderj.rj.gov.br/auth
+    realm: portal-capacitacao-realm
+    username: portal-capacitacao-adm-user
+    password: kaaLX03a1vGX2YM97JhxBbLU6BhjRkw2
 
 spring:
   application:
