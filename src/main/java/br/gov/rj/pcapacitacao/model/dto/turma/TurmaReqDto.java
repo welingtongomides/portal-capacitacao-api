@@ -19,7 +19,6 @@ public class TurmaReqDto {
     private Long id;
     @NotNull
     private Long idCurso;
-    @NotNull
     private LocalDate dataInicioTurma;
     private LocalDate dataFimTurma;
     @NotBlank
