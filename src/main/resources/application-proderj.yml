@@ -1,0 +1,100 @@
+server:
+  port: ${SERVER_PORT:8080}
+  servlet: 
+    context-path: ${APP_BASE_CONTEXT:/portal-capacitacao-api}
+
+web:
+  app-url: ${WEB_APP_URL:http://172.16.1.71:4200}
+  app-context: ${WEB_APP_CONTEXT:/portalcapacitacao}
+
+cache:
+  expirarApos: ${CACHE_DURACAO_EM_MINUTOS:1}
+
+schedule:
+  turma:
+    cron: ${TURMA_CRON:0 */15 * * * *}
+  arquivo:
+    cron: ${LIMPAR_ARQUIVO_TEMP_CRON:0 0 0 * * *}
+  inscricao:
+    cron: ${SUSPENDER_INSCRICAO_CRON:0 0 0 * * *}	
+
+keycloak:
+  integracao:
+    host: https://keycloak-portal-capacitacao-silep.ocp.hml.proderj.rj.gov.br/auth
+    realm: portal-capacitacao-realm
+    username: portal-capacitacao-adm-user
+    password: kaaLX03a1vGX2YM97JhxBbLU6BhjRkw2
+
+spring:
+  application:
+    name: portal-capacitacao-api
+
+    timezone: 'America/Sao_Paulo'
+  datasource:
+    url: ${DATASOURCE_URL:jdbc:oracle:thin:@//172.16.1.10:1521/silep.tarea.lan}
+    username: ${DATASOURCE_USERNAME:portal_capacitacao}
+    password: ${DATASOURCE_PASSWORD:PortRd5tytOR71D4}
+    hikari:
+      connection-init-sql: BEGIN EXECUTE IMMEDIATE 'ALTER SESSION SET NLS_COMP = LINGUISTIC'; EXECUTE IMMEDIATE 'ALTER SESSION SET NLS_SORT = GENERIC_BASELETTER'; END;
+      transaction-isolation: TRANSACTION_READ_COMMITTED
+      minimum-idle: 1
+      maximum-pool-size: 10
+      idle-timeout: 10000
+      auto-commit: false
+
+  jpa:
+    show-sql: true
+    format_sql: true
+
+  servlet:
+    multipart:
+      max-file-size: -1
+      max-request-size: -1
+
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    schemas: PORTAL_CAPACITACAO
+    locations: classpath:db/migration
+    validate-on-migrate: true
+    out-of-order: true
+
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: ${keycloak.integracao.host}/realms/${keycloak.integracao.realm}/protocol/openid-connect/certs
+          issuer-uri: ${keycloak.integracao.host}/realms/${keycloak.integracao.realm}
+
+  mail:
+    server: ${MAIL_SERVER:mascate.tarea.lan}
+    user: ${MAIL_USER:fenix@tarea.local}
+    port: ${MAIL_PORT:25}
+    passwd: ${MAIL_PASSWD:123456}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info
+  endpoint:
+    health:
+      show-details: when-authorized
+
+info:
+  application:
+    name: ${spring.application.name}
+    version: "@project.version@"
+    description: "Portal de capacitação de Pessoal RJ"
+
+
+logging:
+  level:
+    br.gov.rj.capacitacao: DEBUG
+    org.hibernate.sql: DEBUG
+    org.hibernate.type.descriptor.sql: DEBUG
+
+sonar:
+  java:
+    source: 17
