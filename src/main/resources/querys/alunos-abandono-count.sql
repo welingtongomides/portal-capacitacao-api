@@ -24,7 +24,6 @@ select count(*) from (
       and ((:uf is null or c.sg_uf_orgao like :uf))
       and ((:cidade is null or c.ds_cidade like :cidade))
       and ((:idInstrutor is null or :idInstrutor in (select cc.id_conta from portal_capacitacao.rl_curso_conta cc where cc.id_curso = cur.id_curso)))
-      and ((:status is null or ic.st_andamento = :status))
       and ((:trilha is null or tt.id_trilha_aprendizagem = :trilha))
       and ((:prazo is null or cr.qt_prazo_conclusao = :prazo))
       and ((:curso is null or t.id_curso = :curso))

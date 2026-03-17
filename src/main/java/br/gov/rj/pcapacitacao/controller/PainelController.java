@@ -4,7 +4,6 @@ import static org.springframework.http.ResponseEntity.ok;
 
 import java.util.List;
 
-import br.gov.rj.pcapacitacao.model.dto.inscricao.progresso.AlunoInscricaoRespDto;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.annotation.Secured;
@@ -21,9 +20,9 @@ import br.gov.rj.pcapacitacao.model.dto.comentario.ComentarioRespDto;
 import br.gov.rj.pcapacitacao.model.dto.comentario.ResumoComentarioRespDto;
 import br.gov.rj.pcapacitacao.model.dto.comentario.TotalComentarioRespDto;
 import br.gov.rj.pcapacitacao.model.dto.inscricao.AvaliacaoAnoItemDto;
-import br.gov.rj.pcapacitacao.model.dto.inscricao.CanceladoFiltroDto;
 import br.gov.rj.pcapacitacao.model.dto.inscricao.CancelamentoRespDto;
 import br.gov.rj.pcapacitacao.model.dto.inscricao.PainelAvaliacaoFiltroDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.progresso.AlunoInscricaoRespDto;
 import br.gov.rj.pcapacitacao.model.dto.painel.PainelAdmDto;
 import br.gov.rj.pcapacitacao.model.dto.painel.PainelFiltroDto;
 import br.gov.rj.pcapacitacao.service.ComentarioService;

@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
-import br.gov.rj.pcapacitacao.model.dto.usuario.UsuarioSessaoDto;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,6 +22,7 @@ import br.gov.rj.pcapacitacao.model.dto.conta.MeusPerfisFiltroDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.PerfilLogadoReqDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.PerfilVinculoReqDto;
 import br.gov.rj.pcapacitacao.model.dto.perfil.PerfilDto;
+import br.gov.rj.pcapacitacao.model.dto.usuario.UsuarioSessaoDto;
 import br.gov.rj.pcapacitacao.model.entity.ContaEntity;
 import br.gov.rj.pcapacitacao.model.entity.ContaPerfilEntity;
 import br.gov.rj.pcapacitacao.model.entity.PerfilLogadoEntity;

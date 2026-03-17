@@ -86,8 +86,15 @@ public class InscricaoController {
     public ResponseEntity<InscricaoCursoRespDto> obter(@PathVariable("id") Long id) throws RecursoNaoEncontradoException {
         return ResponseEntity.ok(inscricaoService.obter(id));
     }
+    
     @PostMapping("/inscricoesexistentes")
     public ResponseEntity<List<ContaTurmaReqDto>> obterInscricaoExistente(@Valid @RequestBody InscricoesReqDto contas) {
         return ResponseEntity.ok(inscricaoService.obterInscricaoExistente(contas));
     }
+    
+    @GetMapping("/temsuspencao/{idConta}/{idCurso}")
+    public ResponseEntity<Boolean> validar(@PathVariable("idConta") Long idConta, @PathVariable("idCurso") Long idCurso) throws NegocioException {
+        return ResponseEntity.ok(inscricaoService.temCursoSuspensoPorAbandono(idConta, idCurso) );
+    }
+
 }
