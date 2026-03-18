@@ -4,6 +4,7 @@ import static org.springframework.http.ResponseEntity.ok;
 
 import java.util.List;
 
+import br.gov.rj.pcapacitacao.model.dto.painel.InscritosRespDto;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.annotation.Secured;
@@ -130,5 +131,10 @@ public class PainelController {
     @GetMapping(path = "/anoprimeirainscricao")
     public ResponseEntity<Integer> obterMenorDataInscricao() {
         return ResponseEntity.ok(painelService.obterMenorDataInscricao());
+    }
+
+    @GetMapping(path = "/dadospainel")
+    public ResponseEntity<List<InscritosRespDto>> obterDadosPainel() {
+        return ResponseEntity.ok(painelService.obterDadosPainel());
     }
  }

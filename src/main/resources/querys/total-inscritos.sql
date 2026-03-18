@@ -30,7 +30,7 @@ select count(*) from (
              and ((:anoCancelamento is null or extract(year from ic.dt_cancelamento) = :anoCancelamento))
              and ((:anoConclusao is null or extract(year from ic.dt_conclusao) = :anoConclusao))
              and ((:anoAbandono is null or (extract(year from ic.dt_inscricao) = :anoAbandono)))
-             and ((:cargaHoraria is null or c.qt_carga_horaria = :cargaHoraria))
+             and ((:cargaHoraria is null or c.qt_carga_horaria <= :cargaHoraria))
              and ((:idInstrutor is null or c.id_curso in (
                     select cc.id_curso
                     from portal_capacitacao.rl_curso_conta cc
