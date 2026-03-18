@@ -1167,15 +1167,10 @@ public class InscricaoService {
 
     public Boolean temCursoSuspensoPorAbandono(Long idConta, Long idCurso) throws NegocioException {
     	 InscricaoCursoEntity inscricaoCursoEntity = obterUltimaInscricaoSuspensa(idConta, idCurso);
-    	 
-    	 if(inscricaoCursoEntity != null) {
-    		 return true;
-    	 }
-    	 return false;
+         return (inscricaoCursoEntity != null);
     }
 
     private InscricaoCursoEntity obterUltimaInscricaoSuspensa(Long idConta, Long idCurso) {
     	return inscricaoCursoRepository.temCursoSuspensoPorAbandono(idConta, idCurso);
     }
-
 }

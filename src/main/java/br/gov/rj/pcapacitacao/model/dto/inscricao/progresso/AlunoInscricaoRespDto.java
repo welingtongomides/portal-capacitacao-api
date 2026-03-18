@@ -25,4 +25,5 @@ public class AlunoInscricaoRespDto {
     private String cpf;
     private StatusAndamentoCursoEnum status;
     private BigDecimal valorNota;
+    private Integer progresso;
 }
