@@ -328,7 +328,10 @@ public enum MessageKeyEnum {
 	 * MSG224=Verificamos que sua matr\u00EDcula encontra-se em status de suspens\u00e3o por abandono, o que, neste momento, impede sua inscri\u00E7\u00E3o no curso desejado. Por favor, aguarde at\u00e9 a data {0} e tente novamente
 	 */
 	MSG224("MSG224"),
-
+	/**
+	 * MSG301 - Data de in\u00edcio da turma obrigat\u00f3ria para cursos presenciais ou h\u00edbridos.
+	 */
+	MSG301("MSG301"),
 	/**
 	 * ENTITY_NOTFOUND – Valor para {0} inválido ou inexistente.
 	 */

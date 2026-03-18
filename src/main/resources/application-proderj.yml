@@ -18,8 +18,8 @@ schedule:
   curso:
     cron: ${CUSRO_CRON:0 0 0 * * *}
   inscricao:
-    cron: ${SUSPENDER_INSCRICAO_CRON:0 0 0 * * *}	
-
+    cron: ${SUSPENDER_INSCRICAO_CRON:0 0 0 * * *}
+    
 keycloak:
   integracao:
     host: https://keycloak-portal-capacitacao-silep.ocp.hml.proderj.rj.gov.br/auth

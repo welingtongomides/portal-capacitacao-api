@@ -16,6 +16,7 @@ import br.gov.rj.pcapacitacao.model.dto.turma.TurmaRespDto;
 import br.gov.rj.pcapacitacao.model.entity.CursoEntity;
 import br.gov.rj.pcapacitacao.model.entity.InscricaoCursoEntity;
 import br.gov.rj.pcapacitacao.model.entity.TurmaEntity;
+import br.gov.rj.pcapacitacao.model.enums.ModalidadeCursoEnum;
 import br.gov.rj.pcapacitacao.model.enums.StatusTurmaEnum;
 import br.gov.rj.pcapacitacao.model.mapper.TurmaMapper;
 import br.gov.rj.pcapacitacao.repository.CursoRepository;
@@ -40,13 +41,12 @@ public class TurmaService {
         //precaução para envio deste campo ao salvar
         request.setId(null);
 
-        validarTurmaRequest(request);
-
         if (request.getIdCurso() == null) {
             throw new NegocioException(MessageKeyEnum.ID_INVALIDO);
         }
 
         CursoEntity cursoEntity = cursoRepository.findById(request.getIdCurso()).orElseThrow(RecursoNaoEncontradoException::new);
+        validarTurmaRequest(request, cursoEntity.getModalidade());
 
         TurmaEntity entity = mapper.toEntity(request);
         entity.setCurso(cursoEntity);
@@ -54,7 +54,16 @@ public class TurmaService {
         return mapper.toDto(repository.save(entity));
     }
 
-    private void validarTurmaRequest(@Valid TurmaReqDto request) throws NegocioException {
+    private void validarTurmaRequest(@Valid TurmaReqDto request, ModalidadeCursoEnum modalidadeCurso) throws NegocioException {
+        boolean deveExigirDatas = modalidadeCurso == null || !ModalidadeCursoEnum.ONLINE.equals(modalidadeCurso);
+
+        if (deveExigirDatas && request.getDataInicioTurma() == null) {
+            throw new NegocioException(MessageKeyEnum.MSG301);
+        }
+
+        if (deveExigirDatas && request.getDataFimTurma() == null) {
+            throw new NegocioException(MessageKeyEnum.MSG301);
+        }
 
         //valida se data de inicio e posterior a data fim
         if (request.getDataInicioTurma() != null && request.getDataFimTurma() != null) {
@@ -83,9 +92,8 @@ public class TurmaService {
 
     public TurmaRespDto alterar(Long idTurma, @Valid TurmaReqDto request) throws ApplicationException {
         validarIdCursoIdTurmaRequestPath(idTurma, request);
-        validarTurmaRequest(request);
-
-        cursoRepository.findById(request.getIdCurso()).orElseThrow(RecursoNaoEncontradoException::new);
+        CursoEntity cursoEntity = cursoRepository.findById(request.getIdCurso()).orElseThrow(RecursoNaoEncontradoException::new);
+        validarTurmaRequest(request, cursoEntity.getModalidade());
         TurmaEntity entityTurma = repository.findById(idTurma).orElseThrow(RecursoNaoEncontradoException::new);
 
         mapper.updateEntityFromDto(entityTurma, request);
