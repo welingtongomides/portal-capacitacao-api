@@ -50,7 +50,7 @@ public class TurmaEntity {
     )
     private CursoEntity curso;
 
-    @Column(name = "DT_INICIO_TURMA", nullable = false)
+    @Column(name = "DT_INICIO_TURMA")
     private LocalDate dataInicioTurma;
 
     @Column(name = "DT_FIM_TURMA")
