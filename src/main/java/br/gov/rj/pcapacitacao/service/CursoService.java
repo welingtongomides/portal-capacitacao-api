@@ -351,4 +351,13 @@ public class CursoService {
     public List<CursoItemRespDto> obterMeusCursosCertificado(Long id) throws ApplicationException {
         return mapper.toMapCursoItemList(cursoRepository.obterMeusCursos(id, 3));
     }
+
+    public Boolean isInstrutorVinculado(Long id) throws RecursoNaoEncontradoException {
+        if (!contaRepository.existsById(id)) {
+            throw new RecursoNaoEncontradoException();
+        }
+        Long cursos = cursoRepository.obterNumeroCursosInstrutor(id);
+        return cursos != null && cursos > 0;
+
+    }
 }

@@ -99,4 +99,8 @@ public class CursoController {
         return ResponseEntity.ok(cursoService.pesquisar(filtro));
     }
 
+    @GetMapping(path = "/instrutor/{id}/vinculo")
+    public ResponseEntity<Boolean> isInstrutorVinculado(@PathVariable("id") Long id) throws RecursoNaoEncontradoException {
+        return ResponseEntity.ok(cursoService.isInstrutorVinculado(id));
+    }
 }
