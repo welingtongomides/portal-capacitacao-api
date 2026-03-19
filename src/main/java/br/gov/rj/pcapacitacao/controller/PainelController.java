@@ -84,19 +84,9 @@ public class PainelController {
         return ok(comentarioService.pesquisar(filtro));
     }
 
-    @GetMapping(path = "/admin/comentarios/instrutor")
-    public ResponseEntity<PageableRespDto<ComentarioRespDto>> pesquisarComentariosInstrutor(ComentarioFiltroDto filtro) {
-        return ok(comentarioService.pesquisarComentariosInstrutor(filtro));
-    }
-
     @GetMapping(path = "/admin/totalcomentarios")
-    public ResponseEntity<TotalComentarioRespDto> pesquisarTotalComentarios() {
-        return ok(comentarioService.pesquisarTotalComentarios());
-    }
-
-    @GetMapping(path = "/admin/totalcomentarios/instrutor/{id}")
-    public ResponseEntity<TotalComentarioRespDto> pesquisarTotalComentariosInstrutor(@PathVariable("id") Long id) throws ApplicationException {
-        return ok(comentarioService.pesquisarTotalComentariosInstrutor(id));
+    public ResponseEntity<TotalComentarioRespDto> pesquisarTotalComentarios(ComentarioFiltroDto filtro) {
+        return ok(comentarioService.pesquisarTotalComentarios(filtro));
     }
 
     @GetMapping(path = "/admin/sumariocomentarios")

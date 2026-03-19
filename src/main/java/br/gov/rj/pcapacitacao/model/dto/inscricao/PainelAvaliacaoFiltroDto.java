@@ -11,7 +11,6 @@ import lombok.Setter;
 @Getter
 @Setter
 public class PainelAvaliacaoFiltroDto {
-    @NotNull
     private Integer ano;
     private Long conta;
     private Long curso;
