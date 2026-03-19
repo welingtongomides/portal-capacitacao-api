@@ -77,7 +77,7 @@ public class TurmaEntity {
     @Column(name = "DT_ATUALIZACAO")
     private LocalDateTime dataAtualizacao;
 
-    @Column(name = "QT_VAGAS", nullable = false)
+    @Column(name = "QT_VAGAS")
     private Integer quantidadeVagas;
 
     @PrePersist
