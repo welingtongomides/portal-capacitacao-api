@@ -1,11 +1,13 @@
 package br.gov.rj.pcapacitacao.service;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import br.gov.rj.pcapacitacao.model.dto.painel.InscritosRespDto;
 import org.springframework.stereotype.Service;
 
 import br.com.devsuite.spring.dynamicquery.parameters.DynamicParameters;
@@ -78,7 +80,7 @@ public class PainelService {
 
         Map<Integer, AvaliacaoAnoItemDto> mapa = new HashMap<>();
         for (int i = 1; i <= 12; i++) {
-            mapa.put(Integer.valueOf(i), new AvaliacaoAnoItemDto(i, 0));
+            mapa.put(Integer.valueOf(i), new AvaliacaoAnoItemDto(i, new BigDecimal(0)));
         }
 
         parameters.append("ano", dto.getAno());
@@ -100,5 +102,13 @@ public class PainelService {
             return LocalDate.now().getYear();
         }
         return dtInscricao.getYear();
+    }
+
+    public List<InscritosRespDto> obterDadosPainel() {
+        DynamicParameters parameters = DynamicParameters.get();
+        List<InscritosRespDto> itens = mapper.toInscritosGeral(inscricaoCursoRepository.findNative("inscricao-geral-list", parameters));
+
+        return itens;
+
     }
 }

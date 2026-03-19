@@ -4,6 +4,7 @@ import static org.springframework.http.ResponseEntity.ok;
 
 import java.util.List;
 
+import br.gov.rj.pcapacitacao.model.dto.painel.InscritosRespDto;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.annotation.Secured;
@@ -83,19 +84,9 @@ public class PainelController {
         return ok(comentarioService.pesquisar(filtro));
     }
 
-    @GetMapping(path = "/admin/comentarios/instrutor")
-    public ResponseEntity<PageableRespDto<ComentarioRespDto>> pesquisarComentariosInstrutor(ComentarioFiltroDto filtro) {
-        return ok(comentarioService.pesquisarComentariosInstrutor(filtro));
-    }
-
     @GetMapping(path = "/admin/totalcomentarios")
-    public ResponseEntity<TotalComentarioRespDto> pesquisarTotalComentarios() {
-        return ok(comentarioService.pesquisarTotalComentarios());
-    }
-
-    @GetMapping(path = "/admin/totalcomentarios/instrutor/{id}")
-    public ResponseEntity<TotalComentarioRespDto> pesquisarTotalComentariosInstrutor(@PathVariable("id") Long id) throws ApplicationException {
-        return ok(comentarioService.pesquisarTotalComentariosInstrutor(id));
+    public ResponseEntity<TotalComentarioRespDto> pesquisarTotalComentarios(ComentarioFiltroDto filtro) {
+        return ok(comentarioService.pesquisarTotalComentarios(filtro));
     }
 
     @GetMapping(path = "/admin/sumariocomentarios")
@@ -130,5 +121,10 @@ public class PainelController {
     @GetMapping(path = "/anoprimeirainscricao")
     public ResponseEntity<Integer> obterMenorDataInscricao() {
         return ResponseEntity.ok(painelService.obterMenorDataInscricao());
+    }
+
+    @GetMapping(path = "/dadospainel")
+    public ResponseEntity<List<InscritosRespDto>> obterDadosPainel() {
+        return ResponseEntity.ok(painelService.obterDadosPainel());
     }
  }

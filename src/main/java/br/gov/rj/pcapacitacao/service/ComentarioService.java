@@ -39,36 +39,7 @@ public class ComentarioService {
         parameters.append("dataInicio", filtro.getDataInicio());
         parameters.append("dataFim", filtro.getDataFim());
         parameters.append("nota", filtro.getValorNota());
-
-        String sqlCountValue;
-        String sqlListValue;
-
-        if (filtro.getIdInstrutor() != null) {
-            parameters.append("idInstrutor", filtro.getIdInstrutor());
-            sqlCountValue = "comentarios-instrutor-count";
-            sqlListValue = "comentarios-instrutor-paginado";
-        } else {
-            sqlCountValue = "comentarios-count";
-            sqlListValue = "comentarios-paginado";
-        }
-
-        Integer count = mapper.toInteger(feedbackCursoRepository.findOneNative(sqlCountValue, parameters));
-        PageableRespDto<ComentarioRespDto> pageMap = PaginacaoUtils.toPageMap(parameters, count, filtro.getPageNumber(), filtro.getPageSize());
-        List<ComentarioRespDto> itens = mapper.toComentarioItemResp(feedbackCursoRepository.findNative(sqlListValue, parameters));
-
-        pageMap.setContent(itens);
-
-        return pageMap;
-    }
-
-
-
-    public PageableRespDto<ComentarioRespDto> pesquisarComentariosInstrutor(ComentarioFiltroDto filtro) {
-        DynamicParameters parameters = DynamicParameters.get();
-
-        parameters.append("dataInicio", filtro.getDataInicio());
-        parameters.append("dataFim", filtro.getDataFim());
-        parameters.append("nota", filtro.getValorNota());
+        parameters.append("idCurso", filtro.getIdIdCurso());
         parameters.append("idInstrutor", filtro.getIdInstrutor());
 
         Integer count = mapper.toInteger(feedbackCursoRepository.findOneNative("comentarios-count", parameters));
@@ -80,8 +51,13 @@ public class ComentarioService {
         return pageMap;
     }
 
-    public TotalComentarioRespDto pesquisarTotalComentarios() {
+    public TotalComentarioRespDto pesquisarTotalComentarios(ComentarioFiltroDto filtro) {
         DynamicParameters parameters = DynamicParameters.get();
+        parameters.append("dataInicio", filtro.getDataInicio());
+        parameters.append("dataFim", filtro.getDataFim());
+        parameters.append("nota", filtro.getValorNota());
+        parameters.append("idCurso", filtro.getIdIdCurso());
+        parameters.append("idInstrutor", filtro.getIdInstrutor());
 
         TotalComentarioRespDto dto = new TotalComentarioRespDto();
         Optional<Long> max = feedbackCursoRepository.getCountComentario();
@@ -89,27 +65,6 @@ public class ComentarioService {
 
         if (dto.getTotal() != null && dto.getTotal() > 0) {
             ComentarioRespDto item = mapper.toComentarioResp(feedbackCursoRepository.findOneNative("ultimo-comentario", parameters));
-            dto.setComentario(item);
-        }
-
-        return dto;
-    }
-
-    public TotalComentarioRespDto pesquisarTotalComentariosInstrutor(Long id) throws ApplicationException {
-        DynamicParameters parameters = DynamicParameters.get();
-
-        if (id == null) {
-            throw new NegocioException(MessageKeyEnum.PARAM_INVALIDO);
-        }
-
-        parameters = parameters.append("idInstrutor", id);
-
-        TotalComentarioRespDto dto = new TotalComentarioRespDto();
-        Optional<Long> max = feedbackCursoRepository.getCountComentarioByInstrutor(id);
-        dto.setTotal(max.orElse(null));
-
-        if (dto.getTotal() != null && dto.getTotal() > 0) {
-            ComentarioRespDto item = mapper.toComentarioResp(feedbackCursoRepository.findOneNative("ultimo-comentario-instrutor", parameters));
             dto.setComentario(item);
         }
 

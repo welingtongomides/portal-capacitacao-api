@@ -7,4 +7,5 @@ from portal_capacitacao.tb_feedback_curso fc
 where fc.dt_avaliacao = (
     select max(dt_avaliacao)
     from portal_capacitacao.tb_feedback_curso
-    where ds_avaliacao is not null)
+    where ds_avaliacao is not null
+    )

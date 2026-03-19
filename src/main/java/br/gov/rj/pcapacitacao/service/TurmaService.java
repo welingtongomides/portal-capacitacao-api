@@ -49,6 +49,10 @@ public class TurmaService {
         validarTurmaRequest(request, cursoEntity.getModalidade());
 
         TurmaEntity entity = mapper.toEntity(request);
+        if (entity.getIlimitada()) {
+            entity.setQuantidadeVagas(null);
+        }
+
         entity.setCurso(cursoEntity);
 
         return mapper.toDto(repository.save(entity));
@@ -97,6 +101,11 @@ public class TurmaService {
         TurmaEntity entityTurma = repository.findById(idTurma).orElseThrow(RecursoNaoEncontradoException::new);
 
         mapper.updateEntityFromDto(entityTurma, request);
+
+        if (entityTurma.getIlimitada()) {
+            entityTurma.setQuantidadeVagas(null);
+        }
+
         repository.save(entityTurma);
 
         return mapper.toDto(entityTurma);

@@ -17,6 +17,7 @@ public class ComentarioFiltroDto {
     private LocalDate dataFim;
     private Integer valorNota;
     private Long idInstrutor;
+    private Long idIdCurso;
     @NotNull
     private Integer pageSize;
     @NotNull

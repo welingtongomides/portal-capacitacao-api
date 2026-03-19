@@ -40,5 +40,11 @@ public interface CursoRepository extends JpaRepository<CursoEntity, Long>, Dynam
            order by c.NM_TITULO_CURSO
         """, nativeQuery = true)
     List obterMeusCursos(Long idConta, Integer stAndamento);
-    
+
+    @Query(value = """
+            select count(*)
+            from PORTAL_CAPACITACAO.RL_CURSO_CONTA
+            where id_conta = :id
+        """, nativeQuery = true)
+    Long obterNumeroCursosInstrutor(Long id);
 }

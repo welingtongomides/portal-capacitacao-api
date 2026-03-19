@@ -73,7 +73,7 @@ public class CursoEntity {
     @Column(name = "QT_PRAZO_CONCLUSAO", nullable = false)
     private Integer prazoConclusao;
 
-    @Column(name = "QT_vagas", nullable = false)
+    @Column(name = "QT_vagas")
     private Integer quantidadeVagas;
 
     @Column(name = "IN_TIPO_INSCRICAO", nullable = false)
