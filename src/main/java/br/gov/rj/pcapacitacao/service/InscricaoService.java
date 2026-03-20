@@ -398,8 +398,24 @@ public class InscricaoService {
         return avaliacaoQuestaoEntity;
     }
 
+    public List<ContaTurmaReqDto> obterInscricoesByContaTurma(Long idConta, Long idTurma) {
+        List<InscricaoCursoEntity> itens = inscricaoCursoRepository.obterInscricoesByContaCurso(idConta, idTurma);
+        ContaTurmaReqDto dto;
+        List<ContaTurmaReqDto> result = new ArrayList<>();
 
-    public List<ContaTurmaReqDto> obterInscricaoExistente(InscricoesReqDto contas) {
+        for (InscricaoCursoEntity item : itens) {
+            if (itens != null && !itens.isEmpty()) {
+                dto = new ContaTurmaReqDto();
+                dto.setIdConta(item.getConta().getId());
+                dto.setIdTurma(item.getTurma().getIdTurma());
+                result.add(dto);
+            }
+        }
+
+        return result;
+    }
+
+    public List<ContaTurmaReqDto> obterInscricoesExistentes(InscricoesReqDto contas) {
         List<InscricaoCursoEntity> itens;
         List<ContaTurmaReqDto> result = new ArrayList<>();
         ContaTurmaReqDto dto;
