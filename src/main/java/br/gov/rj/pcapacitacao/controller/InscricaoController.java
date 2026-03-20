@@ -89,7 +89,12 @@ public class InscricaoController {
     
     @PostMapping("/inscricoesexistentes")
     public ResponseEntity<List<ContaTurmaReqDto>> obterInscricaoExistente(@Valid @RequestBody InscricoesReqDto contas) {
-        return ResponseEntity.ok(inscricaoService.obterInscricaoExistente(contas));
+        return ResponseEntity.ok(inscricaoService.obterInscricoesExistentes(contas));
+    }
+
+    @GetMapping("/ativas/{id}/{idTurma}")
+    public ResponseEntity<List<ContaTurmaReqDto>> obterInscricoesByContaTurma(@PathVariable("id") Long id, @PathVariable("idTurma") Long idTurma) throws RecursoNaoEncontradoException {
+        return ResponseEntity.ok(inscricaoService.obterInscricoesByContaTurma(id, idTurma));
     }
     
     @GetMapping("/temsuspencao/{idConta}/{idCurso}")

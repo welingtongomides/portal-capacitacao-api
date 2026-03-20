@@ -18,9 +18,12 @@ import br.gov.rj.pcapacitacao.model.enums.StatusAndamentoCursoEnum;
 @Repository
 public interface InscricaoCursoRepository extends JpaRepository<InscricaoCursoEntity, Long>, DynamicQueryRepository, DynamicNativeQueryRepository {
 
-    @Query("select ic from InscricaoCursoEntity ic\n" +
-            " inner join TurmaEntity t on t.idTurma = ic.turma.idTurma\n" +
-            " where ic.conta.id = ?1 and t.idTurma = ?2 and ic.statusInscricao in (0, 1) and ic.statusAndamento not in (3, 4)")
+    @Query(value = """
+        select ic.*
+        from PORTAL_CAPACITACAO.TB_INSCRICAO_CURSO ic
+        inner join PORTAL_CAPACITACAO.TB_TURMA t on t.ID_TURMA = ic.ID_TURMA and t.ID_TURMA = ?2
+        where ic.ID_CONTA = ?1 and ic.ST_INSCRICAO in (0,1,2) and ic.ST_ANDAMENTO not in (3,4,5)
+    """, nativeQuery = true)
     List<InscricaoCursoEntity> obterInscricoesByContaCurso(Long idConta, Long idTurma);
     
     long countByStatusAndamento(StatusAndamentoCursoEnum statusAndamento);
