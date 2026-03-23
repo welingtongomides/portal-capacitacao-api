@@ -13,6 +13,9 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import br.gov.rj.pcapacitacao.model.dto.modulo.ModuloReqDto;
+import br.gov.rj.pcapacitacao.model.entity.*;
+import br.gov.rj.pcapacitacao.model.mapper.AulaLinksVideosExternosMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
@@ -33,10 +36,6 @@ import br.gov.rj.pcapacitacao.model.dto.aula.AulaConteudoRespDto;
 import br.gov.rj.pcapacitacao.model.dto.aula.AulaFiltroDto;
 import br.gov.rj.pcapacitacao.model.dto.aula.AulaReqDto;
 import br.gov.rj.pcapacitacao.model.dto.aula.AulaRespDto;
-import br.gov.rj.pcapacitacao.model.entity.ArquivoEntity;
-import br.gov.rj.pcapacitacao.model.entity.AulaConteudoEntity;
-import br.gov.rj.pcapacitacao.model.entity.AulaEntity;
-import br.gov.rj.pcapacitacao.model.entity.ModuloEntity;
 import br.gov.rj.pcapacitacao.model.enums.TipoConteudoAulaEnum;
 import br.gov.rj.pcapacitacao.model.mapper.AulaConteudoMapper;
 import br.gov.rj.pcapacitacao.model.mapper.AulaMapper;
@@ -56,6 +55,7 @@ public class AulaService {
     private final AulaConteudoRepository aulaConteudoRepository;
     private AulaMapper mapper;
     private AulaConteudoMapper aulaConteudoMapper;
+    private AulaLinksVideosExternosMapper aulaLinksVideosExternosMapper;
     private AulaRepository repository;
     private ArquivoService arquivoService;
     private ModuloRepository moduloRepository;
@@ -77,6 +77,7 @@ public class AulaService {
         entity.setModulo(moduloEntity);
 
         associarConteudosAula(request, entity);
+        associarLinksAula(request, entity);
 
         AulaEntity saved = repository.save(entity);
 
@@ -85,6 +86,18 @@ public class AulaService {
         }
 
         return mapper.toDto(saved);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    protected void associarLinksAula(AulaReqDto request, AulaEntity aulaEntity) {
+        List<AulaLinksVideosExternosEntity> linksVideosExterno = request.getLinksVideosExterno().stream()
+                .map(linkDto -> {
+                    AulaLinksVideosExternosEntity link = aulaLinksVideosExternosMapper.toEntity(linkDto);
+                    link.setAula(aulaEntity); // Associa
+                    return link;
+                })
+                .collect(Collectors.toList());
+        aulaEntity.setLinksVideosExterno(linksVideosExterno);
     }
 
     @Transactional()
@@ -148,6 +161,7 @@ public class AulaService {
 
         mapper.updateEntityFromDto(entity, request);
 
+        atualizaRelacaoLinksAula(request, entity);
         atualizaRelacaoConteudosModulo(entity, request.getConteudos());
 
         AulaEntity response = repository.save(entity);
@@ -156,6 +170,21 @@ public class AulaService {
         }
 
         return mapper.toDto(response);
+    }
+
+    private void atualizaRelacaoLinksAula(AulaReqDto request, AulaEntity entity) {
+        entity.getLinksVideosExterno().clear();
+
+        if (request.getLinksVideosExterno() != null) {
+            List<AulaLinksVideosExternosEntity> linksVideosExterno = request.getLinksVideosExterno().stream()
+                    .map(linkDto -> {
+                        AulaLinksVideosExternosEntity link = aulaLinksVideosExternosMapper.toEntity(linkDto);
+                        link.setAula(entity); // Associa
+                        return link;
+                    })
+                    .collect(Collectors.toList());
+            entity.setLinksVideosExterno(linksVideosExterno);
+        }
     }
 
     private void atualizaRelacaoConteudosModulo(AulaEntity entity,
