@@ -18,7 +18,7 @@ schedule:
   curso:
     cron: ${CUSRO_CRON:0 0 0 * * *}
   inscricao:
-    cron: ${SUSPENDER_INSCRICAO_CRON:0 0 0 * * *}
+    cron: ${SUSPENDER_INSCRICAO_CRON:0 */15 * * * *}
 
 keycloak:
   integracao:
