@@ -24,10 +24,15 @@ select count(*) from (
     and ((:uf is null or c.sg_uf_orgao like :uf))
     and ((:cidade is null or c.ds_cidade like :cidade))
     and ((:idInstrutor is null or :idInstrutor in (select cc.id_conta from portal_capacitacao.rl_curso_conta cc where cc.id_curso = cur.id_curso)))
-    and ((:status is null or ic.st_andamento = :status))
+    and ((:andamento is null or ic.st_andamento = :andamento))
     and ((:trilha is null or tt.id_trilha_aprendizagem = :trilha))
     and ((:prazo is null or cr.qt_prazo_conclusao = :prazo))
     and ((:curso is null or t.id_curso = :curso))
     and ((:ano is null or extract(year from ic.dt_inscricao) = :ano))
     and ((:cargaHoraria is null or cr.qt_carga_horaria = :cargaHoraria))
+    and ((:statusTurma is null or t.st_inscricao_turma = :statusTurma))
+    and ((:turmaCompleta is null or t.qt_vagas = (
+            select count(*) from PORTAL_CAPACITACAO.TB_INSCRICAO_CURSO where id_turma = t.id_turma
+        )
+      ))
 )

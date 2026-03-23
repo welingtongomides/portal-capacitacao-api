@@ -22,10 +22,15 @@ select count(*) from (
                     left outer join portal_capacitacao.rl_trilha_aprendiz_tipologia tt
                                     on tt.id_tipologia_curso = ct.id_tipologia_curso
            where 1 = 1
-             and ((:status is null or ic.st_andamento = :status))
+             and ((:andamento is null or ic.st_andamento = :andamento))
              and ((:trilha is null or tt.id_trilha_aprendizagem = :trilha))
              and ((:prazo is null or c.qt_prazo_conclusao = :prazo))
              and ((:curso is null or c.id_curso = :curso))
+             and ((:statusTurma is null or t.st_inscricao_turma = :statusTurma))
+             and ((:turmaCompleta is null or t.qt_vagas = (
+                        select count(*) from PORTAL_CAPACITACAO.TB_INSCRICAO_CURSO where id_turma = t.id_turma
+                    )
+                 ))
              and ((:anoInscricao is null or extract(year from ic.dt_inscricao) = :anoInscricao))
              and ((:anoCancelamento is null or extract(year from ic.dt_cancelamento) = :anoCancelamento))
              and ((:anoConclusao is null or extract(year from ic.dt_conclusao) = :anoConclusao))
