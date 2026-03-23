@@ -2,10 +2,7 @@ package br.gov.rj.pcapacitacao.service;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 import br.gov.rj.pcapacitacao.model.dto.painel.InscritosRespDto;
 import org.springframework.stereotype.Service;
@@ -48,14 +45,14 @@ public class PainelService {
         // total de cursos concluídos
         parameters = inscricaoService.getParametros(filtro);
         parameters = parameters.append("anoConclusao", filtro.getAno());
-        parameters = parameters.append("status", StatusAndamentoCursoEnum.CONCLUIDO.getCodigo());
+        parameters = parameters.append("andamento", StatusAndamentoCursoEnum.CONCLUIDO.getCodigo());
         count = mapper.toInteger(inscricaoCursoRepository.findOneNative(TOTAL_INSCRITOS, parameters));
         inscricoes = new TotalInscricaoDto("concluidos", count);
         painelAdmDto.getTotalInscricao().add(inscricoes);
 
         // total de abandonos
         parameters = inscricaoService.getParametros(filtro);
-        parameters = parameters.append("status", StatusAndamentoCursoEnum.ABANDONO.getCodigo());
+        parameters = parameters.append("andamento", StatusAndamentoCursoEnum.ABANDONO.getCodigo());
         parameters = parameters.append("anoAbandono", filtro.getAno());
         count = mapper.toInteger(inscricaoCursoRepository.findOneNative(TOTAL_INSCRITOS, parameters));
         inscricoes = new TotalInscricaoDto("abandonos", count);
@@ -63,7 +60,7 @@ public class PainelService {
 
         // total de cancelados
         parameters = inscricaoService.getParametros(filtro);
-        parameters = parameters.append("status", StatusAndamentoCursoEnum.CANCELADO.getCodigo());
+        parameters = parameters.append("andamento", StatusAndamentoCursoEnum.CANCELADO.getCodigo());
         parameters = parameters.append("anoCancelamento", filtro.getAno());
         count = mapper.toInteger(inscricaoCursoRepository.findOneNative(TOTAL_INSCRITOS, parameters));
         inscricoes = new TotalInscricaoDto("cancelados", count);
