@@ -102,4 +102,10 @@ public class InscricaoController {
         return ResponseEntity.ok(inscricaoService.temCursoSuspensoPorAbandono(idConta, idCurso) );
     }
 
+    @GetMapping("/podecancelar/{idInscricaConta}")
+    public ResponseEntity<Boolean> podeCancelarInscricao(@PathVariable Long idInscricaConta ) throws NegocioException, RecursoNaoEncontradoException {
+        return ResponseEntity.ok(inscricaoService.podeCancelarInscricao(idInscricaConta)) ;
+    }
+
+    
 }

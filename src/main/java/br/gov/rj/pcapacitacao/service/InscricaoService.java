@@ -109,6 +109,7 @@ public class InscricaoService {
     public static final double PROGRESSO_SETENTA_POR_CENTO = 70.0;
 
     private final String DIAS_CANCELAMENTO_INSCRICAO = "DIAS_CANCEL_INSCRIC";
+    private final String PERCENTUAL_CANCELAMENTO_INSCRICAO = "PERC_CANCEL_INSCRIC";
     private final String DIAS_BLOQUEIO_INSCR = "DIAS_BLOQUEIO_INSCR";
     private final ModuloRepository moduloRepository;
     private final AulaRepository aulaRepository;
@@ -539,6 +540,37 @@ public class InscricaoService {
         return mapper.toDto(inscricao);
     }
 
+    public Boolean podeCancelarInscricao(Long idInscricao) throws RecursoNaoEncontradoException, NegocioException {
+        InscricaoCursoEntity inscricao = inscricaoCursoRepository.findById(idInscricao).orElseThrow(RecursoNaoEncontradoException::new);
+        ParametroRespDto paramDto = null;
+        LocalDateTime dataInicio = inscricao.getDataInicio();
+        LocalDateTime dtLimiteCancelamento = null;
+        Double diasParaCancelamento = null;
+        Double parcentualCorte = null;
+        
+        if (dataInicio == null) {
+        	return true;
+        }
+        
+        Integer prazoConclusao = inscricao.getTurma().getCurso().getPrazoConclusao();
+                
+        if(prazoConclusao <= 30) {
+        	paramDto = parametroService.obter(DIAS_CANCELAMENTO_INSCRICAO);
+        	dtLimiteCancelamento = dataInicio.plusDays(Long.valueOf(paramDto.getValor()));
+        } else {
+        	paramDto = parametroService.obter(PERCENTUAL_CANCELAMENTO_INSCRICAO);
+        	parcentualCorte = Double.valueOf(paramDto.getValor());
+        	
+        	diasParaCancelamento = Double.valueOf(prazoConclusao * (parcentualCorte/100));
+        	diasParaCancelamento = Math.floor(diasParaCancelamento);
+        	dtLimiteCancelamento = dataInicio.plusDays(diasParaCancelamento.longValue());
+        }
+        
+        LocalDateTime dtAtual = LocalDateTime.now();
+       
+        return dtAtual.isBefore(dtLimiteCancelamento);
+    }
+    
     private void disponibilizarVaga(CursoEntity curso) {
         Integer vagas = curso.getQuantidadeVagas();
         vagas++;
@@ -553,11 +585,9 @@ public class InscricaoService {
         }
 
         InscricaoCursoEntity inscricao = inscricaoCursoRepository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
-        ParametroRespDto paramDto = parametroService.obter(DIAS_CANCELAMENTO_INSCRICAO);
-        LocalDateTime dtLimiteCancelamento = inscricao.getDataInscricao().plusDays(Integer.decode(paramDto.getValor()));
         LocalDateTime dtAtual = LocalDateTime.now();
 
-        if (dtLimiteCancelamento.isBefore(dtAtual)) {
+        if (!podeCancelarInscricao(id)) {
             throw new NegocioException(MessageKeyEnum.MSG223);
         }
 
