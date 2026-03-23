@@ -25,6 +25,7 @@ public class ModuloRespDto {
     private Boolean publicado;
     private List<ModuloLinksRespDto> linksConteudo;
     private List<ModuloLinksRespDto> linksMaterialApoio;
+    private List<ModuloLinksRespDto> linksVideosExterno;
     private List<ModuloConteudoRespDto> conteudos;
     private List<AulaRespDto> aulas;
     private List<AvaliacaoRespDto> avaliacoes;

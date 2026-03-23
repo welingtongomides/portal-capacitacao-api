@@ -78,7 +78,7 @@ public class AulaEntity {
     @OneToMany(mappedBy = "aula", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<AulaConteudoEntity> conteudos;
 
-    @OneToMany(mappedBy = "modulo", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "aula", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<AulaLinksVideosExternosEntity> linksVideosExterno;
 
     @Column(name = "NR_ORDENACAO")

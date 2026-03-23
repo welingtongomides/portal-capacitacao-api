@@ -283,7 +283,7 @@ public class ModuloService {
                         return link;
                     })
                     .collect(Collectors.toList());
-            entity.setLinksVideosExterno(linksVideosExterno);
+            entity.getLinksVideosExterno().addAll(linksVideosExterno);
         }
 
         if (request.getLinksConteudo() != null) {
