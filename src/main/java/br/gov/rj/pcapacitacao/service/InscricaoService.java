@@ -136,7 +136,7 @@ public class InscricaoService {
     private final BigDecimal PECENTUAL_MINIMO_DE_APROVACAO_AVALIACAO = BigDecimal.valueOf(0.70);
 
     @SuppressWarnings("unused")
-	private String obterTextoConfirmacaoInscricao(String curso, String link) {
+    private String obterTextoConfirmacaoInscricao(String curso, String link) {
         StringBuilder sb = new StringBuilder();
 
         sb.append("Prezado(a) aluno(a),\n\n");
@@ -151,7 +151,7 @@ public class InscricaoService {
     }
 
     @SuppressWarnings("unused")
-	private String obterTextoReprovacao(String curso, String link) {
+    private String obterTextoReprovacao(String curso, String link) {
         StringBuilder sb = new StringBuilder();
 
         sb.append("Prezado(a) aluno(a),\n\n");
@@ -304,7 +304,7 @@ public class InscricaoService {
         }
     }
 
-    public BigDecimal somaNotaMaximaDeUmCurso(Long cursoId){
+    public BigDecimal somaNotaMaximaDeUmCurso(Long cursoId) {
         //Módulos do curso
         List<ModuloEntity> modulos = moduloRepository.buscarModulosPublicados(cursoId);
         List<Long> idsModulos = modulos.stream()
@@ -315,7 +315,7 @@ public class InscricaoService {
         List<AvaliacaoEntity> todasAsAvaliacoesDoCurso =
                 avaliacaoRepository.buscarAvaliacoesPublicadasPorModulos(idsModulos);
         List<QuestaoEntity> questoes = new ArrayList<>();
-        for (AvaliacaoEntity ava : todasAsAvaliacoesDoCurso){
+        for (AvaliacaoEntity ava : todasAsAvaliacoesDoCurso) {
             questoes.addAll(ava.getQuestoes());
         }
 
@@ -442,7 +442,7 @@ public class InscricaoService {
         // não permite inscrição se há suspensão
         InscricaoCursoEntity ultima = obterUltimaInscricaoSuspensa(idConta, curso.getId());
         if (ultima != null) {
-        	LocalDate novaData = ultima.getDataInscricao().toLocalDate().plusDays(curso.getPrazoConclusao() + curso.getNumDiasBloqueioInscricao() + 1);
+            LocalDate novaData = ultima.getDataInscricao().toLocalDate().plusDays(curso.getPrazoConclusao() + curso.getNumDiasBloqueioInscricao() + 1);
             throw new NegocioException(MessageKeyEnum.MSG224, DateUtils.toString(novaData, "dd/MM/yyyy"));
         }
 
@@ -461,14 +461,10 @@ public class InscricaoService {
         // verifica número de vagas
         if (!turma.getIlimitada()) {
             Integer vagas = turma.getQuantidadeVagas();
-            if (vagas == null || vagas == 0) {
+            Long qtInscritos = inscricaoCursoRepository.getQuantidadeInscritosTurma(turma.getIdTurma());
+            if (vagas.equals(qtInscritos.intValue())) {
                 throw new NegocioException(MessageKeyEnum.MSG206);
             }
-
-            // diminui o número de vagas disponíveis
-            vagas--;
-            turma.setQuantidadeVagas(vagas);
-            turma = turmaRepository.save(turma);
         }
 
         InscricaoCursoEntity inscricao = new InscricaoCursoEntity();
@@ -534,16 +530,7 @@ public class InscricaoService {
 
         inscricaoCursoRepository.save(inscricao);
 
-        disponibilizarVaga(inscricao.getTurma().getCurso());
-
         return mapper.toDto(inscricao);
-    }
-
-    private void disponibilizarVaga(CursoEntity curso) {
-        Integer vagas = curso.getQuantidadeVagas();
-        vagas++;
-        curso.setQuantidadeVagas(vagas);
-        cursoRepository.save(curso);
     }
 
     @Transactional
@@ -572,8 +559,6 @@ public class InscricaoService {
         inscricao.setCancelamentoAdm(Boolean.FALSE);
 
         inscricaoCursoRepository.save(inscricao);
-
-        disponibilizarVaga(inscricao.getTurma().getCurso());
 
         return mapper.toDto(inscricao);
     }
@@ -1090,7 +1075,7 @@ public class InscricaoService {
     }
 
     public PageableRespDto<AlunoInscricaoRespDto> pesquisarAlunosCursoConcluido(PainelFiltroDto filtro) {
-        filtro.setStatus(StatusAndamentoCursoEnum.CONCLUIDO.getCodigo());
+        filtro.setAndamento(StatusAndamentoCursoEnum.CONCLUIDO.getCodigo());
         DynamicParameters parameters = getParametros(filtro);
         Integer count = mapper.toInteger(inscricaoCursoRepository.findOneNative("alunos-concluidos-count", parameters));
         PageableRespDto<AlunoInscricaoRespDto> pageMap = PaginacaoUtils.toPageMap(parameters, count, filtro.getPageNumber(), filtro.getPageSize());
@@ -1101,6 +1086,7 @@ public class InscricaoService {
     }
 
     public PageableRespDto<AlunoInscricaoRespDto> pesquisarAlunosCursoAbandonado(PainelFiltroDto filtro) {
+        filtro.setAndamento(StatusAndamentoCursoEnum.ABANDONO.getCodigo());
         DynamicParameters parameters = getParametros(filtro);
         Integer count = mapper.toInteger(inscricaoCursoRepository.findOneNative("alunos-abandono-count", parameters));
         PageableRespDto<AlunoInscricaoRespDto> pageMap = PaginacaoUtils.toPageMap(parameters, count, filtro.getPageNumber(), filtro.getPageSize());
@@ -1112,6 +1098,7 @@ public class InscricaoService {
 
     public PageableRespDto<CancelamentoRespDto> pesquisarCancelado(PainelFiltroDto filtro) {
         DynamicParameters parameters = getParametros(filtro);
+        filtro.setAndamento(StatusAndamentoCursoEnum.CANCELADO.getCodigo());
         Integer count = mapper.toInteger(inscricaoCursoRepository.findOneNative("cancelados-count", parameters));
         PageableRespDto<CancelamentoRespDto> pageMap = PaginacaoUtils.toPageMap(parameters, count, filtro.getPageNumber(), filtro.getPageSize());
         List<CancelamentoRespDto> itens = mapper.toCanceladoItemList(inscricaoCursoRepository.findNative("cancelados-paginado", parameters));
@@ -1162,7 +1149,7 @@ public class InscricaoService {
         parameters.append("poder", filtro.getPoder());
         parameters.append("uf", filtro.getUf());
         parameters.append("tempoRealizacao", filtro.getTempoRealizacao());
-        parameters.append("status", filtro.getStatus());
+        parameters.append("andamento", filtro.getAndamento());
         parameters.appendLike("nomeUsuario", filtro.getNomeUsuario() == null ? null : filtro.getNomeUsuario().toUpperCase());
         parameters.append("cpf", filtro.getCpf());
         parameters.append("email", filtro.getEmail());
@@ -1178,15 +1165,26 @@ public class InscricaoService {
         parameters.append("idInstrutor", filtro.getIdInstrutor());
         parameters.append("cargaHoraria", filtro.getCargaHoraria());
 
+        if (filtro.getStatusTurma() != null) {
+            List<Integer> status = new ArrayList<>(
+                    Arrays.asList(0, 1, 2)
+            );
+            if (status.contains(filtro.getStatusTurma())) {
+                parameters.append("statusTurma", filtro.getStatusTurma());
+            } else {
+                parameters.append("turmaCompleta", 1);
+            }
+        }
+
         return parameters;
     }
 
     public Boolean temCursoSuspensoPorAbandono(Long idConta, Long idCurso) throws NegocioException {
-    	 InscricaoCursoEntity inscricaoCursoEntity = obterUltimaInscricaoSuspensa(idConta, idCurso);
-         return (inscricaoCursoEntity != null);
+        InscricaoCursoEntity inscricaoCursoEntity = obterUltimaInscricaoSuspensa(idConta, idCurso);
+        return (inscricaoCursoEntity != null);
     }
 
     private InscricaoCursoEntity obterUltimaInscricaoSuspensa(Long idConta, Long idCurso) {
-    	return inscricaoCursoRepository.temCursoSuspensoPorAbandono(idConta, idCurso);
+        return inscricaoCursoRepository.temCursoSuspensoPorAbandono(idConta, idCurso);
     }
 }

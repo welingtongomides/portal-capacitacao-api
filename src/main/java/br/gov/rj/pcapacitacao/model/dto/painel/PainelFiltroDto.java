@@ -25,7 +25,6 @@ public class PainelFiltroDto {
     private Integer poder;
     private String uf;
     private Integer tempoRealizacao;
-    private Integer status;
     private String nomeUsuario;
     private String cpf;
     private String email;
@@ -42,5 +41,6 @@ public class PainelFiltroDto {
     private Integer pageNumber;
     private Integer pageSize;
     private Integer ano;
-
+    private Integer andamento;
+    private Integer statusTurma;
 }

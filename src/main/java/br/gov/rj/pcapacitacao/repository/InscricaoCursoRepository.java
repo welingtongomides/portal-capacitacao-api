@@ -160,5 +160,7 @@ public interface InscricaoCursoRepository extends JpaRepository<InscricaoCursoEn
             """)
     InscricaoCursoEntity temCursoSuspensoPorAbandono(@Param(value = "idConta") Long idConta, 
     		                                         @Param(value = "idCurso") Long idCurso);
-    
+
+    @Query(value = "select count(*) from portal_capacitacao.tb_inscricao_curso where id_turma = ?1 and st_andamento in (0,1,2,3)", nativeQuery = true)
+    Long getQuantidadeInscritosTurma(Long idTurma);
 }
