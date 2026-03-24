@@ -30,7 +30,7 @@ from (select t.*, rownum rw
               and ((:curso is null or t.id_curso = :curso))
               and ((:ano is null or extract(year from ic.dt_cancelamento) = :ano))
               and ((:cargaHoraria is null or cr.qt_carga_horaria = :cargaHoraria))
-            order by c.nm_usuario
+            order by c.nm_usuario, ic.dt_inscricao
       ) t
 )
 where rw >= :rowStart and rw <= :rowEnd

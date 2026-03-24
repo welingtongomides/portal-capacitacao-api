@@ -37,6 +37,6 @@ from (select t.*, rownum rw
                         select count(*) from PORTAL_CAPACITACAO.TB_INSCRICAO_CURSO where id_turma = t.id_turma
                     )
                 ))
-            order by c.nm_usuario) t
+            order by c.nm_usuario, ic.dt_inscricao) t
       )
 where rw >= :rowStart and rw <= :rowEnd

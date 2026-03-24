@@ -18,6 +18,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import br.gov.rj.pcapacitacao.service.utils.StringUtil;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -1069,6 +1070,11 @@ public class InscricaoService {
         Integer count = mapper.toInteger(inscricaoCursoRepository.findOneNative("alunos-inscritos-count", parameters));
         PageableRespDto<AlunoInscricaoRespDto> pageMap = PaginacaoUtils.toPageMap(parameters, count, filtro.getPageNumber(), filtro.getPageSize());
         List<AlunoInscricaoRespDto> itens = mapper.toAlunoInscricaoItemList(inscricaoCursoRepository.findNative("alunos-inscritos-paginado", parameters));
+
+        for (AlunoInscricaoRespDto item : itens) {
+            item.setCpf(StringUtil.mascararCpf(item.getCpf()));
+        }
+
         pageMap.setContent(itens);
 
         return pageMap;
@@ -1080,6 +1086,11 @@ public class InscricaoService {
         Integer count = mapper.toInteger(inscricaoCursoRepository.findOneNative("alunos-concluidos-count", parameters));
         PageableRespDto<AlunoInscricaoRespDto> pageMap = PaginacaoUtils.toPageMap(parameters, count, filtro.getPageNumber(), filtro.getPageSize());
         List<AlunoInscricaoRespDto> itens = mapper.toAlunoCursoConcluidoItemList(inscricaoCursoRepository.findNative("alunos-concluidos-paginado", parameters));
+
+        for (AlunoInscricaoRespDto item : itens) {
+            item.setCpf(StringUtil.mascararCpf(item.getCpf()));
+        }
+
         pageMap.setContent(itens);
 
         return pageMap;
@@ -1091,6 +1102,9 @@ public class InscricaoService {
         Integer count = mapper.toInteger(inscricaoCursoRepository.findOneNative("alunos-abandono-count", parameters));
         PageableRespDto<AlunoInscricaoRespDto> pageMap = PaginacaoUtils.toPageMap(parameters, count, filtro.getPageNumber(), filtro.getPageSize());
         List<AlunoInscricaoRespDto> itens = mapper.toAlunoCursoAbandonadoItemList(inscricaoCursoRepository.findNative("alunos-abandono-paginado", parameters));
+        for (AlunoInscricaoRespDto item : itens) {
+            item.setCpf(StringUtil.mascararCpf(item.getCpf()));
+        }
         pageMap.setContent(itens);
 
         return pageMap;
@@ -1104,7 +1118,12 @@ public class InscricaoService {
         List<CancelamentoRespDto> itens = mapper.toCanceladoItemList(inscricaoCursoRepository.findNative("cancelados-paginado", parameters));
 
         for (CancelamentoRespDto dto : itens) {
+            dto.setCpf(StringUtil.mascararCpf(dto.getCpf()));
             dto.setDescricaoCancelamento(MotivoCancelamentoEnum.forValue(dto.getMotivoCancelamento()).getDescricao());
+        }
+
+        for (CancelamentoRespDto item : itens) {
+            item.setCpf(StringUtil.mascararCpf(item.getCpf()));
         }
 
         pageMap.setContent(itens);
