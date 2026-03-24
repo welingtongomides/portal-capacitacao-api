@@ -17,7 +17,7 @@ import br.gov.rj.pcapacitacao.model.entity.ModuloEntity;
 @Repository
 public interface AvaliacaoRepository extends JpaRepository<AvaliacaoEntity, Long>, DynamicQueryRepository, DynamicNativeQueryRepository {
 
-    Optional<AvaliacaoEntity> findFirstByNomeIgnoreCase(String nome);
+    Optional<AvaliacaoEntity> findFirstByNomeIgnoreCaseAndModuloId(String nome, Long moduloId);
 
     Page<AvaliacaoEntity> findAllByModuloIdOrderByOrdenacaoAsc(Long idModulo, Pageable pageable);
 
@@ -27,4 +27,12 @@ public interface AvaliacaoRepository extends JpaRepository<AvaliacaoEntity, Long
 
     @Query(value = "SELECT max(t.ordenacao) FROM AvaliacaoEntity t")
     Optional<Integer> maxOrdem();
+
+    @Query("""
+            select av
+            from AvaliacaoEntity av
+            where av.modulo.id in :idsModulos and av.publicado = true
+            order by av.ordenacao asc
+            """)
+    List<AvaliacaoEntity> buscarAvaliacoesPublicadasPorModulos(List<Long> idsModulos);
 }

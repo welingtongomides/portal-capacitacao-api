@@ -4,6 +4,7 @@ import java.sql.Types;
 import java.util.List;
 
 import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.envers.Audited;
 
 import br.gov.rj.pcapacitacao.model.converter.SimNaoBooleanConverter;
 import jakarta.persistence.CascadeType;
@@ -28,6 +29,7 @@ import lombok.NoArgsConstructor;
 
 @Entity
 @Table(name = "TB_MODULO", schema = "PORTAL_CAPACITACAO")
+@Audited
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -44,7 +46,7 @@ public class ModuloEntity {
     @JoinColumn(
             name = "ID_CURSO",
             nullable = false,
-            foreignKey = @ForeignKey(name = "FK_TBCURSO_TBMODULO") 
+            foreignKey = @ForeignKey(name = "FK_TBCURSO_TBMODULO")
     )
     private CursoEntity curso;
 
@@ -79,5 +81,5 @@ public class ModuloEntity {
 
     @OneToMany(mappedBy = "modulo", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ModuloConteudoEntity> conteudos;
-    
+
 }

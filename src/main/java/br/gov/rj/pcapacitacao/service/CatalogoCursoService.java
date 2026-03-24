@@ -3,6 +3,7 @@ package br.gov.rj.pcapacitacao.service;
 import java.util.List;
 
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import br.com.devsuite.spring.dynamicquery.parameters.DynamicParameters;
@@ -43,14 +44,18 @@ public class CatalogoCursoService {
         
     }
 	
+	@Cacheable(cacheNames = "lista-carga-horaria")
 	public List<Integer> listaCargaHoraria(){
 		return cursoRepository.listaCargaHoraria();
 	}
 	
-	public List<TrilhaAprendizagemDto> listaTrilhaAprendizagem() {
-		return trilhaAprendizagemRepository.listarTrilhaAprendizagem();
+	@Cacheable(cacheNames = "lista-trilhas-publicadas")
+	public List<TrilhaAprendizagemDto> listaTrilhasPublicadas() {
+		return trilhaAprendizagemRepository.listarTrilhaAprendizagem(Boolean.TRUE);
 	}
 	
+	
+	@Cacheable(cacheNames = "cursos", key = "#filtro")
 	public PageableRespDto<CursoCatalogoDto> pesquisar(CursoCatalogoFiltroDto filtro) {
 
         DynamicParameters parameters = DynamicParameters.get();
@@ -67,6 +72,13 @@ public class CatalogoCursoService {
         parameters.append("trilha", filtro.getTrilha());
         parameters.append("tipoInscricao", filtro.getTipoInscricao());
         parameters.append("cargaHoraria", filtro.getCargaHoraria());
+        if(filtro.getIdConta() != null && filtro.getIdConta() > 0) {
+        	parameters.append("idConta", filtro.getIdConta());
+        }
+        else {
+        	parameters.append("idConta", 0);
+        }
+        	
 
         Integer count = cursoMapper.toInteger(cursoRepository.findOneNative("cursos-pesquisa-paginado-count", parameters));
 

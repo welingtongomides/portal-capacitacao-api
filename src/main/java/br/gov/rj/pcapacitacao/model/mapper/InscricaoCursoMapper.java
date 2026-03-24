@@ -8,14 +8,16 @@ import org.mapstruct.Mapping;
 import org.mapstruct.Named;
 import org.mapstruct.ReportingPolicy;
 
+import br.gov.rj.pcapacitacao.model.dto.inscricao.CancelamentoRespDto;
 import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricaoCursoRespDto;
 import br.gov.rj.pcapacitacao.model.dto.inscricao.InscricaoItemListRespDto;
 import br.gov.rj.pcapacitacao.model.dto.inscricao.ItemProgressoDto;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.progresso.AlunoInscricaoRespDto;
 import br.gov.rj.pcapacitacao.model.entity.InscricaoCursoEntity;
+import br.gov.rj.pcapacitacao.model.enums.StatusAndamentoCursoEnum;
 
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface InscricaoCursoMapper extends BaseGenericObjectMapper {
-
     @IterableMapping(qualifiedByName = "toMapItemList")
     List<InscricaoItemListRespDto> toMapItemList(List<Object> list);
 
@@ -38,11 +40,16 @@ public interface InscricaoCursoMapper extends BaseGenericObjectMapper {
     @Mapping(target = "cpf", expression = "java(toString(value, 15))")
     @Mapping(target = "dataInicioTurma", expression = "java(toLocalDate(value, 16))")
     @Mapping(target = "dataFimTurma", expression = "java(toLocalDate(value, 17))")
+    @Mapping(target = "progresso", expression = "java(toInteger(value, 18))")
+    @Mapping(target = "avaliacao", expression = "java(toBigDecimal(value, 19))")
+    @Mapping(target = "favoritado", expression = "java(toBooleanFromSimNao(value, 20))")
+    @Mapping(target = "dataInscricao", expression = "java(toLocalDate(value, 21))")
+
     InscricaoItemListRespDto toMapItemList(Object value);
 
     @Mapping(target = "turma.nomeCurso", source = "turma.curso.tituloCurso")
+    @Mapping(target = "turma.idCurso", source = "turma.curso.id")
     InscricaoCursoRespDto toDto(InscricaoCursoEntity entity);
-
 
     @IterableMapping(qualifiedByName = "toMapProgressoItemList")
     List<ItemProgressoDto> toMapProgressoItemList(List<Object> list);
@@ -54,4 +61,60 @@ public interface InscricaoCursoMapper extends BaseGenericObjectMapper {
     @Mapping(target = "qtAulaRealizada", expression = "java(toInteger(value, 3))")
     ItemProgressoDto toMapProgressoItemList(Object value);
 
+    //painel inscrições canceladas
+    @IterableMapping(qualifiedByName = "toCanceladoItemList")
+    List<CancelamentoRespDto> toCanceladoItemList(List<Object> list);
+
+    @Named("toCanceladoItemList")
+    @Mapping(target = "id", expression = "java(toLong(value, 0))")
+    @Mapping(target = "tituloCurso", expression = "java(toString(value, 1))")
+    @Mapping(target = "nome", expression = "java(toString(value, 2))")
+    @Mapping(target = "cpf", expression = "java(toString(value, 3))")
+    @Mapping(target = "motivoCancelamento", expression = "java(toInteger(value, 4))")
+    @Mapping(target = "dataCancelamento", expression = "java(toLocalDate(value, 5))")
+    CancelamentoRespDto toCanceladoItemList(Object value);
+
+    // alunos inscritos
+    @IterableMapping(qualifiedByName = "toAlunoInscricaoItemList")
+    List<AlunoInscricaoRespDto> toAlunoInscricaoItemList(List<Object[]> list);
+
+    @Named("toAlunoInscricaoItemList")
+    @Mapping(target = "idInscricaoCurso", expression = "java(toLong(value, 0))")
+    @Mapping(target = "nomeCurso", expression = "java(toString(value, 1))")
+    @Mapping(target = "nomeAluno", expression = "java(toString(value, 2))")
+    @Mapping(target = "cpf", expression = "java(toString(value, 3))")
+    @Mapping(target = "dtInscricao", expression = "java(toLocalDate(value, 4))")
+    @Mapping(target = "status", expression = "java(mapStatusAndamentoCursoEnum(value, 5))")
+    @Mapping(target = "progresso", expression = "java(toInteger(value, 6))")
+    AlunoInscricaoRespDto toAlunoInscricaoItemList(Object value);
+
+    // alunos com curso abandonado
+    @IterableMapping(qualifiedByName = "toAlunoCursoAbandonadoItemList")
+    List<AlunoInscricaoRespDto> toAlunoCursoAbandonadoItemList(List<Object[]> list);
+
+    @Named("toAlunoCursoAbandonadoItemList")
+    @Mapping(target = "idInscricaoCurso", expression = "java(toLong(value, 0))")
+    @Mapping(target = "nomeCurso", expression = "java(toString(value, 1))")
+    @Mapping(target = "nomeAluno", expression = "java(toString(value, 2))")
+    @Mapping(target = "cpf", expression = "java(toString(value, 3))")
+    AlunoInscricaoRespDto toAlunoCursoAbandonadoItemList(Object value);
+
+    // alunos com curso concluído
+    @IterableMapping(qualifiedByName = "toAlunoCursoConcluidoItemList")
+    List<AlunoInscricaoRespDto> toAlunoCursoConcluidoItemList(List<Object[]> list);
+
+    @Named("toAlunoCursoConcluidoItemList")
+    @Mapping(target = "idInscricaoCurso", expression = "java(toLong(value, 0))")
+    @Mapping(target = "nomeCurso", expression = "java(toString(value, 1))")
+    @Mapping(target = "nomeAluno", expression = "java(toString(value, 2))")
+    @Mapping(target = "cpf", expression = "java(toString(value, 3))")
+    @Mapping(target = "dtConclusao", expression = "java(toLocalDate(value, 4))")
+    @Mapping(target = "valorNota", expression = "java(toBigDecimal(value, 5))")
+    AlunoInscricaoRespDto toAlunoCursoConcluidoItemList(Object value);
+
+    @Named("mapStatusAndamentoCursoEnum")
+    default StatusAndamentoCursoEnum mapStatusAndamentoCursoEnum(Object codigo, Integer pos) {
+        final Object obj = toObject(codigo, pos);
+        return StatusAndamentoCursoEnum.forValue((Integer) obj);
+    }
 }

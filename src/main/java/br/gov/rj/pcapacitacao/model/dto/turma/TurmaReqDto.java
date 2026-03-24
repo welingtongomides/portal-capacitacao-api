@@ -19,7 +19,6 @@ public class TurmaReqDto {
     private Long id;
     @NotNull
     private Long idCurso;
-    @NotNull
     private LocalDate dataInicioTurma;
     private LocalDate dataFimTurma;
     @NotBlank
@@ -27,5 +26,9 @@ public class TurmaReqDto {
     @NotNull
     private Boolean indeterminado;
     @NotNull
+    private Boolean ilimitada;
+    @NotNull
     private StatusTurmaEnum statusInscricaoTurma;
+    private Integer quantidadeVagas;
+
 }

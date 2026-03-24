@@ -20,5 +20,4 @@ public abstract class ArquivoMapper implements BaseGenericObjectMapper {
 	@Named("toMapArquivoRespDto")
 	public abstract ArquivoRespDto toMapArquivoRespDto(ArquivoEntity entity);
 
-
 }

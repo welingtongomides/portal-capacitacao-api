@@ -13,7 +13,6 @@ import br.gov.rj.pcapacitacao.model.entity.AulaEntity;
 
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface AulaMapper extends BaseGenericObjectMapper {
-
     @Mapping(target = "conteudos", ignore = true)
     void updateEntityFromDto(@MappingTarget AulaEntity entity, AulaReqDto dto);
 

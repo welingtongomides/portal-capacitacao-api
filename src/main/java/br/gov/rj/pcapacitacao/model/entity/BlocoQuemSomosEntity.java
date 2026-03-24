@@ -3,6 +3,8 @@ package br.gov.rj.pcapacitacao.model.entity;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.hibernate.envers.Audited;
+
 import br.gov.rj.pcapacitacao.model.converter.SimNaoBooleanConverter;
 import br.gov.rj.pcapacitacao.model.converter.TipoConteudoEnumConverter;
 import br.gov.rj.pcapacitacao.model.enums.TipoConteudoEnum;
@@ -27,6 +29,7 @@ import lombok.Setter;
 
 @Entity
 @Table(name = "TB_QUEMSOMOS_BLOCO", schema = "PORTAL_CAPACITACAO")
+@Audited
 @AllArgsConstructor
 @NoArgsConstructor
 @Getter

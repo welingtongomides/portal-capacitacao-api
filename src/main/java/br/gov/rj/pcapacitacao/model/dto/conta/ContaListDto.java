@@ -28,5 +28,7 @@ public class ContaListDto implements Serializable {
 	private Boolean habilitado;
 
 	private LocalDate dataCadastro;
+	
+	private Boolean podeHabilitar;
 
 }

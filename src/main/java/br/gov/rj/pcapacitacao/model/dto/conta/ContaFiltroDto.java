@@ -3,7 +3,6 @@ package br.gov.rj.pcapacitacao.model.dto.conta;
 import java.io.Serializable;
 import java.time.LocalDate;
 
-import br.gov.rj.pcapacitacao.model.enums.TipoStatusPerfilEnum;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -27,6 +26,7 @@ public class ContaFiltroDto implements Serializable {
 	
 	private String cpf;
 	private String nomeUsuario;
+	private String emailUsuario;
 	private Boolean habilitado;
 	
 	private LocalDate dataInicio;

@@ -16,10 +16,20 @@ import br.gov.rj.pcapacitacao.model.entity.ModuloEntity;
 @Repository
 public interface ModuloRepository extends JpaRepository<ModuloEntity, Long>, DynamicQueryRepository, DynamicNativeQueryRepository {
     Page<ModuloEntity> findAllByCursoIdOrderByOrdenacaoAsc(Long cursoId, Pageable pageable);
+
     List<ModuloEntity> findAllByCursoIdOrderByOrdenacaoAsc(Long cursoId);
 
     void deleteAllByCursoId(Long cursoId);
 
     @Query(value = "SELECT max(t.ordenacao) FROM ModuloEntity t")
     Optional<Integer> maxOrdem();
+
+    @Query("""
+            select m
+            from ModuloEntity m
+            where m.curso.id = :cursoId and m.publicado = true
+            order by m.ordenacao asc
+            """)
+    List<ModuloEntity> buscarModulosPublicados(Long cursoId);
+
 }

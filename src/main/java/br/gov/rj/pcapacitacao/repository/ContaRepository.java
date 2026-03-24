@@ -24,8 +24,19 @@ public interface ContaRepository extends JpaRepository<ContaEntity, Long>, Dynam
 	Boolean emailJaCadastradado(@Param(value = "emailUsuario") String emailUsuario);
 	
 	Optional<ContaEntity> findByCpf(@Param(value = "cpf") String cpf);
-	
-	@Query("select c from ContaEntity c where c.nomeUsuario like %:nomeUsuario%")
-	List<ContaEntity> consultarContaPorNomeUsuario(@Param(value = "nomeUsuario") String nomeUsuario); 
+
+	@Query("""
+			  select c
+			  from ContaEntity c
+			  where upper(c.nomeUsuario) like concat('%', upper(:nomeUsuario), '%')
+			""")
+	List<ContaEntity> consultarContaPorNomeUsuario(@Param(value = "nomeUsuario") String nomeUsuario);
+
+	@Query( " SELECT c FROM ContaEntity c " +
+			" INNER JOIN  ContaPerfilEntity tcp " +
+			" ON tcp.conta.id = c.id " +
+			" WHERE tcp.idKeyCloak IN (:idPerfisKeyCloak)" +
+			" ")
+	List<ContaEntity> findContasComPerfisKeycloak(@Param(value = "idPerfisKeyCloak") List<String> idPerfisKeyCloak);
 
 }

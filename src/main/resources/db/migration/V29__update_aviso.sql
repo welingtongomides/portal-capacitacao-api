@@ -1,1 +1,0 @@
-alter table portal_capacitacao.tb_aviso add dt_publicacao  DATE;

@@ -1,14 +1,32 @@
 server:
   port: ${SERVER_PORT:8080}
   servlet:
-    context-path: ${APP_BASE_CONTEXT}
+    context-path: ${APP_BASE_CONTEXT:/portal-capacitacao-api}
+
+web:
+  app-url: ${WEB_APP_URL:http://172.16.1.71:4200}
+  app-context: ${WEB_APP_CONTEXT:/portalcapacitacao}
+
+cache:
+  expirarApos: ${CACHE_DURACAO_EM_MINUTOS:1}
+
+schedule:
+  turma:
+    cron: ${TURMA_CRON:0 */15 * * * *}
+  arquivo:
+    cron: ${LIMPAR_ARQUIVO_TEMP_CRON:0 0 0 * * *}
+  curso:
+    cron: ${CUSRO_CRON:0 0 0 * * *}
+  inscricao:
+    cron: ${SUSPENDER_INSCRICAO_CRON:0 */15 * * * *}
 
 keycloak:
   integracao:
-    host: http://deli.tarea.lan:8080
-    realm: pcapacitacao-realm
-    username: pcapacitacao-adm-user
+    host: http://deli.tarea.lan:8081/auth
+    realm: portal-capacitacao-realm
+    username: portal-capacitacao-adm-user
     password: kaaLX03a1vGX2YM97JhxBbLU6BhjRkw2
+
 
 spring:
   application:
@@ -16,10 +34,11 @@ spring:
 
     timezone: 'America/Sao_Paulo'
   datasource:
-    url: ${DATASOURCE_URL}
-    username: ${DATASOURCE_USERNAME}
-    password: ${DATASOURCE_PASSWORD}
+    url: ${DATASOURCE_URL:jdbc:oracle:thin:@//172.16.1.10:1521/silep.tarea.lan}
+    username: ${DATASOURCE_USERNAME:portal_capacitacao}
+    password: ${DATASOURCE_PASSWORD:PortRd5tytOR71D4}
     hikari:
+      connection-init-sql: BEGIN EXECUTE IMMEDIATE 'ALTER SESSION SET NLS_COMP = LINGUISTIC'; EXECUTE IMMEDIATE 'ALTER SESSION SET NLS_SORT = GENERIC_BASELETTER'; END;
       transaction-isolation: TRANSACTION_READ_COMMITTED
       minimum-idle: 1
       maximum-pool-size: 10
@@ -76,3 +95,7 @@ logging:
     br.gov.rj.capacitacao: DEBUG
     org.hibernate.sql: DEBUG
     org.hibernate.type.descriptor.sql: DEBUG
+
+sonar:
+  java:
+    source: 17

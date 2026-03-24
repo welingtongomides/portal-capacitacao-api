@@ -1,9 +1,11 @@
 package br.gov.rj.pcapacitacao.repository;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -16,9 +18,12 @@ import br.gov.rj.pcapacitacao.model.enums.StatusAndamentoCursoEnum;
 @Repository
 public interface InscricaoCursoRepository extends JpaRepository<InscricaoCursoEntity, Long>, DynamicQueryRepository, DynamicNativeQueryRepository {
 
-    @Query("select ic from InscricaoCursoEntity ic\n" +
-            " inner join TurmaEntity t on t.idTurma = ic.turma.idTurma\n" +
-            " where ic.conta.id = ?1 and t.idTurma = ?2 and ic.statusInscricao in (0, 1) and ic.statusAndamento not in (3, 4)")
+    @Query(value = """
+        select ic.*
+        from PORTAL_CAPACITACAO.TB_INSCRICAO_CURSO ic
+        inner join PORTAL_CAPACITACAO.TB_TURMA t on t.ID_TURMA = ic.ID_TURMA and t.ID_TURMA = ?2
+        where ic.ID_CONTA = ?1 and ic.ST_INSCRICAO in (0,1,2) and ic.ST_ANDAMENTO not in (3,4,5)
+    """, nativeQuery = true)
     List<InscricaoCursoEntity> obterInscricoesByContaCurso(Long idConta, Long idTurma);
     
     long countByStatusAndamento(StatusAndamentoCursoEnum statusAndamento);
@@ -26,7 +31,6 @@ public interface InscricaoCursoRepository extends JpaRepository<InscricaoCursoEn
     @Query("select count(ic) from InscricaoCursoEntity ic\n"
     		+ " where ic.dtCancelamento is null\n")
     long totalInscricoes();
-    
     
 
     @Query("select ic from InscricaoCursoEntity ic\n" +
@@ -42,4 +46,121 @@ public interface InscricaoCursoRepository extends JpaRepository<InscricaoCursoEn
     @Query(value = "select count(*) from PORTAL_CAPACITACAO.TB_INSCRICAO_CURSO where id_turma in(?1)",  nativeQuery = true)
     long obterQuantidadeInscricoesCurso(List<Long> turmasId);
 
+    @Query("select ic from InscricaoCursoEntity ic where ic.numeroControle = ?1")
+    InscricaoCursoEntity findByNuControle(String nuControle);
+
+
+    //---------- METRICAS ALUNO ----------
+    @Query(value = "SELECT count(*) FROM PORTAL_CAPACITACAO.TB_INSCRICAO_CURSO WHERE ID_CONTA  = ?1",  nativeQuery = true)
+    Long qtdInscricoesRealizadas_metricaAluno(Long idConta);
+
+    @Query(value = "SELECT count(*) FROM PORTAL_CAPACITACAO.TB_INSCRICAO_CURSO WHERE ST_ANDAMENTO = ?1 AND ID_CONTA  = ?2",  nativeQuery = true)
+    Long qtdCursosEmAndamento_metricaAluno(Integer idStAndamento, Long idConta);
+
+    @Query(value = "SELECT count(*) FROM PORTAL_CAPACITACAO.TB_INSCRICAO_CURSO WHERE ST_ANDAMENTO = ?1 AND ID_CONTA  = ?2",  nativeQuery = true)
+    Long qtdCursosConcluidos_metricaAluno(Integer idStAndamento, Long idConta);
+
+    @Query(value = "" +
+            "   SELECT sum(curso.QT_CARGA_HORARIA)                                                                      " +
+            "           FROM        PORTAL_CAPACITACAO.TB_INSCRICAO_CURSO   ic                                          " +
+            "           INNER JOIN  PORTAL_CAPACITACAO.TB_TURMA             turma ON turma.ID_TURMA  = ic.ID_TURMA      " +
+            "           INNER JOIN  PORTAL_CAPACITACAO.TB_CURSO             curso ON curso.ID_CURSO  = turma.ID_CURSO   " +
+            "   WHERE   1=1                                                                                             " +
+            "           AND         ic.ST_INSCRICAO = ?1                                                                " +
+            "           AND         ic.ST_ANDAMENTO = ?2                                                                " +
+            "           AND         ic.ID_CONTA     = ?3                                                                ",
+            nativeQuery = true)
+    Long qtdCargaHorariaRealizada_metricaAluno(Integer idStInscricao, Integer idStAndamento, Long idConta);
+    //----------------------------------------
+
+
+
+    //----------  METRICAS INSTRUTOR ----------
+    @Query(value = "SELECT count(*) from (SELECT id_conta FROM PORTAL_CAPACITACAO.TB_INSCRICAO_CURSO GROUP BY id_conta)",  nativeQuery = true)
+    Long qtdAlunosAtivos_metricaInstrutor();
+
+    @Query(value = "SELECT count(*) FROM PORTAL_CAPACITACAO.TB_INSCRICAO_CURSO WHERE ST_ANDAMENTO = ?1",  nativeQuery = true)
+    Long qtdCursosEmAndamento_metricaInstrutor(Integer idStAndamento);
+
+    @Query(value = "SELECT count(*) FROM PORTAL_CAPACITACAO.TB_INSCRICAO_CURSO WHERE ST_ANDAMENTO = ?1",  nativeQuery = true)
+    Long qtdCursosConcluidos_metricaInstrutor(Integer idStAndamento);
+
+    @Query(value = "" +
+            "   SELECT sum(curso.QT_CARGA_HORARIA)                                                                      " +
+            "           FROM        PORTAL_CAPACITACAO.TB_INSCRICAO_CURSO   ic                                          " +
+            "           INNER JOIN  PORTAL_CAPACITACAO.TB_TURMA             turma ON turma.ID_TURMA  = ic.ID_TURMA      " +
+            "           INNER JOIN  PORTAL_CAPACITACAO.TB_CURSO             curso ON curso.ID_CURSO  = turma.ID_CURSO   " +
+            "   WHERE   1=1                                                                                             " +
+            "           AND         ic.ST_INSCRICAO = ?1                                                                " +
+            "           AND         ic.ST_ANDAMENTO = ?2                                                                ",
+            nativeQuery = true)
+    Long qtdCargaHorariaRealizada_metricaInstrutor(Integer idStInscricao, Integer idStAndamento);
+    //----------------------------------------
+
+
+
+    // ---------- METRICAS ADM ----------
+    @Query(value = "SELECT count(*) FROM PORTAL_CAPACITACAO.tb_conta",  nativeQuery = true)
+    Long qtdUsuariosCadastrados_metricasAdm();
+
+    @Query(value = "SELECT count(*) from(SELECT id_conta FROM PORTAL_CAPACITACAO.TB_INSCRICAO_CURSO GROUP BY id_conta)",  nativeQuery = true)
+    Long qtdAlunosAtivos_metricasAdm();
+
+    @Query(value = "SELECT count(*) FROM PORTAL_CAPACITACAO.TB_CURSO WHERE FL_PUBLICADO = 'S'",  nativeQuery = true)
+    Long qtdCursosCriados_metricasAdm();
+
+    //TODO: ainda não temos a tabela que guarda os certificados para fazer a consulta
+    @Query(value = "SELECT 0 FROM dual",  nativeQuery = true)
+    Long qtdCertificadosEmitidos_metricasAdm();
+    //----------------------------------------
+
+
+    @Query(value = "select min(dt_inscricao) from portal_capacitacao.TB_INSCRICAO_CURSO", nativeQuery = true)
+    LocalDate obterMenorDataInscricao();
+    
+    @Modifying
+    @Query(nativeQuery = true, value = """
+			update PORTAL_CAPACITACAO.TB_INSCRICAO_CURSO set ST_ANDAMENTO = 5
+			where id_inscricao_curso in (
+			    select ic.id_inscricao_curso
+			    from PORTAL_CAPACITACAO.TB_INSCRICAO_CURSO ic
+			             inner join PORTAL_CAPACITACAO.TB_TURMA t on t.id_turma = ic.id_turma
+			             inner join PORTAL_CAPACITACAO.TB_CURSO c on c.id_curso = t.id_curso
+			    where ic.ST_ANDAMENTO in (0,1,2)
+				  and c.fl_suspencao_abandono = 'S'
+			      and ic.DT_INSCRICAO + c.QT_PRAZO_CONCLUSAO < sysdate)
+            """)
+    void suspenderIncricaoCursoAbandonado();
+    
+    @Query( nativeQuery = true, value = """
+				select  ic.ID_INSCRICAO_CURSO, 
+		                ic.ID_CONTA, 
+		                ic.ID_CONTA_ADM, 
+		                ic.DT_INSCRICAO, 
+		                ic.DT_ATUALIZACAO, 
+		                ic.DT_CANCELAMENTO, 
+		                ic.ID_TURMA, 
+		                ic.ST_INSCRICAO, 
+		                ic.ST_ANDAMENTO, 
+		                ic.ID_ULTIMO_ANDAMENTO, 
+		                ic.DT_INICIO, 
+		                ic.DT_CONCLUSAO, 
+		                ic.ST_MOTIVO_CANCELAMENTO, 
+		                ic.NU_INSCRICAO, 
+		                ic.NR_CONTROLE, 
+		                ic.ST_CANCELAMENTO_ADM, 
+		                ic.VL_NOTA_FINAL 
+				     from PORTAL_CAPACITACAO.TB_INSCRICAO_CURSO ic
+				     inner join PORTAL_CAPACITACAO.TB_TURMA t on t.ID_turma = ic.id_turma
+				     inner join PORTAL_CAPACITACAO.TB_CURSO c on c.ID_CURSO = t.ID_CURSO
+				where ic.ST_ANDAMENTO = 5
+				  and ic.id_conta = :idConta
+				  and t.id_curso = :idCurso
+				  and ic.DT_INSCRICAO + c.QT_PRAZO_CONCLUSAO + c.NR_DIAS_BLOQUEIO_INSCR >= SYSDATE
+            """)
+    InscricaoCursoEntity temCursoSuspensoPorAbandono(@Param(value = "idConta") Long idConta, 
+    		                                         @Param(value = "idCurso") Long idCurso);
+
+    @Query(value = "select count(*) from portal_capacitacao.tb_inscricao_curso where id_turma = ?1 and st_andamento in (0,1,2,3)", nativeQuery = true)
+    Long getQuantidadeInscritosTurma(Long idTurma);
 }

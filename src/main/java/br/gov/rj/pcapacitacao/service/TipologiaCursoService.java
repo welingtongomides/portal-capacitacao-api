@@ -1,9 +1,11 @@
 package br.gov.rj.pcapacitacao.service;
 
-import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -18,9 +20,11 @@ import br.gov.rj.pcapacitacao.model.dto.tipologia.TipologiaFiltroDto;
 import br.gov.rj.pcapacitacao.model.dto.tipologia.TipologiaItemListRespDto;
 import br.gov.rj.pcapacitacao.model.dto.tipologia.TipologiaReqDto;
 import br.gov.rj.pcapacitacao.model.dto.tipologia.TipologiaRespDto;
+import br.gov.rj.pcapacitacao.model.entity.CursoTipologiaEntity;
 import br.gov.rj.pcapacitacao.model.entity.TipologiaTrilhaEntity;
 import br.gov.rj.pcapacitacao.model.mapper.TipologiaCursoMapper;
 import br.gov.rj.pcapacitacao.repository.CursoRepository;
+import br.gov.rj.pcapacitacao.repository.CursoTipologiaRepository;
 import br.gov.rj.pcapacitacao.repository.TipologiaTrilhaRepository;
 import br.gov.rj.pcapacitacao.repository.TrilhaAprendizagemRepository;
 import br.gov.rj.pcapacitacao.service.utils.PaginacaoUtils;
@@ -35,8 +39,10 @@ public class TipologiaCursoService {
     CursoRepository cursoRepository;
     TrilhaAprendizagemRepository trilhaAprendizagemRepository;
     TipologiaCursoMapper mapper;
+    CursoTipologiaRepository cursoTipologiaRepository;
 
     @Transactional
+    @CacheEvict(cacheNames = "tipologia", allEntries = true)
     public TipologiaRespDto incluir(TipologiaReqDto tipologiaDto) throws NegocioException {
         if (tipologiaDto.getId() != null) {
             throw new NegocioException(MessageKeyEnum.ID_INVALIDO);
@@ -49,21 +55,19 @@ public class TipologiaCursoService {
             throw new NegocioException(MessageKeyEnum.MSG201);
         }
 
-        Optional<Long> max = tipologiaRepository.maxOrdem();
-        Long ultimaOrdem = max.isEmpty() ? null : max.get();
-        LocalDateTime dataAtual = LocalDateTime.now();
         TipologiaTrilhaEntity tipologiaTrilha = mapper.toEntity(tipologiaDto);
+        tipologiaTrilha.setOrdenacao(tipologiaDto.getOrdenacao());
 
         tipologiaTrilha = tipologiaRepository.save(tipologiaTrilha);
 
-        if (ultimaOrdem != null && ultimaOrdem.longValue() != tipologiaTrilha.getOrdenacao().longValue()) {
-            realizarOrdenacao(tipologiaTrilha);
-        }
+        List<TipologiaTrilhaEntity> itens = tipologiaRepository.findAll(Sort.by(Sort.Direction.ASC, "ordenacao"));
+        realizarOrdenacao(tipologiaTrilha, itens);
 
         return mapper.toDto(tipologiaTrilha);
     }
 
     @Transactional
+    @CacheEvict(cacheNames = "tipologia", allEntries = true)
     public TipologiaRespDto alterar(Long id, TipologiaReqDto tipologiaDto) throws RecursoNaoEncontradoException, NegocioException {
         if (id.compareTo(tipologiaDto.getId()) != 0) {
             throw new NegocioException(MessageKeyEnum.ID_INVALIDO_URL);
@@ -71,6 +75,7 @@ public class TipologiaCursoService {
 
         // Não permitir títulos repetidos
         List<TipologiaTrilhaEntity> lista = tipologiaRepository.findByTitulo(tipologiaDto.getTitulo());
+
 
         if (!lista.isEmpty()) {
             for (TipologiaTrilhaEntity tipologia : lista) {
@@ -80,7 +85,10 @@ public class TipologiaCursoService {
             }
         }
 
-        TipologiaTrilhaEntity tipologia = tipologiaRepository.findById(tipologiaDto.getId()).orElseThrow(() -> new RecursoNaoEncontradoException());
+        TipologiaTrilhaEntity tipologia = tipologiaRepository.findById(tipologiaDto.getId()).orElseThrow(RecursoNaoEncontradoException::new);
+
+        validaDespublicacaoTipologiaComCursosVinculados(tipologiaDto, tipologia);
+
         boolean ordemAlterada = tipologiaDto.getOrdenacao().compareTo(tipologia.getOrdenacao()) != 0;
 
         mapper.updateEntityFromDto(tipologia, tipologiaDto);
@@ -88,15 +96,27 @@ public class TipologiaCursoService {
         tipologia = tipologiaRepository.save(tipologia);
 
         if (ordemAlterada) {
-            realizarOrdenacao(tipologia);
+            List<TipologiaTrilhaEntity> itens = tipologiaRepository.findAll(Sort.by(Sort.Direction.ASC, "ordenacao"));
+            realizarOrdenacao(tipologia, itens);
         }
 
         return mapper.toDto(tipologia);
     }
 
+    private void validaDespublicacaoTipologiaComCursosVinculados(TipologiaReqDto tipologiaDto, TipologiaTrilhaEntity tipologia) throws NegocioException {
+        //se estou despublicando uma tipologia, então verifica se temos cursos vincualados
+        if (tipologia.getPublicado() == true && tipologiaDto.getPublicado() == false) {
+            List<CursoTipologiaEntity> allByTipologiaId = cursoTipologiaRepository.findAllByTipologiaId(tipologia.getId());
+            if (!allByTipologiaId.isEmpty()) {
+                throw new NegocioException(MessageKeyEnum.MSG217);
+            }
+        }
+    }
+
     @Transactional
+    @CacheEvict(cacheNames = "tipologia", allEntries = true)
     public Boolean excluir(Long id) throws RecursoNaoEncontradoException, NegocioException {
-        TipologiaTrilhaEntity tipologiaTrilha = tipologiaRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
+        TipologiaTrilhaEntity tipologiaTrilha = tipologiaRepository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
 
         long qtCurso = cursoRepository.obterQtdCursoByTipologia(tipologiaTrilha.getId());
         if (qtCurso > 0) {
@@ -110,6 +130,7 @@ public class TipologiaCursoService {
 
         try {
             tipologiaRepository.delete(tipologiaTrilha);
+            reordenar();
         } catch (Exception e) {
             throw new NegocioException(MessageKeyEnum.MSG041);
         }
@@ -117,6 +138,7 @@ public class TipologiaCursoService {
         return Boolean.TRUE;
     }
 
+    @Cacheable(cacheNames = "tipologia", key = "#filtro")
     public PageableRespDto<TipologiaRespDto> pesquisar(TipologiaFiltroDto filtro) {
         DynamicParameters parameters = DynamicParameters.get();
         String titulo = filtro.getTitulo() == null ? null : filtro.getTitulo().toUpperCase();
@@ -146,26 +168,57 @@ public class TipologiaCursoService {
         return ultimaOrdem;
     }
 
+    @Cacheable(cacheNames = "tipologia", key = "#id")
     public TipologiaRespDto obter(Long id) throws RecursoNaoEncontradoException {
-        TipologiaTrilhaEntity tipologiaTrilha = tipologiaRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
+        TipologiaTrilhaEntity tipologiaTrilha = tipologiaRepository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
         return mapper.toDto(tipologiaTrilha);
     }
 
-    @Transactional(propagation = Propagation.REQUIRED, readOnly = false)
-    public void realizarOrdenacao(TipologiaTrilhaEntity entity) {
+    @Transactional
+    public void reordenar() {
+        List<TipologiaTrilhaEntity> itens = tipologiaRepository.findAll(Sort.by(Sort.Direction.ASC, "ordenacao"));
         Long ordem = 1L;
-        for (TipologiaTrilhaEntity ordemAtual : tipologiaRepository.findAll(Sort.by("ordenacao"))) {
-            if (entity.getId().equals(ordemAtual.getId())) {
-                continue;
-            }
-            if (entity.getOrdenacao().equals(ordem)) {
-                ordem++;
-            }
-            if (!ordemAtual.getOrdenacao().equals(ordem)) {
-                ordemAtual.setOrdenacao(ordem);
-                tipologiaRepository.save(ordemAtual);
-            }
-            ordem++;
+        for (TipologiaTrilhaEntity item : itens) {
+            item.setOrdenacao(ordem++);
         }
+        tipologiaRepository.saveAll(itens);
+    }
+
+    @Transactional(propagation = Propagation.REQUIRED, readOnly = false)
+    public List<TipologiaTrilhaEntity> realizarOrdenacao(TipologiaTrilhaEntity corrente, List<TipologiaTrilhaEntity> itens) {
+        // 1. Criar uma cópia para evitar efeitos colaterais na lista original
+        List<TipologiaTrilhaEntity> lista = new ArrayList<>(itens);
+
+        // 2. Encontrar o índice atual do elemento com o ID especificado
+        int indiceAtual = -1;
+        for (int i = 0; i < lista.size(); i++) {
+            if (lista.get(i).getId() == corrente.getId()) {
+                indiceAtual = i;
+                break;
+            }
+        }
+
+        // Se o ID não for encontrado, retorna a lista como está
+        if (indiceAtual == -1) return lista;
+
+        // 3. Remover o item da posição atual
+        TipologiaTrilhaEntity itemMovido = lista.remove(indiceAtual);
+
+        // 4. Calcular o novo índice (ordem 1 = índice 0) com proteção de limites
+        int novoIndice = corrente.getOrdenacao().intValue() - 1;
+        if (novoIndice <= 0) novoIndice = 0;
+        if (novoIndice > lista.size() - 1) novoIndice = lista.size();
+
+        // 5. Inserir o item na nova posição
+        lista.add(novoIndice, itemMovido);
+
+        // 6. Renumerar a propriedade 'ordem' de todos os itens (1 a N)
+        for (int i = 0; i < lista.size(); i++) {
+            lista.get(i).setOrdenacao(Long.valueOf(i + 1));
+        }
+
+        tipologiaRepository.saveAll(lista);
+
+        return lista;
     }
 }

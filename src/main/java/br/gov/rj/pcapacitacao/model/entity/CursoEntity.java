@@ -2,9 +2,11 @@ package br.gov.rj.pcapacitacao.model.entity;
 
 import java.sql.Types;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.envers.Audited;
 
 import br.gov.rj.pcapacitacao.model.converter.ModalidadeCursoEnumConverter;
 import br.gov.rj.pcapacitacao.model.converter.SimNaoBooleanConverter;
@@ -38,6 +40,7 @@ import lombok.Setter;
 
 @Entity
 @Table(name = "TB_CURSO", schema = "PORTAL_CAPACITACAO")
+@Audited
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -70,7 +73,7 @@ public class CursoEntity {
     @Column(name = "QT_PRAZO_CONCLUSAO", nullable = false)
     private Integer prazoConclusao;
 
-    @Column(name = "QT_vagas", nullable = false)
+    @Column(name = "QT_vagas")
     private Integer quantidadeVagas;
 
     @Column(name = "IN_TIPO_INSCRICAO", nullable = false)
@@ -108,8 +111,17 @@ public class CursoEntity {
     @Column(name = "DT_ATUALIZACAO")
     private LocalDateTime dataAtualizacao;
 
-    @OneToMany(mappedBy = "curso", cascade = CascadeType.ALL,  orphanRemoval = true)
+    @Column(name = "NR_DIAS_BLOQUEIO_INSCR")
+    private Integer numDiasBloqueioInscricao;
+
+    @OneToMany(mappedBy = "curso", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<CursoTipologiaEntity> tipologias;
+
+    @OneToMany(mappedBy = "curso", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<CursoContaEntity> mantenedores;
+
+    @Column(name = "ID_CONTA_CRIADOR")
+    private Long idContaCriador;
 
     @PrePersist
     public void addDataCriacao() {
@@ -123,5 +135,12 @@ public class CursoEntity {
         if (this.dataAtualizacao == null) {
             this.dataAtualizacao = LocalDateTime.now();
         }
+    }
+
+    public List<CursoContaEntity> getMantenedores() {
+        if (this.mantenedores == null) {
+            this.mantenedores = new ArrayList<>();
+        }
+        return mantenedores;
     }
 }

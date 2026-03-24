@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -39,16 +39,6 @@ public class ArquivoService {
     private ArquivoMapper mapper;
 
     private static final Integer QTD_DIAS_ARQUIVOS_TEMPORARIOS_ARMAZENADOS = 1;
-
-    /**
-     * Este SCHEDULE é responsável por limpar os arquivos temporários da tabela de arquivos.
-     * Executa todos os dias à meia-noite (00:00)
-     */
-    @Scheduled(cron = "0 0 0 * * *") // segundo, minuto, hora, dia, mês, dia-da-semana
-    @Transactional
-    public void limpaArquivosTemporarios() {
-        repository.deletaArquivosTemporarios(QTD_DIAS_ARQUIVOS_TEMPORARIOS_ARMAZENADOS);
-    }
 
     public List<ArquivoRespDto> enviaArquivosPreUpload(List<MultipartFile> arquivosMultipart) throws NegocioException {
         List<ArquivoEntity> arquivos = new ArrayList<>();
@@ -116,12 +106,13 @@ public class ArquivoService {
     }
 
     public ArquivoRespDto obterArquivo(Long idArquivo) throws ApplicationException {
-        ArquivoEntity entity = repository.findById(idArquivo).orElseThrow(() -> new RecursoNaoEncontradoException());
+        ArquivoEntity entity = repository.findById(idArquivo).orElseThrow(RecursoNaoEncontradoException::new);
         return mapper.toMapArquivoRespDto(entity);
     }
 
+    @Cacheable( cacheNames = "arquivo", key = "#idArquivo")
     public ArquivoEntity obterArquivoEntidade(Long idArquivo) throws ApplicationException {
-        ArquivoEntity entity = repository.findById(idArquivo).orElseThrow(() -> new RecursoNaoEncontradoException());
+        ArquivoEntity entity = repository.findById(idArquivo).orElseThrow(RecursoNaoEncontradoException::new);
         return entity;
     }
     public List<ArquivoEntity> obterArquivosEntidade(List<Long> idArquivos) throws ApplicationException {

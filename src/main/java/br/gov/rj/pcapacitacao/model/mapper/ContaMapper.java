@@ -2,18 +2,22 @@ package br.gov.rj.pcapacitacao.model.mapper;
 
 import java.util.List;
 
+import org.mapstruct.InheritInverseConfiguration;
 import org.mapstruct.InjectionStrategy;
 import org.mapstruct.IterableMapping;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
+import org.mapstruct.MappingTarget;
 import org.mapstruct.Named;
 import org.mapstruct.ReportingPolicy;
 
+import br.gov.rj.pcapacitacao.model.dto.conta.ContaCursoFavoritoRespDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.ContaListDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.ContaPerfilListDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.ContaReqDto;
 import br.gov.rj.pcapacitacao.model.dto.conta.ContaRespDto;
 import br.gov.rj.pcapacitacao.model.dto.usuario.UsuarioRespDto;
+import br.gov.rj.pcapacitacao.model.entity.ContaCursoFavoritoEntity;
 import br.gov.rj.pcapacitacao.model.entity.ContaEntity;
 import br.gov.rj.pcapacitacao.model.enums.TipoStatusPerfilEnum;
 
@@ -22,7 +26,14 @@ public interface ContaMapper extends BaseGenericObjectMapper {
 
     public abstract ContaEntity toEntity(ContaReqDto dto);
     
+
+    
+    @InheritInverseConfiguration(name = "toDto")
+    @Mapping(target = "id", ignore = true)
+    void updateEntityFromDto(@MappingTarget ContaEntity entity, ContaReqDto dto);
+    
     public abstract ContaRespDto toDto(ContaEntity entity);
+    public abstract List<ContaRespDto> toDtoList(List<ContaEntity> entity);
 
     @IterableMapping(qualifiedByName = "toMapNativeContaPerfil")
     List<ContaPerfilListDto> toMapNativeContaPerfil(List<Object> list); 
@@ -48,6 +59,9 @@ public interface ContaMapper extends BaseGenericObjectMapper {
     @Mapping(target = "idKeyCloak", expression = "java(toString(value, 5))")  
     @Mapping(target = "status", expression = "java(mapTipoStatusPerfilEnum(value, 6))")
     @Mapping(target = "habilitado", expression = "java(toBooleanFromSimNao(value, 7))")
+    @Mapping(target = "dataCadastro", expression = "java(toLocalDate(value, 8))")
+    @Mapping(target = "dataAprovacao", expression = "java(toLocalDate(value, 9))")
+    @Mapping(target = "dataReprovacao", expression = "java(toLocalDate(value, 10))") 
     ContaPerfilListDto toMapNativeContaPerfil(Object value);
     
     @Named("toMapNativeConta")
@@ -65,6 +79,8 @@ public interface ContaMapper extends BaseGenericObjectMapper {
         final Object obj = toObject(codigo, pos);
         return TipoStatusPerfilEnum.forValue((Integer) obj);
     }
+    
+    public abstract ContaCursoFavoritoRespDto toDto(ContaCursoFavoritoEntity entity);
 
     
 }

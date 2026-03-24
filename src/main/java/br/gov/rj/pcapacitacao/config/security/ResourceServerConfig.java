@@ -29,9 +29,6 @@ public class ResourceServerConfig {
 				.authorizeHttpRequests((authz) -> authz.requestMatchers(
 						"/pub/**",
 						"/actuator/**",
-						"/conta/**",
-						"/perfil/**",
-						"/contaperfil/**",
 						"/usuario/**",
 						"/dominio/**",
 						"/perfis-keycloak/**",
@@ -39,7 +36,9 @@ public class ResourceServerConfig {
 						"/v3/api-docs/**",
 						"/catalogo-curso/**",
 						"/tipologias/listar/**",
-						"/arquivo/preview/**"
+						"/arquivo/preview/**",
+						"/turmas/curso/**",
+						"/parametros/sigla/**"
 						)
 						.permitAll().anyRequest().authenticated())
 

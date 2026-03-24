@@ -3,6 +3,8 @@ package br.gov.rj.pcapacitacao.model.entity;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import org.hibernate.envers.Audited;
+
 import br.gov.rj.pcapacitacao.model.converter.SimNaoBooleanConverter;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -22,6 +24,7 @@ import lombok.Setter;
 
 @Entity
 @Table(name = "TB_QUEMSOMOS", schema = "PORTAL_CAPACITACAO")
+@Audited
 @AllArgsConstructor
 @NoArgsConstructor
 @Getter
@@ -40,7 +43,7 @@ public class QuemSomosEntity {
 	@Column(name = "DS_DESCRICAO")
 	private String descricao;
 
-	@Column(name = "ST_PUBLICADO", length = 1)
+	@Column(name = "FL_PUBLICADO", length = 1)
 	@Convert(converter = SimNaoBooleanConverter.class)
 	private Boolean publicado;
 

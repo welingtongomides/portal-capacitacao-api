@@ -1,9 +1,7 @@
 package br.gov.rj.pcapacitacao.model.mapper;
 
-import br.gov.rj.pcapacitacao.model.dto.aviso.AvisoItemRespDto;
-import br.gov.rj.pcapacitacao.model.dto.aviso.AvisoReqDto;
-import br.gov.rj.pcapacitacao.model.dto.aviso.AvisoRespDto;
-import br.gov.rj.pcapacitacao.model.entity.AvisoEntity;
+import java.util.List;
+
 import org.mapstruct.IterableMapping;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -11,10 +9,14 @@ import org.mapstruct.MappingTarget;
 import org.mapstruct.Named;
 import org.mapstruct.ReportingPolicy;
 
-import java.util.List;
+import br.gov.rj.pcapacitacao.model.dto.aviso.AvisoItemRespDto;
+import br.gov.rj.pcapacitacao.model.dto.aviso.AvisoReqDto;
+import br.gov.rj.pcapacitacao.model.dto.aviso.AvisoRespDto;
+import br.gov.rj.pcapacitacao.model.entity.AvisoEntity;
 
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface AvisoMapper extends BaseGenericObjectMapper {
+
     @IterableMapping(qualifiedByName = "toMapNativeAviso")
     List<AvisoItemRespDto> toMapNativeAviso(List<Object> list);
 

@@ -55,7 +55,9 @@ public class CursoReqDto {
     private String conteudo;
 
     private Integer quantidadeVagas;
-
     private List<Long> tipologias;
+
+    private List<Long> mantenedores;
+    private Integer numDiasBloqueioInscricao;
 
 }

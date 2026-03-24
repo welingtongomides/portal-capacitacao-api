@@ -25,7 +25,8 @@ import br.gov.rj.pcapacitacao.model.enums.StatusCursoEnum;
 import br.gov.rj.pcapacitacao.model.enums.TipoArquivoEnum;
 import br.gov.rj.pcapacitacao.model.enums.TipoInscricaoCursoEnum;
 
-@Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
+@Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE,
+        uses = { CursoContaMapper.class })
 public interface CursoMapper extends BaseGenericObjectMapper {
 
     @IterableMapping(qualifiedByName = "toCursoTipologiaList")
@@ -39,8 +40,12 @@ public interface CursoMapper extends BaseGenericObjectMapper {
     CursoTipologiaRespDto toCursoTipologiaList(Object value);
 
     @Mapping(target = "tipologias", ignore = true)
+    @Mapping(target = "mantenedores", ignore = true)
+    @Mapping(target = "idContaCriador", ignore = true)
     void updateEntityFromDto(@MappingTarget CursoEntity entity, CursoReqDto dto);
 
+    @Mapping(target = "mantenedores", source = "mantenedores")
+    @Mapping(target = "numDiasBloqueioInscricao", source = "numDiasBloqueioInscricao")
     CursoRespDto toDto(CursoEntity curso);
 
     TipologiaCursoRespDto toDto(TipologiaTrilhaEntity entity);
@@ -52,6 +57,7 @@ public interface CursoMapper extends BaseGenericObjectMapper {
     List<CursoRespDto> toDto(List<CursoEntity> cursos);
 
     @Mapping(target = "arquivoImagemCapa.id", source = "idArquivoImagemCapa")
+    @Mapping(target = "mantenedores", ignore = true)
     CursoEntity toEntity(CursoReqDto curso);
 
     List<CursoEntity> toEntity(List<CursoReqDto> cursos);
@@ -157,5 +163,6 @@ public interface CursoMapper extends BaseGenericObjectMapper {
     @Mapping(target = "statusCurso", expression = "java(mapStatusCurso(value, 7))")
     @Mapping(target = "idArquivoImagemCapa", expression = "java(toLong(value, 8))")
     @Mapping(target = "nota", expression = "java(toBigDecimal(value, 9))")
+    @Mapping(target = "favoritado", expression = "java(toBooleanFromSimNao(value, 10))")
     CursoCatalogoDto toMapNativeCursoCatalogo(Object value);
 }

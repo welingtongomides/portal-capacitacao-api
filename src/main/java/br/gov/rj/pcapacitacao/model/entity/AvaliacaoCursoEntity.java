@@ -1,10 +1,11 @@
 package br.gov.rj.pcapacitacao.model.entity;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
+import org.hibernate.envers.Audited;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -22,7 +23,8 @@ import lombok.Setter;
 @Getter
 @Setter
 @Entity
-@Table(name = "RL_AVALIACAO_CURSO")
+@Table(name = "RL_AVALIACAO_CURSO", schema = "PORTAL_CAPACITACAO")
+@Audited
 public class AvaliacaoCursoEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "RL_AVALIACAO_CURSO_id_gen")
@@ -41,13 +43,11 @@ public class AvaliacaoCursoEntity {
     private InscricaoCursoEntity inscricaoCurso;
 
     @Column(name = "DT_AVALIACAO")
-    private LocalDate dataAvaliacao;
+    private LocalDateTime dataAvaliacao;
 
     @Column(name = "QT_TENTATIVAS")
     private Integer numeroTentativas;
 
     @Column(name = "VL_NOTA", precision = 4, scale = 2)
     private BigDecimal valorNota;
-
-
 }

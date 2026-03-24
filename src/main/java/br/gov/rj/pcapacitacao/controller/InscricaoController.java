@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.annotation.Secured;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -47,40 +48,58 @@ public class InscricaoController {
     }
 
     @PostMapping("/{id}/cancelar")
+    @Secured("role_cursos_cancelar_inscricao_em_cursos")
     public ResponseEntity<Void> cancelar(@PathVariable("id") Long id, @Valid @RequestBody CancelamentoInscricaoReqDto cancelamento) throws ApplicationException {
         inscricaoService.cancelar(id, cancelamento);
         return ResponseEntity.ok().build();
     }
 
     @PostMapping("/{id}/cancelaradm")
-    public ResponseEntity<Void> cancelar(@PathVariable("id") Long id) throws ApplicationException {
+    @Secured("role_cursos_cancelar_inscricao_em_cursos")
+    public ResponseEntity<Void> cancelarPeloAdm(@PathVariable("id") Long id) throws ApplicationException {
         inscricaoService.cancelarPeloAdm(id);
         return ResponseEntity.ok().build();
     }
 
     @PostMapping("/aprovar")
+    @Secured("role_cursos_inscricao_aprovar")
     public ResponseEntity<Void> aprovar(@Valid @RequestBody AnaliseInscricaoReqDto dto) throws NegocioException, RecursoNaoEncontradoException {
         inscricaoService.aprovarInscricao(dto);
         return ResponseEntity.ok().build();
     }
 
     @PostMapping("/reprovar")
+    @Secured("role_cursos_inscricao_reaprovar")
     public ResponseEntity<Void> reprovar(@Valid @RequestBody AnaliseInscricaoReqDto dto) throws NegocioException, RecursoNaoEncontradoException, ApplicationException {
         inscricaoService.reprovarInscricao(dto);
         return ResponseEntity.ok().build();
     }
 
     @GetMapping(path = "/pesquisar")
+    @Secured({"role_cursos_gerenciar_inscricoes_dos_alunos", "role_cursos_inscricoes_realizadas_consultar"})
     public ResponseEntity<PageableRespDto<InscricaoItemListRespDto>> pesquisar(@Valid InscricaoFiltroDto filtro) throws ApplicationException {
         return ResponseEntity.ok(inscricaoService.pesquisar(filtro));
     }
 
+    @Secured({"role_cursos_inscricao_visualizar"})
     @GetMapping("{id}")
     public ResponseEntity<InscricaoCursoRespDto> obter(@PathVariable("id") Long id) throws RecursoNaoEncontradoException {
         return ResponseEntity.ok(inscricaoService.obter(id));
     }
+    
     @PostMapping("/inscricoesexistentes")
     public ResponseEntity<List<ContaTurmaReqDto>> obterInscricaoExistente(@Valid @RequestBody InscricoesReqDto contas) {
-        return ResponseEntity.ok(inscricaoService.obterInscricaoExistente(contas));
+        return ResponseEntity.ok(inscricaoService.obterInscricoesExistentes(contas));
     }
+
+    @GetMapping("/ativas/{id}/{idTurma}")
+    public ResponseEntity<List<ContaTurmaReqDto>> obterInscricoesByContaTurma(@PathVariable("id") Long id, @PathVariable("idTurma") Long idTurma) throws RecursoNaoEncontradoException {
+        return ResponseEntity.ok(inscricaoService.obterInscricoesByContaTurma(id, idTurma));
+    }
+    
+    @GetMapping("/temsuspencao/{idConta}/{idCurso}")
+    public ResponseEntity<Boolean> validar(@PathVariable("idConta") Long idConta, @PathVariable("idCurso") Long idCurso) throws NegocioException {
+        return ResponseEntity.ok(inscricaoService.temCursoSuspensoPorAbandono(idConta, idCurso) );
+    }
+
 }

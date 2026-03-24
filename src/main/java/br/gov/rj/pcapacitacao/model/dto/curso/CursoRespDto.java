@@ -32,5 +32,7 @@ public class CursoRespDto {
     private String conteudo;
     private Integer quantidadeVagas;
     private List<TipologiaCursoRespDto> tipologias;
+    private List<CursoContaRespDto> mantenedores;
+    private Integer numDiasBloqueioInscricao;
 
 }

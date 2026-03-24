@@ -3,6 +3,8 @@ package br.gov.rj.pcapacitacao.model.entity;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import org.hibernate.envers.Audited;
+
 import br.gov.rj.pcapacitacao.model.converter.SimNaoBooleanConverter;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -26,7 +28,8 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
-@Table(name = "TB_TRILHA_APRENDIZAGEM")
+@Table(name = "TB_TRILHA_APRENDIZAGEM", schema = "PORTAL_CAPACITACAO")
+@Audited
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder

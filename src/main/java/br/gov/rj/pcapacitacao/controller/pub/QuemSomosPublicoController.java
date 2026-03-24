@@ -31,6 +31,4 @@ public class QuemSomosPublicoController {
     public ResponseEntity<QuemSomosRespDto> obter(@PathVariable("id") Long id) throws RecursoNaoEncontradoException {
         return ResponseEntity.ok(service.obter(id));
     }
-
-
 }

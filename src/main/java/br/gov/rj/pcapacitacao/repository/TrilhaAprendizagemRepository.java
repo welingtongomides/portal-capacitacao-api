@@ -5,6 +5,7 @@ import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import br.com.devsuite.spring.dynamicquery.repository.DynamicNativeQueryRepository;
@@ -16,7 +17,7 @@ import br.gov.rj.pcapacitacao.model.entity.TrilhaAprendizagemEntity;
 public interface TrilhaAprendizagemRepository extends JpaRepository<TrilhaAprendizagemEntity, Long>, DynamicQueryRepository, DynamicNativeQueryRepository {
     List<TrilhaAprendizagemEntity> findByTitulo(String dsTitulo);
 
-    @Query(value = "SELECT max(t.ordenacao) FROM TrilhaAprendizagemEntity t")
+    @Query(value = "SELECT count(*) FROM TrilhaAprendizagemEntity t")
     Optional<Long> maxOrdem();
 
     @Query(value = "select count(*) from rl_trilha_aprendiz_tipologia where id_tipologia_curso = ?1",  nativeQuery = true)
@@ -28,11 +29,11 @@ public interface TrilhaAprendizagemRepository extends JpaRepository<TrilhaAprend
 			        t.titulo
 			    )
 			    from TrilhaAprendizagemEntity t
-			    where t.publicado = true
+			    where :publicado is null or t.publicado = :publicado
 			    order by t.titulo asc
 			    
 			""")
-	List<TrilhaAprendizagemDto> listarTrilhaAprendizagem();
+	List<TrilhaAprendizagemDto> listarTrilhaAprendizagem(@Param(value = "publicado") Boolean publicado);
     
 }
 

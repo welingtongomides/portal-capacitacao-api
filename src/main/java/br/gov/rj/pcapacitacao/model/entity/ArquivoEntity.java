@@ -2,8 +2,10 @@ package br.gov.rj.pcapacitacao.model.entity;
 
 import java.time.LocalDateTime;
 
+import org.hibernate.envers.Audited;
 import org.springframework.data.annotation.CreatedDate;
 
+import br.gov.rj.pcapacitacao.model.converter.SimNaoBooleanConverter;
 import br.gov.rj.pcapacitacao.model.converter.TipoArquivoEnumConverter;
 import br.gov.rj.pcapacitacao.model.enums.TipoArquivoEnum;
 import jakarta.persistence.Column;
@@ -23,6 +25,7 @@ import lombok.Setter;
 
 @Entity
 @Table(name = "TB_ARQUIVO", schema = "PORTAL_CAPACITACAO")
+@Audited
 @AllArgsConstructor
 @NoArgsConstructor
 @Getter
@@ -57,6 +60,7 @@ public class ArquivoEntity {
 	private TipoArquivoEnum tipo;
 
 	@Column(name = "FL_TEMPORARIO", nullable = false)
+	@Convert(converter = SimNaoBooleanConverter.class)
 	private Boolean isTemporario = false;
 
 

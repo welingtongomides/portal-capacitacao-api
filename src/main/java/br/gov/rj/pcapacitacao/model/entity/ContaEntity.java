@@ -3,9 +3,9 @@ package br.gov.rj.pcapacitacao.model.entity;
 import java.time.LocalDate;
 import java.util.List;
 
-import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.event.spi.PreInsertEvent;
+import org.hibernate.envers.Audited;
 
+import br.gov.rj.pcapacitacao.model.converter.PaisEnumConverter;
 import br.gov.rj.pcapacitacao.model.converter.SimNaoBooleanConverter;
 import br.gov.rj.pcapacitacao.model.converter.TipoEscolaridadeEnumConverter;
 import br.gov.rj.pcapacitacao.model.converter.TipoEsferaEnumConverter;
@@ -13,6 +13,7 @@ import br.gov.rj.pcapacitacao.model.converter.TipoGeneroEnumConverter;
 import br.gov.rj.pcapacitacao.model.converter.TipoPoderEnumConverter;
 import br.gov.rj.pcapacitacao.model.converter.TipoVinculoEnumConverter;
 import br.gov.rj.pcapacitacao.model.converter.UnidadeFederativaEnumConverter;
+import br.gov.rj.pcapacitacao.model.enums.PaisEnum;
 import br.gov.rj.pcapacitacao.model.enums.TipoEscolaridadeEnum;
 import br.gov.rj.pcapacitacao.model.enums.TipoEsferaEnum;
 import br.gov.rj.pcapacitacao.model.enums.TipoGeneroEnum;
@@ -39,6 +40,7 @@ import lombok.Setter;
 
 @Entity
 @Table(name = "TB_CONTA", schema = "PORTAL_CAPACITACAO")
+@Audited
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -71,8 +73,9 @@ public class ContaEntity {
 	@Column(name = "DS_CIDADE")
 	private String cidade;
 
-	@Column(name = "DS_PAIS")
-	private String pais;
+	@Column(name = "CD_PAIS")
+	@Convert(converter = PaisEnumConverter.class)
+	private PaisEnum pais;
 
 	@Column(name = "DS_ORGAO")
 	private String orgao;
@@ -80,7 +83,7 @@ public class ContaEntity {
 	@Column(name = "DT_NASCIMENTO")
 	private LocalDate dataNascimento;
 
-	@Column(name = "DT_CADASTRO")
+	@Column(name = "DT_CADASTRO", updatable = false)
 	private LocalDate dataCadastro;
 	
 	@Column(name = "SG_UF_ORGAO")

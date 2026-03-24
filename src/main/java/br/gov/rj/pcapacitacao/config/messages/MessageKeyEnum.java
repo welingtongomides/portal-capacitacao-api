@@ -37,6 +37,36 @@ public enum MessageKeyEnum {
 	 */
 	MSG022("MSG022"),
 
+	/**
+	 * MSG023 – Perfil ja cadastrado
+	 */
+	MSG023("MSG023"),
+
+	/**
+	 * MSG024 – Perfil nao pode ser excluido
+	 */
+	MSG024("MSG024"),
+
+	
+	/**
+	 * MSG024 – O nome do usuário tem que ter pelo menos um sobrenome.
+	 */
+	MSG025("MSG025"),
+
+	/**
+	 * MSG026=Perfil vinculado a uma conta. Não pode ser excluído.
+	 */
+	MSG026("MSG026"),
+
+	/**
+	 * MSG027=O nome do perfil {0} não pode ser alterado. 
+	 */
+	MSG027("MSG027"),
+
+	/**
+	 * MSG029 – Erro ao remover permissão ao perfil KeyCloak.
+	 */
+	MSG029("MSG029"),
 
 	/**
 	 * MSG030 – Erro na inclusão do UsuarioKeyCloak.
@@ -124,6 +154,11 @@ public enum MessageKeyEnum {
 	MSG046("MSG046"),
 
 	/**
+	 * MSG047 – Data Inicio deve ser menor ou igual a Data Fim para cadastro de Turmas.
+	 */
+	MSG047("MSG047"),
+
+	/**
 	 * MSG050 – CPF ja cadastrado na nossa base
 	 */
 	MSG050("MSG050"),
@@ -177,9 +212,33 @@ public enum MessageKeyEnum {
 	 * MSG060 – Sigla do parâmetro informado é inválido ou inexistente.
 	 */
 	MSG060("MSG060"),
-	
-	
-    /**
+
+	/**
+	 * MSG060 – O usuario da sessão não possui conta cadastrada.
+	 */
+	MSG061("MSG061"),
+
+	/**
+	 * MSG060 – Numero de tentativas para essa avaliação foi excedido.
+	 */
+	MSG062("MSG062"),
+
+	/**
+	 * MSG060 – Aluno já se encontra aprovado nesta avaliação;
+	 */
+	MSG063("MSG063"),
+
+	/**
+	 * MSG064 – Antes de publicar o curso, cadastre e publique ao menos um módulo.
+	 */
+	MSG064("MSG064"),
+
+	/**
+	 * MSG070 – Para emissão do certificado o curso deve estar concluido.
+	 */
+	MSG070("MSG070"),
+
+	/**
      * MSG201 - J\u00E1 existe uma tipologia com esse título. Informe um título diferente.
      */
     MSG201("MSG201"),
@@ -231,7 +290,49 @@ public enum MessageKeyEnum {
 	 * MSG213 - Ao menos uma tipologia deve ser informada.
 	 */
 	MSG213("MSG213"),
-    /**
+	/**
+	 * MSG214 - Usuário ou perfil inválidoS.
+	 */
+	MSG214("MSG214"),
+	
+	/**
+	 * MSG215 - O curso já faz parte da sua lista de favoritos
+	 */
+	MSG215("MSG215"),
+	/**
+	 * MSG216 - Turma não está aberta
+	 */
+	MSG216("MSG216"),
+	/**
+	 * MSG216 - Não é possível despublicar esta tipologia pois ela está em uso por cursos ativos.
+	 */
+	MSG217("MSG217"),
+	/**
+	 * MSG220 - Já existe um vínculo ativo entre a conta e o perfil solicitado.
+	 */
+	MSG220("MSG220"),
+
+	/**
+	 * MSG221 - Existem turmas vinculadas a este curso que estão com status Aberta ou Em Breve
+	 */
+	MSG221("MSG221"),
+	/**
+	 * MSG222=N\u00e3o \u00e9 poss\u00edvel cancelar a inscri\u00E7\u00E3o, pois o aluno j\u00E1 concluiu o curso.
+	 */
+	MSG222("MSG222"),
+	/**
+	 * MSG223=N\u00e3o \u00e9 poss\u00edvel cancelar a inscri\u00E7\u00E3o pois o per\u00EDodo de cancelamento foi ultrapassado.
+	 */
+	MSG223("MSG223"),
+	/**
+	 * MSG224=Verificamos que sua matr\u00EDcula encontra-se em status de suspens\u00e3o por abandono, o que, neste momento, impede sua inscri\u00E7\u00E3o no curso desejado. Por favor, aguarde at\u00e9 a data {0} e tente novamente
+	 */
+	MSG224("MSG224"),
+	/**
+	 * MSG301 - Data de in\u00edcio da turma obrigat\u00f3ria para cursos presenciais ou h\u00edbridos.
+	 */
+	MSG301("MSG301"),
+	/**
 	 * ENTITY_NOTFOUND – Valor para {0} inválido ou inexistente.
 	 */
 	ENTITY_NOTFOUND("ENTITY_NOTFOUND"),

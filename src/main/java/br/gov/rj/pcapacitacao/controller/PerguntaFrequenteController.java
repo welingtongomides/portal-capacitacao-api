@@ -7,6 +7,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.annotation.Secured;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -36,31 +37,37 @@ public class PerguntaFrequenteController {
     private final PerguntaFrequenteService perguntaFrequenteService;
 
     @GetMapping("pesquisa")
+    @Secured("role_perguntas_frequentes_consultar")
     public ResponseEntity<PageableRespDto<PerguntaFrequenteRespDto>> pesquisar(PerguntaFiltroDto filtro) {
         return ResponseEntity.ok(perguntaFrequenteService.pesquisar(filtro));
     }
 
     @GetMapping(path = "/listar")
+    @Secured("role_perguntas_frequentes_consultar")
     public ResponseEntity<List<PerguntaFrequenteItemRespDto>> listar() {
         return ok(perguntaFrequenteService.listar());
     }
 
     @GetMapping("/ultima-ordem")
+    @Secured({"role_perguntas_frequentes_incluir", "role_perguntas_frequentes_alterar"})
     public ResponseEntity<Long> ultimaOrdem() {
         return ResponseEntity.ok(perguntaFrequenteService.ultimaOrdem());
     }
 
     @PostMapping
+    @Secured("role_perguntas_frequentes_incluir")
     public ResponseEntity<PerguntaFrequenteRespDto> incluir( @Valid @RequestBody PerguntaFrequenteReqDto dto) throws NegocioException {
         return ResponseEntity.status(HttpStatus.OK).body(perguntaFrequenteService.incluir(dto));
     }
 
     @PutMapping(value = "/{id}")
+    @Secured("role_perguntas_frequentes_alterar")
     public ResponseEntity<PerguntaFrequenteRespDto> alterar(@PathVariable("id") Long id, @Valid @RequestBody PerguntaFrequenteReqDto dto) throws RecursoNaoEncontradoException, NegocioException {
         return ResponseEntity.status(HttpStatus.OK).body(perguntaFrequenteService.alterar(id, dto));
     }
 
     @DeleteMapping(path = "/{id}")
+    @Secured("role_perguntas_frequentes_excluir")
     public ResponseEntity<Void> remover(@PathVariable("id") Long id) throws RecursoNaoEncontradoException, NegocioException {
         perguntaFrequenteService.excluir(id);
         return ResponseEntity.ok().build();

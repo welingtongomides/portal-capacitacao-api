@@ -20,6 +20,8 @@ import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
 import br.gov.rj.pcapacitacao.model.dto.avaliacao.AvaliacaoReqDto;
 import br.gov.rj.pcapacitacao.model.dto.avaliacao.AvaliacaoRespDto;
 import br.gov.rj.pcapacitacao.model.dto.avaliacao.AvalicaoesFiltroDto;
+import br.gov.rj.pcapacitacao.model.dto.avaliacao.QuestaoRespDto;
+import br.gov.rj.pcapacitacao.model.dto.avaliacao.QuestaoSemRespostaRespDto;
 import br.gov.rj.pcapacitacao.service.AvaliacaoService;
 import jakarta.validation.Valid;
 import lombok.Data;
@@ -34,19 +36,24 @@ public class AvaliacoesController {
     private final AvaliacaoService service;
 
     @PostMapping
-    public ResponseEntity<AvaliacaoRespDto> incluir(@Valid @RequestBody AvaliacaoReqDto dto) throws ApplicationException {
+    public ResponseEntity<AvaliacaoRespDto<QuestaoRespDto>> incluir(@Valid @RequestBody AvaliacaoReqDto dto) throws ApplicationException {
         return ok(service.incluir(dto));
     }
 
     @GetMapping("/modulo/{idModulo}")
-    public ResponseEntity<PageableRespDto<AvaliacaoRespDto>> obterAvaliacoesModulo(@PathVariable("idModulo") Long idModulo,
+    public ResponseEntity<PageableRespDto<AvaliacaoRespDto<QuestaoRespDto>>> obterAvaliacoesModulo(@PathVariable("idModulo") Long idModulo,
                                                                                    AvalicaoesFiltroDto filtro) throws RecursoNaoEncontradoException {
         return ok(service.obterAvaliacoesModulo(idModulo, filtro));
     }
 
     @GetMapping(path = "/{id}")
-    public ResponseEntity<AvaliacaoRespDto> obter(@PathVariable("id") Long id) throws ApplicationException {
+    public ResponseEntity<AvaliacaoRespDto<QuestaoRespDto>> obter(@PathVariable("id") Long id) throws ApplicationException {
         return ok(service.obter(id));
+    }
+
+    @GetMapping(path = "/{id}/publico")
+    public ResponseEntity<AvaliacaoRespDto<QuestaoSemRespostaRespDto>> obterAvaliacoesSemResposta(@PathVariable("id") Long id) throws ApplicationException {
+        return ok(service.obterAvaliacoesSemResposta(id));
     }
 
     @DeleteMapping(path = "/{id}")

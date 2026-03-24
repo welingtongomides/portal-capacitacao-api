@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -18,6 +20,7 @@ import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
 import br.gov.rj.pcapacitacao.model.dto.trilhaaprendizagem.TrilhaAprendizadoArquivoReqDto;
 import br.gov.rj.pcapacitacao.model.dto.trilhaaprendizagem.TrilhaAprendizadoTipologiaReqDto;
 import br.gov.rj.pcapacitacao.model.dto.trilhaaprendizagem.TrilhaAprendizadoTipologiaRespDto;
+import br.gov.rj.pcapacitacao.model.dto.trilhaaprendizagem.TrilhaAprendizagemDto;
 import br.gov.rj.pcapacitacao.model.dto.trilhaaprendizagem.TrilhaAprendizagemFiltroDto;
 import br.gov.rj.pcapacitacao.model.dto.trilhaaprendizagem.TrilhaAprendizagemItemRespDto;
 import br.gov.rj.pcapacitacao.model.dto.trilhaaprendizagem.TrilhaAprendizagemReqDto;
@@ -53,6 +56,7 @@ public class TrilhaAprendizagemService {
     private TrilhaAprendizagemTipologiaRepository trilhaAprendizagemTipologiaRepository;
     
     @Transactional
+    @CacheEvict(cacheNames = "trilha-aprendizagem", allEntries = true)
     public TrilhaAprendizagemRespDto incluir(TrilhaAprendizagemReqDto trilhaDto) throws ApplicationException {
         if (trilhaDto.getId() != null) {
             throw new NegocioException(MessageKeyEnum.ID_INVALIDO);
@@ -69,9 +73,6 @@ public class TrilhaAprendizagemService {
             throw new NegocioException(MessageKeyEnum.MSG202);
         }
 
-        Optional<Long> max = trilhaAprendizagemRepository.maxOrdem();
-        Long ultimaOrdem = max.isEmpty() ? null : max.get();
-
         //TODO
         // TrilhaAprendizagemEntity trilhaEntity = mapper.toEntity(trilhaDto);
         TrilhaAprendizagemEntity trilhaEntity = new TrilhaAprendizagemEntity();
@@ -80,6 +81,7 @@ public class TrilhaAprendizagemService {
         trilhaEntity.setPublicado(trilhaDto.getPublicado());
         trilhaEntity.setOrdenacao(trilhaDto.getOrdenacao());
         trilhaEntity.setImagem(arquivoService.confirmaArquivoUpload(trilhaDto.getIdImagem()));
+
         TrilhaAprendizadoArquivoEntity trilhaArquivo;
 
         List<TrilhaAprendizadoArquivoEntity> arquivos = new ArrayList<>();
@@ -105,14 +107,14 @@ public class TrilhaAprendizagemService {
 
         trilhaEntity = trilhaAprendizagemRepository.save(trilhaEntity);
 
-        if (ultimaOrdem != null && ultimaOrdem.longValue() != trilhaEntity.getOrdenacao().longValue()) {
-            realizarOrdenacao(trilhaEntity);
-        }
+        List<TrilhaAprendizagemEntity> itens = trilhaAprendizagemRepository.findAll(Sort.by(Sort.Direction.ASC, "ordenacao"));
+        realizarOrdenacao(trilhaEntity, itens);
 
         return obter(trilhaEntity.getId());
     }
 
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
+    @CacheEvict(cacheNames = "trilha-aprendizagem", allEntries = true)
     public TrilhaAprendizagemRespDto alterar(Long id, TrilhaAprendizagemReqDto trilhaDto) throws RecursoNaoEncontradoException, NegocioException, ApplicationException {
         if (id.compareTo(trilhaDto.getId()) != 0) {
             throw new NegocioException(MessageKeyEnum.ID_INVALIDO_URL);
@@ -129,7 +131,7 @@ public class TrilhaAprendizagemService {
             }
         }
 
-        TrilhaAprendizagemEntity trilhaEntity = trilhaAprendizagemRepository.findById(trilhaDto.getId()).orElseThrow(() -> new RecursoNaoEncontradoException());
+        TrilhaAprendizagemEntity trilhaEntity = trilhaAprendizagemRepository.findById(trilhaDto.getId()).orElseThrow(RecursoNaoEncontradoException::new);
 
         boolean ordemAlterada = trilhaDto.getOrdenacao().compareTo(trilhaEntity.getOrdenacao()) != 0;
 
@@ -202,15 +204,17 @@ public class TrilhaAprendizagemService {
         }
 
         if (ordemAlterada) {
-            realizarOrdenacao(trilhaEntity);
+            List<TrilhaAprendizagemEntity> itens = trilhaAprendizagemRepository.findAll(Sort.by(Sort.Direction.ASC, "ordenacao"));
+            realizarOrdenacao(trilhaEntity, itens);
         }
 
         return obter(trilhaEntity.getId());
     }
 
     @Transactional
+    @CacheEvict(cacheNames = "trilha-aprendizagem", allEntries = true)
     public Boolean excluir(Long id) throws RecursoNaoEncontradoException, NegocioException {
-        TrilhaAprendizagemEntity trilha = trilhaAprendizagemRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
+        TrilhaAprendizagemEntity trilha = trilhaAprendizagemRepository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
 
         try {
             trilhaAprendizagemArquivoRepository.removerArquivos(id);
@@ -223,6 +227,7 @@ public class TrilhaAprendizagemService {
         return Boolean.TRUE;
     }
 
+    @Cacheable(cacheNames = "trilha-aprendizagem", key = "#filtro")
     public PageableRespDto<TrilhaAprendizagemItemRespDto> pesquisar(TrilhaAprendizagemFiltroDto filtro) {
         DynamicParameters parameters = DynamicParameters.get();
         String titulo = filtro.getTitulo() == null ? null : filtro.getTitulo().toUpperCase();
@@ -245,6 +250,7 @@ public class TrilhaAprendizagemService {
         return pageMap;
     }
 
+    @Cacheable(cacheNames = "trilha-aprendizagem", key = "#filtro")
     public PageableRespDto<TrilhaAprendizagemItemRespDto> pesquisarExterno(TrilhaAprendizagemFiltroDto filtro) {
         DynamicParameters parameters = DynamicParameters.get();
         String curso = filtro.getCurso() == null ? null : filtro.getCurso().toUpperCase();
@@ -278,22 +284,52 @@ public class TrilhaAprendizagemService {
         return max.isEmpty() ? 0 : max.get();
     }
 
-    @Transactional(propagation = Propagation.REQUIRED, readOnly = false)
-    public void realizarOrdenacao(TrilhaAprendizagemEntity entity) {
+    @Transactional
+    public void reordenar() {
+        List<TrilhaAprendizagemEntity> itens = trilhaAprendizagemRepository.findAll(Sort.by(Sort.Direction.ASC, "ordenacao"));
         Long ordem = 1L;
-        for (TrilhaAprendizagemEntity ordemAtual : trilhaAprendizagemRepository.findAll(Sort.by("ordenacao"))) {
-            if (entity.getId().equals(ordemAtual.getId())) {
-                continue;
-            }
-            if (entity.getOrdenacao().equals(ordem)) {
-                ordem++;
-            }
-            if (!ordemAtual.getOrdenacao().equals(ordem)) {
-                ordemAtual.setOrdenacao(ordem);
-                trilhaAprendizagemRepository.save(ordemAtual);
-            }
-            ordem++;
+        for (TrilhaAprendizagemEntity item : itens) {
+            item.setOrdenacao(ordem++);
         }
+        trilhaAprendizagemRepository.saveAll(itens);
+    }
+
+    @Transactional(propagation = Propagation.REQUIRED, readOnly = false)
+    public List<TrilhaAprendizagemEntity> realizarOrdenacao(TrilhaAprendizagemEntity corrente, List<TrilhaAprendizagemEntity> itens) {
+        // 1. Criar uma cópia para evitar efeitos colaterais na lista original
+        List<TrilhaAprendizagemEntity> lista = new ArrayList<>(itens);
+
+        // 2. Encontrar o índice atual do elemento com o ID especificado
+        int indiceAtual = -1;
+        for (int i = 0; i < lista.size(); i++) {
+            if (lista.get(i).getId() == corrente.getId()) {
+                indiceAtual = i;
+                break;
+            }
+        }
+
+        // Se o ID não for encontrado, retorna a lista como está
+        if (indiceAtual == -1) return lista;
+
+        // 3. Remover o item da posição atual
+        TrilhaAprendizagemEntity itemMovido = lista.remove(indiceAtual);
+
+        // 4. Calcular o novo índice (ordem 1 = índice 0) com proteção de limites
+        int novoIndice = corrente.getOrdenacao().intValue() - 1;
+        if (novoIndice <= 0) novoIndice = 0;
+        if (novoIndice > lista.size() - 1) novoIndice = lista.size();
+
+        // 5. Inserir o item na nova posição
+        lista.add(novoIndice, itemMovido);
+
+        // 6. Renumerar a propriedade 'ordem' de todos os itens (1 a N)
+        for (int i = 0; i < lista.size(); i++) {
+            lista.get(i).setOrdenacao(Long.valueOf(i + 1));
+        }
+
+        trilhaAprendizagemRepository.saveAll(lista);
+
+        return lista;
     }
 
     public TrilhaAprendizagemItemRespDto obterTrilhaSimples(Long id) {
@@ -307,12 +343,13 @@ public class TrilhaAprendizagemService {
     }
 
     public TrilhaAprendizagemRespDto obter1(Long id) throws RecursoNaoEncontradoException, NegocioException {
-        TrilhaAprendizagemEntity trilha = trilhaAprendizagemRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
+        TrilhaAprendizagemEntity trilha = trilhaAprendizagemRepository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
         return mapper.toDto(trilha);
     }
 
+    @Cacheable(cacheNames = "trilha-aprendizagem", key = "#id")
     public TrilhaAprendizagemRespDto obter(Long id) throws RecursoNaoEncontradoException, ApplicationException {
-        TrilhaAprendizagemEntity trilha = trilhaAprendizagemRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException());
+        TrilhaAprendizagemEntity trilha = trilhaAprendizagemRepository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
         TrilhaAprendizagemRespDto dto = new TrilhaAprendizagemRespDto();
         dto.setId(trilha.getId());
         dto.setTitulo(trilha.getTitulo());
@@ -330,5 +367,18 @@ public class TrilhaAprendizagemService {
         }
 
         return dto;
+    }
+
+    public List<TrilhaAprendizagemDto> listarTrilhas() {
+        return trilhaAprendizagemRepository.listarTrilhaAprendizagem(null);
+    }
+    
+    @Cacheable(cacheNames = "trilha-aprendizagem", key = "#idCurso")
+    public List<TrilhaAprendizagemItemRespDto> obterTrilhaPorCurso(Long idCurso) {
+        DynamicParameters parameters = DynamicParameters.get();
+        parameters.append("idCurso", idCurso);
+        
+        return mapper.toTrilhaList(trilhaAprendizagemRepository.findNative("trilha-curso", parameters));
+
     }
 }

@@ -23,6 +23,8 @@ import br.gov.rj.pcapacitacao.model.dto.avaliacao.AvaliacaoReqDto;
 import br.gov.rj.pcapacitacao.model.dto.avaliacao.AvaliacaoRespDto;
 import br.gov.rj.pcapacitacao.model.dto.avaliacao.AvalicaoesFiltroDto;
 import br.gov.rj.pcapacitacao.model.dto.avaliacao.QuestaoReqDto;
+import br.gov.rj.pcapacitacao.model.dto.avaliacao.QuestaoRespDto;
+import br.gov.rj.pcapacitacao.model.dto.avaliacao.QuestaoSemRespostaRespDto;
 import br.gov.rj.pcapacitacao.model.entity.AvaliacaoEntity;
 import br.gov.rj.pcapacitacao.model.entity.ModuloEntity;
 import br.gov.rj.pcapacitacao.model.entity.QuestaoEntity;
@@ -63,7 +65,7 @@ public class AvaliacaoService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public AvaliacaoRespDto incluir(AvaliacaoReqDto request) throws ApplicationException {
+    public AvaliacaoRespDto<QuestaoRespDto> incluir(AvaliacaoReqDto request) throws ApplicationException {
         removeIdsParaInclusaoNovaAvaliacao(request);
         validaAvaliacaoExisteMesmoNome(request);
 
@@ -88,7 +90,7 @@ public class AvaliacaoService {
 
     private void validaAvaliacaoExisteMesmoNome(AvaliacaoReqDto request) throws NegocioException {
 
-        Optional<AvaliacaoEntity> firstByNomeIgnoreCase = repository.findFirstByNomeIgnoreCase(request.getNome());
+        Optional<AvaliacaoEntity> firstByNomeIgnoreCase = repository.findFirstByNomeIgnoreCaseAndModuloId(request.getNome(), request.getIdModulo());
         if (firstByNomeIgnoreCase.isPresent()) {
             throw new NegocioException(MessageKeyEnum.MSG045);
         }
@@ -99,12 +101,12 @@ public class AvaliacaoService {
         avaliacao.getQuestoes().forEach(questao -> questao.setId(null));
     }
 
-    public PageableRespDto<AvaliacaoRespDto> obterAvaliacoesModulo(Long idModulo, AvalicaoesFiltroDto filtro) throws RecursoNaoEncontradoException {
+    public PageableRespDto<AvaliacaoRespDto<QuestaoRespDto>> obterAvaliacoesModulo(Long idModulo, AvalicaoesFiltroDto filtro) throws RecursoNaoEncontradoException {
         moduloRepository.findById(idModulo).orElseThrow(RecursoNaoEncontradoException::new);
         Page<AvaliacaoEntity> modulos = repository.findAllByModuloIdOrderByOrdenacaoAsc(idModulo, getPageable(filtro.getPageNumber(), filtro.getPageSize()));
-        List<AvaliacaoRespDto> moduloResp = mapper.toDto(modulos.getContent());
+        List<AvaliacaoRespDto<QuestaoRespDto>> moduloResp = mapper.toDto(modulos.getContent());
 
-        PageableRespDto<AvaliacaoRespDto> response = PaginacaoUtils.toPageMap(DynamicParameters.get(), (int) modulos.getTotalElements(),
+        PageableRespDto<AvaliacaoRespDto<QuestaoRespDto>> response = PaginacaoUtils.toPageMap(DynamicParameters.get(), (int) modulos.getTotalElements(),
                 filtro.getPageNumber(), modulos.getSize());
 
         response.setContent(moduloResp);
@@ -128,11 +130,18 @@ public class AvaliacaoService {
         return PageRequest.of(pageNumber, pageSize);
     }
 
-    public AvaliacaoRespDto obter(Long id) throws RecursoNaoEncontradoException {
+    public AvaliacaoRespDto<QuestaoRespDto> obter(Long id) throws RecursoNaoEncontradoException {
         AvaliacaoEntity avaliacao = repository.findById(id)
                 .orElseThrow(RecursoNaoEncontradoException::new);
 
         return mapper.toDto(avaliacao);
+    }
+
+    public AvaliacaoRespDto<QuestaoSemRespostaRespDto> obterAvaliacoesSemResposta(Long id) throws RecursoNaoEncontradoException {
+        AvaliacaoEntity avaliacao = repository.findById(id)
+                .orElseThrow(RecursoNaoEncontradoException::new);
+
+        return mapper.toDtoSemResposta(avaliacao);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -146,7 +155,7 @@ public class AvaliacaoService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public AvaliacaoRespDto alterar(Long idAvaliacao, AvaliacaoReqDto request) throws ApplicationException {
+    public AvaliacaoRespDto<QuestaoRespDto> alterar(Long idAvaliacao, AvaliacaoReqDto request) throws ApplicationException {
 
         validarIdModuloIdAvaliacaoRequestPath(idAvaliacao, request);
 

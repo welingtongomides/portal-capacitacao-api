@@ -1,5 +1,10 @@
 package br.gov.rj.pcapacitacao.model.entity;
 
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+
+import org.hibernate.envers.Audited;
+
 import br.gov.rj.pcapacitacao.model.converter.SimNaoBooleanConverter;
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
@@ -16,18 +21,15 @@ import jakarta.persistence.PreUpdate;
 import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.time.LocalDateTime;
-
 @Entity
-@Table(name = "TB_QUESTAO")
+@Table(name = "TB_QUESTAO", schema = "PORTAL_CAPACITACAO")
+@Audited
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
 @Getter
 @Setter
 public class QuestaoEntity {
@@ -40,8 +42,8 @@ public class QuestaoEntity {
     @Column(name = "DS_QUESTAO")
     private String questao;
 
-    @Column(name = "VL_NOTA")
-    private Long valorNota;
+    @Column(name = "VL_NOTA", precision = 4, scale = 2)
+    private BigDecimal valorNota;
 
     @Column(name = "FL_RESPOSTA")
     @Convert(converter = SimNaoBooleanConverter.class)

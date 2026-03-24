@@ -1,6 +1,7 @@
 package br.gov.rj.pcapacitacao.service;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
@@ -15,6 +16,7 @@ import br.gov.rj.pcapacitacao.model.dto.turma.TurmaRespDto;
 import br.gov.rj.pcapacitacao.model.entity.CursoEntity;
 import br.gov.rj.pcapacitacao.model.entity.InscricaoCursoEntity;
 import br.gov.rj.pcapacitacao.model.entity.TurmaEntity;
+import br.gov.rj.pcapacitacao.model.enums.ModalidadeCursoEnum;
 import br.gov.rj.pcapacitacao.model.enums.StatusTurmaEnum;
 import br.gov.rj.pcapacitacao.model.mapper.TurmaMapper;
 import br.gov.rj.pcapacitacao.repository.CursoRepository;
@@ -44,11 +46,35 @@ public class TurmaService {
         }
 
         CursoEntity cursoEntity = cursoRepository.findById(request.getIdCurso()).orElseThrow(RecursoNaoEncontradoException::new);
+        validarTurmaRequest(request, cursoEntity.getModalidade());
 
         TurmaEntity entity = mapper.toEntity(request);
+        if (entity.getIlimitada()) {
+            entity.setQuantidadeVagas(null);
+        }
+
         entity.setCurso(cursoEntity);
 
         return mapper.toDto(repository.save(entity));
+    }
+
+    private void validarTurmaRequest(@Valid TurmaReqDto request, ModalidadeCursoEnum modalidadeCurso) throws NegocioException {
+        boolean deveExigirDatas = modalidadeCurso == null || !ModalidadeCursoEnum.ONLINE.equals(modalidadeCurso);
+
+        if (deveExigirDatas && request.getDataInicioTurma() == null) {
+            throw new NegocioException(MessageKeyEnum.MSG301);
+        }
+
+        if (deveExigirDatas && request.getDataFimTurma() == null) {
+            throw new NegocioException(MessageKeyEnum.MSG301);
+        }
+
+        //valida se data de inicio e posterior a data fim
+        if (request.getDataInicioTurma() != null && request.getDataFimTurma() != null) {
+            if (request.getDataInicioTurma().isAfter(request.getDataFimTurma())) {
+                throw new NegocioException(MessageKeyEnum.MSG047);
+            }
+        }
     }
 
     public TurmaRespDto obter(Long idTurma) throws RecursoNaoEncontradoException {
@@ -61,7 +87,7 @@ public class TurmaService {
         TurmaEntity entityTurma = repository.findById(idTurma).orElseThrow(RecursoNaoEncontradoException::new);
 
         Optional<InscricaoCursoEntity> firstByTurmaIdTurma = inscricaoCursoRepository.findFirstByTurma_IdTurma(idTurma);
-        if(firstByTurmaIdTurma.isPresent()) {
+        if (firstByTurmaIdTurma.isPresent()) {
             throw new NegocioException(MessageKeyEnum.MSG046);
         }
 
@@ -70,11 +96,16 @@ public class TurmaService {
 
     public TurmaRespDto alterar(Long idTurma, @Valid TurmaReqDto request) throws ApplicationException {
         validarIdCursoIdTurmaRequestPath(idTurma, request);
-
-        cursoRepository.findById(request.getIdCurso()).orElseThrow(RecursoNaoEncontradoException::new);
+        CursoEntity cursoEntity = cursoRepository.findById(request.getIdCurso()).orElseThrow(RecursoNaoEncontradoException::new);
+        validarTurmaRequest(request, cursoEntity.getModalidade());
         TurmaEntity entityTurma = repository.findById(idTurma).orElseThrow(RecursoNaoEncontradoException::new);
 
         mapper.updateEntityFromDto(entityTurma, request);
+
+        if (entityTurma.getIlimitada()) {
+            entityTurma.setQuantidadeVagas(null);
+        }
+
         repository.save(entityTurma);
 
         return mapper.toDto(entityTurma);
@@ -93,14 +124,20 @@ public class TurmaService {
         }
     }
 
-    public List<TurmaRespDto> obterTurmasAbertas(Long idCurso) throws RecursoNaoEncontradoException {
+    public List<TurmaRespDto> obterTurmas(Long idCurso, Integer statusTurma) throws RecursoNaoEncontradoException {
         if (idCurso == null) {
             throw new RecursoNaoEncontradoException();
         }
 
         cursoRepository.findById(idCurso).orElseThrow(RecursoNaoEncontradoException::new);
 
-        List<TurmaEntity> allByCursoId = repository.findAllByCursoId(idCurso, StatusTurmaEnum.ABERTO);
+        List<TurmaEntity> allByCursoId = null;
+
+        if (Objects.isNull(statusTurma)) {
+            allByCursoId = repository.findAllByCursoId(idCurso);
+        } else {
+            allByCursoId = repository.findAllByCursoIdAndStatusTurma(idCurso, StatusTurmaEnum.forValue(statusTurma));
+        }
 
         return mapper.toDtoList(allByCursoId);
     }

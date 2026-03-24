@@ -7,13 +7,13 @@ select * from (
                     t.NR_ORDENACAO,
                     t.FL_PUBLICADO,
                     crs.ds_curso
-             from TB_TRILHA_APRENDIZAGEM t
-                      inner join (
+             from portal_capacitacao.TB_TRILHA_APRENDIZAGEM t
+             left outer join (
                  select tat.ID_TRILHA_APRENDIZAGEM, listagg(c.NM_TITULO_CURSO, ', ')
                                                             within group (order by c.nm_titulo_curso) ds_curso
-                 from RL_TRILHA_APRENDIZ_TIPOLOGIA tat
-                          left outer join RL_CURSO_TIPOLOGIA ct on ct.ID_TIPOLOGIA_CURSO = tat.ID_TIPOLOGIA_CURSO
-                          left outer join tb_curso c on c.ID_CURSO = ct.ID_CURSO
+                 from portal_capacitacao.RL_TRILHA_APRENDIZ_TIPOLOGIA tat
+                          left outer join portal_capacitacao.RL_CURSO_TIPOLOGIA ct on ct.ID_TIPOLOGIA_CURSO = tat.ID_TIPOLOGIA_CURSO
+                          left outer join portal_capacitacao.tb_curso c on c.ID_CURSO = ct.ID_CURSO
                  group by tat.ID_TRILHA_APRENDIZAGEM
              ) crs on crs.ID_TRILHA_APRENDIZAGEM = t.ID_TRILHA_APRENDIZAGEM
            where 1 = 1

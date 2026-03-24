@@ -3,6 +3,8 @@ package br.gov.rj.pcapacitacao.model.entity;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
+import org.hibernate.envers.Audited;
+
 import br.gov.rj.pcapacitacao.model.converter.SimNaoBooleanConverter;
 import br.gov.rj.pcapacitacao.model.converter.StatusTurmaEnumConverter;
 import br.gov.rj.pcapacitacao.model.enums.StatusTurmaEnum;
@@ -27,6 +29,7 @@ import lombok.NoArgsConstructor;
 
 @Entity
 @Table(name = "TB_TURMA", schema = "PORTAL_CAPACITACAO")
+@Audited
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -47,7 +50,7 @@ public class TurmaEntity {
     )
     private CursoEntity curso;
 
-    @Column(name = "DT_INICIO_TURMA", nullable = false)
+    @Column(name = "DT_INICIO_TURMA")
     private LocalDate dataInicioTurma;
 
     @Column(name = "DT_FIM_TURMA")
@@ -60,6 +63,10 @@ public class TurmaEntity {
     @Convert(converter = SimNaoBooleanConverter.class)
     private Boolean indeterminado;
 
+    @Column(name = "FL_ILIMITADA")
+    @Convert(converter = SimNaoBooleanConverter.class)
+    private Boolean ilimitada;
+
     @Column(name = "ST_INSCRICAO_TURMA", nullable = false)
     @Convert(converter = StatusTurmaEnumConverter.class)
     private StatusTurmaEnum statusInscricaoTurma;
@@ -69,6 +76,9 @@ public class TurmaEntity {
 
     @Column(name = "DT_ATUALIZACAO")
     private LocalDateTime dataAtualizacao;
+
+    @Column(name = "QT_VAGAS")
+    private Integer quantidadeVagas;
 
     @PrePersist
     public void addDataCriacao() {

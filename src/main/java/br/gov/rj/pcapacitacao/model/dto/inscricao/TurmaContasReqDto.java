@@ -15,7 +15,7 @@ import lombok.Setter;
 @Setter
 public class TurmaContasReqDto {
     @NotNull
-    private Long idTurma;
+    private Integer quantInscricao;
     @NotEmpty(message = "Lista de contas não informada.")
-    private List<Long> contas;
+    private List<ContaTurmaReqDto> contas;
 }

@@ -27,7 +27,24 @@ public interface CursoRepository extends JpaRepository<CursoEntity, Long>, Dynam
     
     @Query("select distinct c.cargaHoraria from CursoEntity c order by c.cargaHoraria asc")
     List<Integer> listaCargaHoraria(); 
-    
 
+    @Query(value = """
+           select c.id_curso, c.NM_TITULO_CURSO
+           from tb_curso c
+           where c.id_curso in (
+               select t.id_curso
+               from TB_INSCRICAO_CURSO ic
+               inner join tb_turma t on t.ID_TURMA = ic.ID_TURMA
+               where ic.id_conta = ?1 and ic.st_andamento = ?2
+           )
+           order by c.NM_TITULO_CURSO
+        """, nativeQuery = true)
+    List obterMeusCursos(Long idConta, Integer stAndamento);
 
+    @Query(value = """
+            select count(*)
+            from PORTAL_CAPACITACAO.RL_CURSO_CONTA
+            where id_conta = :id
+        """, nativeQuery = true)
+    Long obterNumeroCursosInstrutor(Long id);
 }
