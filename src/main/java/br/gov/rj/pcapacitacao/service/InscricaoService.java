@@ -53,14 +53,17 @@ import br.gov.rj.pcapacitacao.model.dto.inscricao.progresso.AlunoInscricaoRespDt
 import br.gov.rj.pcapacitacao.model.dto.inscricao.progresso.ProgessoModulo;
 import br.gov.rj.pcapacitacao.model.dto.inscricao.progresso.ProgressoAula;
 import br.gov.rj.pcapacitacao.model.dto.inscricao.progresso.ProgressoAulaMaterialApoio;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.progresso.ProgressoAulaLinks;
 import br.gov.rj.pcapacitacao.model.dto.inscricao.progresso.ProgressoAvaliacao;
 import br.gov.rj.pcapacitacao.model.dto.inscricao.progresso.ProgressoCurso;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.progresso.ProgressoModuloLinks;
 import br.gov.rj.pcapacitacao.model.dto.painel.PainelFiltroDto;
 import br.gov.rj.pcapacitacao.model.dto.parametros.ParametroRespDto;
 import br.gov.rj.pcapacitacao.model.dto.usuario.UsuarioSessaoDto;
 import br.gov.rj.pcapacitacao.model.entity.AndamentoCursoEntity;
 import br.gov.rj.pcapacitacao.model.entity.AulaConteudoEntity;
 import br.gov.rj.pcapacitacao.model.entity.AulaEntity;
+import br.gov.rj.pcapacitacao.model.entity.AulaLinksVideosExternosEntity;
 import br.gov.rj.pcapacitacao.model.entity.AvaliacaoCursoEntity;
 import br.gov.rj.pcapacitacao.model.entity.AvaliacaoEntity;
 import br.gov.rj.pcapacitacao.model.entity.AvaliacaoQuestaoEntity;
@@ -69,6 +72,7 @@ import br.gov.rj.pcapacitacao.model.entity.CursoEntity;
 import br.gov.rj.pcapacitacao.model.entity.FeedbackCursoEntity;
 import br.gov.rj.pcapacitacao.model.entity.InscricaoCursoEntity;
 import br.gov.rj.pcapacitacao.model.entity.ModuloEntity;
+import br.gov.rj.pcapacitacao.model.entity.ModuloLinksVideosExternosEntity;
 import br.gov.rj.pcapacitacao.model.entity.NumeroInscricaoEntity;
 import br.gov.rj.pcapacitacao.model.entity.QuestaoEntity;
 import br.gov.rj.pcapacitacao.model.entity.TurmaEntity;
@@ -991,6 +995,11 @@ public class InscricaoService {
         ProgessoModulo mp = new ProgessoModulo();
         mp.setIdModulo(modulo.getId());
         mp.setTituloModulo(modulo.getTitulo());
+        mp.setLinksVideosExterno(
+                modulo.getLinksVideosExterno().stream()
+                        .map(this::mapLinkVideoExternoModulo)
+                        .toList()
+        );
 
         List<AulaEntity> aulas =
                 aulasPorModulo.getOrDefault(modulo.getId(), List.of());
@@ -1026,6 +1035,11 @@ public class InscricaoService {
         ap.setIdAula(aula.getId());
         ap.setTituloAula(aula.getTitulo());
         ap.setConcluido(aulasConcluidas.contains(aula.getId()));
+        ap.setLinksVideosExterno(
+                aula.getLinksVideosExterno().stream()
+                        .map(this::mapLinkVideoExternoAula)
+                        .toList()
+        );
 
         ap.setMateriaisApoio(
                 conteudosPorAula
@@ -1062,6 +1076,22 @@ public class InscricaoService {
         ma.setNmArquivo(aulaConteudo.getArquivo().getNome());
         ma.setTipoConteudoAula(aulaConteudo.getTipoConteudoAula());
         return ma;
+    }
+
+    private ProgressoModuloLinks mapLinkVideoExternoModulo(
+            ModuloLinksVideosExternosEntity link) {
+        ProgressoModuloLinks dto = new ProgressoModuloLinks();
+        dto.setNomeLink(link.getNomeLink());
+        dto.setUrlLink(link.getUrlLink());
+        return dto;
+    }
+
+    private ProgressoAulaLinks mapLinkVideoExternoAula(
+            AulaLinksVideosExternosEntity link) {
+        ProgressoAulaLinks dto = new ProgressoAulaLinks();
+        dto.setNomeLink(link.getNomeLink());
+        dto.setUrlLink(link.getUrlLink());
+        return dto;
     }
 
     public PageableRespDto<AlunoInscricaoRespDto> pesquisarAlunosInscritos(PainelFiltroDto filtro) {
