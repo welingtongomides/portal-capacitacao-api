@@ -1,7 +1,7 @@
 server:
   port: ${SERVER_PORT:8080}
   servlet:
-    context-path: ${APP_BASE_CONTEXT}
+    context-path: ${APP_BASE_CONTEXT:/portal-capacitacao-api}
 
 web:
   app-url: ${WEB_APP_URL:http://172.16.1.71:4200}
@@ -34,9 +34,9 @@ spring:
 
     timezone: 'America/Sao_Paulo'
   datasource:
-    url: ${DATASOURCE_URL}
-    username: ${DATASOURCE_USERNAME}
-    password: ${DATASOURCE_PASSWORD}
+    url: ${DATASOURCE_URL:jdbc:oracle:thin:@//172.16.1.10:1521/silep.tarea.lan}
+    username: ${DATASOURCE_USERNAME:portal_capacitacao}
+    password: ${DATASOURCE_PASSWORD:PortRd5tytOR71D4}
     hikari:
       connection-init-sql: BEGIN EXECUTE IMMEDIATE 'ALTER SESSION SET NLS_COMP = LINGUISTIC'; EXECUTE IMMEDIATE 'ALTER SESSION SET NLS_SORT = GENERIC_BASELETTER'; END;
       transaction-isolation: TRANSACTION_READ_COMMITTED
