@@ -31,7 +31,7 @@ from (select t.*, rownum rw
               and ((:prazo is null or cr.qt_prazo_conclusao = :prazo))
               and ((:curso is null or t.id_curso = :curso))
               and ((:ano is null or extract(year from ic.dt_inscricao) = :ano))
-              and ((:cargaHoraria is null or cr.qt_carga_horaria = :cargaHoraria))
+              and ((:cargaHoraria is null or cr.qt_carga_horaria <= :cargaHoraria))
               and ((:statusTurma is null or t.st_inscricao_turma = :statusTurma))
               and ((:turmaCompleta is null or t.qt_vagas = (
                         select count(*) from PORTAL_CAPACITACAO.TB_INSCRICAO_CURSO where id_turma = t.id_turma

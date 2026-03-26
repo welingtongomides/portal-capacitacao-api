@@ -29,7 +29,7 @@ from (select t.*, rownum rw
               and ((:prazo is null or cr.qt_prazo_conclusao = :prazo))
               and ((:curso is null or t.id_curso = :curso))
               and ((:ano is null or extract(year from ic.dt_cancelamento) = :ano))
-              and ((:cargaHoraria is null or cr.qt_carga_horaria = :cargaHoraria))
+              and ((:cargaHoraria is null or cr.qt_carga_horaria <= :cargaHoraria))
             order by c.nm_usuario, ic.dt_inscricao
       ) t
 )
