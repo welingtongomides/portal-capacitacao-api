@@ -3,6 +3,8 @@ package br.gov.rj.pcapacitacao.service;
 import java.util.List;
 import java.util.Optional;
 
+import br.gov.rj.pcapacitacao.model.dto.inscricao.progresso.AlunoInscricaoRespDto;
+import br.gov.rj.pcapacitacao.service.utils.StringUtil;
 import org.springframework.stereotype.Service;
 
 import br.com.devsuite.spring.dynamicquery.parameters.DynamicParameters;
@@ -46,6 +48,10 @@ public class ComentarioService {
         PageableRespDto<ComentarioRespDto> pageMap = PaginacaoUtils.toPageMap(parameters, count, filtro.getPageNumber(), filtro.getPageSize());
         List<ComentarioRespDto> itens = mapper.toComentarioItemResp(feedbackCursoRepository.findNative("comentarios-paginado", parameters));
 
+        for (ComentarioRespDto item : itens) {
+            item.setCpf(StringUtil.mascararCpf(item.getCpf()));
+        }
+
         pageMap.setContent(itens);
 
         return pageMap;
@@ -65,6 +71,7 @@ public class ComentarioService {
 
         if (dto.getTotal() != null && dto.getTotal() > 0) {
             ComentarioRespDto item = mapper.toComentarioResp(feedbackCursoRepository.findOneNative("ultimo-comentario", parameters));
+            item.setCpf(StringUtil.mascararCpf(item.getCpf()));
             dto.setComentario(item);
         }
 
