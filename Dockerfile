@@ -1,20 +1,26 @@
 FROM registry.access.redhat.com/ubi9/openjdk-17:1.18-1 AS build
 
-WORKDIR /build
+USER 0
+WORKDIR /opt/app-root/src
 
 COPY pom.xml .
 COPY src/ ./src
 
-RUN mvn package --quiet
+RUN mkdir -p /opt/app-root/src/target/classes && chmod -R 775 /opt/app-root/src/target
+RUN mvn package
 
-RUN rm -rf /root/.m2/repository /build/target/tmp
+RUN chmod 755 /opt/app-root/src/target/*.jar
+RUN rm -rf /root/.m2/repository /opt/app-root/src/target/tmp
 
 FROM registry.access.redhat.com/ubi9/openjdk-17:1.18-1 AS package
 
+WORKDIR /deployments
+
 ENV LANG='en_US.UTF-8' LANGUAGE='en_US:en'
 
-COPY --from=build /build/target/*.jar /deployments/
+COPY --from=build /opt/app-root/src/target/*.jar /deployments/
+
+USER 1001
 
 EXPOSE 8080
 
-ENV JAVA_APP_JAR="/deployments/portal-capacitacao-api-1.0.0.jar"
