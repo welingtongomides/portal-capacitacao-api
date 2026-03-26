@@ -1,0 +1,6 @@
+INSERT INTO PORTAL_CAPACITACAO.TB_PARAMETRO
+(SG_PARAMETRO, DS_PARAMETRO, VR_PARAMETRO, DT_ATUALIZACAO, NM_USUARIO_ATUALIZACAO, VR_PARAMETRO_PADRAO)
+VALUES ('PERC_CANCEL_INSCRIC', 'Percentual do prazo de conclusao do curso usado como limite para cancelar uma inscrição', '20',
+        SYSDATE, NULL, '20');
+
+
