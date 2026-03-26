@@ -54,14 +54,17 @@ import br.gov.rj.pcapacitacao.model.dto.inscricao.progresso.AlunoInscricaoRespDt
 import br.gov.rj.pcapacitacao.model.dto.inscricao.progresso.ProgessoModulo;
 import br.gov.rj.pcapacitacao.model.dto.inscricao.progresso.ProgressoAula;
 import br.gov.rj.pcapacitacao.model.dto.inscricao.progresso.ProgressoAulaMaterialApoio;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.progresso.ProgressoAulaLinks;
 import br.gov.rj.pcapacitacao.model.dto.inscricao.progresso.ProgressoAvaliacao;
 import br.gov.rj.pcapacitacao.model.dto.inscricao.progresso.ProgressoCurso;
+import br.gov.rj.pcapacitacao.model.dto.inscricao.progresso.ProgressoModuloLinks;
 import br.gov.rj.pcapacitacao.model.dto.painel.PainelFiltroDto;
 import br.gov.rj.pcapacitacao.model.dto.parametros.ParametroRespDto;
 import br.gov.rj.pcapacitacao.model.dto.usuario.UsuarioSessaoDto;
 import br.gov.rj.pcapacitacao.model.entity.AndamentoCursoEntity;
 import br.gov.rj.pcapacitacao.model.entity.AulaConteudoEntity;
 import br.gov.rj.pcapacitacao.model.entity.AulaEntity;
+import br.gov.rj.pcapacitacao.model.entity.AulaLinksVideosExternosEntity;
 import br.gov.rj.pcapacitacao.model.entity.AvaliacaoCursoEntity;
 import br.gov.rj.pcapacitacao.model.entity.AvaliacaoEntity;
 import br.gov.rj.pcapacitacao.model.entity.AvaliacaoQuestaoEntity;
@@ -70,6 +73,7 @@ import br.gov.rj.pcapacitacao.model.entity.CursoEntity;
 import br.gov.rj.pcapacitacao.model.entity.FeedbackCursoEntity;
 import br.gov.rj.pcapacitacao.model.entity.InscricaoCursoEntity;
 import br.gov.rj.pcapacitacao.model.entity.ModuloEntity;
+import br.gov.rj.pcapacitacao.model.entity.ModuloLinksVideosExternosEntity;
 import br.gov.rj.pcapacitacao.model.entity.NumeroInscricaoEntity;
 import br.gov.rj.pcapacitacao.model.entity.QuestaoEntity;
 import br.gov.rj.pcapacitacao.model.entity.TurmaEntity;
@@ -110,6 +114,7 @@ public class InscricaoService {
     public static final double PROGRESSO_SETENTA_POR_CENTO = 70.0;
 
     private final String DIAS_CANCELAMENTO_INSCRICAO = "DIAS_CANCEL_INSCRIC";
+    private final String PERCENTUAL_CANCELAMENTO_INSCRICAO = "PERC_CANCEL_INSCRIC";
     private final String DIAS_BLOQUEIO_INSCR = "DIAS_BLOQUEIO_INSCR";
     private final ModuloRepository moduloRepository;
     private final AulaRepository aulaRepository;
@@ -541,11 +546,9 @@ public class InscricaoService {
         }
 
         InscricaoCursoEntity inscricao = inscricaoCursoRepository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
-        ParametroRespDto paramDto = parametroService.obter(DIAS_CANCELAMENTO_INSCRICAO);
-        LocalDateTime dtLimiteCancelamento = inscricao.getDataInscricao().plusDays(Integer.decode(paramDto.getValor()));
         LocalDateTime dtAtual = LocalDateTime.now();
 
-        if (dtLimiteCancelamento.isBefore(dtAtual)) {
+        if (!podeCancelarInscricao(id)) {
             throw new NegocioException(MessageKeyEnum.MSG223);
         }
 
@@ -564,6 +567,37 @@ public class InscricaoService {
         return mapper.toDto(inscricao);
     }
 
+    public Boolean podeCancelarInscricao(Long idInscricao) throws RecursoNaoEncontradoException, NegocioException {
+        InscricaoCursoEntity inscricao = inscricaoCursoRepository.findById(idInscricao).orElseThrow(RecursoNaoEncontradoException::new);
+        ParametroRespDto paramDto = null;
+        LocalDateTime dataInicio = inscricao.getDataInicio();
+        LocalDateTime dtLimiteCancelamento = null;
+        Double diasParaCancelamento = null;
+        Double parcentualCorte = null;
+        
+        if (dataInicio == null) {
+        	return true;
+        }
+        
+        Integer prazoConclusao = inscricao.getTurma().getCurso().getPrazoConclusao();
+                
+        if(prazoConclusao <= 30) {
+        	paramDto = parametroService.obter(DIAS_CANCELAMENTO_INSCRICAO);
+        	dtLimiteCancelamento = dataInicio.plusDays(Long.valueOf(paramDto.getValor()));
+        } else {
+        	paramDto = parametroService.obter(PERCENTUAL_CANCELAMENTO_INSCRICAO);
+        	parcentualCorte = Double.valueOf(paramDto.getValor());
+        	
+        	diasParaCancelamento = Double.valueOf(prazoConclusao * (parcentualCorte/100));
+        	diasParaCancelamento = Math.floor(diasParaCancelamento);
+        	dtLimiteCancelamento = dataInicio.plusDays(diasParaCancelamento.longValue());
+        }
+        
+        LocalDateTime dtAtual = LocalDateTime.now();
+       
+        return dtAtual.isBefore(dtLimiteCancelamento);
+    }
+    
     @Transactional
     public String obterNumeroInscricao(Integer nuAno) {
         Optional<NumeroInscricaoEntity> op = numeroInscricaoRepository.findById(nuAno.toString());
@@ -992,6 +1026,11 @@ public class InscricaoService {
         ProgessoModulo mp = new ProgessoModulo();
         mp.setIdModulo(modulo.getId());
         mp.setTituloModulo(modulo.getTitulo());
+        mp.setLinksVideosExterno(
+                modulo.getLinksVideosExterno().stream()
+                        .map(this::mapLinkVideoExternoModulo)
+                        .toList()
+        );
 
         List<AulaEntity> aulas =
                 aulasPorModulo.getOrDefault(modulo.getId(), List.of());
@@ -1027,6 +1066,11 @@ public class InscricaoService {
         ap.setIdAula(aula.getId());
         ap.setTituloAula(aula.getTitulo());
         ap.setConcluido(aulasConcluidas.contains(aula.getId()));
+        ap.setLinksVideosExterno(
+                aula.getLinksVideosExterno().stream()
+                        .map(this::mapLinkVideoExternoAula)
+                        .toList()
+        );
 
         ap.setMateriaisApoio(
                 conteudosPorAula
@@ -1063,6 +1107,22 @@ public class InscricaoService {
         ma.setNmArquivo(aulaConteudo.getArquivo().getNome());
         ma.setTipoConteudoAula(aulaConteudo.getTipoConteudoAula());
         return ma;
+    }
+
+    private ProgressoModuloLinks mapLinkVideoExternoModulo(
+            ModuloLinksVideosExternosEntity link) {
+        ProgressoModuloLinks dto = new ProgressoModuloLinks();
+        dto.setNomeLink(link.getNomeLink());
+        dto.setUrlLink(link.getUrlLink());
+        return dto;
+    }
+
+    private ProgressoAulaLinks mapLinkVideoExternoAula(
+            AulaLinksVideosExternosEntity link) {
+        ProgressoAulaLinks dto = new ProgressoAulaLinks();
+        dto.setNomeLink(link.getNomeLink());
+        dto.setUrlLink(link.getUrlLink());
+        return dto;
     }
 
     public PageableRespDto<AlunoInscricaoRespDto> pesquisarAlunosInscritos(PainelFiltroDto filtro) {

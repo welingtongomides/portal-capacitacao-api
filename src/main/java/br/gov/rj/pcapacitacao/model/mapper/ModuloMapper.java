@@ -18,9 +18,13 @@ import br.gov.rj.pcapacitacao.model.entity.ModuloEntity;
 public interface ModuloMapper extends BaseGenericObjectMapper {
 
     @Mapping(target = "conteudos", ignore = true)
+    @Mapping(target = "linksConteudo", ignore = true)
+    @Mapping(target = "linksVideosExterno", ignore = true)
+    @Mapping(target = "linksMaterialApoio", ignore = true)
     void updateEntityFromDto(@MappingTarget ModuloEntity entity, ModuloReqDto dto);
 
     @Mapping(target = "linksConteudo", source = "linksConteudo")
+    @Mapping(target = "linksVideosExterno", source = "linksVideosExterno")
     @Mapping(target = "linksMaterialApoio", source = "linksMaterialApoio")
     @Mapping(target = "conteudos", source = "conteudos")
     @Mapping(target = "idCurso", source = "curso.id")
