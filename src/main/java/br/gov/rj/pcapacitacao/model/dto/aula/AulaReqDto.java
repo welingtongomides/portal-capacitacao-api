@@ -3,6 +3,7 @@ package br.gov.rj.pcapacitacao.model.dto.aula;
 import java.time.LocalDate;
 import java.util.List;
 
+import br.gov.rj.pcapacitacao.model.dto.modulo.ModuloLinksReqDto;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -28,5 +29,7 @@ public class AulaReqDto {
     @NotNull
     private Boolean publicado;
     private List<AulaConteudoReqDto> conteudos;
+    private List<AulaLinksReqDto> linksVideosExterno;
+
 
 }
