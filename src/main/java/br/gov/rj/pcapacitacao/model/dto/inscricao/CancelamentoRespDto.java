@@ -17,4 +17,5 @@ public class CancelamentoRespDto {
     private Integer motivoCancelamento;
     private String descricaoCancelamento;
     private LocalDate dataCancelamento;
+    private LocalDate dataInscricao;
 }

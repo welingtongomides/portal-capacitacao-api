@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import java.util.*;
 
 import br.gov.rj.pcapacitacao.model.dto.painel.InscritosRespDto;
+import br.gov.rj.pcapacitacao.service.utils.StringUtil;
 import org.springframework.stereotype.Service;
 
 import br.com.devsuite.spring.dynamicquery.parameters.DynamicParameters;
@@ -104,7 +105,9 @@ public class PainelService {
     public List<InscritosRespDto> obterDadosPainel() {
         DynamicParameters parameters = DynamicParameters.get();
         List<InscritosRespDto> itens = mapper.toInscritosGeral(inscricaoCursoRepository.findNative("inscricao-geral-list", parameters));
-
+        for (InscritosRespDto item : itens) {
+            item.setCpf(StringUtil.mascararCpf(item.getCpf()));
+        }
         return itens;
 
     }

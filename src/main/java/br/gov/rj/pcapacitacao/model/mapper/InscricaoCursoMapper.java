@@ -70,8 +70,9 @@ public interface InscricaoCursoMapper extends BaseGenericObjectMapper {
     @Mapping(target = "tituloCurso", expression = "java(toString(value, 1))")
     @Mapping(target = "nome", expression = "java(toString(value, 2))")
     @Mapping(target = "cpf", expression = "java(toString(value, 3))")
-    @Mapping(target = "motivoCancelamento", expression = "java(toInteger(value, 4))")
-    @Mapping(target = "dataCancelamento", expression = "java(toLocalDate(value, 5))")
+    @Mapping(target = "dataInscricao", expression = "java(toLocalDate(value, 4))")
+    @Mapping(target = "motivoCancelamento", expression = "java(toInteger(value, 5))")
+    @Mapping(target = "dataCancelamento", expression = "java(toLocalDate(value, 6))")
     CancelamentoRespDto toCanceladoItemList(Object value);
 
     // alunos inscritos
@@ -97,6 +98,7 @@ public interface InscricaoCursoMapper extends BaseGenericObjectMapper {
     @Mapping(target = "nomeCurso", expression = "java(toString(value, 1))")
     @Mapping(target = "nomeAluno", expression = "java(toString(value, 2))")
     @Mapping(target = "cpf", expression = "java(toString(value, 3))")
+    @Mapping(target = "dtInscricao", expression = "java(toLocalDate(value, 4))")
     AlunoInscricaoRespDto toAlunoCursoAbandonadoItemList(Object value);
 
     // alunos com curso concluído
@@ -108,8 +110,9 @@ public interface InscricaoCursoMapper extends BaseGenericObjectMapper {
     @Mapping(target = "nomeCurso", expression = "java(toString(value, 1))")
     @Mapping(target = "nomeAluno", expression = "java(toString(value, 2))")
     @Mapping(target = "cpf", expression = "java(toString(value, 3))")
-    @Mapping(target = "dtConclusao", expression = "java(toLocalDate(value, 4))")
-    @Mapping(target = "valorNota", expression = "java(toBigDecimal(value, 5))")
+    @Mapping(target = "dtInscricao", expression = "java(toLocalDate(value, 4))")
+    @Mapping(target = "dtConclusao", expression = "java(toLocalDate(value, 5))")
+    @Mapping(target = "valorNota", expression = "java(toBigDecimal(value, 6))")
     AlunoInscricaoRespDto toAlunoCursoConcluidoItemList(Object value);
 
     @Named("mapStatusAndamentoCursoEnum")
