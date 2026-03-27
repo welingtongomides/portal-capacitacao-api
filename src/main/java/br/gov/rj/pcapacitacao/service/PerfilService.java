@@ -33,6 +33,8 @@ public class PerfilService {
 	private static final String PERFIL_ALUNO = "Aluno";
 	private static final String PERFIL_ADMINISTRADOR = "Administrador";
 	private static final String PERFIL_INSTRUTOR= "Instrutor";
+	private static final String PREFIXO_ROLES= "role";
+	
 
 	private final PerfilKeycloakService perfilKeycloakService;
 	private final ContaPerfilRepository contaPerfilRepository;
@@ -120,6 +122,7 @@ public class PerfilService {
 
 		if (permissoes != null) {
 			permissoes.removeIf(p -> p.getNome().equals(PERMISSAO_ADMINISTRADOR));
+			permissoes.removeIf(p -> !p.getNome().startsWith(PREFIXO_ROLES));
 		}
 		return permissoes;
 	}
