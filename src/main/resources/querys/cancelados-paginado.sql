@@ -1,6 +1,7 @@
 select *
 from (select t.*, rownum rw
-      from (select distinct ic.id_inscricao_curso, cur.nm_titulo_curso, c.nm_usuario, c.nr_cpf, ic.st_motivo_cancelamento, ic.dt_cancelamento
+      from (select distinct ic.id_inscricao_curso, cur.nm_titulo_curso, c.nm_usuario, c.nr_cpf, ic.dt_inscricao,
+                            ic.st_motivo_cancelamento, ic.dt_cancelamento
             from portal_capacitacao.TB_INSCRICAO_CURSO ic
                      inner join portal_capacitacao.tb_turma t on t.id_turma = ic.id_turma
                      inner join portal_capacitacao.tb_curso cr on cr.id_curso = t.id_curso
