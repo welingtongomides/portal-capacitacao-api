@@ -18,6 +18,14 @@ public class ProgessoModulo {
     private String tituloModulo;
     private List<ProgressoAula> aulas;
     private List<ProgressoAvaliacao> avaliacoes;
+    private List<ProgressoModuloLinks> linksVideosExterno;
+
+    public List<ProgressoModuloLinks> getLinksVideosExterno() {
+        if(this.linksVideosExterno == null){
+            this.linksVideosExterno = new ArrayList<>();
+        }
+        return linksVideosExterno;
+    }
 
     public List<ProgressoAula> getAulas() {
         if (aulas == null) {

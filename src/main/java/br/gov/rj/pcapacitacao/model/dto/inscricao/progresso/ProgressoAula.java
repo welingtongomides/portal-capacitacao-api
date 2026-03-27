@@ -18,11 +18,19 @@ public class ProgressoAula {
     private String tituloAula;
     private Boolean concluido;
     private List<ProgressoAulaMaterialApoio> materiaisApoio;
+    private List<ProgressoAulaLinks> linksVideosExterno;
 
     public List<ProgressoAulaMaterialApoio> getMateriaisApoio() {
         if (materiaisApoio == null) {
             materiaisApoio = new ArrayList<>();
         }
         return materiaisApoio;
+    }
+
+    public List<ProgressoAulaLinks> getLinksVideosExterno() {
+        if(this.linksVideosExterno == null){
+            this.linksVideosExterno = new ArrayList<>();
+        }
+        return linksVideosExterno;
     }
 }

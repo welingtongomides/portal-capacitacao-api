@@ -30,5 +30,5 @@ select count(*) from (
     and ((:prazo is null or cr.qt_prazo_conclusao = :prazo))
     and ((:curso is null or t.id_curso = :curso))
     and ((:ano is null or extract(year from ic.dt_conclusao) = :ano))
-    and ((:cargaHoraria is null or cr.qt_carga_horaria = :cargaHoraria))
+    and ((:cargaHoraria is null or cr.qt_carga_horaria <= :cargaHoraria))
 )

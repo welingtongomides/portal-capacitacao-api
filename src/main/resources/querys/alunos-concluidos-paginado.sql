@@ -1,6 +1,6 @@
 select *
 from (select t.*, rownum rw
-      from (select distinct ic.id_inscricao_curso, cur.nm_titulo_curso, c.nm_usuario, c.nr_cpf, ic.dt_conclusao, ic.vl_nota_final
+      from (select distinct ic.id_inscricao_curso, cur.nm_titulo_curso, c.nm_usuario, c.nr_cpf, ic.dt_inscricao, ic.dt_conclusao, ic.vl_nota_final
             from portal_capacitacao.TB_INSCRICAO_CURSO ic
                      inner join portal_capacitacao.tb_turma t on t.id_turma = ic.id_turma
                      inner join portal_capacitacao.tb_curso cr on cr.id_curso = t.id_curso
@@ -28,7 +28,7 @@ from (select t.*, rownum rw
               and ((:prazo is null or cr.qt_prazo_conclusao = :prazo))
               and ((:curso is null or t.id_curso = :curso))
               and ((:ano is null or extract(year from ic.dt_conclusao) = :ano))
-              and ((:cargaHoraria is null or cr.qt_carga_horaria = :cargaHoraria))
-            order by c.nm_usuario) t
+              and ((:cargaHoraria is null or cr.qt_carga_horaria <= :cargaHoraria))
+            order by c.nm_usuario, ic.dt_inscricao) t
       )
 where rw >= :rowStart and rw <= :rowEnd
