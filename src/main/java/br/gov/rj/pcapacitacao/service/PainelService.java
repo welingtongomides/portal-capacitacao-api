@@ -30,7 +30,7 @@ public class PainelService {
 
     public PainelAdmDto obterInscricoesPainel(PainelFiltroDto filtro) {
         PainelAdmDto painelAdmDto = new PainelAdmDto();
-        DynamicParameters parameters = inscricaoService.getParametros(filtro);
+        DynamicParameters parameters;
         TotalInscricaoDto inscricoes;
         Integer count;
         String TOTAL_INSCRITOS = "total-inscritos";
@@ -38,6 +38,7 @@ public class PainelService {
         painelAdmDto.setTotalInscricao(new ArrayList<>());
 
         // total de inscritos
+        parameters = inscricaoService.getParametros(filtro);
         parameters = parameters.append("anoInscricao", filtro.getAno());
         count = mapper.toInteger(inscricaoCursoRepository.findOneNative(TOTAL_INSCRITOS, parameters));
         inscricoes = new TotalInscricaoDto("inscritos", count);
