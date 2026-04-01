@@ -120,7 +120,7 @@ public interface InscricaoCursoRepository extends JpaRepository<InscricaoCursoEn
     
     @Modifying
     @Query(nativeQuery = true, value = """
-			update PORTAL_CAPACITACAO.TB_INSCRICAO_CURSO set ST_ANDAMENTO = 5
+			update PORTAL_CAPACITACAO.TB_INSCRICAO_CURSO set ST_ANDAMENTO = 5, DT_REGISTRO_ABANDONO = SYSDATE
 			where id_inscricao_curso in (
 			    select ic.id_inscricao_curso
 			    from PORTAL_CAPACITACAO.TB_INSCRICAO_CURSO ic
@@ -128,7 +128,7 @@ public interface InscricaoCursoRepository extends JpaRepository<InscricaoCursoEn
 			             inner join PORTAL_CAPACITACAO.TB_CURSO c on c.id_curso = t.id_curso
 			    where ic.ST_ANDAMENTO in (0,1,2)
 				  and c.fl_suspencao_abandono = 'S'
-			      and ic.DT_INSCRICAO + c.QT_PRAZO_CONCLUSAO < sysdate)
+			      and NVL(ic.DT_INICIO,ic.DT_INSCRICAO) + c.QT_PRAZO_CONCLUSAO < sysdate)
             """)
     void suspenderIncricaoCursoAbandonado();
     
