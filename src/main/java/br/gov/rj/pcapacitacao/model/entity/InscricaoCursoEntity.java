@@ -67,6 +67,9 @@ public class InscricaoCursoEntity {
     @Column(name = "DT_CANCELAMENTO")
     private LocalDateTime dtCancelamento;
 
+    @Column(name = "DT_REGISTRO_ABANDONO")
+    private LocalDateTime dataRegistroAbandono;
+    
     @ManyToOne(fetch = FetchType.LAZY)
     @OnDelete(action = OnDeleteAction.RESTRICT)
     @JoinColumn(name = "ID_TURMA")
