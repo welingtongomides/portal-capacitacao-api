@@ -18,9 +18,11 @@ WORKDIR /deployments
 
 ENV LANG='en_US.UTF-8' LANGUAGE='en_US:en'
 
-COPY --from=build /opt/app-root/src/target/*.jar /deployments/
+COPY --from=build /opt/app-root/src/target/*.jar app.jar
 
 USER 1001
 
 EXPOSE 8080
+
+CMD ["java", "-jar", "/deployments/app.jar"]
 

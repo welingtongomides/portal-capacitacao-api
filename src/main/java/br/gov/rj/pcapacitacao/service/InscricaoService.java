@@ -508,32 +508,30 @@ public class InscricaoService {
         DynamicParameters parameters = DynamicParameters.get();
 
         parameters.append("ano", filtro.getAno());
-        parameters.append("motivo", filtro.getMotivoCancelamento());
         parameters.append("curso", filtro.getCurso());
         parameters.append("trilha", filtro.getTrilha());
-        parameters.append("conta", filtro.getConta());
-        parameters.append("idade", filtro.getIdade());
         parameters.append("genero", filtro.getGenero());
         parameters.appendLike("orgao", filtro.getOrgao() == null ? null : filtro.getOrgao().toUpperCase());
         parameters.append("esfera", filtro.getEsfera());
         parameters.append("poder", filtro.getPoder());
         parameters.append("uf", filtro.getUf());
+        parameters.append("cargaHoraria", filtro.getCargaHoraria());
         parameters.append("tempoRealizacao", filtro.getTempoRealizacao());
-        parameters.append("andamento", filtro.getAndamento());
-        parameters.appendLike("nomeUsuario", filtro.getNomeUsuario() == null ? null : filtro.getNomeUsuario().toUpperCase());
-        parameters.append("cpf", filtro.getCpf());
-        parameters.append("email", filtro.getEmail());
         parameters.appendLike("cidade", filtro.getCidade() == null ? null : filtro.getCidade().toUpperCase());
         parameters.append("codigoPais", filtro.getCodigoPais());
-        parameters.append("sexo", filtro.getSexo());
         parameters.append("escolaridade", filtro.getEscolaridade());
         parameters.append("vinculo", filtro.getVinculo());
+        parameters.append("motivo", filtro.getMotivoCancelamento());
+        parameters.append("statusTurma", filtro.getStatusTurma());
+        parameters.append("andamento", filtro.getAndamento());
         parameters.append("ocupaFuncaoComissionada", filtro.getOcupaFuncaoComissionada());
         parameters.appendLike("funcaoComissionada", filtro.getFuncaoComissionada() == null ? null : filtro.getFuncaoComissionada().toUpperCase());
+        parameters.append("conta", filtro.getConta());
+        parameters.append("idade", filtro.getIdade());
+        parameters.appendLike("nomeUsuario", filtro.getNomeUsuario() == null ? null : filtro.getNomeUsuario().toUpperCase());
         parameters.append("dataInicioCurso", filtro.getDataInicioCurso());
         parameters.append("dataFimCurso", filtro.getDataFimCurso());
         parameters.append("idInstrutor", filtro.getIdInstrutor());
-        parameters.append("cargaHoraria", filtro.getCargaHoraria());
 
         if (filtro.getStatusTurma() != null) {
             List<Integer> status = new ArrayList<>(
