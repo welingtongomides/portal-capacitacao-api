@@ -149,7 +149,7 @@ public interface InscricaoCursoRepository extends JpaRepository<InscricaoCursoEn
 		                ic.NU_INSCRICAO, 
 		                ic.NR_CONTROLE, 
 		                ic.ST_CANCELAMENTO_ADM, 
-		                ic.VL_NOTA_FINAL 
+		                ic.VL_NOTA_FINAL, ic.DT_REGISTRO_ABANDONO
 				     from PORTAL_CAPACITACAO.TB_INSCRICAO_CURSO ic
 				     inner join PORTAL_CAPACITACAO.TB_TURMA t on t.ID_turma = ic.id_turma
 				     inner join PORTAL_CAPACITACAO.TB_CURSO c on c.ID_CURSO = t.ID_CURSO
