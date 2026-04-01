@@ -99,6 +99,7 @@ public interface InscricaoCursoMapper extends BaseGenericObjectMapper {
     @Mapping(target = "nomeAluno", expression = "java(toString(value, 2))")
     @Mapping(target = "cpf", expression = "java(toString(value, 3))")
     @Mapping(target = "dtInscricao", expression = "java(toLocalDate(value, 4))")
+    @Mapping(target = "dtRegistroAbandono", expression = "java(toLocalDate(value, 5))")
     AlunoInscricaoRespDto toAlunoCursoAbandonadoItemList(Object value);
 
     // alunos com curso concluído

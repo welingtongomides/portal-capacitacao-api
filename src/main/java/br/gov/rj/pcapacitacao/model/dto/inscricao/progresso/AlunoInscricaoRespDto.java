@@ -20,6 +20,7 @@ public class AlunoInscricaoRespDto {
     private LocalDate dtInscricao;
     private LocalDate dtCancelamento;
     private LocalDate dtConclusao;
+    private LocalDate dtRegistroAbandono;
     private String nomeAluno;
     private String nomeCurso;
     private String cpf;
