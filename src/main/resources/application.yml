@@ -55,7 +55,7 @@ spring:
       max-request-size: -1
 
   flyway:
-    enabled: false
+    enabled: true
     baseline-on-migrate: true
     schemas: PORTAL_CAPACITACAO
     locations: classpath:db/migration
