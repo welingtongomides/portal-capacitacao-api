@@ -128,7 +128,7 @@ public interface InscricaoCursoRepository extends JpaRepository<InscricaoCursoEn
 			             inner join PORTAL_CAPACITACAO.TB_CURSO c on c.id_curso = t.id_curso
 			    where ic.ST_ANDAMENTO in (0,1,2)
 				  and c.fl_suspencao_abandono = 'S'
-			      and ic.DT_INSCRICAO + c.QT_PRAZO_CONCLUSAO < sysdate)
+			      and NVL(ic.DT_INICIO,ic.DT_INSCRICAO) + c.QT_PRAZO_CONCLUSAO < sysdate)
             """)
     void suspenderIncricaoCursoAbandonado();
     
