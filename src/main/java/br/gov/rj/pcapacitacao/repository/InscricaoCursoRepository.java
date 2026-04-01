@@ -120,7 +120,7 @@ public interface InscricaoCursoRepository extends JpaRepository<InscricaoCursoEn
     
     @Modifying
     @Query(nativeQuery = true, value = """
-			update PORTAL_CAPACITACAO.TB_INSCRICAO_CURSO set ST_ANDAMENTO = 5
+			update PORTAL_CAPACITACAO.TB_INSCRICAO_CURSO set ST_ANDAMENTO = 5, DT_REGISTRO_ABANDONO = SYSDATE
 			where id_inscricao_curso in (
 			    select ic.id_inscricao_curso
 			    from PORTAL_CAPACITACAO.TB_INSCRICAO_CURSO ic
