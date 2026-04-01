@@ -37,7 +37,7 @@ public class PainelFiltroDto {
     private String funcaoComissionada;
     private LocalDate dataInicioCurso;
     private LocalDate dataFimCurso;
-    private MotivoCancelamentoEnum motivoCancelamento;
+    private Integer motivoCancelamento;
     private Integer pageNumber;
     private Integer pageSize;
     private Integer ano;
