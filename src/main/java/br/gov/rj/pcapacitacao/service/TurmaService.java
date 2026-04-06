@@ -62,7 +62,7 @@ public class TurmaService {
             throw new NegocioException(MessageKeyEnum.MSG301);
         }
 
-        if (request.getDataFimTurma() == null) {
+        if (!Boolean.TRUE.equals(request.getIndeterminado()) && request.getDataFimTurma() == null) {
             throw new NegocioException(MessageKeyEnum.MSG301);
         }
 
