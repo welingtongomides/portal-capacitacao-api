@@ -1,26 +1,20 @@
-FROM registry.access.redhat.com/ubi9/openjdk-17:1.18-1 AS build
+# Build stage com Maven
+FROM maven:3.9-eclipse-temurin-17 AS build
 
 USER 0
-WORKDIR /opt/app-root/src
+RUN microdnf -y update && \
+    microdnf -y install maven findutils && \
+    microdnf clean all
 
+WORKDIR /build
 COPY pom.xml .
+RUN mvn -B dependency:go-offline
 COPY src/ ./src
+RUN mvn -B -DskipTests package
 
-RUN mkdir -p /opt/app-root/src/target/classes && chmod -R 775 /opt/app-root/src/target
-RUN mvn package
-
-RUN chmod 755 /opt/app-root/src/target/*.jar
-RUN rm -rf /root/.m2/repository /opt/app-root/src/target/tmp
-
-FROM registry.access.redhat.com/ubi9/openjdk-17:1.18-1 AS package
-
+# Runtime stage com JRE leve
+FROM eclipse-temurin:17-jre
 WORKDIR /deployments
-
-ENV LANG='en_US.UTF-8' LANGUAGE='en_US:en'
-
-COPY --from=build /opt/app-root/src/target/*.jar /deployments/
-
-USER 1001
-
+COPY --from=build /build/target/*.jar /deployments/app.jar
 EXPOSE 8080
-
+CMD ["java", "-jar", "/deployments/app.jar"]
