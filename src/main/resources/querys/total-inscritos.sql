@@ -11,6 +11,7 @@ select count(*) from (
         and ((:ocupaFuncaoComissionada is null or c.fl_funcao_comissionada = :ocupaFuncaoComissionada))
         and ((:funcaoComissionada is null or c.ds_funcao_comissionada = :funcaoComissionada))
         and ((:uf is null or c.sg_uf_orgao like :uf))
+        and ((:codigoPais is null or c.cd_pais like :codigoPais))
         and ((:cidade is null or c.ds_cidade like :cidade))
         and c.id_conta in (
            select id_conta
