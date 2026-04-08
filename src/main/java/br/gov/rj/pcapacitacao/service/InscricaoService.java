@@ -127,13 +127,15 @@ public class InscricaoService {
         CursoEntity curso = turma.getCurso();
         ContaEntity conta = contaRepository.findById(idConta).orElseThrow(RecursoNaoEncontradoException::new);
 
-        // não permite inscrição se há suspensão
-        InscricaoCursoEntity ultima = obterUltimaInscricaoSuspensa(idConta, curso.getId());
-        if (ultima != null) {
-            LocalDate novaData = ultima.getDataInscricao().toLocalDate().plusDays(curso.getPrazoConclusao() + curso.getNumDiasBloqueioInscricao() + 1);
-            throw new NegocioException(MessageKeyEnum.MSG224, DateUtils.toString(novaData, "dd/MM/yyyy"));
+        if (contaadm == null) {
+            // não permite inscrição se há suspensão
+            InscricaoCursoEntity ultima = obterUltimaInscricaoSuspensa(idConta, curso.getId());
+            if (ultima != null) {
+                LocalDate novaData = ultima.getDataInscricao().toLocalDate().plusDays(curso.getPrazoConclusao() + curso.getNumDiasBloqueioInscricao() + 1);
+                throw new NegocioException(MessageKeyEnum.MSG224, DateUtils.toString(novaData, "dd/MM/yyyy"));
+            }
         }
-
+        
         // não permite inscrição se já está inscrito no curso
         List<InscricaoCursoEntity> lista = inscricaoCursoRepository.obterInscricoesByContaCurso(idConta, turma.getIdTurma());
 
