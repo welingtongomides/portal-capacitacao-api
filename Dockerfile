@@ -2,9 +2,9 @@
 FROM maven:3.9-eclipse-temurin-17 AS build
 
 USER 0
-RUN microdnf -y update && \
-    microdnf -y install maven findutils && \
-    microdnf clean all
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends findutils && \
+    rm -rf /var/lib/apt/lists/*
 
 WORKDIR /build
 COPY pom.xml .
