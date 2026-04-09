@@ -106,9 +106,6 @@ public class PainelService {
     public List<InscritosRespDto> obterDadosPainel() {
         DynamicParameters parameters = DynamicParameters.get();
         List<InscritosRespDto> itens = mapper.toInscritosGeral(inscricaoCursoRepository.findNative("inscricao-geral-list", parameters));
-        for (InscritosRespDto item : itens) {
-            item.setCpf(StringUtil.mascararCpf(item.getCpf()));
-        }
         return itens;
 
     }

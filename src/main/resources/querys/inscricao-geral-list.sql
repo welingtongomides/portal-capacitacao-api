@@ -1,7 +1,13 @@
 select
     co.nm_usuario, co.nr_cpf, co.em_usuario, co.ds_cidade, co.cd_pais, co.tp_genero,
     co.dt_nascimento, co.tp_escolaridade, co.tp_vinculo, co.tp_esfera, co.tp_poder,
-    co.ds_orgao, co.sg_uf_orgao, co.fl_funcao_comissionada, co.ds_funcao_comissionada,
+    co.ds_orgao, co.sg_uf_orgao,
+    case
+        when co.fl_funcao_comissionada = 'S'
+            then 'Sim'
+            else 'Não'
+                end as fl_funcao_comissionada,
+    co.ds_funcao_comissionada,
     c.nm_titulo_curso, tr.nm_trilha,
     to_char(t.dt_inicio_turma, 'dd/MM/yyyy') || case
                                                     when t.dt_fim_turma is null
