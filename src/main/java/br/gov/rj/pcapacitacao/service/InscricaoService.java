@@ -135,7 +135,7 @@ public class InscricaoService {
                 throw new NegocioException(MessageKeyEnum.MSG224, DateUtils.toString(novaData, "dd/MM/yyyy"));
             }
         }
-        
+
         // não permite inscrição se já está inscrito no curso
         List<InscricaoCursoEntity> lista = inscricaoCursoRepository.obterInscricoesByContaCurso(idConta, turma.getIdTurma());
 
