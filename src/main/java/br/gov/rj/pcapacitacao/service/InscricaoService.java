@@ -253,7 +253,18 @@ public class InscricaoService {
 
     public Boolean podeCancelarInscricao(Long idInscricao) throws RecursoNaoEncontradoException, NegocioException {
         InscricaoCursoEntity inscricao = inscricaoCursoRepository.findById(idInscricao).orElseThrow(RecursoNaoEncontradoException::new);
+        List<Integer> statusList = Arrays.asList(StatusAndamentoCursoEnum.CANCELADO.getCodigo(),
+                StatusAndamentoCursoEnum.CONCLUIDO.getCodigo(),
+                StatusAndamentoCursoEnum.ABANDONO.getCodigo()
+                );
+
+        if (statusList.contains(inscricao.getStatusAndamento().getCodigo())) {
+            return false;
+        }
+
         LocalDateTime dataInicio = inscricao.getDataInicio();
+
+        if (inscricao.getStatusAndamento().getCodigo().equals(StatusAndamentoCursoEnum.CONCLUIDO.getCodigo())) {}
 
         if (dataInicio == null) {
         	return true;
