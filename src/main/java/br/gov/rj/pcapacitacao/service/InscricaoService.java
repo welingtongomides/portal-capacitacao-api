@@ -313,6 +313,8 @@ public class InscricaoService {
         parameters.append("status", filtro.getStatus());
         parameters.append("cpf", filtro.getCpf());
         parameters.append("percentual", filtro.getPercentual());
+        parameters.append("idInstrutor", filtro.getIdInstrutor());
+        parameters.append("conta", usuario.getIdConta());
 
         if (filtro.getAndamento() != null) {
             if (filtro.getAndamento().equals(StatusAndamentoCursoEnum.CANCELADO.getCodigo())) {
