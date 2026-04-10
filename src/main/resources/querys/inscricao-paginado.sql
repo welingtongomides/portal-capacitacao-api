@@ -44,7 +44,7 @@ select * from (
            and ((:idInstrutor is null or c.id_curso in (select cc.id_curso
                                                         from portal_capacitacao.rl_curso_conta cc
                                                         where cc.id_conta = :idInstrutor)))
-         order by co.nm_usuario
+         order by ic.dt_inscricao, c.NM_TITULO_CURSO, co.nm_usuario
     ) t
 )
 where rw >= :rowStart and rw <= :rowEnd
