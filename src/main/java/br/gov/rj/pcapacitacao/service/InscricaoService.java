@@ -127,11 +127,13 @@ public class InscricaoService {
         CursoEntity curso = turma.getCurso();
         ContaEntity conta = contaRepository.findById(idConta).orElseThrow(RecursoNaoEncontradoException::new);
 
-        // não permite inscrição se há suspensão
-        InscricaoCursoEntity ultima = obterUltimaInscricaoSuspensa(idConta, curso.getId());
-        if (ultima != null) {
-            LocalDate novaData = ultima.getDataInscricao().toLocalDate().plusDays(curso.getPrazoConclusao() + curso.getNumDiasBloqueioInscricao() + 1);
-            throw new NegocioException(MessageKeyEnum.MSG224, DateUtils.toString(novaData, "dd/MM/yyyy"));
+        if (contaadm == null) {
+            // não permite inscrição se há suspensão
+            InscricaoCursoEntity ultima = obterUltimaInscricaoSuspensa(idConta, curso.getId());
+            if (ultima != null) {
+                LocalDate novaData = ultima.getDataInscricao().toLocalDate().plusDays(curso.getPrazoConclusao() + curso.getNumDiasBloqueioInscricao() + 1);
+                throw new NegocioException(MessageKeyEnum.MSG224, DateUtils.toString(novaData, "dd/MM/yyyy"));
+            }
         }
 
         // não permite inscrição se já está inscrito no curso
@@ -251,7 +253,18 @@ public class InscricaoService {
 
     public Boolean podeCancelarInscricao(Long idInscricao) throws RecursoNaoEncontradoException, NegocioException {
         InscricaoCursoEntity inscricao = inscricaoCursoRepository.findById(idInscricao).orElseThrow(RecursoNaoEncontradoException::new);
+        List<Integer> statusList = Arrays.asList(StatusAndamentoCursoEnum.CANCELADO.getCodigo(),
+                StatusAndamentoCursoEnum.CONCLUIDO.getCodigo(),
+                StatusAndamentoCursoEnum.ABANDONO.getCodigo()
+                );
+
+        if (statusList.contains(inscricao.getStatusAndamento().getCodigo())) {
+            return false;
+        }
+
         LocalDateTime dataInicio = inscricao.getDataInicio();
+
+        if (inscricao.getStatusAndamento().getCodigo().equals(StatusAndamentoCursoEnum.CONCLUIDO.getCodigo())) {}
 
         if (dataInicio == null) {
         	return true;
@@ -311,6 +324,8 @@ public class InscricaoService {
         parameters.append("status", filtro.getStatus());
         parameters.append("cpf", filtro.getCpf());
         parameters.append("percentual", filtro.getPercentual());
+        parameters.append("idInstrutor", filtro.getIdInstrutor());
+        parameters.append("conta", usuario.getIdConta());
 
         if (filtro.getAndamento() != null) {
             if (filtro.getAndamento().equals(StatusAndamentoCursoEnum.CANCELADO.getCodigo())) {

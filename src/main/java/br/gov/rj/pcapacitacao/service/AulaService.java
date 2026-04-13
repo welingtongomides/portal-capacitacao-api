@@ -36,6 +36,7 @@ import br.gov.rj.pcapacitacao.model.dto.aula.AulaConteudoRespDto;
 import br.gov.rj.pcapacitacao.model.dto.aula.AulaFiltroDto;
 import br.gov.rj.pcapacitacao.model.dto.aula.AulaReqDto;
 import br.gov.rj.pcapacitacao.model.dto.aula.AulaRespDto;
+import br.gov.rj.pcapacitacao.model.enums.ModalidadeCursoEnum;
 import br.gov.rj.pcapacitacao.model.enums.TipoConteudoAulaEnum;
 import br.gov.rj.pcapacitacao.model.mapper.AulaConteudoMapper;
 import br.gov.rj.pcapacitacao.model.mapper.AulaMapper;
@@ -46,6 +47,7 @@ import br.gov.rj.pcapacitacao.service.utils.PaginacaoUtils;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import org.springframework.util.StringUtils;
 
 @Service
 @AllArgsConstructor
@@ -69,6 +71,7 @@ public class AulaService {
 
         ModuloEntity moduloEntity = moduloRepository.findById(request.getIdModulo())
                 .orElseThrow(RecursoNaoEncontradoException::new);
+        validarCamposTemporais(request, moduloEntity.getCurso().getModalidade());
 
         Optional<Integer> max = repository.maxOrdem();
         Integer ultimaOrdem = max.orElse(null);
@@ -144,6 +147,26 @@ public class AulaService {
         aula.setConteudos(conteudos);
     }
 
+    private void validarCamposTemporais(@Valid AulaReqDto request, ModalidadeCursoEnum modalidadeCurso) throws NegocioException {
+        boolean deveExigirCamposTemporais = modalidadeCurso == null || !ModalidadeCursoEnum.ONLINE.equals(modalidadeCurso);
+
+        if (!deveExigirCamposTemporais) {
+            return;
+        }
+
+        if (request.getDataInicio() == null) {
+            throw new NegocioException(MessageKeyEnum.MSG301);
+        }
+
+        if (!StringUtils.hasText(request.getHorarioInicio())) {
+            throw new NegocioException(MessageKeyEnum.MSG301);
+        }
+
+        if (!StringUtils.hasText(request.getHorarioFim())) {
+            throw new NegocioException(MessageKeyEnum.MSG301);
+        }
+    }
+
     @Transactional(rollbackFor = Exception.class)
     public AulaRespDto alterar(Long id, @Valid AulaReqDto request) throws ApplicationException {
 
@@ -157,6 +180,9 @@ public class AulaService {
 
         AulaEntity entity = repository.findById(request.getId())
                 .orElseThrow(RecursoNaoEncontradoException::new);
+        ModuloEntity moduloEntity = moduloRepository.findById(request.getIdModulo())
+                .orElseThrow(RecursoNaoEncontradoException::new);
+        validarCamposTemporais(request, moduloEntity.getCurso().getModalidade());
         boolean ordemAlterada = request.getOrdenacao().compareTo(entity.getOrdenacao()) != 0;
 
         mapper.updateEntityFromDto(entity, request);
