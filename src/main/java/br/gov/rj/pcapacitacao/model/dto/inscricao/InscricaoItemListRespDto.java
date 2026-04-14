@@ -37,6 +37,7 @@ public class InscricaoItemListRespDto {
     private Integer progresso;
     private Boolean favoritado;
     private BigDecimal nota;
+    private BigDecimal vlNotaFinal;
     private Boolean podeCancelar;
     private Boolean podeAvaliar;
     private Boolean podeGerarCertificado;
