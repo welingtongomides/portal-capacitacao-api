@@ -176,6 +176,14 @@ public class InscricaoService {
 
         inscricao = inscricaoCursoRepository.save(inscricao);
 
+        //atualiza quantidade de vagas
+        if (!turma.getIlimitada()) {
+            Integer vagas = turma.getQuantidadeVagas();
+            vagas = vagas - 1;
+            turma.setQuantidadeVagas(vagas);
+            turmaRepository.save(turma);
+        }
+
         if (inscricao.getStatusInscricao().equals(StatusInscricaoCursoEnum.APROVADA)) {
 //            mailService.enviarEmail("fenix@tarea.local",
 //                "jaime.oliveira@tarea.com.br",
@@ -325,22 +333,12 @@ public class InscricaoService {
         parameters.append("cpf", filtro.getCpf());
         parameters.append("percentual", filtro.getPercentual());
         parameters.append("idInstrutor", filtro.getIdInstrutor());
-        parameters.append("conta", usuario.getIdConta());
 
         if (filtro.getAndamento() != null) {
             if (filtro.getAndamento().equals(StatusAndamentoCursoEnum.CANCELADO.getCodigo())) {
                 parameters.append("numandamento", 4);
             } else {
                 parameters.append("andamento", filtro.getAndamento());
-            }
-        }
-
-        if (usuario != null) {
-            if (usuario.isAluno() && !usuario.isAdministrador()) {
-                parameters.append("conta", usuario.getIdConta());
-            }
-            if (usuario.isInstrutor() && !usuario.isAdministrador()) {
-                parameters.append("idInstrutor", usuario.getIdConta());
             }
         }
 

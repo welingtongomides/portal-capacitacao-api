@@ -18,7 +18,8 @@ select ic.id_inscricao_curso, ic.ID_TURMA, ic.st_andamento, ic.st_inscricao,
                    END
            ELSE
                'N'
-           END AS FAVORITADO
+           END AS FAVORITADO,
+           ic.dt_inscricao
 from PORTAL_CAPACITACAO.TB_INSCRICAO_CURSO ic
          inner join PORTAL_CAPACITACAO.tb_turma t on t.ID_TURMA = ic.ID_TURMA
          inner join PORTAL_CAPACITACAO.tb_curso c on c.ID_CURSO = t.ID_CURSO

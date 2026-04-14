@@ -156,7 +156,7 @@ public interface InscricaoCursoRepository extends JpaRepository<InscricaoCursoEn
 				where ic.ST_ANDAMENTO = 5
 				  and ic.id_conta = :idConta
 				  and t.id_curso = :idCurso
-				  and ic.DT_INSCRICAO + c.QT_PRAZO_CONCLUSAO + c.NR_DIAS_BLOQUEIO_INSCR >= SYSDATE
+				  and nvl(ic.DT_INICIO, ic.DT_INSCRICAO) + c.QT_PRAZO_CONCLUSAO + c.NR_DIAS_BLOQUEIO_INSCR >= SYSDATE
             """)
     InscricaoCursoEntity temCursoSuspensoPorAbandono(@Param(value = "idConta") Long idConta, 
     		                                         @Param(value = "idCurso") Long idCurso);
