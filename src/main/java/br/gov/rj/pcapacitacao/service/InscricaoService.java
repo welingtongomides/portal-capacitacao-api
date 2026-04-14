@@ -176,6 +176,14 @@ public class InscricaoService {
 
         inscricao = inscricaoCursoRepository.save(inscricao);
 
+        //atualiza quantidade de vagas
+        if (!turma.getIlimitada()) {
+            Integer vagas = turma.getQuantidadeVagas();
+            vagas = vagas - 1;
+            turma.setQuantidadeVagas(vagas);
+            turmaRepository.save(turma);
+        }
+
         if (inscricao.getStatusInscricao().equals(StatusInscricaoCursoEnum.APROVADA)) {
 //            mailService.enviarEmail("fenix@tarea.local",
 //                "jaime.oliveira@tarea.com.br",
