@@ -31,6 +31,7 @@ import br.gov.rj.pcapacitacao.model.dto.modulo.ModuloFiltroDto;
 import br.gov.rj.pcapacitacao.model.dto.modulo.ModuloItemRespDto;
 import br.gov.rj.pcapacitacao.model.dto.modulo.ModuloReqDto;
 import br.gov.rj.pcapacitacao.model.dto.modulo.ModuloRespDto;
+import br.gov.rj.pcapacitacao.repository.AvaliacaoRepository;
 import br.gov.rj.pcapacitacao.repository.CursoRepository;
 import br.gov.rj.pcapacitacao.repository.InscricaoCursoRepository;
 import br.gov.rj.pcapacitacao.repository.ModuloLinksConteudoRepository;
@@ -52,6 +53,7 @@ public class ModuloService {
     private CursoService cursoService;
     private final TurmaRepository turmaRepository;
     private final InscricaoCursoRepository inscricaoCursoRepository;
+    private final AvaliacaoRepository avaliacaoRepository;
 
     private ModuloMapper mapper;
     private ModuloLinksConteudoMapper moduloLinksConteudoMapper;
@@ -88,6 +90,7 @@ public class ModuloService {
     public ModuloRespDto incluir(@Valid ModuloReqDto request) throws ApplicationException {
         //precaução para envio deste campo ao salvar
         request.setId(null);
+        validacoesRequestModulo(request, null);
 
         CursoEntity cursoEntity = cursoRepository.findById(request.getIdCurso())
                 .orElseThrow(RecursoNaoEncontradoException::new);
@@ -107,6 +110,16 @@ public class ModuloService {
             realizarOrdenacao(entity);
         }
         return mapper.toDto(saved);
+    }
+
+    private void validacoesRequestModulo(@Valid ModuloReqDto request, Long idModulo) throws NegocioException {
+        if (!Boolean.TRUE.equals(request.getPublicado())) {
+            return;
+        }
+
+        if (idModulo == null || !avaliacaoRepository.existsByModuloIdAndPublicadoTrue(idModulo)) {
+            throw new NegocioException(MessageKeyEnum.MSG065);
+        }
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -176,6 +189,8 @@ public class ModuloService {
         if (!id.equals(request.getId())) {
             throw new NegocioException(MessageKeyEnum.ID_INVALIDO_URL);
         }
+
+        validacoesRequestModulo(request, id);
 
         ModuloEntity entity = repository.findById(request.getId())
                 .orElseThrow(RecursoNaoEncontradoException::new);
