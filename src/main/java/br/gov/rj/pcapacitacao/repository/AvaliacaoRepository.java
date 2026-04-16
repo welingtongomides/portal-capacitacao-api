@@ -35,4 +35,6 @@ public interface AvaliacaoRepository extends JpaRepository<AvaliacaoEntity, Long
             order by av.ordenacao asc
             """)
     List<AvaliacaoEntity> buscarAvaliacoesPublicadasPorModulos(List<Long> idsModulos);
+
+    boolean existsByModuloIdAndPublicadoTrue(Long moduloId);
 }
