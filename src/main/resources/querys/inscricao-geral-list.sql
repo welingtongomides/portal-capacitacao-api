@@ -14,7 +14,7 @@ select
                                                         then ''
                                                     else  ' a ' || to_char(t.dt_fim_turma, 'dd/MM/yyyy') end as turma,
     ic.st_andamento, ic.dt_inicio, ic.dt_conclusao
-from tb_conta co
+from portal_capacitacao.tb_conta co
          inner join portal_capacitacao.tb_inscricao_curso ic on ic.id_conta = co.id_conta
          inner join portal_capacitacao.tb_turma t on t.id_turma = ic.id_turma
          inner join portal_capacitacao.tb_curso c on c.id_curso = t.id_curso
