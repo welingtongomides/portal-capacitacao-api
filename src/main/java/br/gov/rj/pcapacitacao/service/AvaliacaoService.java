@@ -9,7 +9,6 @@ import java.util.stream.Collectors;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -48,8 +47,9 @@ public class AvaliacaoService {
 
     @Transactional
     public void realizarOrdenacao(AvaliacaoEntity entity) {
+        List<AvaliacaoEntity> avaliacoes = repository.findAllByModuloIdOrderByOrdenacaoAsc(entity.getModulo().getId());
         Integer ordem = 1;
-        for (AvaliacaoEntity ordemAtual : repository.findAll(Sort.by("ordenacao"))) {
+        for (AvaliacaoEntity ordemAtual : avaliacoes) {
             if (entity.getId().equals(ordemAtual.getId())) {
                 continue;
             }
@@ -72,7 +72,7 @@ public class AvaliacaoService {
         ModuloEntity moduloEntity = moduloRepository.findById(request.getIdModulo())
                 .orElseThrow(RecursoNaoEncontradoException::new);
 
-        Optional<Integer> max = repository.maxOrdem();
+        Optional<Integer> max = repository.maxOrdemByModuloId(moduloEntity.getId());
         Integer ultimaOrdem = max.orElse(null);
 
         AvaliacaoEntity entity = mapper.toEntity(request);
@@ -151,7 +151,13 @@ public class AvaliacaoService {
 
         //se o curso da qual esta avaliação pertence tiver inscritos não permite a exclusão
         cursoService.validaCursoContemAlunosInscritos(avaliacao.getModulo().getCurso().getId(), MessageKeyEnum.MSG212);
+        Integer ordemExcluida = avaliacao.getOrdenacao();
         repository.delete(avaliacao);
+        AvaliacaoEntity avaliacaoReferencia = new AvaliacaoEntity();
+        avaliacaoReferencia.setId(id);
+        avaliacaoReferencia.setModulo(avaliacao.getModulo());
+        avaliacaoReferencia.setOrdenacao(ordemExcluida);
+        realizarOrdenacao(avaliacaoReferencia);
     }
 
     @Transactional(rollbackFor = Exception.class)

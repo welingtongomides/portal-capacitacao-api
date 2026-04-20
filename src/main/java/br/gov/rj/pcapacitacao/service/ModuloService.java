@@ -16,7 +16,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -70,8 +69,9 @@ public class ModuloService {
 
     @Transactional()
     public void realizarOrdenacao(ModuloEntity entity) {
+        List<ModuloEntity> modulos = repository.findAllByCursoIdOrderByOrdenacaoAsc(entity.getCurso().getId());
         Integer ordem = 1;
-        for (ModuloEntity ordemAtual : repository.findAll(Sort.by("ordenacao"))) {
+        for (ModuloEntity ordemAtual : modulos) {
             if (entity.getId().equals(ordemAtual.getId())) {
                 continue;
             }
@@ -95,7 +95,7 @@ public class ModuloService {
         CursoEntity cursoEntity = cursoRepository.findById(request.getIdCurso())
                 .orElseThrow(RecursoNaoEncontradoException::new);
 
-        Optional<Integer> max = repository.maxOrdem();
+        Optional<Integer> max = repository.maxOrdemByCursoId(cursoEntity.getId());
         Integer ultimaOrdem = max.orElse(null);
 
         ModuloEntity entity = mapper.toEntity(request);
@@ -331,10 +331,18 @@ public class ModuloService {
         return mapper.toDto(entity);
     }
 
+    @Transactional(rollbackFor = Exception.class)
     public void deletar(Long id) throws RecursoNaoEncontradoException, NegocioException {
         ModuloEntity entity = repository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
         cursoService.validaCursoContemAlunosInscritos(entity.getCurso().getId(), MessageKeyEnum.MSG212);
+        Integer ordemExcluida = entity.getOrdenacao();
         repository.delete(entity);
+        ModuloEntity moduloReferencia = ModuloEntity.builder()
+                .id(id)
+                .curso(entity.getCurso())
+                .ordenacao(ordemExcluida)
+                .build();
+        realizarOrdenacao(moduloReferencia);
     }
 
     public PageableRespDto<ModuloRespDto> obterModulosCursos(Long idCurso, ModuloFiltroDto filtro) throws RecursoNaoEncontradoException {

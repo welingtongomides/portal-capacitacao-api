@@ -39,8 +39,12 @@ public interface AulaRepository extends JpaRepository<AulaEntity, Long>, Dynamic
     @Query("select a.id, a.titulo, a.descricao from AulaEntity a where a.id = ?1")
     List<Object[]> findAsItem(Long id);
 
-    @Query(value = "SELECT max(t.ordenacao) FROM AulaEntity t")
-    Optional<Integer> maxOrdem();
+    @Query("""
+            select max(t.ordenacao)
+            from AulaEntity t
+            where t.modulo.id = :moduloId
+            """)
+    Optional<Integer> maxOrdemByModuloId(Long moduloId);
 
     @Query("""
             select a

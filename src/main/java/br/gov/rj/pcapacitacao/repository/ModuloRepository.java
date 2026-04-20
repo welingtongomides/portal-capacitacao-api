@@ -21,8 +21,12 @@ public interface ModuloRepository extends JpaRepository<ModuloEntity, Long>, Dyn
 
     void deleteAllByCursoId(Long cursoId);
 
-    @Query(value = "SELECT max(t.ordenacao) FROM ModuloEntity t")
-    Optional<Integer> maxOrdem();
+    @Query("""
+            select max(t.ordenacao)
+            from ModuloEntity t
+            where t.curso.id = :cursoId
+            """)
+    Optional<Integer> maxOrdemByCursoId(Long cursoId);
 
     @Query("""
             select m
