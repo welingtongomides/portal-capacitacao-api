@@ -20,7 +20,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -73,7 +72,7 @@ public class AulaService {
                 .orElseThrow(RecursoNaoEncontradoException::new);
         validarCamposTemporais(request, moduloEntity.getCurso().getModalidade());
 
-        Optional<Integer> max = repository.maxOrdem();
+        Optional<Integer> max = repository.maxOrdemByModuloId(moduloEntity.getId());
         Integer ultimaOrdem = max.orElse(null);
 
         AulaEntity entity = mapper.toEntity(request);
@@ -105,8 +104,9 @@ public class AulaService {
 
     @Transactional()
     public void realizarOrdenacao(AulaEntity entity) {
+        List<AulaEntity> aulas = repository.findAllByModuloIdOrderByOrdenacaoAsc(entity.getModulo().getId());
         Integer ordem = 1;
-        for (AulaEntity ordemAtual : repository.findAll(Sort.by("ordenacao"))) {
+        for (AulaEntity ordemAtual : aulas) {
             if (entity.getId().equals(ordemAtual.getId())) {
                 continue;
             }
@@ -343,9 +343,17 @@ public class AulaService {
         return Duration.between(inicio, fim).toMinutes();
     }
 
+    @Transactional(rollbackFor = Exception.class)
     public void deletar(Long id) throws RecursoNaoEncontradoException {
         AulaEntity entity = repository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
+        Integer ordemExcluida = entity.getOrdenacao();
         repository.delete(entity);
+        AulaEntity aulaReferencia = AulaEntity.builder()
+                .id(id)
+                .modulo(entity.getModulo())
+                .ordenacao(ordemExcluida)
+                .build();
+        realizarOrdenacao(aulaReferencia);
     }
 
     public PageableRespDto<AulaRespDto> obterAulasModulo(Long idModulo, AulaFiltroDto filtro) throws RecursoNaoEncontradoException {

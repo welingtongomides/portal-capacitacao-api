@@ -21,12 +21,18 @@ public interface AvaliacaoRepository extends JpaRepository<AvaliacaoEntity, Long
 
     Page<AvaliacaoEntity> findAllByModuloIdOrderByOrdenacaoAsc(Long idModulo, Pageable pageable);
 
+    List<AvaliacaoEntity> findAllByModuloIdOrderByOrdenacaoAsc(Long idModulo);
+
     Optional<AvaliacaoEntity> findFirstByNomeEqualsIgnoreCaseAndIdNotIn(String nome, List<Long> ids);
 
     void deleteAllByModuloIn(List<ModuloEntity> moduloEntities);
 
-    @Query(value = "SELECT max(t.ordenacao) FROM AvaliacaoEntity t")
-    Optional<Integer> maxOrdem();
+    @Query("""
+            select max(t.ordenacao)
+            from AvaliacaoEntity t
+            where t.modulo.id = :moduloId
+            """)
+    Optional<Integer> maxOrdemByModuloId(Long moduloId);
 
     @Query("""
             select av
