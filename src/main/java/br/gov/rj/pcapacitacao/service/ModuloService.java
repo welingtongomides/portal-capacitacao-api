@@ -3,11 +3,11 @@ package br.gov.rj.pcapacitacao.service;
 import static br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum.MSG042;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 import br.gov.rj.pcapacitacao.model.entity.*;
@@ -69,21 +69,67 @@ public class ModuloService {
 
     @Transactional()
     public void realizarOrdenacao(ModuloEntity entity) {
+        realizarOrdenacao(entity, false);
+    }
+
+    @Transactional()
+    public void realizarOrdenacaoInclusao(ModuloEntity entity) {
+        realizarOrdenacao(entity, true);
+    }
+
+    private void realizarOrdenacao(ModuloEntity entity, boolean posicionarAposEmpates) {
         List<ModuloEntity> modulos = repository.findAllByCursoIdOrderByOrdenacaoAsc(entity.getCurso().getId());
-        Integer ordem = 1;
-        for (ModuloEntity ordemAtual : modulos) {
-            if (entity.getId().equals(ordemAtual.getId())) {
-                continue;
+        modulos.sort(Comparator
+                .comparing(ModuloEntity::getOrdenacao)
+                .thenComparing(ModuloEntity::getId));
+
+        ModuloEntity moduloCorrente = null;
+        for (ModuloEntity modulo : modulos) {
+            if (entity.getId().equals(modulo.getId())) {
+                moduloCorrente = modulo;
+                break;
             }
-            if (entity.getOrdenacao().equals(ordem)) {
-                ordem++;
-            }
-            if (!ordemAtual.getOrdenacao().equals(ordem)) {
-                ordemAtual.setOrdenacao(ordem);
-                repository.save(ordemAtual);
-            }
-            ordem++;
         }
+
+        if (moduloCorrente == null) {
+            return;
+        }
+
+        modulos.remove(moduloCorrente);
+
+        int novoIndice;
+        if (posicionarAposEmpates) {
+            novoIndice = 0;
+            while (novoIndice < modulos.size()
+                    && modulos.get(novoIndice).getOrdenacao() <= entity.getOrdenacao()) {
+                novoIndice++;
+            }
+        } else {
+            novoIndice = Math.max(0, entity.getOrdenacao() - 1);
+            if (novoIndice > modulos.size()) {
+                novoIndice = modulos.size();
+            }
+        }
+
+        modulos.add(novoIndice, moduloCorrente);
+        reordenar(modulos);
+    }
+
+    @Transactional()
+    public void reordenar(Long idCurso) {
+        List<ModuloEntity> modulos = repository.findAllByCursoIdOrderByOrdenacaoAsc(idCurso);
+        modulos.sort(Comparator
+                .comparing(ModuloEntity::getOrdenacao)
+                .thenComparing(ModuloEntity::getId));
+        reordenar(modulos);
+    }
+
+    private void reordenar(List<ModuloEntity> modulos) {
+        int ordem = 1;
+        for (ModuloEntity modulo : modulos) {
+            modulo.setOrdenacao(ordem++);
+        }
+        repository.saveAll(modulos);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -95,9 +141,6 @@ public class ModuloService {
         CursoEntity cursoEntity = cursoRepository.findById(request.getIdCurso())
                 .orElseThrow(RecursoNaoEncontradoException::new);
 
-        Optional<Integer> max = repository.maxOrdemByCursoId(cursoEntity.getId());
-        Integer ultimaOrdem = max.orElse(null);
-
         ModuloEntity entity = mapper.toEntity(request);
         entity.setCurso(cursoEntity);
 
@@ -105,10 +148,7 @@ public class ModuloService {
         associarConteudosModulo(request, entity);
 
         ModuloEntity saved = repository.save(entity);
-
-        if (ultimaOrdem != null && ultimaOrdem != entity.getOrdenacao().longValue()) {
-            realizarOrdenacao(entity);
-        }
+        realizarOrdenacaoInclusao(saved);
         return mapper.toDto(saved);
     }
 
@@ -335,14 +375,8 @@ public class ModuloService {
     public void deletar(Long id) throws RecursoNaoEncontradoException, NegocioException {
         ModuloEntity entity = repository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
         cursoService.validaCursoContemAlunosInscritos(entity.getCurso().getId(), MessageKeyEnum.MSG212);
-        Integer ordemExcluida = entity.getOrdenacao();
         repository.delete(entity);
-        ModuloEntity moduloReferencia = ModuloEntity.builder()
-                .id(id)
-                .curso(entity.getCurso())
-                .ordenacao(ordemExcluida)
-                .build();
-        realizarOrdenacao(moduloReferencia);
+        reordenar(entity.getCurso().getId());
     }
 
     public PageableRespDto<ModuloRespDto> obterModulosCursos(Long idCurso, ModuloFiltroDto filtro) throws RecursoNaoEncontradoException {
