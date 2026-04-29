@@ -2,6 +2,7 @@ package br.gov.rj.pcapacitacao.service;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -9,7 +10,6 @@ import java.util.stream.Collectors;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -48,20 +48,67 @@ public class AvaliacaoService {
 
     @Transactional
     public void realizarOrdenacao(AvaliacaoEntity entity) {
-        Integer ordem = 1;
-        for (AvaliacaoEntity ordemAtual : repository.findAll(Sort.by("ordenacao"))) {
-            if (entity.getId().equals(ordemAtual.getId())) {
-                continue;
+        realizarOrdenacao(entity, false);
+    }
+
+    @Transactional
+    public void realizarOrdenacaoInclusao(AvaliacaoEntity entity) {
+        realizarOrdenacao(entity, true);
+    }
+
+    private void realizarOrdenacao(AvaliacaoEntity entity, boolean posicionarAposEmpates) {
+        List<AvaliacaoEntity> avaliacoes = repository.findAllByModuloIdOrderByOrdenacaoAsc(entity.getModulo().getId());
+        avaliacoes.sort(Comparator
+                .comparing(AvaliacaoEntity::getOrdenacao)
+                .thenComparing(AvaliacaoEntity::getId));
+
+        AvaliacaoEntity avaliacaoCorrente = null;
+        for (AvaliacaoEntity avaliacao : avaliacoes) {
+            if (entity.getId().equals(avaliacao.getId())) {
+                avaliacaoCorrente = avaliacao;
+                break;
             }
-            if (entity.getOrdenacao().equals(ordem)) {
-                ordem++;
-            }
-            if (!ordemAtual.getOrdenacao().equals(ordem)) {
-                ordemAtual.setOrdenacao(ordem);
-                repository.save(ordemAtual);
-            }
-            ordem++;
         }
+
+        if (avaliacaoCorrente == null) {
+            return;
+        }
+
+        avaliacoes.remove(avaliacaoCorrente);
+
+        int novoIndice;
+        if (posicionarAposEmpates) {
+            novoIndice = 0;
+            while (novoIndice < avaliacoes.size()
+                    && avaliacoes.get(novoIndice).getOrdenacao() <= entity.getOrdenacao()) {
+                novoIndice++;
+            }
+        } else {
+            novoIndice = Math.max(0, entity.getOrdenacao() - 1);
+            if (novoIndice > avaliacoes.size()) {
+                novoIndice = avaliacoes.size();
+            }
+        }
+
+        avaliacoes.add(novoIndice, avaliacaoCorrente);
+        reordenar(avaliacoes);
+    }
+
+    @Transactional
+    public void reordenar(Long idModulo) {
+        List<AvaliacaoEntity> avaliacoes = repository.findAllByModuloIdOrderByOrdenacaoAsc(idModulo);
+        avaliacoes.sort(Comparator
+                .comparing(AvaliacaoEntity::getOrdenacao)
+                .thenComparing(AvaliacaoEntity::getId));
+        reordenar(avaliacoes);
+    }
+
+    private void reordenar(List<AvaliacaoEntity> avaliacoes) {
+        int ordem = 1;
+        for (AvaliacaoEntity avaliacao : avaliacoes) {
+            avaliacao.setOrdenacao(ordem++);
+        }
+        repository.saveAll(avaliacoes);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -72,18 +119,12 @@ public class AvaliacaoService {
         ModuloEntity moduloEntity = moduloRepository.findById(request.getIdModulo())
                 .orElseThrow(RecursoNaoEncontradoException::new);
 
-        Optional<Integer> max = repository.maxOrdem();
-        Integer ultimaOrdem = max.orElse(null);
-
         AvaliacaoEntity entity = mapper.toEntity(request);
         entity.setModulo(moduloEntity);
         entity.getQuestoes().forEach(questao -> questao.setAvaliacao(entity));
 
         AvaliacaoEntity saved = repository.save(entity);
-
-        if (ultimaOrdem != null && ultimaOrdem != entity.getOrdenacao().longValue()) {
-            realizarOrdenacao(entity);
-        }
+        realizarOrdenacaoInclusao(saved);
 
         return mapper.toDto(saved);
     }
@@ -152,6 +193,7 @@ public class AvaliacaoService {
         //se o curso da qual esta avaliação pertence tiver inscritos não permite a exclusão
         cursoService.validaCursoContemAlunosInscritos(avaliacao.getModulo().getCurso().getId(), MessageKeyEnum.MSG212);
         repository.delete(avaliacao);
+        reordenar(avaliacao.getModulo().getId());
     }
 
     @Transactional(rollbackFor = Exception.class)

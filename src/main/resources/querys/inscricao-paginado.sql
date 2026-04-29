@@ -4,7 +4,11 @@ select * from (
          select ic.id_inscricao_curso, ic.ID_TURMA, ic.st_andamento, ic.st_inscricao,
                 c.id_curso, c.NM_TITULO_CURSO, c.qt_carga_horaria, c.in_tipo_inscricao,
                 c.in_modalidade, c.st_curso, c.ds_curso, qt_prazo_conclusao, c.id_arquivo_imagem_capa,
-                co.nm_usuario, co.em_usuario, co.nr_cpf, t.dt_inicio_turma, t.dt_fim_turma,
+                co.nm_usuario, co.em_usuario, co.nr_cpf, t.dt_inicio_turma,
+                case
+                    when t.fl_indeterminado = 'S' then null
+                    else t.dt_fim_turma
+                end as dt_fim_turma,
                 cast(portal_capacitacao.get_progresso(ic.id_inscricao_curso, c.id_curso) as integer)  as progresso,
                 fc.vl_nota,
                 CASE
@@ -22,7 +26,7 @@ select * from (
                     ELSE
                         'N'
                     END AS FAVORITADO,
-               ic.dt_inscricao
+               ic.dt_inscricao, ic.VL_NOTA_FINAL
          from portal_capacitacao.TB_INSCRICAO_CURSO ic
          inner join portal_capacitacao.tb_turma t on t.ID_TURMA = ic.ID_TURMA
          inner join portal_capacitacao.tb_curso c on c.ID_CURSO = t.ID_CURSO
@@ -40,7 +44,7 @@ select * from (
            and ((:idInstrutor is null or c.id_curso in (select cc.id_curso
                                                         from portal_capacitacao.rl_curso_conta cc
                                                         where cc.id_conta = :idInstrutor)))
-         order by co.nm_usuario
+         order by ic.dt_inscricao, c.NM_TITULO_CURSO, co.nm_usuario
     ) t
 )
 where rw >= :rowStart and rw <= :rowEnd

@@ -234,6 +234,11 @@ public enum MessageKeyEnum {
 	MSG064("MSG064"),
 
 	/**
+	 * MSG065 –  Para publicar o módulo, publique ao menos uma avaliação.
+	 */
+	MSG065("MSG065"),
+
+	/**
 	 * MSG070 – Para emissão do certificado o curso deve estar concluido.
 	 */
 	MSG070("MSG070"),

@@ -120,7 +120,7 @@ public interface InscricaoCursoRepository extends JpaRepository<InscricaoCursoEn
     
     @Modifying
     @Query(nativeQuery = true, value = """
-			update PORTAL_CAPACITACAO.TB_INSCRICAO_CURSO set ST_ANDAMENTO = 5
+			update PORTAL_CAPACITACAO.TB_INSCRICAO_CURSO set ST_ANDAMENTO = 5, DT_REGISTRO_ABANDONO = SYSDATE
 			where id_inscricao_curso in (
 			    select ic.id_inscricao_curso
 			    from PORTAL_CAPACITACAO.TB_INSCRICAO_CURSO ic
@@ -128,7 +128,7 @@ public interface InscricaoCursoRepository extends JpaRepository<InscricaoCursoEn
 			             inner join PORTAL_CAPACITACAO.TB_CURSO c on c.id_curso = t.id_curso
 			    where ic.ST_ANDAMENTO in (0,1,2)
 				  and c.fl_suspencao_abandono = 'S'
-			      and ic.DT_INSCRICAO + c.QT_PRAZO_CONCLUSAO < sysdate)
+			      and NVL(ic.DT_INICIO,ic.DT_INSCRICAO) + c.QT_PRAZO_CONCLUSAO < sysdate)
             """)
     void suspenderIncricaoCursoAbandonado();
     
@@ -149,14 +149,14 @@ public interface InscricaoCursoRepository extends JpaRepository<InscricaoCursoEn
 		                ic.NU_INSCRICAO, 
 		                ic.NR_CONTROLE, 
 		                ic.ST_CANCELAMENTO_ADM, 
-		                ic.VL_NOTA_FINAL 
+		                ic.VL_NOTA_FINAL, ic.DT_REGISTRO_ABANDONO
 				     from PORTAL_CAPACITACAO.TB_INSCRICAO_CURSO ic
 				     inner join PORTAL_CAPACITACAO.TB_TURMA t on t.ID_turma = ic.id_turma
 				     inner join PORTAL_CAPACITACAO.TB_CURSO c on c.ID_CURSO = t.ID_CURSO
 				where ic.ST_ANDAMENTO = 5
 				  and ic.id_conta = :idConta
 				  and t.id_curso = :idCurso
-				  and ic.DT_INSCRICAO + c.QT_PRAZO_CONCLUSAO + c.NR_DIAS_BLOQUEIO_INSCR >= SYSDATE
+				  and nvl(ic.DT_INICIO, ic.DT_INSCRICAO) + c.QT_PRAZO_CONCLUSAO + c.NR_DIAS_BLOQUEIO_INSCR >= SYSDATE
             """)
     InscricaoCursoEntity temCursoSuspensoPorAbandono(@Param(value = "idConta") Long idConta, 
     		                                         @Param(value = "idCurso") Long idCurso);

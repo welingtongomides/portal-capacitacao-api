@@ -14,6 +14,7 @@ public class InscricaoFiltroDto {
     private String nomeCurso;
     private String nomeConta;
     private Long idConta;
+    private Long idInstrutor;
     private Integer status;
     private Integer percentual;
     private Integer andamento;

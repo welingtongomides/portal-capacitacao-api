@@ -21,22 +21,22 @@ from (select t.*, rownum rw
               and ((:genero is null or c.tp_genero = :genero))
               and ((:escolaridade is null or c.tp_escolaridade = :escolaridade))
               and ((:vinculo is null or c.tp_vinculo = :vinculo))
-              and ((:comissionado is null or c.fl_funcao_comissionada = :comissionado))
-              and ((:funcao is null or c.ds_funcao_comissionada = :funcao))
+              and ((:ocupaFuncaoComissionada is null or c.fl_funcao_comissionada = :ocupaFuncaoComissionada))
+              and ((:funcaoComissionada is null or c.ds_funcao_comissionada = :funcaoComissionada))
               and ((:uf is null or c.sg_uf_orgao like :uf))
               and ((:cidade is null or c.ds_cidade like :cidade))
               and ((:idInstrutor is null or :idInstrutor in (select cc.id_conta from portal_capacitacao.rl_curso_conta cc where cc.id_curso = cur.id_curso)))
               and ((:andamento is null or ic.st_andamento = :andamento))
               and ((:trilha is null or tt.id_trilha_aprendizagem = :trilha))
-              and ((:prazo is null or cr.qt_prazo_conclusao = :prazo))
+              and ((:tempoRealizacao is null or cr.qt_prazo_conclusao = :tempoRealizacao))
               and ((:curso is null or t.id_curso = :curso))
-              and ((:ano is null or extract(year from ic.dt_inscricao) = :ano))
-              and ((:cargaHoraria is null or cr.qt_carga_horaria = :cargaHoraria))
+              and ((:anoInscricao is null or extract(year from ic.dt_inscricao) = :anoInscricao))
+              and ((:cargaHoraria is null or cr.qt_carga_horaria <= :cargaHoraria))
               and ((:statusTurma is null or t.st_inscricao_turma = :statusTurma))
               and ((:turmaCompleta is null or t.qt_vagas = (
                         select count(*) from PORTAL_CAPACITACAO.TB_INSCRICAO_CURSO where id_turma = t.id_turma
                     )
                 ))
-            order by c.nm_usuario) t
+            order by c.nm_usuario, ic.dt_inscricao) t
       )
 where rw >= :rowStart and rw <= :rowEnd

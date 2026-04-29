@@ -41,7 +41,7 @@ public interface PainelMapper extends BaseGenericObjectMapper {
     @Mapping(target = "poder", expression = "java(mapPoderEnum(value, 10))")
     @Mapping(target = "orgao", expression = "java(toString(value, 11))")
     @Mapping(target = "ufOrgao", expression = "java(toString(value, 12))")
-    @Mapping(target = "possuiFuncaoComissionada", expression = "java(toBooleanFromSimNao(value, 13))")
+    @Mapping(target = "possuiFuncaoComissionada", expression = "java(toString(value, 13))")
     @Mapping(target = "funcaoComissionada", expression = "java(toString(value, 14))")
     @Mapping(target = "nomeCurso", expression = "java(toString(value, 15))")
     @Mapping(target = "nomeTrilha", expression = "java(toString(value, 16))")

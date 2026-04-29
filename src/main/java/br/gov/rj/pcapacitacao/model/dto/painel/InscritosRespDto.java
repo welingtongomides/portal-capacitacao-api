@@ -27,7 +27,7 @@ public class InscritosRespDto {
     private String poder;
     private String orgao;
     private String ufOrgao;
-    private Boolean possuiFuncaoComissionada;
+    private String possuiFuncaoComissionada;
     private String funcaoComissionada;
     private String nomeCurso;
     private String nomeTrilha;

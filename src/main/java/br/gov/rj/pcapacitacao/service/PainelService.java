@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import java.util.*;
 
 import br.gov.rj.pcapacitacao.model.dto.painel.InscritosRespDto;
+import br.gov.rj.pcapacitacao.service.utils.StringUtil;
 import org.springframework.stereotype.Service;
 
 import br.com.devsuite.spring.dynamicquery.parameters.DynamicParameters;
@@ -29,7 +30,7 @@ public class PainelService {
 
     public PainelAdmDto obterInscricoesPainel(PainelFiltroDto filtro) {
         PainelAdmDto painelAdmDto = new PainelAdmDto();
-        DynamicParameters parameters = inscricaoService.getParametros(filtro);
+        DynamicParameters parameters;
         TotalInscricaoDto inscricoes;
         Integer count;
         String TOTAL_INSCRITOS = "total-inscritos";
@@ -37,6 +38,7 @@ public class PainelService {
         painelAdmDto.setTotalInscricao(new ArrayList<>());
 
         // total de inscritos
+        parameters = inscricaoService.getParametros(filtro);
         parameters = parameters.append("anoInscricao", filtro.getAno());
         count = mapper.toInteger(inscricaoCursoRepository.findOneNative(TOTAL_INSCRITOS, parameters));
         inscricoes = new TotalInscricaoDto("inscritos", count);
@@ -104,7 +106,6 @@ public class PainelService {
     public List<InscritosRespDto> obterDadosPainel() {
         DynamicParameters parameters = DynamicParameters.get();
         List<InscritosRespDto> itens = mapper.toInscritosGeral(inscricaoCursoRepository.findNative("inscricao-geral-list", parameters));
-
         return itens;
 
     }

@@ -1,6 +1,6 @@
 select *
 from (select t.*, rownum rw
-      from (select distinct ic.id_inscricao_curso, cur.nm_titulo_curso, c.nm_usuario, c.nr_cpf
+      from (select distinct ic.id_inscricao_curso, cur.nm_titulo_curso, c.nm_usuario, c.nr_cpf, ic.dt_inscricao, ic.dt_registro_abandono
             from portal_capacitacao.TB_INSCRICAO_CURSO ic
                      inner join portal_capacitacao.tb_turma t on t.id_turma = ic.id_turma
                      inner join portal_capacitacao.tb_curso cr on cr.id_curso = t.id_curso
@@ -19,16 +19,16 @@ from (select t.*, rownum rw
               and ((:genero is null or c.tp_genero = :genero))
               and ((:escolaridade is null or c.tp_escolaridade = :escolaridade))
               and ((:vinculo is null or c.tp_vinculo = :vinculo))
-              and ((:comissionado is null or c.fl_funcao_comissionada = :comissionado))
-              and ((:funcao is null or c.ds_funcao_comissionada = :funcao))
+              and ((:ocupaFuncaoComissionada is null or c.fl_funcao_comissionada = :ocupaFuncaoComissionada))
+              and ((:funcaoComissionada is null or c.ds_funcao_comissionada = :funcaoComissionada))
               and ((:uf is null or c.sg_uf_orgao like :uf))
               and ((:cidade is null or c.ds_cidade like :cidade))
               and ((:idInstrutor is null or :idInstrutor in (select cc.id_conta from portal_capacitacao.rl_curso_conta cc where cc.id_curso = cur.id_curso)))
               and ((:trilha is null or tt.id_trilha_aprendizagem = :trilha))
-              and ((:prazo is null or cr.qt_prazo_conclusao = :prazo))
+              and ((:tempoRealizacao is null or cr.qt_prazo_conclusao = :tempoRealizacao))
               and ((:curso is null or t.id_curso = :curso))
-              and ((:ano is null or extract(year from ic.dt_inscricao) = :ano))
-              and ((:cargaHoraria is null or cr.qt_carga_horaria = :cargaHoraria))
-            order by c.nm_usuario) t
+              and ((:anoAbandono is null or extract(year from ic.dt_inscricao) = :anoAbandono))
+              and ((:cargaHoraria is null or cr.qt_carga_horaria <= :cargaHoraria))
+            order by c.nm_usuario, ic.dt_inscricao) t
       )
 where rw >= :rowStart and rw <= :rowEnd

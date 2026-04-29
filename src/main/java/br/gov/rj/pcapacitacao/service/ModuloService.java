@@ -3,18 +3,19 @@ package br.gov.rj.pcapacitacao.service;
 import static br.gov.rj.pcapacitacao.config.messages.MessageKeyEnum.MSG042;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
+import br.gov.rj.pcapacitacao.model.entity.*;
+import br.gov.rj.pcapacitacao.model.mapper.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,16 +30,7 @@ import br.gov.rj.pcapacitacao.model.dto.modulo.ModuloFiltroDto;
 import br.gov.rj.pcapacitacao.model.dto.modulo.ModuloItemRespDto;
 import br.gov.rj.pcapacitacao.model.dto.modulo.ModuloReqDto;
 import br.gov.rj.pcapacitacao.model.dto.modulo.ModuloRespDto;
-import br.gov.rj.pcapacitacao.model.entity.ArquivoEntity;
-import br.gov.rj.pcapacitacao.model.entity.CursoEntity;
-import br.gov.rj.pcapacitacao.model.entity.ModuloConteudoEntity;
-import br.gov.rj.pcapacitacao.model.entity.ModuloEntity;
-import br.gov.rj.pcapacitacao.model.entity.ModuloLinksConteudoEntity;
-import br.gov.rj.pcapacitacao.model.entity.ModuloLinksMaterialApoioEntity;
-import br.gov.rj.pcapacitacao.model.mapper.ModuloConteudoMapper;
-import br.gov.rj.pcapacitacao.model.mapper.ModuloLinksConteudoMapper;
-import br.gov.rj.pcapacitacao.model.mapper.ModuloLinksMaterialApoioMapper;
-import br.gov.rj.pcapacitacao.model.mapper.ModuloMapper;
+import br.gov.rj.pcapacitacao.repository.AvaliacaoRepository;
 import br.gov.rj.pcapacitacao.repository.CursoRepository;
 import br.gov.rj.pcapacitacao.repository.InscricaoCursoRepository;
 import br.gov.rj.pcapacitacao.repository.ModuloLinksConteudoRepository;
@@ -60,9 +52,11 @@ public class ModuloService {
     private CursoService cursoService;
     private final TurmaRepository turmaRepository;
     private final InscricaoCursoRepository inscricaoCursoRepository;
+    private final AvaliacaoRepository avaliacaoRepository;
 
     private ModuloMapper mapper;
     private ModuloLinksConteudoMapper moduloLinksConteudoMapper;
+    private ModuloLinksVideosExternosMapper moduloLinksVideosExternosMapper;
     private ModuloLinksMaterialApoioMapper moduloLinksMaterialApoioMapper;
     private ModuloConteudoMapper moduloConteudoMapper;
 
@@ -75,32 +69,77 @@ public class ModuloService {
 
     @Transactional()
     public void realizarOrdenacao(ModuloEntity entity) {
-        Integer ordem = 1;
-        for (ModuloEntity ordemAtual : repository.findAll(Sort.by("ordenacao"))) {
-            if (entity.getId().equals(ordemAtual.getId())) {
-                continue;
+        realizarOrdenacao(entity, false);
+    }
+
+    @Transactional()
+    public void realizarOrdenacaoInclusao(ModuloEntity entity) {
+        realizarOrdenacao(entity, true);
+    }
+
+    private void realizarOrdenacao(ModuloEntity entity, boolean posicionarAposEmpates) {
+        List<ModuloEntity> modulos = repository.findAllByCursoIdOrderByOrdenacaoAsc(entity.getCurso().getId());
+        modulos.sort(Comparator
+                .comparing(ModuloEntity::getOrdenacao)
+                .thenComparing(ModuloEntity::getId));
+
+        ModuloEntity moduloCorrente = null;
+        for (ModuloEntity modulo : modulos) {
+            if (entity.getId().equals(modulo.getId())) {
+                moduloCorrente = modulo;
+                break;
             }
-            if (entity.getOrdenacao().equals(ordem)) {
-                ordem++;
-            }
-            if (!ordemAtual.getOrdenacao().equals(ordem)) {
-                ordemAtual.setOrdenacao(ordem);
-                repository.save(ordemAtual);
-            }
-            ordem++;
         }
+
+        if (moduloCorrente == null) {
+            return;
+        }
+
+        modulos.remove(moduloCorrente);
+
+        int novoIndice;
+        if (posicionarAposEmpates) {
+            novoIndice = 0;
+            while (novoIndice < modulos.size()
+                    && modulos.get(novoIndice).getOrdenacao() <= entity.getOrdenacao()) {
+                novoIndice++;
+            }
+        } else {
+            novoIndice = Math.max(0, entity.getOrdenacao() - 1);
+            if (novoIndice > modulos.size()) {
+                novoIndice = modulos.size();
+            }
+        }
+
+        modulos.add(novoIndice, moduloCorrente);
+        reordenar(modulos);
+    }
+
+    @Transactional()
+    public void reordenar(Long idCurso) {
+        List<ModuloEntity> modulos = repository.findAllByCursoIdOrderByOrdenacaoAsc(idCurso);
+        modulos.sort(Comparator
+                .comparing(ModuloEntity::getOrdenacao)
+                .thenComparing(ModuloEntity::getId));
+        reordenar(modulos);
+    }
+
+    private void reordenar(List<ModuloEntity> modulos) {
+        int ordem = 1;
+        for (ModuloEntity modulo : modulos) {
+            modulo.setOrdenacao(ordem++);
+        }
+        repository.saveAll(modulos);
     }
 
     @Transactional(rollbackFor = Exception.class)
     public ModuloRespDto incluir(@Valid ModuloReqDto request) throws ApplicationException {
         //precaução para envio deste campo ao salvar
         request.setId(null);
+        validacoesRequestModulo(request, null);
 
         CursoEntity cursoEntity = cursoRepository.findById(request.getIdCurso())
                 .orElseThrow(RecursoNaoEncontradoException::new);
-
-        Optional<Integer> max = repository.maxOrdem();
-        Integer ultimaOrdem = max.orElse(null);
 
         ModuloEntity entity = mapper.toEntity(request);
         entity.setCurso(cursoEntity);
@@ -109,11 +148,18 @@ public class ModuloService {
         associarConteudosModulo(request, entity);
 
         ModuloEntity saved = repository.save(entity);
-
-        if (ultimaOrdem != null && ultimaOrdem != entity.getOrdenacao().longValue()) {
-            realizarOrdenacao(entity);
-        }
+        realizarOrdenacaoInclusao(saved);
         return mapper.toDto(saved);
+    }
+
+    private void validacoesRequestModulo(@Valid ModuloReqDto request, Long idModulo) throws NegocioException {
+        if (!Boolean.TRUE.equals(request.getPublicado())) {
+            return;
+        }
+
+        if (idModulo == null || !avaliacaoRepository.existsByModuloIdAndPublicadoTrue(idModulo)) {
+            throw new NegocioException(MessageKeyEnum.MSG065);
+        }
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -144,6 +190,16 @@ public class ModuloService {
 
     @Transactional(rollbackFor = Exception.class)
     protected void associarLinksModulo(ModuloReqDto request, ModuloEntity modulo) {
+
+        List<ModuloLinksVideosExternosEntity> linksVideosExterno = request.getLinksVideosExterno().stream()
+                .map(linkDto -> {
+                    ModuloLinksVideosExternosEntity link = moduloLinksVideosExternosMapper.toEntity(linkDto);
+                    link.setModulo(modulo); // Associa
+                    return link;
+                })
+                .collect(Collectors.toList());
+        modulo.setLinksVideosExterno(linksVideosExterno);
+
         List<ModuloLinksConteudoEntity> linksConteudo = request.getLinksConteudo().stream()
                 .map(linkDto -> {
                     ModuloLinksConteudoEntity link = moduloLinksConteudoMapper.toEntity(linkDto);
@@ -173,6 +229,8 @@ public class ModuloService {
         if (!id.equals(request.getId())) {
             throw new NegocioException(MessageKeyEnum.ID_INVALIDO_URL);
         }
+
+        validacoesRequestModulo(request, id);
 
         ModuloEntity entity = repository.findById(request.getId())
                 .orElseThrow(RecursoNaoEncontradoException::new);
@@ -270,6 +328,18 @@ public class ModuloService {
     private void atualizaRelacaoLinksModulo(ModuloReqDto request, ModuloEntity entity) {
         entity.getLinksConteudo().clear();
         entity.getLinksMaterialApoio().clear();
+        entity.getLinksVideosExterno().clear();
+
+        if (request.getLinksVideosExterno() != null) {
+            List<ModuloLinksVideosExternosEntity> linksVideosExterno = request.getLinksVideosExterno().stream()
+                    .map(linkDto -> {
+                        ModuloLinksVideosExternosEntity link = moduloLinksVideosExternosMapper.toEntity(linkDto);
+                        link.setModulo(entity); // Associa
+                        return link;
+                    })
+                    .collect(Collectors.toList());
+            entity.getLinksVideosExterno().addAll(linksVideosExterno);
+        }
 
         if (request.getLinksConteudo() != null) {
             List<ModuloLinksConteudoEntity> novosLinks = request.getLinksConteudo().stream()
@@ -301,10 +371,12 @@ public class ModuloService {
         return mapper.toDto(entity);
     }
 
+    @Transactional(rollbackFor = Exception.class)
     public void deletar(Long id) throws RecursoNaoEncontradoException, NegocioException {
         ModuloEntity entity = repository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
         cursoService.validaCursoContemAlunosInscritos(entity.getCurso().getId(), MessageKeyEnum.MSG212);
         repository.delete(entity);
+        reordenar(entity.getCurso().getId());
     }
 
     public PageableRespDto<ModuloRespDto> obterModulosCursos(Long idCurso, ModuloFiltroDto filtro) throws RecursoNaoEncontradoException {

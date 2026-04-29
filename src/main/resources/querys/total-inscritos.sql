@@ -6,12 +6,12 @@ select count(*) from (
         and ((:orgao is null or c.ds_orgao like :orgao))
         and ((:esfera is null or c.tp_esfera = :esfera))
         and ((:poder is null or c.tp_poder = :poder))
-        and ((:genero is null or c.tp_genero = :genero))
         and ((:escolaridade is null or c.tp_escolaridade = :escolaridade))
         and ((:vinculo is null or c.tp_vinculo = :vinculo))
-        and ((:comissionado is null or c.fl_funcao_comissionada = :comissionado))
-        and ((:funcao is null or c.ds_funcao_comissionada = :funcao))
+        and ((:ocupaFuncaoComissionada is null or c.fl_funcao_comissionada = :ocupaFuncaoComissionada))
+        and ((:funcaoComissionada is null or c.ds_funcao_comissionada = :funcaoComissionada))
         and ((:uf is null or c.sg_uf_orgao like :uf))
+        and ((:codigoPais is null or c.cd_pais like :codigoPais))
         and ((:cidade is null or c.ds_cidade like :cidade))
         and c.id_conta in (
            select id_conta
@@ -24,7 +24,7 @@ select count(*) from (
            where 1 = 1
              and ((:andamento is null or ic.st_andamento = :andamento))
              and ((:trilha is null or tt.id_trilha_aprendizagem = :trilha))
-             and ((:prazo is null or c.qt_prazo_conclusao = :prazo))
+             and ((:tempoRealizacao is null or c.qt_prazo_conclusao = :tempoRealizacao))
              and ((:curso is null or c.id_curso = :curso))
              and ((:statusTurma is null or t.st_inscricao_turma = :statusTurma))
              and ((:turmaCompleta is null or t.qt_vagas = (
