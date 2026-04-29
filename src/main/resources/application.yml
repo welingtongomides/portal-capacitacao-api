@@ -5,7 +5,7 @@ server:
 
 web:
   app-url: ${WEB_APP_URL:http://172.16.1.71:4200}
-  app-context: ${WEB_APP_CONTEXT:/portalcapacitacao}
+  app-context: ${WEB_APP_CONTEXT:/portal-capacitacao-api}
 
 cache:
   expirarApos: ${CACHE_DURACAO_EM_MINUTOS:1}
@@ -22,10 +22,10 @@ schedule:
 
 keycloak:
   integracao:
-    host: http://deli.tarea.lan:8081/auth
-    realm: portal-capacitacao-realm
-    username: portal-capacitacao-adm-user
-    password: kaaLX03a1vGX2YM97JhxBbLU6BhjRkw2
+    host: ${KEYCLOAK_INTEGRACAO_HOST:http://deli.tarea.lan:8081/auth}
+    realm: ${KEYCLOAK_INTEGRACAO_REALM:portal-capacitacao-realm}
+    username: ${KEYCLOAK_INTEGRACAO_USERNAME:portal-capacitacao-adm-user}
+    password: ${KEYCLOAK_INTEGRACAO_PASSWORD:kaaLX03a1vGX2YM97JhxBbLU6BhjRkw2}
 
 
 spring:
