@@ -20,7 +20,7 @@ public interface CursoRepository extends JpaRepository<CursoEntity, Long>, Dynam
 
     @Transactional
     @Modifying
-    @Query(nativeQuery = true, value = "DELETE FROM PORTAL_CAPACITACAO.RL_CURSO_TIPOLOGIA WHERE ID_CURSO = :idCurso")
+    @Query(nativeQuery = true, value = "DELETE FROM GESCAP.RL_CURSO_TIPOLOGIA WHERE ID_CURSO = :idCurso")
     void removeRelacaoCursoTipologia(Long idCurso);
     
     long countByStatusCurso(StatusCursoEnum statusCurso);
@@ -43,7 +43,7 @@ public interface CursoRepository extends JpaRepository<CursoEntity, Long>, Dynam
 
     @Query(value = """
             select count(*)
-            from PORTAL_CAPACITACAO.RL_CURSO_CONTA
+            from GESCAP.RL_CURSO_CONTA
             where id_conta = :id
         """, nativeQuery = true)
     Long obterNumeroCursosInstrutor(Long id);

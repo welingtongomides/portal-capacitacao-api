@@ -1,5 +1,5 @@
 SELECT COUNT(1)
-FROM  portal_capacitacao.TB_CONTA c
+FROM  gescap.TB_CONTA c
 WHERE 1 = 1
 AND ((:nome is null OR :nome = '') OR UPPER(c.NM_USUARIO) LIKE :nome)
 AND ((:cpf is null OR :cpf = '') OR c.NR_CPF LIKE :cpf)

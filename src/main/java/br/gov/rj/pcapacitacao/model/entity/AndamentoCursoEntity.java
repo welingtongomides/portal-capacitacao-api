@@ -22,7 +22,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @Entity
-@Table(name = "RL_ANDAMENTO_CURSO", schema = "PORTAL_CAPACITACAO")
+@Table(name = "RL_ANDAMENTO_CURSO", schema = "GESCAP")
 @Audited
 public class AndamentoCursoEntity {
     @Id

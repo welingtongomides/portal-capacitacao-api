@@ -1,7 +1,7 @@
                    SELECT COUNT(DISTINCT c.ID_CURSO)
-                   FROM PORTAL_CAPACITACAO.TB_CURSO c
-                   left outer JOIN PORTAL_CAPACITACAO.RL_CURSO_TIPOLOGIA rct ON rct.ID_CURSO = c.ID_CURSO
-                   left outer JOIN PORTAL_CAPACITACAO.RL_TRILHA_APRENDIZ_TIPOLOGIA rtat ON rtat.ID_TIPOLOGIA_CURSO = rct.ID_TIPOLOGIA_CURSO
+                   FROM GESCAP.TB_CURSO c
+                   left outer JOIN GESCAP.RL_CURSO_TIPOLOGIA rct ON rct.ID_CURSO = c.ID_CURSO
+                   left outer JOIN GESCAP.RL_TRILHA_APRENDIZ_TIPOLOGIA rtat ON rtat.ID_TIPOLOGIA_CURSO = rct.ID_TIPOLOGIA_CURSO
                    WHERE 1 = 1
                      AND (
       						CONTAINS(c.DS_CURSO, :textoLivreContains) > 0

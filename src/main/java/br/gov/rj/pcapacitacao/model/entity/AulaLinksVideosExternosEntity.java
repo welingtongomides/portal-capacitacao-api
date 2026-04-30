@@ -8,7 +8,7 @@ import lombok.NoArgsConstructor;
 import org.hibernate.envers.Audited;
 
 @Entity
-@Table(name = "TB_AULA_LINKS_VIDEOS_EXTERNOS", schema = "PORTAL_CAPACITACAO")
+@Table(name = "TB_AULA_LINKS_VIDEOS_EXTERNOS", schema = "GESCAP")
 @Audited
 @Data
 @NoArgsConstructor
@@ -19,7 +19,7 @@ public class AulaLinksVideosExternosEntity {
     @Id
     @SequenceGenerator( name = "AULA_LINKS_VIDEOS_EXTERNOS_SEQ_GENERATOR",
                         sequenceName = "SQ_TBAULALINKSVIDEOSEXTERNOS",
-                        allocationSize = 1, initialValue = 1, schema = "PORTAL_CAPACITACAO")
+                        allocationSize = 1, initialValue = 1, schema = "GESCAP")
 	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "AULA_LINKS_VIDEOS_EXTERNOS_SEQ_GENERATOR")
     @Column(name = "ID_AULA_LNKS_VDEOS_EXTERN", nullable = false)
     private Long idAulaLinksVideosExternos;

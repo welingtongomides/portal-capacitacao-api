@@ -56,7 +56,7 @@ spring:
   flyway:
     enabled: true
     baseline-on-migrate: true
-    schemas: PORTAL_CAPACITACAO
+    schemas: GESCAP
     locations: classpath:db/migration
     validate-on-migrate: true
     out-of-order: true

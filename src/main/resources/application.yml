@@ -35,8 +35,8 @@ spring:
     timezone: 'America/Sao_Paulo'
   datasource:
     url: ${DATASOURCE_URL:jdbc:oracle:thin:@//172.16.1.10:1521/silep.tarea.lan}
-    username: ${DATASOURCE_USERNAME:portal_capacitacao}
-    password: ${DATASOURCE_PASSWORD:PortRd5tytOR71D4}
+    username: ${DATASOURCE_USERNAME:GESCAP}
+    password: ${DATASOURCE_PASSWORD:G3sc4p3505}
     hikari:
       connection-init-sql: BEGIN EXECUTE IMMEDIATE 'ALTER SESSION SET NLS_COMP = LINGUISTIC'; EXECUTE IMMEDIATE 'ALTER SESSION SET NLS_SORT = GENERIC_BASELETTER'; END;
       transaction-isolation: TRANSACTION_READ_COMMITTED
@@ -55,9 +55,9 @@ spring:
       max-request-size: -1
 
   flyway:
-    enabled: true
+    enabled: false
     baseline-on-migrate: true
-    schemas: PORTAL_CAPACITACAO
+    schemas: GESCAP
     locations: classpath:db/migration
     validate-on-migrate: true
     out-of-order: true
