@@ -2,13 +2,13 @@ select *
 from (select t.*, rownum rw
       from (select distinct ic.id_inscricao_curso, cur.nm_titulo_curso, c.nm_usuario, c.nr_cpf, ic.dt_inscricao,
                             ic.st_motivo_cancelamento, ic.dt_cancelamento
-            from portal_capacitacao.TB_INSCRICAO_CURSO ic
-                     inner join portal_capacitacao.tb_turma t on t.id_turma = ic.id_turma
-                     inner join portal_capacitacao.tb_curso cr on cr.id_curso = t.id_curso
-                     inner join portal_capacitacao.tb_conta c on c.id_conta = ic.id_conta
-                     inner join portal_capacitacao.tb_curso cur on cur.id_curso = t.id_curso
-                     left outer join portal_capacitacao.rl_curso_tipologia ct on ct.id_curso = t.id_curso
-                     left outer join portal_capacitacao.rl_trilha_aprendiz_tipologia tt on tt.id_tipologia_curso = ct.id_tipologia_curso
+            from gescap.TB_INSCRICAO_CURSO ic
+                     inner join gescap.tb_turma t on t.id_turma = ic.id_turma
+                     inner join gescap.tb_curso cr on cr.id_curso = t.id_curso
+                     inner join gescap.tb_conta c on c.id_conta = ic.id_conta
+                     inner join gescap.tb_curso cur on cur.id_curso = t.id_curso
+                     left outer join gescap.rl_curso_tipologia ct on ct.id_curso = t.id_curso
+                     left outer join gescap.rl_trilha_aprendiz_tipologia tt on tt.id_tipologia_curso = ct.id_tipologia_curso
             where 1 = 1
               and ic.dt_cancelamento is not null
               and ((:curso is null or t.id_curso = :curso))
@@ -25,7 +25,7 @@ from (select t.*, rownum rw
               and ((:funcaoComissionada is null or c.ds_funcao_comissionada = :funcaoComissionada))
               and ((:uf is null or c.sg_uf_orgao like :uf))
               and ((:cidade is null or c.ds_cidade like :cidade))
-              and ((:idInstrutor is null or :idInstrutor in (select cc.id_conta from portal_capacitacao.rl_curso_conta cc where cc.id_curso = cur.id_curso)))
+              and ((:idInstrutor is null or :idInstrutor in (select cc.id_conta from gescap.rl_curso_conta cc where cc.id_curso = cur.id_curso)))
               and ((:trilha is null or tt.id_trilha_aprendizagem = :trilha))
               and ((:tempoRealizacao is null or cr.qt_prazo_conclusao = :tempoRealizacao))
               and ((:curso is null or t.id_curso = :curso))

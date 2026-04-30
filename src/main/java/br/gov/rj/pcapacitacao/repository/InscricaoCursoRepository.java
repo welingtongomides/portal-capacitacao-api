@@ -20,8 +20,8 @@ public interface InscricaoCursoRepository extends JpaRepository<InscricaoCursoEn
 
     @Query(value = """
         select ic.*
-        from PORTAL_CAPACITACAO.TB_INSCRICAO_CURSO ic
-        inner join PORTAL_CAPACITACAO.TB_TURMA t on t.ID_TURMA = ic.ID_TURMA and t.ID_TURMA = ?2
+        from GESCAP.TB_INSCRICAO_CURSO ic
+        inner join GESCAP.TB_TURMA t on t.ID_TURMA = ic.ID_TURMA and t.ID_TURMA = ?2
         where ic.ID_CONTA = ?1 and ic.ST_INSCRICAO in (0,1,2) and ic.ST_ANDAMENTO not in (3,4,5)
     """, nativeQuery = true)
     List<InscricaoCursoEntity> obterInscricoesByContaCurso(Long idConta, Long idTurma);
@@ -43,7 +43,7 @@ public interface InscricaoCursoRepository extends JpaRepository<InscricaoCursoEn
     
     Optional<InscricaoCursoEntity> findFirstByTurma_IdTurma(Long idTurma);
 
-    @Query(value = "select count(*) from PORTAL_CAPACITACAO.TB_INSCRICAO_CURSO where id_turma in(?1)",  nativeQuery = true)
+    @Query(value = "select count(*) from GESCAP.TB_INSCRICAO_CURSO where id_turma in(?1)",  nativeQuery = true)
     long obterQuantidadeInscricoesCurso(List<Long> turmasId);
 
     @Query("select ic from InscricaoCursoEntity ic where ic.numeroControle = ?1")
@@ -51,20 +51,20 @@ public interface InscricaoCursoRepository extends JpaRepository<InscricaoCursoEn
 
 
     //---------- METRICAS ALUNO ----------
-    @Query(value = "SELECT count(*) FROM PORTAL_CAPACITACAO.TB_INSCRICAO_CURSO WHERE ID_CONTA  = ?1",  nativeQuery = true)
+    @Query(value = "SELECT count(*) FROM GESCAP.TB_INSCRICAO_CURSO WHERE ID_CONTA  = ?1",  nativeQuery = true)
     Long qtdInscricoesRealizadas_metricaAluno(Long idConta);
 
-    @Query(value = "SELECT count(*) FROM PORTAL_CAPACITACAO.TB_INSCRICAO_CURSO WHERE ST_ANDAMENTO = ?1 AND ID_CONTA  = ?2",  nativeQuery = true)
+    @Query(value = "SELECT count(*) FROM GESCAP.TB_INSCRICAO_CURSO WHERE ST_ANDAMENTO = ?1 AND ID_CONTA  = ?2",  nativeQuery = true)
     Long qtdCursosEmAndamento_metricaAluno(Integer idStAndamento, Long idConta);
 
-    @Query(value = "SELECT count(*) FROM PORTAL_CAPACITACAO.TB_INSCRICAO_CURSO WHERE ST_ANDAMENTO = ?1 AND ID_CONTA  = ?2",  nativeQuery = true)
+    @Query(value = "SELECT count(*) FROM GESCAP.TB_INSCRICAO_CURSO WHERE ST_ANDAMENTO = ?1 AND ID_CONTA  = ?2",  nativeQuery = true)
     Long qtdCursosConcluidos_metricaAluno(Integer idStAndamento, Long idConta);
 
     @Query(value = "" +
             "   SELECT sum(curso.QT_CARGA_HORARIA)                                                                      " +
-            "           FROM        PORTAL_CAPACITACAO.TB_INSCRICAO_CURSO   ic                                          " +
-            "           INNER JOIN  PORTAL_CAPACITACAO.TB_TURMA             turma ON turma.ID_TURMA  = ic.ID_TURMA      " +
-            "           INNER JOIN  PORTAL_CAPACITACAO.TB_CURSO             curso ON curso.ID_CURSO  = turma.ID_CURSO   " +
+            "           FROM        GESCAP.TB_INSCRICAO_CURSO   ic                                          " +
+            "           INNER JOIN  GESCAP.TB_TURMA             turma ON turma.ID_TURMA  = ic.ID_TURMA      " +
+            "           INNER JOIN  GESCAP.TB_CURSO             curso ON curso.ID_CURSO  = turma.ID_CURSO   " +
             "   WHERE   1=1                                                                                             " +
             "           AND         ic.ST_INSCRICAO = ?1                                                                " +
             "           AND         ic.ST_ANDAMENTO = ?2                                                                " +
@@ -76,20 +76,20 @@ public interface InscricaoCursoRepository extends JpaRepository<InscricaoCursoEn
 
 
     //----------  METRICAS INSTRUTOR ----------
-    @Query(value = "SELECT count(*) from (SELECT id_conta FROM PORTAL_CAPACITACAO.TB_INSCRICAO_CURSO GROUP BY id_conta)",  nativeQuery = true)
+    @Query(value = "SELECT count(*) from (SELECT id_conta FROM GESCAP.TB_INSCRICAO_CURSO GROUP BY id_conta)",  nativeQuery = true)
     Long qtdAlunosAtivos_metricaInstrutor();
 
-    @Query(value = "SELECT count(*) FROM PORTAL_CAPACITACAO.TB_INSCRICAO_CURSO WHERE ST_ANDAMENTO = ?1",  nativeQuery = true)
+    @Query(value = "SELECT count(*) FROM GESCAP.TB_INSCRICAO_CURSO WHERE ST_ANDAMENTO = ?1",  nativeQuery = true)
     Long qtdCursosEmAndamento_metricaInstrutor(Integer idStAndamento);
 
-    @Query(value = "SELECT count(*) FROM PORTAL_CAPACITACAO.TB_INSCRICAO_CURSO WHERE ST_ANDAMENTO = ?1",  nativeQuery = true)
+    @Query(value = "SELECT count(*) FROM GESCAP.TB_INSCRICAO_CURSO WHERE ST_ANDAMENTO = ?1",  nativeQuery = true)
     Long qtdCursosConcluidos_metricaInstrutor(Integer idStAndamento);
 
     @Query(value = "" +
             "   SELECT sum(curso.QT_CARGA_HORARIA)                                                                      " +
-            "           FROM        PORTAL_CAPACITACAO.TB_INSCRICAO_CURSO   ic                                          " +
-            "           INNER JOIN  PORTAL_CAPACITACAO.TB_TURMA             turma ON turma.ID_TURMA  = ic.ID_TURMA      " +
-            "           INNER JOIN  PORTAL_CAPACITACAO.TB_CURSO             curso ON curso.ID_CURSO  = turma.ID_CURSO   " +
+            "           FROM        GESCAP.TB_INSCRICAO_CURSO   ic                                          " +
+            "           INNER JOIN  GESCAP.TB_TURMA             turma ON turma.ID_TURMA  = ic.ID_TURMA      " +
+            "           INNER JOIN  GESCAP.TB_CURSO             curso ON curso.ID_CURSO  = turma.ID_CURSO   " +
             "   WHERE   1=1                                                                                             " +
             "           AND         ic.ST_INSCRICAO = ?1                                                                " +
             "           AND         ic.ST_ANDAMENTO = ?2                                                                ",
@@ -100,13 +100,13 @@ public interface InscricaoCursoRepository extends JpaRepository<InscricaoCursoEn
 
 
     // ---------- METRICAS ADM ----------
-    @Query(value = "SELECT count(*) FROM PORTAL_CAPACITACAO.tb_conta",  nativeQuery = true)
+    @Query(value = "SELECT count(*) FROM GESCAP.tb_conta",  nativeQuery = true)
     Long qtdUsuariosCadastrados_metricasAdm();
 
-    @Query(value = "SELECT count(*) from(SELECT id_conta FROM PORTAL_CAPACITACAO.TB_INSCRICAO_CURSO GROUP BY id_conta)",  nativeQuery = true)
+    @Query(value = "SELECT count(*) from(SELECT id_conta FROM GESCAP.TB_INSCRICAO_CURSO GROUP BY id_conta)",  nativeQuery = true)
     Long qtdAlunosAtivos_metricasAdm();
 
-    @Query(value = "SELECT count(*) FROM PORTAL_CAPACITACAO.TB_CURSO WHERE FL_PUBLICADO = 'S'",  nativeQuery = true)
+    @Query(value = "SELECT count(*) FROM GESCAP.TB_CURSO WHERE FL_PUBLICADO = 'S'",  nativeQuery = true)
     Long qtdCursosCriados_metricasAdm();
 
     //TODO: ainda não temos a tabela que guarda os certificados para fazer a consulta
@@ -115,17 +115,17 @@ public interface InscricaoCursoRepository extends JpaRepository<InscricaoCursoEn
     //----------------------------------------
 
 
-    @Query(value = "select min(dt_inscricao) from portal_capacitacao.TB_INSCRICAO_CURSO", nativeQuery = true)
+    @Query(value = "select min(dt_inscricao) from gescap.TB_INSCRICAO_CURSO", nativeQuery = true)
     LocalDate obterMenorDataInscricao();
     
     @Modifying
     @Query(nativeQuery = true, value = """
-			update PORTAL_CAPACITACAO.TB_INSCRICAO_CURSO set ST_ANDAMENTO = 5, DT_REGISTRO_ABANDONO = SYSDATE
+			update GESCAP.TB_INSCRICAO_CURSO set ST_ANDAMENTO = 5, DT_REGISTRO_ABANDONO = SYSDATE
 			where id_inscricao_curso in (
 			    select ic.id_inscricao_curso
-			    from PORTAL_CAPACITACAO.TB_INSCRICAO_CURSO ic
-			             inner join PORTAL_CAPACITACAO.TB_TURMA t on t.id_turma = ic.id_turma
-			             inner join PORTAL_CAPACITACAO.TB_CURSO c on c.id_curso = t.id_curso
+			    from GESCAP.TB_INSCRICAO_CURSO ic
+			             inner join GESCAP.TB_TURMA t on t.id_turma = ic.id_turma
+			             inner join GESCAP.TB_CURSO c on c.id_curso = t.id_curso
 			    where ic.ST_ANDAMENTO in (0,1,2)
 				  and c.fl_suspencao_abandono = 'S'
 			      and NVL(ic.DT_INICIO,ic.DT_INSCRICAO) + c.QT_PRAZO_CONCLUSAO < sysdate)
@@ -150,9 +150,9 @@ public interface InscricaoCursoRepository extends JpaRepository<InscricaoCursoEn
 		                ic.NR_CONTROLE, 
 		                ic.ST_CANCELAMENTO_ADM, 
 		                ic.VL_NOTA_FINAL, ic.DT_REGISTRO_ABANDONO
-				     from PORTAL_CAPACITACAO.TB_INSCRICAO_CURSO ic
-				     inner join PORTAL_CAPACITACAO.TB_TURMA t on t.ID_turma = ic.id_turma
-				     inner join PORTAL_CAPACITACAO.TB_CURSO c on c.ID_CURSO = t.ID_CURSO
+				     from GESCAP.TB_INSCRICAO_CURSO ic
+				     inner join GESCAP.TB_TURMA t on t.ID_turma = ic.id_turma
+				     inner join GESCAP.TB_CURSO c on c.ID_CURSO = t.ID_CURSO
 				where ic.ST_ANDAMENTO = 5
 				  and ic.id_conta = :idConta
 				  and t.id_curso = :idCurso
@@ -161,6 +161,6 @@ public interface InscricaoCursoRepository extends JpaRepository<InscricaoCursoEn
     InscricaoCursoEntity temCursoSuspensoPorAbandono(@Param(value = "idConta") Long idConta, 
     		                                         @Param(value = "idCurso") Long idCurso);
 
-    @Query(value = "select count(*) from portal_capacitacao.tb_inscricao_curso where id_turma = ?1 and st_andamento in (0,1,2,3)", nativeQuery = true)
+    @Query(value = "select count(*) from gescap.tb_inscricao_curso where id_turma = ?1 and st_andamento in (0,1,2,3)", nativeQuery = true)
     Long getQuantidadeInscritosTurma(Long idTurma);
 }

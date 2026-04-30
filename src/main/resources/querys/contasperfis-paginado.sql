@@ -13,8 +13,8 @@ select * from (
 							  cp.DT_CADASTRO,
 							  cp.DT_APROVACAO,
 							  cp.DT_REPROVACAO
-							FROM portal_capacitacao.TB_CONTA_PERFIL cp,
-							     portal_capacitacao.TB_CONTA c
+							FROM gescap.TB_CONTA_PERFIL cp,
+							     gescap.TB_CONTA c
 							WHERE c.ID_CONTA = cp.ID_CONTA
 							AND ((:nome is null OR :nome = '') OR UPPER(c.NM_USUARIO) LIKE :nome)
 							AND ((:email is null OR :email = '') OR UPPER(c.EM_USUARIO) LIKE :email)

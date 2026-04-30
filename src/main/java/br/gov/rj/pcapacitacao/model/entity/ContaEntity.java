@@ -39,7 +39,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
-@Table(name = "TB_CONTA", schema = "PORTAL_CAPACITACAO")
+@Table(name = "TB_CONTA", schema = "GESCAP")
 @Audited
 @Data
 @NoArgsConstructor
@@ -50,7 +50,7 @@ import lombok.Setter;
 public class ContaEntity {
 
 	@Id
-	@SequenceGenerator(name = "CONTA_SEQ_GENERATOR", sequenceName = "SQ_TBCONTA", allocationSize = 1, initialValue = 1, schema = "PORTAL_CAPACITACAO")
+	@SequenceGenerator(name = "CONTA_SEQ_GENERATOR", sequenceName = "SQ_TBCONTA", allocationSize = 1, initialValue = 1, schema = "GESCAP")
 	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "CONTA_SEQ_GENERATOR")
 	@Column(name = "ID_CONTA", nullable = false)
 	private Long id;

@@ -22,7 +22,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
-@Table(name = "REVINFO", schema = "PORTAL_CAPACITACAO")
+@Table(name = "REVINFO", schema = "GESCAP")
 @RevisionEntity(UserRevisionListener.class)
 @NoArgsConstructor
 @AllArgsConstructor
@@ -32,7 +32,7 @@ import lombok.Setter;
 public class CustomRevisionEntity{
 
 	@Id
-	@SequenceGenerator(name = "REVINFO_SEQ_GENERATOR", sequenceName = "SQ_REVINFO", allocationSize = 1, initialValue = 1, schema = "PORTAL_CAPACITACAO")
+	@SequenceGenerator(name = "REVINFO_SEQ_GENERATOR", sequenceName = "SQ_REVINFO", allocationSize = 1, initialValue = 1, schema = "GESCAP")
 	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "REVINFO_SEQ_GENERATOR")
 	@RevisionNumber
 	private Long rev;

@@ -28,7 +28,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @Entity
-@Table(name = "TB_FEEDBACK_CURSO", schema = "PORTAL_CAPACITACAO")
+@Table(name = "TB_FEEDBACK_CURSO", schema = "GESCAP")
 @Audited
 public class FeedbackCursoEntity {
     @Id

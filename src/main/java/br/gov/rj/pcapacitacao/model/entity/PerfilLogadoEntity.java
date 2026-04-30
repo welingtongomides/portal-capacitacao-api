@@ -14,7 +14,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
-@Table(name = "TB_PERFIL_LOGADO", schema = "PORTAL_CAPACITACAO")
+@Table(name = "TB_PERFIL_LOGADO", schema = "GESCAP")
 @Audited
 @Data
 @NoArgsConstructor
