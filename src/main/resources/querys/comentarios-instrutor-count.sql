@@ -6,18 +6,18 @@ from (
                 fc.dt_avaliacao,
                 fc.vl_nota,
                 fc.ds_avaliacao
-         from portal_capacitacao.tb_feedback_curso fc
-                  inner join portal_capacitacao.tb_inscricao_curso ic on ic.id_inscricao_curso = fc.id_inscricao_curso
-                  inner join portal_capacitacao.tb_turma t on t.id_turma = ic.id_turma
-                  inner join portal_capacitacao.tb_conta c on c.id_conta = ic.id_conta
+         from gescap.tb_feedback_curso fc
+                  inner join gescap.tb_inscricao_curso ic on ic.id_inscricao_curso = fc.id_inscricao_curso
+                  inner join gescap.tb_turma t on t.id_turma = ic.id_turma
+                  inner join gescap.tb_conta c on c.id_conta = ic.id_conta
          where 1 = 1
-           and ((:idInstrutor is null or t.id_curso in (select cc.id_curso from portal_capacitacao.rl_curso_conta cc where cc.id_conta = :idInstrutor)))
+           and ((:idInstrutor is null or t.id_curso in (select cc.id_curso from gescap.rl_curso_conta cc where cc.id_conta = :idInstrutor)))
            and ((:idCurso is null or t.id_curso = :idCurso))
      )
 where 1 = 1
   and ((:dataInicio is null or trunc(dt_avaliacao) >= trunc(:dataInicio)))
   and ((:dataFim is null or trunc(dt_avaliacao) <= trunc(:dataFim)))
   and ((:nota is null or id_feedback_curso in (select fn.id_feedback_curso
-                                               from portal_capacitacao.tb_feedback_nota fn
+                                               from gescap.tb_feedback_nota fn
                                                where fn.vl_nota = :nota
                                                  and fn.ID_FEEDBACK_CURSO = ID_FEEDBACK_CURSO) ))

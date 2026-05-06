@@ -28,7 +28,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Entity
-@Table(name = "TB_TURMA", schema = "PORTAL_CAPACITACAO")
+@Table(name = "TB_TURMA", schema = "GESCAP")
 @Audited
 @Data
 @NoArgsConstructor
@@ -37,7 +37,7 @@ import lombok.NoArgsConstructor;
 public class TurmaEntity {
 
 	@Id
-	@SequenceGenerator(name = "TURMA_SEQ_GENERATOR", sequenceName = "SQ_TBTURMA", allocationSize = 1, initialValue = 1, schema = "PORTAL_CAPACITACAO")
+	@SequenceGenerator(name = "TURMA_SEQ_GENERATOR", sequenceName = "SQ_TBTURMA", allocationSize = 1, initialValue = 1, schema = "GESCAP")
 	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "TURMA_SEQ_GENERATOR")
     @Column(name = "ID_TURMA", nullable = false)
     private Long idTurma;

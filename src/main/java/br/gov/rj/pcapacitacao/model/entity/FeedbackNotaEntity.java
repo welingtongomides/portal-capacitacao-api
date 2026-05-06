@@ -23,7 +23,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @Entity
-@Table(name = "TB_FEEDBACK_NOTA", schema = "PORTAL_CAPACITACAO")
+@Table(name = "TB_FEEDBACK_NOTA", schema = "GESCAP")
 @Audited
 public class FeedbackNotaEntity {
     @Id

@@ -28,7 +28,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
-@Table(name = "TB_TRILHA_APRENDIZAGEM", schema = "PORTAL_CAPACITACAO")
+@Table(name = "TB_TRILHA_APRENDIZAGEM", schema = "GESCAP")
 @Audited
 @NoArgsConstructor
 @AllArgsConstructor

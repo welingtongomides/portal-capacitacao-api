@@ -21,11 +21,11 @@ import lombok.Setter;
 @Getter
 @Setter
 @Entity
-@Table(name = "RL_CONTA_CURSO_FAVORITO", schema = "PORTAL_CAPACITACAO")
+@Table(name = "RL_CONTA_CURSO_FAVORITO", schema = "GESCAP")
 @Audited
 public class ContaCursoFavoritoEntity {
 	@Id
-    @SequenceGenerator(name = "CONTACURSOFAVORITO_SEQ_GENERATOR", sequenceName = "SQ_RLCONTACURSOFAVORITO", allocationSize = 1, initialValue = 1, schema = "PORTAL_CAPACITACAO")
+    @SequenceGenerator(name = "CONTACURSOFAVORITO_SEQ_GENERATOR", sequenceName = "SQ_RLCONTACURSOFAVORITO", allocationSize = 1, initialValue = 1, schema = "GESCAP")
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "CONTACURSOFAVORITO_SEQ_GENERATOR")
     @Column(name = "ID_CONTA_CURSO_FAVORITO", nullable = false)
     private Long id;
