@@ -26,7 +26,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Entity
-@Table(name = "TB_AULA_CONTEUDO", schema = "PORTAL_CAPACITACAO")
+@Table(name = "TB_AULA_CONTEUDO", schema = "GESCAP")
 @Audited
 @Data
 @NoArgsConstructor
@@ -35,7 +35,7 @@ import lombok.NoArgsConstructor;
 public class AulaConteudoEntity {
 
     @Id
-    @SequenceGenerator(name = "AULACONTEUDO_SEQ_GENERATOR", sequenceName = "SQ_TBAULACONTEUDO", allocationSize = 1, initialValue = 1, schema = "PORTAL_CAPACITACAO")
+    @SequenceGenerator(name = "AULACONTEUDO_SEQ_GENERATOR", sequenceName = "SQ_TBAULACONTEUDO", allocationSize = 1, initialValue = 1, schema = "GESCAP")
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "AULACONTEUDO_SEQ_GENERATOR")
     @Column(name = "ID_AULA_CONTEUDO", nullable = false)
     private Long id;

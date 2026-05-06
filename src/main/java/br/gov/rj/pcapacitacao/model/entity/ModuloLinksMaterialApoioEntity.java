@@ -19,7 +19,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Entity
-@Table(name = "TB_MODULO_LINKS_MTRL_APOIO", schema = "PORTAL_CAPACITACAO")
+@Table(name = "TB_MODULO_LINKS_MTRL_APOIO", schema = "GESCAP")
 @Audited
 @Data
 @NoArgsConstructor
@@ -28,7 +28,7 @@ import lombok.NoArgsConstructor;
 public class ModuloLinksMaterialApoioEntity {
 
     @Id
-    @SequenceGenerator(name = "MODULOLINKSMTRLAPOIO_SEQ_GENERATOR", sequenceName = "SQ_TBMODULOLINKS_MTRL_APOIO", allocationSize = 1, initialValue = 1, schema = "PORTAL_CAPACITACAO")
+    @SequenceGenerator(name = "MODULOLINKSMTRLAPOIO_SEQ_GENERATOR", sequenceName = "SQ_TBMODULOLINKS_MTRL_APOIO", allocationSize = 1, initialValue = 1, schema = "GESCAP")
 	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "MODULOLINKSMTRLAPOIO_SEQ_GENERATOR")
     @Column(name = "ID_MODULO_LINKS_MTRL_APOIO", nullable = false)
     private Long idModuloLinksMateralApoio;

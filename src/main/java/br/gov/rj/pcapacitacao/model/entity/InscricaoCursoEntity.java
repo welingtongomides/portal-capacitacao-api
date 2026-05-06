@@ -39,7 +39,7 @@ import lombok.Setter;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name = "TB_INSCRICAO_CURSO", schema = "PORTAL_CAPACITACAO")
+@Table(name = "TB_INSCRICAO_CURSO", schema = "GESCAP")
 @Audited
 public class InscricaoCursoEntity {
     @Id

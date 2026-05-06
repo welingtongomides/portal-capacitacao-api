@@ -26,7 +26,6 @@ import lombok.extern.log4j.Log4j2;
 @EnableCaching
 public class PortalCapacitacaoApiApplication {
 
-	
     public static void main(String[] args) {
         ConfigurableApplicationContext ctx = SpringApplication.run(PortalCapacitacaoApiApplication.class, args);
         try {

@@ -28,7 +28,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
-@Table(name = "TB_QUEMSOMOS_BLOCO", schema = "PORTAL_CAPACITACAO")
+@Table(name = "TB_QUEMSOMOS_BLOCO", schema = "GESCAP")
 @Audited
 @AllArgsConstructor
 @NoArgsConstructor
@@ -37,7 +37,7 @@ import lombok.Setter;
 public class BlocoQuemSomosEntity {
 
 	@Id
-	@SequenceGenerator(name = "BLOCOQUEMSOMOS_SEQ_GENERATOR", sequenceName = "SQ_TBQUEMSOMOSBLOCO", allocationSize = 1, initialValue = 1, schema = "PORTAL_CAPACITACAO")
+	@SequenceGenerator(name = "BLOCOQUEMSOMOS_SEQ_GENERATOR", sequenceName = "SQ_TBQUEMSOMOSBLOCO", allocationSize = 1, initialValue = 1, schema = "GESCAP")
 	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "BLOCOQUEMSOMOS_SEQ_GENERATOR")
 	@Column(name = "ID_QUEMSOMOS_BLOCO", unique = true, nullable = false, precision = 20)
 	private Long id;
@@ -70,7 +70,7 @@ public class BlocoQuemSomosEntity {
 
 	@OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
 	@JoinTable(name = "RL_QUEMSOMOS_BLOCO_ARQUIVO",
-			schema = "PORTAL_CAPACITACAO",
+			schema = "GESCAP",
 			joinColumns = @JoinColumn(name = "ID_QUEMSOMOS_BLOCO",
 					referencedColumnName = "ID_QUEMSOMOS_BLOCO"),
 			inverseJoinColumns = @JoinColumn(name = "ID_ARQUIVO", referencedColumnName = "ID_ARQUIVO"))
