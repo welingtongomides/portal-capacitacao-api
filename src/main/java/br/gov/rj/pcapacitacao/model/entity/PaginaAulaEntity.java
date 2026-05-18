@@ -58,6 +58,10 @@ public class PaginaAulaEntity {
     @Convert(converter = SimNaoBooleanConverter.class)
     private Boolean publicado;
 
+    @Column(name = "FL_APRESENTAR_NO_MENU", length = 1)
+    @Convert(converter = SimNaoBooleanConverter.class)
+    private Boolean apresentarNoMenu;
+
     @Column(name = "NR_ORDENACAO")
     private Integer ordenacao;
 

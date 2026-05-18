@@ -70,6 +70,7 @@ public abstract class PaginaAulaMapper implements BaseGenericObjectMapper {
         entity.setTitulo(reqDto.getTitulo());
         entity.setDescricao(reqDto.getDescricao());
         entity.setPublicado(reqDto.getPublicado());
+        entity.setApresentarNoMenu(reqDto.getApresentarNoMenu());
         entity.setOrdenacao(reqDto.getOrdenacao());
     }
 

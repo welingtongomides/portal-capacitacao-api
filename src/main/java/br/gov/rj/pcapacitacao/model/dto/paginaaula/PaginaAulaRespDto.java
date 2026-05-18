@@ -22,6 +22,7 @@ public class PaginaAulaRespDto {
     private String titulo;
     private String descricao;
     private Boolean publicado;
+    private Boolean apresentarNoMenu;
     private Integer ordenacao;
     private LocalDateTime dataCriacao;
     private LocalDateTime dataAtualizacao;

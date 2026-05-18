@@ -27,5 +27,6 @@ public class PaginaAulaReqDto {
     private Integer ordenacao;
     @NotNull
     private Boolean publicado;
+    private Boolean apresentarNoMenu;
     private List<BlocoPaginaAulaReqDto> blocos;
 }
