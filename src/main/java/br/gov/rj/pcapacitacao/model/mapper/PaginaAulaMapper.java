@@ -14,6 +14,7 @@ import br.gov.rj.pcapacitacao.model.dto.arquivo.ArquivoRespDto;
 import br.gov.rj.pcapacitacao.model.dto.paginaaula.BlocoPaginaAulaReqDto;
 import br.gov.rj.pcapacitacao.model.dto.paginaaula.BlocoPaginaAulaRespDto;
 import br.gov.rj.pcapacitacao.model.dto.paginaaula.PaginaAulaDto;
+import br.gov.rj.pcapacitacao.model.dto.paginaaula.PaginaAulaListaDto;
 import br.gov.rj.pcapacitacao.model.dto.paginaaula.PaginaAulaReqDto;
 import br.gov.rj.pcapacitacao.model.dto.paginaaula.PaginaAulaRespDto;
 import br.gov.rj.pcapacitacao.model.entity.ArquivoEntity;
@@ -39,6 +40,20 @@ public abstract class PaginaAulaMapper implements BaseGenericObjectMapper {
     @Mapping(target = "dataAtualizacao", expression = "java(toLocalDateTime(value, 5))")
     @Mapping(target = "titulo", expression = "java(toString(value, 6))")
     public abstract PaginaAulaDto toMapNativePaginaAula(Object value);
+
+    // ---------- Lista resumida por aula (grid de edição de aula) ----------
+
+    @IterableMapping(qualifiedByName = "toMapNativePaginaAulaLista")
+    public abstract List<PaginaAulaListaDto> toMapNativePaginaAulaLista(List<Object> list);
+
+    @Named("toMapNativePaginaAulaLista")
+    @Mapping(target = "id", expression = "java(toLong(value, 0))")
+    @Mapping(target = "idAula", expression = "java(toLong(value, 1))")
+    @Mapping(target = "titulo", expression = "java(toString(value, 2))")
+    @Mapping(target = "ordenacao", expression = "java(toInteger(value, 3))")
+    @Mapping(target = "publicado", expression = "java(toBooleanFromSimNao(value, 4))")
+    @Mapping(target = "apresentarNoMenu", expression = "java(toBooleanFromSimNao(value, 5))")
+    public abstract PaginaAulaListaDto toMapNativePaginaAulaLista(Object value);
 
     // ---------- ReqDto -> Entity ----------
 

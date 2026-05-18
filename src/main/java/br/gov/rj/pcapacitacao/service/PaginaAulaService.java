@@ -31,6 +31,7 @@ import br.gov.rj.pcapacitacao.model.dto.arquivo.ArquivoReqDto;
 import br.gov.rj.pcapacitacao.model.dto.paginaaula.BlocoPaginaAulaReqDto;
 import br.gov.rj.pcapacitacao.model.dto.paginaaula.PaginaAulaDto;
 import br.gov.rj.pcapacitacao.model.dto.paginaaula.PaginaAulaFiltroDto;
+import br.gov.rj.pcapacitacao.model.dto.paginaaula.PaginaAulaListaDto;
 import br.gov.rj.pcapacitacao.model.dto.paginaaula.PaginaAulaReqDto;
 import br.gov.rj.pcapacitacao.model.dto.paginaaula.PaginaAulaRespDto;
 import br.gov.rj.pcapacitacao.model.entity.ArquivoEntity;
@@ -89,6 +90,20 @@ public class PaginaAulaService {
         aulaRepository.findById(idAula).orElseThrow(RecursoNaoEncontradoException::new);
         List<PaginaAulaEntity> paginas = repository.findAllByAulaIdOrderByOrdenacaoAsc(idAula);
         return mapper.toPaginaAulaRespDto(paginas);
+    }
+
+    /**
+     * Lista resumida via query nativa — só campos necessários para a grid:
+     * id, idAula, titulo, ordenacao, publicado, apresentarNoMenu.
+     */
+    @Cacheable(cacheNames = "pagina-aula", key = "'aula-lista-' + #idAula")
+    public List<PaginaAulaListaDto> listarResumoPorAula(Long idAula) throws RecursoNaoEncontradoException {
+        aulaRepository.findById(idAula).orElseThrow(RecursoNaoEncontradoException::new);
+
+        DynamicParameters parameters = DynamicParameters.get();
+        parameters.append("idAula", idAula);
+        return mapper.toMapNativePaginaAulaLista(
+                repository.findNative("paginaaula-da-aula-list", parameters));
     }
 
     /**

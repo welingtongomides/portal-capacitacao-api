@@ -19,6 +19,7 @@ import br.gov.rj.pcapacitacao.exception.RecursoNaoEncontradoException;
 import br.gov.rj.pcapacitacao.model.dto.PageableRespDto;
 import br.gov.rj.pcapacitacao.model.dto.paginaaula.PaginaAulaDto;
 import br.gov.rj.pcapacitacao.model.dto.paginaaula.PaginaAulaFiltroDto;
+import br.gov.rj.pcapacitacao.model.dto.paginaaula.PaginaAulaListaDto;
 import br.gov.rj.pcapacitacao.model.dto.paginaaula.PaginaAulaReqDto;
 import br.gov.rj.pcapacitacao.model.dto.paginaaula.PaginaAulaRespDto;
 import br.gov.rj.pcapacitacao.service.PaginaAulaService;
@@ -44,6 +45,17 @@ public class PaginaAulaController {
     @GetMapping(path = "/aula/{idAula}")
     public ResponseEntity<List<PaginaAulaRespDto>> listarPorAula(@PathVariable("idAula") Long idAula) throws RecursoNaoEncontradoException {
         return ResponseEntity.ok(service.listarPorAula(idAula));
+    }
+
+    /**
+     * Lista resumida (campos mínimos) das páginas de uma aula, via query nativa.
+     * Usada pela grid na tela de edição da aula.
+     */
+    @Secured({"role_cursos_aula_pagina_consultar", "role_cursos_aula_pagina_visualizar"})
+    @GetMapping(path = "/aula/{idAula}/resumo")
+    public ResponseEntity<List<PaginaAulaListaDto>> listarResumoPorAula(@PathVariable("idAula") Long idAula)
+            throws RecursoNaoEncontradoException {
+        return ResponseEntity.ok(service.listarResumoPorAula(idAula));
     }
 
     /**
