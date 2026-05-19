@@ -45,6 +45,7 @@ public class ProgressoService {
     private final AvaliacaoCursoRepository avaliacaoCursoRepository;
     private final AulaRepository aulaRepository;
     private final AulaConteudoRepository aulaConteudoRepository;
+    private final PaginaAulaRepository paginaAulaRepository;
     private final AndamentoCursoRepository andamentoCursoRepository;
     private final AvaliacaoCursoMapper avaliacaoCursoMapper;
     private final UsuarioSessaoService usuarioSessaoService;
@@ -263,6 +264,7 @@ public class ProgressoService {
         ap.setIdAula(aula.getId());
         ap.setTituloAula(aula.getTitulo());
         ap.setConcluido(aulasConcluidas.contains(aula.getId()));
+        ap.setTemPaginas(paginaAulaRepository.existsPublicadaByAulaId(aula.getId()));
         ap.setLinksVideosExterno(
                 aula.getLinksVideosExterno().stream()
                         .map(this::mapLinkVideoExternoAula)

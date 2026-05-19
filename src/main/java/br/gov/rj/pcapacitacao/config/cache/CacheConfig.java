@@ -43,6 +43,14 @@ public class CacheConfig {
     	                .build()
     	        ),
     	        new CaffeineCache(
+    	            "pagina-aula",
+    	            Caffeine.newBuilder()
+    	                .expireAfterWrite(CACHE_DURACAO_EM_MINUTOS, TimeUnit.MINUTES)
+    	                .expireAfterAccess(CACHE_DURACAO_EM_MINUTOS, TimeUnit.MINUTES)
+    	                .maximumSize(100)
+    	                .build()
+    	        ),
+    	        new CaffeineCache(
     	            "parametros",
     	            Caffeine.newBuilder()
     	                .expireAfterWrite(CACHE_DURACAO_EM_MINUTOS, TimeUnit.MINUTES)
