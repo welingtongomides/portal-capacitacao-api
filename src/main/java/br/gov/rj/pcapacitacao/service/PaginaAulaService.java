@@ -183,7 +183,7 @@ public class PaginaAulaService {
     }
 
     private void validarTituloExistente(PaginaAulaReqDto dto) throws NegocioException {
-        Optional<PaginaAulaEntity> existente = repository.findFirstByTituloEqualsIgnoreCase(dto.getTitulo());
+        Optional<PaginaAulaEntity> existente = repository.findFirstByTituloEqualsIgnoreCaseAndAulaId(dto.getTitulo(), dto.getIdAula());
         if (existente.isPresent()) {
             throw new NegocioException(MessageKeyEnum.MSG044);
         }
@@ -205,7 +205,6 @@ public class PaginaAulaService {
 
         validarTituloExistenteAlterar(reqDto, entity);
 
-        // mantém a aula atual; se vier idAula diferente, atualiza
         if (reqDto.getIdAula() != null
                 && (entity.getAula() == null || !reqDto.getIdAula().equals(entity.getAula().getId()))) {
             AulaEntity aula = aulaRepository.findById(reqDto.getIdAula())
@@ -229,8 +228,9 @@ public class PaginaAulaService {
 
     private void validarTituloExistenteAlterar(@Valid PaginaAulaReqDto reqDto, PaginaAulaEntity entity) throws NegocioException {
         if (!reqDto.getTitulo().equalsIgnoreCase(entity.getTitulo())) {
-            Optional<PaginaAulaEntity> outro = repository.findFirstByTituloEqualsIgnoreCaseAndIdNotIn(
-                    reqDto.getTitulo(),
+            Optional<PaginaAulaEntity> outro = repository.findFirstByTituloEqualsIgnoreCaseAndAulaIdAndIdNotIn(
+                    reqDto.getTitulo()
+                    , reqDto.getIdAula(),
                     Collections.singletonList(entity.getId()));
 
             if (outro.isPresent()) {

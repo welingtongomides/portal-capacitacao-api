@@ -33,76 +33,70 @@ import lombok.RequiredArgsConstructor;
 @RestController
 public class PaginaAulaController {
 
-    private final PaginaAulaService service;
+	private final PaginaAulaService service;
 
-    @Secured("role_cursos_aula_pagina_consultar")
-    @GetMapping(path = "/paginado")
-    public ResponseEntity<PageableRespDto<PaginaAulaDto>> pesquisar(@Valid PaginaAulaFiltroDto filtro) {
-        return ResponseEntity.ok(service.pesquisar(filtro));
-    }
+	@Secured("role_cursos_aula_pagina_consultar")
+	@GetMapping(path = "/paginado")
+	public ResponseEntity<PageableRespDto<PaginaAulaDto>> pesquisar(@Valid PaginaAulaFiltroDto filtro) {
+		return ResponseEntity.ok(service.pesquisar(filtro));
+	}
 
-    @Secured({"role_cursos_aula_pagina_consultar", "role_cursos_aula_pagina_visualizar"})
-    @GetMapping(path = "/aula/{idAula}")
-    public ResponseEntity<List<PaginaAulaRespDto>> listarPorAula(@PathVariable("idAula") Long idAula) throws RecursoNaoEncontradoException {
-        return ResponseEntity.ok(service.listarPorAula(idAula));
-    }
+	@Secured({ "role_cursos_aula_pagina_consultar", "role_cursos_aula_pagina_visualizar" })
+	@GetMapping(path = "/aula/{idAula}")
+	public ResponseEntity<List<PaginaAulaRespDto>> listarPorAula(@PathVariable("idAula") Long idAula)
+			throws RecursoNaoEncontradoException {
+		return ResponseEntity.ok(service.listarPorAula(idAula));
+	}
 
-    /**
-     * Lista resumida (campos mínimos) das páginas de uma aula, via query nativa.
-     * Usada pela grid na tela de edição da aula.
-     */
-    @Secured({"role_cursos_aula_pagina_consultar", "role_cursos_aula_pagina_visualizar"})
-    @GetMapping(path = "/aula/{idAula}/resumo")
-    public ResponseEntity<List<PaginaAulaListaDto>> listarResumoPorAula(@PathVariable("idAula") Long idAula)
-            throws RecursoNaoEncontradoException {
-        return ResponseEntity.ok(service.listarResumoPorAula(idAula));
-    }
+	@Secured({ "role_cursos_aula_pagina_consultar", "role_cursos_aula_pagina_visualizar" })
+	@GetMapping(path = "/aula/{idAula}/resumo")
+	public ResponseEntity<List<PaginaAulaListaDto>> listarResumoPorAula(@PathVariable("idAula") Long idAula)
+			throws RecursoNaoEncontradoException {
+		return ResponseEntity.ok(service.listarResumoPorAula(idAula));
+	}
 
-    /**
-     * Lista páginas publicadas de uma aula (com blocos publicados).
-     * Usado pela tela do aluno no fluxo de progresso — sem role administrativa,
-     * basta o usuário estar autenticado.
-     */
-    @GetMapping(path = "/aula/{idAula}/publicadas")
-    public ResponseEntity<List<PaginaAulaRespDto>> listarPublicadasPorAula(@PathVariable("idAula") Long idAula) throws RecursoNaoEncontradoException {
-        return ResponseEntity.ok(service.listarPublicadasPorAula(idAula));
-    }
+	@GetMapping(path = "/aula/{idAula}/publicadas")
+	public ResponseEntity<List<PaginaAulaRespDto>> listarPublicadasPorAula(@PathVariable("idAula") Long idAula)
+			throws RecursoNaoEncontradoException {
+		return ResponseEntity.ok(service.listarPublicadasPorAula(idAula));
+	}
 
-    @Secured("role_cursos_aula_pagina_visualizar")
-    @GetMapping("/{id}")
-    public ResponseEntity<PaginaAulaRespDto> obter(@PathVariable("id") Long id) throws RecursoNaoEncontradoException {
-        return ResponseEntity.ok(service.obter(id));
-    }
+	@Secured("role_cursos_aula_pagina_visualizar")
+	@GetMapping("/{id}")
+	public ResponseEntity<PaginaAulaRespDto> obter(@PathVariable("id") Long id) throws RecursoNaoEncontradoException {
+		return ResponseEntity.ok(service.obter(id));
+	}
 
-    @Secured("role_cursos_aula_pagina_excluir")
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deletar(@PathVariable("id") Long id) throws RecursoNaoEncontradoException {
-        service.deletar(id);
-        return ResponseEntity.ok().build();
-    }
+	@Secured("role_cursos_aula_pagina_excluir")
+	@DeleteMapping("/{id}")
+	public ResponseEntity<Void> deletar(@PathVariable("id") Long id) throws RecursoNaoEncontradoException {
+		service.deletar(id);
+		return ResponseEntity.ok().build();
+	}
 
-    @Secured("role_cursos_aula_pagina_incluir")
-    @PostMapping
-    public ResponseEntity<PaginaAulaRespDto> salvar(@RequestBody @Valid PaginaAulaReqDto reqDto) throws ApplicationException {
-        return ResponseEntity.status(HttpStatus.CREATED).body(service.salvar(reqDto));
-    }
+	@Secured("role_cursos_aula_pagina_incluir")
+	@PostMapping
+	public ResponseEntity<PaginaAulaRespDto> salvar(@RequestBody @Valid PaginaAulaReqDto reqDto)
+			throws ApplicationException {
+		return ResponseEntity.status(HttpStatus.CREATED).body(service.salvar(reqDto));
+	}
 
-    @Secured("role_cursos_aula_pagina_alterar")
-    @PutMapping("/{id}")
-    public ResponseEntity<PaginaAulaRespDto> atualizar(@PathVariable("id") Long id,
-                                                       @RequestBody @Valid PaginaAulaReqDto reqDto) throws ApplicationException {
-        return ResponseEntity.status(HttpStatus.OK).body(service.alterar(id, reqDto));
-    }
+	@Secured("role_cursos_aula_pagina_alterar")
+	@PutMapping("/{id}")
+	public ResponseEntity<PaginaAulaRespDto> atualizar(@PathVariable("id") Long id,
+			@RequestBody @Valid PaginaAulaReqDto reqDto) throws ApplicationException {
+		return ResponseEntity.status(HttpStatus.OK).body(service.alterar(id, reqDto));
+	}
 
-    @GetMapping("/ultima-ordem/aula/{idAula}")
-    @Secured({"role_cursos_aula_pagina_incluir", "role_cursos_aula_pagina_alterar"})
-    public ResponseEntity<Long> ultimaOrdemPorAula(@PathVariable("idAula") Long idAula) {
-        return ResponseEntity.ok(service.ultimaOrdemPorAula(idAula));
-    }
+	@GetMapping("/ultima-ordem/aula/{idAula}")
+	@Secured({ "role_cursos_aula_pagina_incluir", "role_cursos_aula_pagina_alterar" })
+	public ResponseEntity<Long> ultimaOrdemPorAula(@PathVariable("idAula") Long idAula) {
+		return ResponseEntity.ok(service.ultimaOrdemPorAula(idAula));
+	}
 
-    @GetMapping("/ultima-ordem-bloco/{idPagina}")
-    @Secured({"role_cursos_aula_pagina_incluir", "role_cursos_aula_pagina_alterar"})
-    public ResponseEntity<Long> ultimaOrdemBloco(@PathVariable("idPagina") Long idPagina) {
-        return ResponseEntity.ok(service.ultimaOrdemBloco(idPagina));
-    }
+	@GetMapping("/ultima-ordem-bloco/{idPagina}")
+	@Secured({ "role_cursos_aula_pagina_incluir", "role_cursos_aula_pagina_alterar" })
+	public ResponseEntity<Long> ultimaOrdemBloco(@PathVariable("idPagina") Long idPagina) {
+		return ResponseEntity.ok(service.ultimaOrdemBloco(idPagina));
+	}
 }

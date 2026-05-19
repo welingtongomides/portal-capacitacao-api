@@ -21,9 +21,9 @@ public interface PaginaAulaRepository extends JpaRepository<PaginaAulaEntity, Lo
     @Query("select p from PaginaAulaEntity p where p.aula.id = ?1 and p.publicado = ?2 order by p.ordenacao")
     List<PaginaAulaEntity> findAllByAulaIdAndPublicadoOrderByOrdenacaoAsc(Long idAula, Boolean publicado);
 
-    Optional<PaginaAulaEntity> findFirstByTituloEqualsIgnoreCase(String titulo);
+    Optional<PaginaAulaEntity> findFirstByTituloEqualsIgnoreCaseAndAulaId(String titulo,Long idAula);
 
-    Optional<PaginaAulaEntity> findFirstByTituloEqualsIgnoreCaseAndIdNotIn(String titulo, List<Long> ids);
+    Optional<PaginaAulaEntity> findFirstByTituloEqualsIgnoreCaseAndAulaIdAndIdNotIn(String titulo,Long idAula, List<Long> ids);
 
     @Query("select count(p) from PaginaAulaEntity p where p.aula.id = ?1")
     Optional<Long> maxOrdem(Long idAula);
