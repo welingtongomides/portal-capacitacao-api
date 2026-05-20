@@ -28,7 +28,8 @@ public enum TipoConteudoEnum implements BaseEnum, Serializable {
     IMAGEM(2, "IMAGEM"),
     VIDEO(3, "VIDEO"),
     ARQUIVO(4, "ARQUIVO"),
-    PPTX(5, "PPTX");
+    PPTX(5, "PPTX"),
+    APRESENTACAO(6, "APRESENTACAO");
 
     private final Integer codigo;
     private final String descricao;
