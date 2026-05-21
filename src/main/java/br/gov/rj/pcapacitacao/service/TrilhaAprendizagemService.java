@@ -314,6 +314,8 @@ public class TrilhaAprendizagemService {
     public TrilhaAprendizagemItemRespDto obterTrilhaSimples(Long id) throws RecursoNaoEncontradoException {
         DynamicParameters parameters = DynamicParameters.get();
         parameters.append("id", id);
+        parameters.append("rowStart", 0);
+        parameters.append("rowEnd", 10);
 
         List<TrilhaAprendizagemItemRespDto> itens = mapper.toTrilhaList(
                 trilhaAprendizagemRepository.findNative("trilha-list-paginado", parameters)
