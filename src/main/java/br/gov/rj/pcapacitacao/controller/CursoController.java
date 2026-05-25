@@ -56,9 +56,9 @@ public class CursoController {
 
     @Secured("role_cursos_avaliar_curso")
     @PostMapping(path = "/avaliacao")
-    public ResponseEntity<Void> gravarAvaliacao(@Valid @RequestBody ComentarioReqDto dto) throws RecursoNaoEncontradoException {
+    public ResponseEntity<Boolean> gravarAvaliacao(@Valid @RequestBody ComentarioReqDto dto) throws RecursoNaoEncontradoException {
         cursoService.gravarAvaliacao(dto);
-        return ResponseEntity.ok().build();
+        return ResponseEntity.ok(Boolean.TRUE);
     }
 
     @Secured("role_cursos_incluir")

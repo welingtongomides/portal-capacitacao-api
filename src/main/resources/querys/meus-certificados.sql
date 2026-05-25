@@ -3,7 +3,7 @@ select ic.id_inscricao_curso, ic.ID_TURMA, ic.st_andamento, ic.st_inscricao,
        c.in_modalidade, c.st_curso, c.ds_curso, qt_prazo_conclusao, c.id_arquivo_imagem_capa,
        co.nm_usuario, co.em_usuario, co.nr_cpf, t.dt_inicio_turma, t.dt_fim_turma,
        cast(gescap.get_progresso(ic.id_inscricao_curso, c.id_curso) as integer)  as progresso,
-       fc.vl_nota,
+       ic.vl_nota_final,
        CASE
            WHEN 1 = 1 and ((:idConta IS NOT NULL AND :idConta > 0)) THEN
                CASE WHEN
@@ -24,9 +24,9 @@ from GESCAP.TB_INSCRICAO_CURSO ic
          inner join GESCAP.tb_turma t on t.ID_TURMA = ic.ID_TURMA
          inner join GESCAP.tb_curso c on c.ID_CURSO = t.ID_CURSO
          inner join GESCAP.tb_conta co on co.id_conta = ic.id_conta
-         left outer join GESCAP.TB_FEEDBACK_CURSO fc on fc.ID_INSCRICAO_CURSO = ic.ID_INSCRICAO_CURSO
 where 1 = 1
   and ((:idCurso is null or c.id_curso = :idCurso))
   and ((:idConta is null or ic.id_conta = :idConta))
   and (ic.ST_ANDAMENTO = 3)
+  and (ic.vl_nota_final >= 70)
 order by ic.DT_CONCLUSAO desc
