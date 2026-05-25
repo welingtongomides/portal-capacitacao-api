@@ -17,6 +17,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OrderBy;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
@@ -72,5 +73,6 @@ public class PaginaAulaEntity {
     private LocalDateTime dataAtualizacao;
 
     @OneToMany(mappedBy = "paginaAula", targetEntity = BlocoPaginaAulaEntity.class, cascade = CascadeType.ALL, fetch = FetchType.LAZY, orphanRemoval = true)
+    @OrderBy("ordenacao ASC")
     private List<BlocoPaginaAulaEntity> blocos;
 }
