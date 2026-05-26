@@ -81,7 +81,7 @@ public class CursoController {
         return ResponseEntity.ok().build();
     }
 
-    @Secured({"role_cursos_consultar", "role_cursos_visualizar"})
+    @Secured({"role_cursos_consultar", "role_cursos_visualizar", "role_cursos_visualizar_detalhes_do_curso"})
     @GetMapping("/{id}")
     public ResponseEntity<CursoRespDto> obter(@PathVariable("id") Long id) throws RecursoNaoEncontradoException {
         return ResponseEntity.ok(cursoService.obter(id));
