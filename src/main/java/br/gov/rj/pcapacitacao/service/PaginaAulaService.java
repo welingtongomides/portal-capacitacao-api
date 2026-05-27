@@ -16,7 +16,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -130,8 +129,9 @@ public class PaginaAulaService {
     @CacheEvict(cacheNames = "pagina-aula", allEntries = true)
     public void deletar(Long id) throws RecursoNaoEncontradoException {
         PaginaAulaEntity entity = repository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
+        Long idAula = entity.getAula().getId();
         repository.delete(entity);
-        reordenar();
+        reordenar(idAula);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -172,11 +172,14 @@ public class PaginaAulaService {
         }
         entity.setBlocos(blocos);
 
+        if (dto.getOrdenacao() == null || dto.getOrdenacao() < 1) {
+            dto.setOrdenacao(ultimaOrdemPorAula(dto.getIdAula()).intValue() + 1);
+        }
         entity.setOrdenacao(dto.getOrdenacao());
 
         PaginaAulaEntity saved = repository.save(entity);
 
-        List<PaginaAulaEntity> itens = repository.findAll(Sort.by(Sort.Direction.ASC, "ordenacao"));
+        List<PaginaAulaEntity> itens = repository.findAllByAulaIdOrderByOrdenacaoAsc(dto.getIdAula());
         realizarOrdenacao(saved, itens);
 
         return mapper.toPaginaAulaRespDto(saved);
@@ -219,7 +222,7 @@ public class PaginaAulaService {
         PaginaAulaEntity saved = repository.save(entity);
 
         if (ordemAlterada) {
-            List<PaginaAulaEntity> itens = repository.findAll(Sort.by(Sort.Direction.ASC, "ordenacao"));
+            List<PaginaAulaEntity> itens = repository.findAllByAulaIdOrderByOrdenacaoAsc(saved.getAula().getId());
             realizarOrdenacao(saved, itens);
         }
 
@@ -329,8 +332,8 @@ public class PaginaAulaService {
     }
 
     @Transactional
-    public void reordenar() {
-        List<PaginaAulaEntity> itens = repository.findAll(Sort.by(Sort.Direction.ASC, "ordenacao"));
+    public void reordenar(Long idAula) {
+        List<PaginaAulaEntity> itens = repository.findAllByAulaIdOrderByOrdenacaoAsc(idAula);
         int ordem = 1;
         for (PaginaAulaEntity item : itens) {
             item.setOrdenacao(ordem++);
@@ -370,12 +373,12 @@ public class PaginaAulaService {
     }
 
     public Long ultimaOrdemPorAula(Long idAula) {
-        Optional<Long> max = repository.maxOrdem(idAula);
-        return max.orElse(0L);
+        Optional<Integer> max = repository.maxOrdem(idAula);
+        return max.map(Integer::longValue).orElse(0L);
     }
 
     public Long ultimaOrdemBloco(Long idPagina) {
-        Optional<Long> max = blocoRepository.maxOrdem(idPagina);
-        return max.orElse(0L);
+        Optional<Integer> max = blocoRepository.maxOrdem(idPagina);
+        return max.map(Integer::longValue).orElse(0L);
     }
 }
