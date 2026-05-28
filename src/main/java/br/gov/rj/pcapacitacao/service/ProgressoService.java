@@ -654,4 +654,21 @@ public class ProgressoService {
         boolean turmaFinalizada = dto.getDataTerminoCurso().isBefore(LocalDate.now());
         return turmaFinalizada && statusAndamento;
     }
+
+    public Long quantidadeTentativasRestantes(Long id) throws RecursoNaoEncontradoException {
+        InscricaoCursoEntity inscricao = inscricaoCursoRepository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
+        Integer result = null;
+        if (inscricao.getStatusAndamento().compareTo(StatusAndamentoCursoEnum.EMANDAMENTO) != 0) {
+            return 0L;
+        }
+
+        Object[][] values = inscricaoCursoRepository.getQuantidadeTentativasRestantes(id);
+
+        if (values == null) {
+            return 0L;
+        }
+
+        BigDecimal qtTentativas = (BigDecimal) values[0][1];
+        return qtTentativas.longValue();
+    }
 }
