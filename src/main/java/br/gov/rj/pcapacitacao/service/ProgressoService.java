@@ -45,6 +45,7 @@ public class ProgressoService {
     private final AvaliacaoCursoRepository avaliacaoCursoRepository;
     private final AulaRepository aulaRepository;
     private final AulaConteudoRepository aulaConteudoRepository;
+    private final PaginaAulaRepository paginaAulaRepository;
     private final AndamentoCursoRepository andamentoCursoRepository;
     private final AvaliacaoCursoMapper avaliacaoCursoMapper;
     private final UsuarioSessaoService usuarioSessaoService;
@@ -263,6 +264,7 @@ public class ProgressoService {
         ap.setIdAula(aula.getId());
         ap.setTituloAula(aula.getTitulo());
         ap.setConcluido(aulasConcluidas.contains(aula.getId()));
+        ap.setTemPaginas(paginaAulaRepository.existsPublicadaByAulaId(aula.getId()));
         ap.setLinksVideosExterno(
                 aula.getLinksVideosExterno().stream()
                         .map(this::mapLinkVideoExternoAula)
@@ -651,5 +653,22 @@ public class ProgressoService {
         boolean statusAndamento = Arrays.asList(status).contains(dto.getStatusCurso());
         boolean turmaFinalizada = dto.getDataTerminoCurso().isBefore(LocalDate.now());
         return turmaFinalizada && statusAndamento;
+    }
+
+    public Long quantidadeTentativasRestantes(Long id) throws RecursoNaoEncontradoException {
+        InscricaoCursoEntity inscricao = inscricaoCursoRepository.findById(id).orElseThrow(RecursoNaoEncontradoException::new);
+        Integer result = null;
+        if (inscricao.getStatusAndamento().compareTo(StatusAndamentoCursoEnum.EMANDAMENTO) != 0) {
+            return 0L;
+        }
+
+        Object[][] values = inscricaoCursoRepository.getQuantidadeTentativasRestantes(id);
+
+        if (values == null) {
+            return 0L;
+        }
+
+        BigDecimal qtTentativas = (BigDecimal) values[0][1];
+        return qtTentativas.longValue();
     }
 }

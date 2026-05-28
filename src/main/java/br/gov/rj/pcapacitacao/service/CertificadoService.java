@@ -187,8 +187,8 @@ public class CertificadoService {
 		dto.setModulos(new ArrayList<>());
 		dto.setIdInscricao(inscricao.getId());
 		dto.setNome(conta.getNomeUsuario());
-		dto.setDataInicio(turma.getDataInicioTurma());
-		dto.setDataFim(turma.getDataFimTurma());
+		dto.setDataInicio(inscricao.getDataInicio().toLocalDate());
+		dto.setDataFim(inscricao.getDataConclusao().toLocalDate());
 		dto.setNotaFinal(inscricao.getValorNotaFinal());
 
 		for (ModuloEntity modulo : modulos) {

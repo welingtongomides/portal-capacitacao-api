@@ -56,9 +56,9 @@ public class CursoController {
 
     @Secured("role_cursos_avaliar_curso")
     @PostMapping(path = "/avaliacao")
-    public ResponseEntity<Void> gravarAvaliacao(@Valid @RequestBody ComentarioReqDto dto) throws RecursoNaoEncontradoException {
+    public ResponseEntity<Boolean> gravarAvaliacao(@Valid @RequestBody ComentarioReqDto dto) throws RecursoNaoEncontradoException {
         cursoService.gravarAvaliacao(dto);
-        return ResponseEntity.ok().build();
+        return ResponseEntity.ok(Boolean.TRUE);
     }
 
     @Secured("role_cursos_incluir")
@@ -81,7 +81,7 @@ public class CursoController {
         return ResponseEntity.ok().build();
     }
 
-    @Secured({"role_cursos_consultar", "role_cursos_consultar_detalhes", "role_cursos_visualizar"})
+    @Secured({"role_cursos_consultar", "role_cursos_visualizar", "role_cursos_visualizar_detalhes_do_curso"})
     @GetMapping("/{id}")
     public ResponseEntity<CursoRespDto> obter(@PathVariable("id") Long id) throws RecursoNaoEncontradoException {
         return ResponseEntity.ok(cursoService.obter(id));

@@ -70,6 +70,9 @@ public class AulaService {
         ModuloEntity moduloEntity = moduloRepository.findById(request.getIdModulo())
                 .orElseThrow(RecursoNaoEncontradoException::new);
         validarCamposTemporais(request, moduloEntity.getCurso().getModalidade());
+        if (request.getOrdenacao() == null || request.getOrdenacao() < 1) {
+            request.setOrdenacao(ultimaOrdemPorModulo(request.getIdModulo()) + 1);
+        }
 
         AulaEntity entity = mapper.toEntity(request);
         entity.setModulo(moduloEntity);
@@ -400,6 +403,10 @@ public class AulaService {
         response.setContent(moduloResp);
 
         return response;
+    }
+
+    public Integer ultimaOrdemPorModulo(Long idModulo) {
+        return repository.maxOrdemByModuloId(idModulo).orElse(0);
     }
 
     private static PageRequest getPageable(Integer pageNumber, Integer pageSize) {

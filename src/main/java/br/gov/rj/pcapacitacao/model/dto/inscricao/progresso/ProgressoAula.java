@@ -17,6 +17,8 @@ public class ProgressoAula {
     private Long idAula;
     private String tituloAula;
     private Boolean concluido;
+    /** Indica se a aula possui páginas publicadas — usado para inserir o passo "Páginas" na navegação do aluno. */
+    private Boolean temPaginas;
     private List<ProgressoAulaMaterialApoio> materiaisApoio;
     private List<ProgressoAulaLinks> linksVideosExterno;
 

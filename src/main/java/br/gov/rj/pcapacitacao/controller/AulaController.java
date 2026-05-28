@@ -47,6 +47,11 @@ public class AulaController {
         return ResponseEntity.ok(service.obterAulaItem(id));
     }
 
+    @GetMapping("/ultima-ordem/modulo/{idModulo}")
+    public ResponseEntity<Integer> ultimaOrdemPorModulo(@PathVariable("idModulo") Long idModulo) {
+        return ResponseEntity.ok(service.ultimaOrdemPorModulo(idModulo));
+    }
+
     @PostMapping
     public ResponseEntity<AulaRespDto> incluir(@Valid @RequestBody AulaReqDto request) throws ApplicationException {
         return ResponseEntity.status(HttpStatus.CREATED).body(service.incluir(request));
