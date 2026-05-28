@@ -14,6 +14,6 @@ import br.gov.rj.pcapacitacao.model.entity.BlocoPaginaAulaEntity;
 @Repository
 public interface BlocoPaginaAulaRepository extends JpaRepository<BlocoPaginaAulaEntity, Long>, DynamicQueryRepository, DynamicNativeQueryRepository {
 
-    @Query(value = "SELECT count(*) FROM BlocoPaginaAulaEntity t where t.paginaAula.id = ?1")
-    Optional<Long> maxOrdem(Long idPaginaAula);
+    @Query(value = "SELECT max(t.ordenacao) FROM BlocoPaginaAulaEntity t where t.paginaAula.id = ?1")
+    Optional<Integer> maxOrdem(Long idPaginaAula);
 }
