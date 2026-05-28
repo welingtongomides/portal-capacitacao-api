@@ -60,6 +60,12 @@ public class ProgressoController {
         return ResponseEntity.ok(resultado);
     }
 
+    @GetMapping("{id}/tentativasrestantes")
+    public ResponseEntity<Long> quantidadeTentativasAvalicao(@PathVariable("id") Long id) throws RecursoNaoEncontradoException {
+        Long resultado = progressoService.quantidadeTentativasRestantes(id);
+        return ResponseEntity.ok(resultado);
+    }
+
     @PostMapping("/{id}/registrar-avaliacao")
     public ResponseEntity<RegistrarAvaliacaoRespDto> registrarAvaliacao(@PathVariable("id") Long id,
                                                                         @Valid @RequestBody RegistrarAvaliacaoReqDto request) throws RecursoNaoEncontradoException, NegocioException {

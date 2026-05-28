@@ -163,4 +163,14 @@ public interface InscricaoCursoRepository extends JpaRepository<InscricaoCursoEn
 
     @Query(value = "select count(*) from gescap.tb_inscricao_curso where id_turma = ?1 and st_andamento in (0,1,2,3)", nativeQuery = true)
     Long getQuantidadeInscritosTurma(Long idTurma);
+
+    @Query(value = """
+            select ic.id_inscricao_curso, sum(a.qt_tentativas) - sum(ac.qt_tentativas) as qt_tentativas_restantes
+     from rl_avaliacao_curso ac
+              inner join tb_inscricao_curso ic on ic.id_inscricao_curso = ac.id_inscricao_curso
+              inner join tb_avaliacao a on a.id_avaliacao = ac.id_avaliacao
+     where ic.id_inscricao_curso = ?1
+     group by ic.id_inscricao_curso
+     """, nativeQuery = true)
+    Object[][] getQuantidadeTentativasRestantes(Long idInscricao);
 }
